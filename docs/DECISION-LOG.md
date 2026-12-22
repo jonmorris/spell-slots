@@ -88,3 +88,4 @@ tier hints — is a real design axis.)
 | 2026-09-15 | Deferred | Levels stop at 20, with no prestige beyond it | docs/DECISIONS.md → Not doing (yet) |
 | 2026-11-19 | Deferred | No reminders or notifications | docs/DECISIONS.md → Not doing (yet) |
 | 2026-11-19 | Deferred | No reordering or drag-and-drop of prepared slots | docs/DECISIONS.md → Not doing (yet) |
+| 2026-11-19 | Process | Decisions are recorded in a dated log as they are made, one file per entry | docs/DECISION-LOG.md → How to keep this file |
