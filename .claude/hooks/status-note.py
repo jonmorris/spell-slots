@@ -12,11 +12,12 @@ from datetime import datetime
 from pathlib import Path
 
 event = json.load(sys.stdin)
+checked = Path(tempfile.gettempdir()) / f"status-note-{event['session_id']}"
 if event.get("stop_hook_active"):
+    checked.write_text(str(time.time()))
     sys.exit()
 
 entries = [json.loads(line) for line in open(event["transcript_path"]) if line.strip()]
-checked = Path(tempfile.gettempdir()) / f"status-note-{event['session_id']}"
 if checked.exists():
     since = float(checked.read_text())
 else:
@@ -24,8 +25,8 @@ else:
     since = datetime.fromisoformat(first.replace("Z", "+00:00")).timestamp()
 
 reflog = subprocess.run(
-    ["git", "log", "-g", "--all", "--format=%gd %gs", "--date=unix"],
-    cwd=Path(__file__).parent, capture_output=True, text=True).stdout
+    ["git", "log", "-g", "--format=%gd %gs", "--date=unix"],
+    cwd=event["cwd"], capture_output=True, text=True).stdout
 committed = any(
     subject.startswith("commit") and int(ref.split("@{")[1].rstrip("}")) > since
     for ref, _, subject in (line.partition(" ") for line in reflog.splitlines()))
