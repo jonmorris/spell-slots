@@ -120,3 +120,11 @@ month two.
 Effort labels say what the work feels like ("an hour", "deep") rather than what
 it costs the system ("2 slots"), because the player is budgeting attention,
 not currency.
+
+## Status notes are checked by a hook
+
+A session that changes something here ends by writing a short note, kept in the
+owner's private `dispatch` repo because this one is public. An instruction in
+`CLAUDE.md` alone wasn't enough: in trials, sessions often finished without
+writing it. So `.claude/hooks/status-note.py` runs when a session stops, and
+sends it back once if it committed something and didn't mention the note.
