@@ -7,6 +7,8 @@ into them, spend them all, rest, and the slots come back tomorrow.
 It is an offline-first PWA. Everything lives on your device; there is no
 account, no server, and nothing to sign up for.
 
+Bug reports go in GitHub issues.
+
 ## The idea
 
 Most to-do apps let you write down twenty things and then feel bad about
