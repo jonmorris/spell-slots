@@ -135,6 +135,10 @@ fatigue is disputed, so product copy should not promise it as proven.
 Cantrips keep earning XP, and streaks earn a bonus. Cantrips can currently be
 farmed for levels; the numbers are to be balanced later.
 
+Progression is to be balanced on habit-formation research, so that the top
+level is not reached quickly and each step feels earned. The current curve lets
+a consistent player reach level 20 in under two months.
+
 ## Character creation
 
 New players build a character before they see a slot: a name, a joke class,
