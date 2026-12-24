@@ -42,6 +42,10 @@ Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
 - How fast to level, and when new slots arrive.
 - Whether each habit also keeps its own streak.
 
+## Agreed, not yet built
+
+- Call the ready-made sets "tomes" in the app, which still says "spell books".
+
 ## Phases
 
 ### 0. Decide

@@ -55,8 +55,9 @@ _Avoid_: Recurring task
 **Spellbook**:
 The player's own collection of spells.
 
-**Spell book**:
+**Tome**:
 A ready-made themed set of spells that can be copied into the spellbook.
+_Avoid_: Spell book, skill book
 
 ### Who you are
 
