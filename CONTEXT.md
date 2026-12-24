@@ -34,10 +34,9 @@ _Avoid_: Chain
 ### Things you do
 
 **Spell**:
-Something a player might do, with a tier of effort. This is the canonical term;
-what a player reads for it depends on their class (a Warrior's technique, a
-Ranger's skill).
-_Avoid_: Task, to-do
+Something a player might do, with a tier of effort. Every class is a spellcaster,
+so the word is the same for all.
+_Avoid_: Task, to-do, skill, ability, technique
 
 **Cantrip**:
 A spell that costs no slot.

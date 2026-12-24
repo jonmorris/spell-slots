@@ -18,7 +18,7 @@ below that is marked *proposed* or *open* is not decided yet.
 
 Decided on 2026-12-24:
 
-- **Free:** Warrior, Mage and Ranger.
+- **Free:** three base classes (Wizard, Cleric and Druid, for now).
 - **Paid:** other classes, each with its own colour scheme. Built, locked, not
   yet on sale.
 - **Never sold:** spell slots or XP. A purchasable slot contradicts the premise
@@ -45,8 +45,9 @@ Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
 ## Agreed, not yet built
 
 - Call the ready-made sets "tomes" in the app, which still says "spell books".
-- The word for a spell changes with the class: Warrior "techniques", Ranger
-  "skills", Mage "spells". Words for the other classes are not chosen.
+- Every class is a spellcaster, for now. Free: Wizard, Cleric and Druid, in
+  place of Warrior, Mage and Ranger. Houseplant Druid becomes Houseplant Witch
+  and Chore Goblin becomes Chore Sorcerer.
 
 ## Phases
 
