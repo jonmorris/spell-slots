@@ -9,6 +9,9 @@ account, no server, and nothing to sign up for.
 
 Bug reports go in GitHub issues.
 
+It is becoming a freemium product with optional accounts; see
+`docs/ROADMAP.md`. None of that has shipped yet.
+
 ## The idea
 
 Most to-do apps let you write down twenty things and then feel bad about

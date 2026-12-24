@@ -22,7 +22,7 @@ history on every device. It would also need a server, a privacy policy, and
 somebody's uptime. For a habit tracker whose whole value is opening it every
 morning, local-only is a feature: nothing to sign up for, nothing to leak,
 works on a plane. Export/import covers moving devices. Revisit only if people
-actually ask to use it on two devices.
+actually ask to use it on two devices. *Reversed 2026-12-24: see Going commercial.*
 
 **No reminders or notifications.** A notification is an interruption that
 claims to be a priority, which is exactly the thing this app exists to push
@@ -128,3 +128,11 @@ are tracked in GitHub Issues, where the code already lives, with the five
 default triage labels. The skills expect architecture decision records in
 `docs/adr/`; they are pointed at this file and the decision log instead, so
 there is one record of decisions rather than two.
+
+## Going commercial
+
+On 2026-12-24 the owner set a new direction: a freemium product with accounts on
+Cloudflare and paid subscriptions. This reverses *No accounts, sync, or
+backend* above, which was right for a personal tool and cannot support a paid
+one. The plan and the open questions are in `docs/ROADMAP.md`. Until the
+backend ships, the app behaves as the README describes.

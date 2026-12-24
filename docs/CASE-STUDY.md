@@ -173,6 +173,12 @@ promised to deliver.
 Writing the reason next to each one is what makes the list useful: it converts
 "we never got to it" into a decision that can be revisited on purpose.
 
+Deferred is not forever. On 2026-12-24 the first of these was reversed: the
+project is becoming a freemium product, which needs accounts and a backend.
+The written reason made it clear what was being traded away.
+
+[[Why go commercial, and why now?]]
+
 ## 8. Quality, and what it caught
 
 *Optional [engineering, process]. **Evidence:** `[x]` 62 passing tests, 15 browser checks; `[ ]` terminal capture of `npm test` and `npm run verify` green.*
@@ -270,3 +276,4 @@ Capacity should be a number the tool knows, enforces, and grows with you.
 | Date | Module | Change |
 | --- | --- | --- |
 | 2026-11-19 | All | Initial draft, backfilled from git history, the README, and the decision log |
+| 2026-12-24 | 7 | The no-accounts decision is reversed for a commercial direction |
