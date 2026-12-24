@@ -1,3 +1,11 @@
+import {
+  CUSTOM_ICONS,
+  CUSTOM_THEMES,
+  DEFAULT_CUSTOM,
+  NAME_LIMIT,
+  classById,
+  type Character,
+} from './creation'
 import { DEFAULT_SETTINGS, STATE_VERSION, initialState, newId, recompute } from './state'
 import { slotsForLevel } from './rules'
 import type { GameState, Tier } from './types'
@@ -36,6 +44,9 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const settings = { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) }
   const state: GameState = {
     version: STATE_VERSION,
+    character: asCharacter(data.character),
+    // Absent means a save from before character creation: don't interrupt it.
+    needsSetup: data.needsSetup === true,
     xpBanked: num(data.xpBanked, 0),
     streak: num(data.streak, 0),
     bestStreak: num(data.bestStreak, 0),
@@ -63,6 +74,22 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
     settings,
   }
   return recompute(state)
+}
+
+function asCharacter(value: unknown): Character | null {
+  const c = value as Partial<Character> | null | undefined
+  if (!c || typeof c.name !== 'string' || !c.name.trim()) return null
+  const name = c.name.slice(0, NAME_LIMIT)
+  if (c.classId === 'custom') {
+    // Colours end up in CSS, so an imported file may only pick from the set.
+    const theme =
+      CUSTOM_THEMES.find((t) => t.brand === c.custom?.theme?.brand) ?? DEFAULT_CUSTOM.theme
+    const title = String(c.custom?.title ?? '').slice(0, NAME_LIMIT)
+    const icon = CUSTOM_ICONS.find((i) => i === c.custom?.icon) ?? DEFAULT_CUSTOM.icon
+    return { name, classId: 'custom', custom: { title, icon, theme } }
+  }
+  const found = classById(String(c.classId))
+  return found ? { name, classId: found.id } : null
 }
 
 function num(value: unknown, fallback: number): number {

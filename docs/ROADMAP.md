@@ -14,21 +14,28 @@ below that is marked *proposed* or *open* is not decided yet.
 - The app stays local-first: it works offline and without an account. Signing
   in adds sync.
 
-## Free and paid (open)
+## Free and paid
 
-Proposed starting point:
+Decided on 2026-12-24:
 
-- **Free:** the whole daily game, on one device, with no account.
-- **Paid:** sync across devices, automatic backup, long-term history and stats,
-  extra themes or orb styles.
+- **Free:** Warrior, Mage and Ranger.
+- **Paid:** other classes, each with its own colour scheme. Built, locked, not
+  yet on sale.
 - **Never sold:** spell slots or XP. A purchasable slot contradicts the premise
   (`README.md → The idea`).
+
+Still open:
+
+- Whether the custom class is paid (built as paid for now).
+- Whether any spell books are paid (all free for now).
+- Where free play stops: the free classes are "free up to a point".
+- Whether sync, backup and long-term stats are paid too (proposed).
 
 ## Phases
 
 ### 0. Decide
 
-- [ ] Free and paid split
+- [ ] Finish the free and paid split (above)
 - [ ] Price, billing periods, trial
 - [ ] Payment provider: merchant of record (handles sales tax and VAT for you)
       or plain Stripe (cheaper per sale, tax is yours)

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TIER_INFO } from '../game/rules'
 import type { Tier } from '../game/types'
 import { useGame } from '../store'
+import { BookSheet } from './BookSheet'
 import { SpellEditor } from './SpellEditor'
 import { PlusIcon } from '../ui/icons'
 
@@ -17,6 +18,7 @@ export function SpellbookView() {
   const { state } = useGame()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
+  const [browsing, setBrowsing] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
 
   const preparedIds = new Set(state.today.prepared.map((p) => p.spellId))
@@ -35,6 +37,9 @@ export function SpellbookView() {
 
       <button className="btn primary wide" style={{ marginTop: 16 }} onClick={() => setCreating(true)}>
         <PlusIcon /> New spell
+      </button>
+      <button className="btn wide" style={{ marginTop: 8 }} onClick={() => setBrowsing(true)}>
+        📚 Browse spell books
       </button>
 
       {visible.length === 0 ? (
@@ -62,6 +67,7 @@ export function SpellbookView() {
                 <span className="book-rune">{TIER_INFO[spell.tier].rune}</span>
                 <span className="book-body">
                   <span className="book-name">{spell.name}</span>
+                  {spell.notes ? <span className="book-note">{spell.notes}</span> : null}
                   <span className="book-meta">
                     {spell.ritual ? <span className="tag ritual">ritual</span> : null}
                     {preparedIds.has(spell.id) ? <span className="tag">prepared today</span> : null}
@@ -86,6 +92,7 @@ export function SpellbookView() {
         </button>
       ) : null}
 
+      {browsing ? <BookSheet onClose={() => setBrowsing(false)} /> : null}
       {creating ? <SpellEditor spellId={null} onClose={() => setCreating(false)} /> : null}
       {editingId ? <SpellEditor spellId={editingId} onClose={() => setEditingId(null)} /> : null}
     </div>

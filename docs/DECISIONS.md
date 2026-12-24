@@ -121,6 +121,34 @@ Effort labels say what the work feels like ("an hour", "deep") rather than what
 it costs the system ("2 slots"), because the player is budgeting attention,
 not currency.
 
+## Character creation
+
+New players build a character before they see a slot: a name, a joke class,
+when their day ends, and their first habits as spells. It is the one place the
+app is openly irreverent. The jokes are about the genre and about ordinary human
+chaos, and never about failing: *Voice* still holds once play begins. Classes
+change which habits are suggested and how the app looks, and no rules, because
+a class with rules would be something to get wrong on day one.
+
+Warrior, Mage and Ranger are free. The joke classes and building your own are
+premium: the paid thing is identity, never capacity. Tier colours stay the same
+under every class, since they carry meaning. Nothing is on sale yet, so locked
+classes can be previewed but not chosen, and `?preview=premium` unlocks them for
+review. That switch is not protection and goes away when the server can say who
+has paid.
+
+Chosen habits become rituals, since a habit someone wants to start is one they
+want back tomorrow. Creation can be skipped or rolled at random, and a save from
+before it existed is never interrupted or overwritten.
+
+## Spell books
+
+Ready-made sets for common goals. Adding one copies its spells into the
+player's spellbook and prepares nothing, so a book can never make a day fuller
+than the slots allow. The weight book is about habits only: no calories,
+weigh-ins or targets, which an app that never scolds has no business setting.
+All books are free for now; whether any are premium is open.
+
 ## Agent skills
 
 The engineering skills read their per-repo setup from `docs/agents/`. Issues
