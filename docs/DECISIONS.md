@@ -139,6 +139,10 @@ Progression is to be balanced on habit-formation research, so that the top
 level is not reached quickly and each step feels earned. The current curve lets
 a consistent player reach level 20 in under two months.
 
+Each habit keeps its own streak, alongside the full-day one, and a streak
+survives a single missed day, because one miss does not materially set back
+habit formation. Not built yet.
+
 ## Character creation
 
 New players build a character before they see a slot: a name, a joke class,
