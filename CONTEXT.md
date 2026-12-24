@@ -28,7 +28,7 @@ _Avoid_: Complete, check off
 To prepare a spell in a higher-tier slot than it needs.
 
 **Streak**:
-A run of days kept up, for one habit or for full days. A single miss does not end it.
+A run of days on which any experience was earned. A single miss does not end it.
 _Avoid_: Chain
 
 ### Things you do
@@ -41,7 +41,7 @@ _Avoid_: Task, to-do
 A spell that costs no slot.
 
 **Level**:
-How much capacity a character has earned by following through.
+A character's long-term progression, earned with experience.
 _Avoid_: Rank
 
 **Tier**:

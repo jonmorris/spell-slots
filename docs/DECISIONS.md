@@ -139,9 +139,12 @@ Progression is to be balanced on habit-formation research, so that the top
 level is not reached quickly and each step feels earned. The current curve lets
 a consistent player reach level 20 in under two months.
 
-Each habit keeps its own streak, alongside the full-day one, and a streak
-survives a single missed day, because one miss does not materially set back
-habit formation. Not built yet.
+A streak counts days on which any experience was earned, replacing the
+full-day streak. Cantrips are a little credit for easy things; spell slots are
+the main focus, whether a habit or a one-off task. Levels are meta progression.
+A streak survives a single missed day. Whether habits also keep their own
+streaks is open again (`docs/ROADMAP.md → Exploring: progression`). Not built
+yet.
 
 ## Character creation
 

@@ -31,6 +31,15 @@ Still open:
 - Where free play stops: the free classes are "free up to a point".
 - Whether sync, backup and long-term stats are paid too (proposed).
 
+## Exploring: progression
+
+Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
+
+- A streak might add a percentage bonus to the XP earned that day.
+- Levels might grant spell slots, cantrips, or things not yet thought of.
+- How fast to level, and when new slots arrive.
+- Whether each habit also keeps its own streak.
+
 ## Phases
 
 ### 0. Decide
