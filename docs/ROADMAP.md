@@ -28,7 +28,9 @@ Still open:
 
 - Whether the custom class is paid (built as paid for now).
 - Whether any spell books are paid (all free for now).
-- Where free play stops: the free classes are "free up to a point".
+- Where free play stops: the free classes are "free up to a point". Leaning to
+  no cap on the game (paid adds convenience and looks), possibly a level cap.
+  To be felt out, not decided.
 - Whether sync, backup and long-term stats are paid too (proposed).
 
 ## Exploring: progression
