@@ -21,6 +21,8 @@ Decided on 2026-12-24:
 - **Free:** three base classes (Wizard, Cleric and Druid, for now).
 - **Paid:** other classes, each with its own colour scheme. Built, locked, not
   yet on sale.
+- **Free account:** backs up your save, so a new phone restores it.
+- **Paid:** live sync across devices.
 - **Never sold:** spell slots or XP. A purchasable slot contradicts the premise
   (`README.md → The idea`).
 
@@ -31,7 +33,7 @@ Still open:
 - Where free play stops: the free classes are "free up to a point". Leaning to
   no cap on the game (paid adds convenience and looks), possibly a level cap.
   To be felt out, not decided.
-- Whether sync, backup and long-term stats are paid too (proposed).
+- Whether long-term stats are paid too (proposed).
 
 ## Exploring: progression
 
