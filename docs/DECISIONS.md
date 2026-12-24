@@ -120,3 +120,11 @@ month two.
 Effort labels say what the work feels like ("an hour", "deep") rather than what
 it costs the system ("2 slots"), because the player is budgeting attention,
 not currency.
+
+## Agent skills
+
+The engineering skills read their per-repo setup from `docs/agents/`. Issues
+are tracked in GitHub Issues, where the code already lives, with the five
+default triage labels. The skills expect architecture decision records in
+`docs/adr/`; they are pointed at this file and the decision log instead, so
+there is one record of decisions rather than two.
