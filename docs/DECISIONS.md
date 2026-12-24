@@ -121,6 +121,17 @@ Effort labels say what the work feels like ("an hour", "deep") rather than what
 it costs the system ("2 slots"), because the player is budgeting attention,
 not currency.
 
+## What it is for
+
+Stated by the owner on 2026-12-24. A day holds only so much before you tire,
+and habits form by following through. The game draws on both: a level 1
+character has few spell slots for tasks or habits, earns more by using them,
+and is never handed so many that the day overfills. Both tasks and habits
+belong in a slot.
+
+This is a design premise, not a scientific claim. The research on decision
+fatigue is disputed, so product copy should not promise it as proven.
+
 ## Character creation
 
 New players build a character before they see a slot: a name, a joke class,

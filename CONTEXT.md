@@ -1,7 +1,8 @@
 # Spell Slots
 
-A priority tracker that borrows tabletop RPG language to cap how much a day can
-hold. These are the words it uses.
+A habit and task game built on the idea that a day holds only so much before you
+tire. A character starts with little capacity and earns more by following
+through. These are the words it uses.
 
 ## Language
 
@@ -34,6 +35,10 @@ _Avoid_: Task, to-do
 
 **Cantrip**:
 A spell that costs no slot.
+
+**Level**:
+How much capacity a character has earned by following through.
+_Avoid_: Rank
 
 **Tier**:
 How much effort a spell takes, never how important it is.
