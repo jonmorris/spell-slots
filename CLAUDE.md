@@ -44,3 +44,17 @@ gets a new `Reversed` row; the old row stays.
   drives the real build in Chromium; run it before anything touching the
   service worker, the manifest, or the day rollover.
 - Don't hand-edit `public/icons/` — regenerate with `npm run icons`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout; decisions live in the decision log, not ADRs. See `docs/agents/domain.md`.
