@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CharacterCreation } from './components/CharacterCreation'
 import { CharacterView } from './components/CharacterView'
 import { LevelUpModal } from './components/LevelUpModal'
@@ -23,6 +23,10 @@ export default function App() {
   const { state } = useGame()
 
   const creating = state.needsSetup
+  // Creation can leave the page scrolled; the app should open at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [creating])
   // Creation previews its own colours, so only theme from the save outside it.
   useTheme(!creating && state.character ? classLook(state.character).theme : undefined)
 
