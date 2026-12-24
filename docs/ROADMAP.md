@@ -45,6 +45,8 @@ Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
 ## Agreed, not yet built
 
 - Call the ready-made sets "tomes" in the app, which still says "spell books".
+- The word for a spell changes with the class: Warrior "techniques", Ranger
+  "skills", Mage "spells". Words for the other classes are not chosen.
 
 ## Phases
 
