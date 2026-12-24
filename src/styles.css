@@ -172,6 +172,16 @@ h1, h2, h3, p { margin: 0; }
   backdrop-filter: blur(12px);
 }
 
+.wordmark {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .topbar-row {
   display: flex;
   align-items: center;

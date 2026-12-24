@@ -176,6 +176,13 @@ than the slots allow. The weight tome is about habits only: no calories,
 weigh-ins or targets, which an app that never scolds has no business setting.
 All tomes are free for now; whether any are premium is open.
 
+## The header
+
+A small app name sits above a row about the character: class crest and level,
+name and class, streak and XP. Apps rarely carry a website-style header, since
+the bottom tabs navigate, so the name stays small and the space goes to the
+player.
+
 ## Agent skills
 
 The engineering skills read their per-repo setup from `docs/agents/`. Issues
