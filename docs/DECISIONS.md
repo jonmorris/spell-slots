@@ -132,6 +132,9 @@ belong in a slot.
 This is a design premise, not a scientific claim. The research on decision
 fatigue is disputed, so product copy should not promise it as proven.
 
+Cantrips keep earning XP, and streaks earn a bonus. Cantrips can currently be
+farmed for levels; the numbers are to be balanced later.
+
 ## Character creation
 
 New players build a character before they see a slot: a name, a joke class,
