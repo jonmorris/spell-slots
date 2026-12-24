@@ -1155,9 +1155,9 @@ h1, h2, h3, p { margin: 0; }
 }
 .swatch[aria-pressed='true'] { border-color: var(--text); }
 
-.book { margin-bottom: 8px; }
-.book summary { list-style: none; cursor: pointer; }
-.book summary::-webkit-details-marker { display: none; }
-.book[open] summary { border-color: var(--brand); }
-.book-spells { padding: 12px 14px; }
+.tome { margin-bottom: 8px; }
+.tome summary { list-style: none; cursor: pointer; }
+.tome summary::-webkit-details-marker { display: none; }
+.tome[open] summary { border-color: var(--brand); }
+.tome-spells { padding: 12px 14px; }
 .book-note { font-size: 0.74rem; color: var(--faint); }

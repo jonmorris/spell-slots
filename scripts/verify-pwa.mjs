@@ -112,9 +112,9 @@ try {
     await click('Create my character')
     await page.getByLabel('Character name').fill('Crouton')
     await click('Onward')
-    await click(/Houseplant Druid/)
+    await click(/Houseplant Witch/)
     check('a premium class is locked', await page.getByRole('button', { name: 'Onward' }).isDisabled())
-    await click(/Ranger/)
+    await click(/Druid At one/)
     await click('Onward')
     await click(/^2am/)
     await click('Onward')
@@ -135,11 +135,11 @@ try {
     await page.reload({ waitUntil: 'networkidle' })
     check('creation is not shown twice', (await page.locator('.day-line').textContent()) === '0 of 2 slots spent')
     await page.getByRole('tab', { name: 'Spellbook' }).click()
-    await click(/Browse spell books/)
+    await click(/Browse tomes/)
     await page.getByText('Codex of Cleansing', { exact: true }).click()
     await click('Add Codex of Cleansing')
     check(
-      'a spell book fills the spellbook',
+      'a tome fills the spellbook',
       (await read(page)).spells.some((s) => s.name === 'Greater Restoration'),
     )
     check('no page errors during creation', errors.length === 0)

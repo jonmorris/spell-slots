@@ -1,4 +1,4 @@
-import { SPELL_BOOKS, type BookSpell } from './books'
+import { TOMES, type TomeSpell } from './tomes'
 import { NAME_LIMIT, STARTER_ABILITY_SLOTS, type Character, type StarterSpell } from './creation'
 import { dayKey, isYesterday } from './date'
 import {
@@ -127,8 +127,8 @@ export function spellById(state: GameState, id: string): Spell | undefined {
   return state.spells.find((s) => s.id === id)
 }
 
-/** Whether the spellbook already covers a book's entry, under either wording. */
-export function hasSpell(state: GameState, entry: BookSpell): boolean {
+/** Whether the spellbook already covers a tome's entry, under either wording. */
+export function hasSpell(state: GameState, entry: TomeSpell): boolean {
   const wanted = [entry.name, entry.notes].map((t) => t.toLowerCase())
   return state.spells.some((s) =>
     [s.name, s.notes].some((t) => t !== '' && wanted.includes(t.toLowerCase())),
@@ -220,7 +220,7 @@ export type Action =
   | { type: 'updateSettings'; patch: Partial<Settings> }
   | { type: 'replaceState'; state: GameState }
   | { type: 'startSetup' }
-  | { type: 'addBook'; bookId: string }
+  | { type: 'addTome'; tomeId: string }
   | { type: 'skipSetup' }
   | {
       type: 'createCharacter'
@@ -321,9 +321,9 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'replaceState':
       return recompute(action.state)
 
-    case 'addBook': {
-      const book = SPELL_BOOKS.find((b) => b.id === action.bookId)
-      const fresh = book?.spells.filter((s) => !hasSpell(state, s)) ?? []
+    case 'addTome': {
+      const tome = TOMES.find((t) => t.id === action.tomeId)
+      const fresh = tome?.spells.filter((s) => !hasSpell(state, s)) ?? []
       if (fresh.length === 0) return state
       return { ...state, spells: [...state.spells, ...fresh.map((s) => makeSpell(s))] }
     }

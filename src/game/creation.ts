@@ -3,11 +3,11 @@ import { slotsForLevel } from './rules'
 import type { Tier } from './types'
 
 export type ClassId =
-  | 'warrior'
-  | 'mage'
-  | 'ranger'
+  | 'cleric'
+  | 'wizard'
+  | 'druid'
   | 'custom'
-  | 'paladin' | 'necromancer' | 'druid' | 'bard' | 'warlock' | 'goblin'
+  | 'paladin' | 'necromancer' | 'witch' | 'bard' | 'warlock' | 'sorcerer'
 
 export interface CharacterClass {
   id: ClassId
@@ -28,31 +28,31 @@ export interface Theme {
 
 export const CLASSES: CharacterClass[] = [
   {
-    id: 'warrior',
-    icon: '⚔️',
-    name: 'Warrior',
-    pitch: 'Solves problems by hitting them. Laundry is a problem.',
-    premium: false,
-    theme: { brand: '#e5484d', brand2: '#f59e0b' },
-    stats: [['STR', 'Carries the groceries'], ['CON', 'Has felt worse'], ['INT', 'Read the label once']],
-  },
-  {
-    id: 'mage',
-    icon: '🔮',
-    name: 'Mage',
+    id: 'wizard',
+    icon: '🧙',
+    name: 'Wizard',
     pitch: 'Vast arcane knowledge. Cannot find their keys.',
     premium: false,
     theme: { brand: '#3b82f6', brand2: '#22d3ee' },
     stats: [['INT', 'Has 40 tabs open'], ['WIS', 'Pending'], ['STR', 'Lifts one book at a time']],
   },
   {
-    id: 'ranger',
-    icon: '🏹',
-    name: 'Ranger',
-    pitch: 'Tracks any beast. Loses track of the afternoon.',
+    id: 'cleric',
+    icon: '🕯️',
+    name: 'Cleric',
+    pitch: 'Tends to everyone. Has not eaten lunch.',
+    premium: false,
+    theme: { brand: '#e5484d', brand2: '#f59e0b' },
+    stats: [['WIS', 'Gives great advice'], ['CHA', 'Remembers birthdays'], ['CON', 'Running on devotion and toast']],
+  },
+  {
+    id: 'druid',
+    icon: '🌿',
+    name: 'Druid',
+    pitch: 'At one with the wild. The wild is a small park.',
     premium: false,
     theme: { brand: '#22a35a', brand2: '#a3e635' },
-    stats: [['DEX', 'Never drops the phone'], ['WIS', 'Knows which way is outside'], ['CHA', 'Great with dogs']],
+    stats: [['WIS', 'Knows which way is outside'], ['DEX', 'Steps over the roots'], ['CHA', 'Great with dogs']],
   },
   {
     id: 'paladin',
@@ -73,9 +73,9 @@ export const CLASSES: CharacterClass[] = [
     stats: [['INT', '4,012 unread'], ['CHA', '"Just circling back!"'], ['CON', 'Survives on reheated coffee']],
   },
   {
-    id: 'druid',
+    id: 'witch',
     icon: '🪴',
-    name: 'Houseplant Druid',
+    name: 'Houseplant Witch',
     pitch: 'One with nature. Nature has asked for some space.',
     premium: true,
     theme: { brand: '#0d9488', brand2: '#84cc16' },
@@ -100,9 +100,9 @@ export const CLASSES: CharacterClass[] = [
     stats: [['CON', 'Held together by naps'], ['INT', 'Brilliant at 1am'], ['WIS', 'Not available before noon']],
   },
   {
-    id: 'goblin',
+    id: 'sorcerer',
     icon: '🧺',
-    name: 'Chore Goblin',
+    name: 'Chore Sorcerer',
     pitch: 'Has a chair. The chair has all the clothes.',
     premium: true,
     theme: { brand: '#ea580c', brand2: '#a3a312' },
@@ -122,22 +122,22 @@ export interface Habit {
 }
 
 export const HABITS: Habit[] = [
-  { id: 'water', spell: 'Create Water', habit: 'Drink a glass of water', tier: 0, favoured: ['ranger', 'mage', 'druid', 'warlock'] },
-  { id: 'bed', spell: 'Tame the Duvet', habit: 'Make the bed', tier: 0, favoured: ['warrior', 'paladin', 'goblin'] },
-  { id: 'daylight', spell: 'Touch the Sun', habit: 'Get some daylight', tier: 0, favoured: ['ranger', 'druid', 'warlock'] },
-  { id: 'stretch', spell: 'Unfold', habit: 'Stretch for two minutes', tier: 0, favoured: ['warrior', 'paladin', 'necromancer'] },
+  { id: 'water', spell: 'Create Water', habit: 'Drink a glass of water', tier: 0, favoured: ['druid', 'wizard', 'witch', 'warlock'] },
+  { id: 'bed', spell: 'Tame the Duvet', habit: 'Make the bed', tier: 0, favoured: ['cleric', 'paladin', 'sorcerer'] },
+  { id: 'daylight', spell: 'Touch the Sun', habit: 'Get some daylight', tier: 0, favoured: ['druid', 'witch', 'warlock'] },
+  { id: 'stretch', spell: 'Unfold', habit: 'Stretch for two minutes', tier: 0, favoured: ['cleric', 'paladin', 'necromancer'] },
   { id: 'meds', spell: 'Quaff Potion', habit: 'Take your meds or vitamins', tier: 0, favoured: [] },
   { id: 'floss', spell: 'Ward the Gums', habit: 'Floss', tier: 0, favoured: ['warlock'] },
-  { id: 'dish', spell: 'Banish Mug', habit: 'Return one dish to the kitchen', tier: 0, favoured: ['goblin', 'necromancer'] },
-  { id: 'text', spell: 'Sending', habit: 'Reply to one person', tier: 0, favoured: ['mage', 'bard', 'necromancer'] },
-  { id: 'plants', spell: 'Mercy', habit: 'Water a plant', tier: 0, favoured: ['druid'] },
-  { id: 'move', spell: 'Haste', habit: 'Walk or work out', tier: 1, favoured: ['warrior', 'ranger', 'paladin', 'druid'] },
-  { id: 'read', spell: 'Comprehend Books', habit: 'Read for 20 minutes', tier: 1, favoured: ['mage', 'bard', 'warlock'] },
+  { id: 'dish', spell: 'Banish Mug', habit: 'Return one dish to the kitchen', tier: 0, favoured: ['sorcerer', 'necromancer'] },
+  { id: 'text', spell: 'Sending', habit: 'Reply to one person', tier: 0, favoured: ['wizard', 'bard', 'necromancer'] },
+  { id: 'plants', spell: 'Mercy', habit: 'Water a plant', tier: 0, favoured: ['witch'] },
+  { id: 'move', spell: 'Haste', habit: 'Walk or work out', tier: 1, favoured: ['cleric', 'druid', 'paladin', 'witch'] },
+  { id: 'read', spell: 'Comprehend Books', habit: 'Read for 20 minutes', tier: 1, favoured: ['wizard', 'bard', 'warlock'] },
   { id: 'inbox', spell: 'Turn Undead Threads', habit: 'Clear some email', tier: 1, favoured: ['necromancer'] },
-  { id: 'tidy', spell: 'Purge the Chair', habit: 'Tidy for 15 minutes', tier: 1, favoured: ['warrior', 'mage', 'goblin'] },
+  { id: 'tidy', spell: 'Purge the Chair', habit: 'Tidy for 15 minutes', tier: 1, favoured: ['cleric', 'wizard', 'sorcerer'] },
   { id: 'create', spell: 'Finish Something (Legendary)', habit: 'Work on your own project', tier: 1, favoured: ['bard'] },
   { id: 'winddown', spell: 'Sleep (on yourself)', habit: 'Screens off, start winding down', tier: 1, favoured: ['warlock'] },
-  { id: 'cook', spell: 'Conjure Vegetable', habit: 'Cook a real meal', tier: 1, favoured: ['ranger', 'goblin', 'druid', 'paladin'] },
+  { id: 'cook', spell: 'Conjure Vegetable', habit: 'Cook a real meal', tier: 1, favoured: ['druid', 'sorcerer', 'witch', 'paladin'] },
 ]
 
 export const MAX_STARTER_CANTRIPS = 5

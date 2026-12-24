@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { TIER_INFO } from '../game/rules'
 import type { Tier } from '../game/types'
 import { useGame } from '../store'
-import { BookSheet } from './BookSheet'
 import { SpellEditor } from './SpellEditor'
+import { TomeSheet } from './TomeSheet'
 import { PlusIcon } from '../ui/icons'
 
 const GROUPS: { tier: Tier; label: string }[] = [
@@ -39,7 +39,7 @@ export function SpellbookView() {
         <PlusIcon /> New spell
       </button>
       <button className="btn wide" style={{ marginTop: 8 }} onClick={() => setBrowsing(true)}>
-        📚 Browse spell books
+        📚 Browse tomes
       </button>
 
       {visible.length === 0 ? (
@@ -92,7 +92,7 @@ export function SpellbookView() {
         </button>
       ) : null}
 
-      {browsing ? <BookSheet onClose={() => setBrowsing(false)} /> : null}
+      {browsing ? <TomeSheet onClose={() => setBrowsing(false)} /> : null}
       {creating ? <SpellEditor spellId={null} onClose={() => setCreating(false)} /> : null}
       {editingId ? <SpellEditor spellId={editingId} onClose={() => setEditingId(null)} /> : null}
     </div>

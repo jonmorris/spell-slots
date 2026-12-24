@@ -14,7 +14,7 @@ It is becoming a freemium product with optional accounts; see
 
 ## The idea
 
-You start by making a character: a name, a questionable class, and the habits
+You start by making a character: a name, a questionable class of spellcaster, and the habits
 you want as your first spells.
 
 Most to-do apps let you write down twenty things and then feel bad about

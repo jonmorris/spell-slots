@@ -27,7 +27,7 @@ Decided on 2026-12-24:
 Still open:
 
 - Whether the custom class is paid (built as paid for now).
-- Whether any spell books are paid (all free for now).
+- Whether any tomes are paid (all free for now).
 - Where free play stops: the free classes are "free up to a point". Leaning to
   no cap on the game (paid adds convenience and looks), possibly a level cap.
   To be felt out, not decided.
@@ -41,13 +41,6 @@ Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
 - Levels might grant spell slots, cantrips, or things not yet thought of.
 - How fast to level, and when new slots arrive.
 - Whether each habit also keeps its own streak.
-
-## Agreed, not yet built
-
-- Call the ready-made sets "tomes" in the app, which still says "spell books".
-- Every class is a spellcaster, for now. Free: Wizard, Cleric and Druid, in
-  place of Warrior, Mage and Ranger. Houseplant Druid becomes Houseplant Witch
-  and Chore Goblin becomes Chore Sorcerer.
 
 ## Phases
 

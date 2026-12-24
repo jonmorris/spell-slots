@@ -1,33 +1,33 @@
-import { SPELL_BOOKS } from '../game/books'
+import { TOMES } from '../game/tomes'
 import { TIER_INFO } from '../game/rules'
 import { hasSpell } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 
-export function BookSheet({ onClose }: { onClose: () => void }) {
+export function TomeSheet({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useGame()
 
   return (
     <Sheet
-      title="Spell books"
+      title="Tomes"
       subtitle="Ready-made sets. Adding one fills your spellbook, not your day."
       onClose={onClose}
     >
-      {SPELL_BOOKS.map((book) => {
-        const owned = book.spells.every((s) => hasSpell(state, s))
+      {TOMES.map((tome) => {
+        const owned = tome.spells.every((s) => hasSpell(state, s))
         return (
-          <details className="book" key={book.id}>
+          <details className="tome" key={tome.id}>
             <summary className="choice">
               <span className="choice-icon" aria-hidden="true">
-                {book.icon}
+                {tome.icon}
               </span>
               <span className="choice-body">
-                <b>{book.title}</b>
-                <span>{book.pitch}</span>
+                <b>{tome.title}</b>
+                <span>{tome.pitch}</span>
               </span>
             </summary>
-            <ul className="creation-spells book-spells">
-              {book.spells.map((s) => (
+            <ul className="creation-spells tome-spells">
+              {tome.spells.map((s) => (
                 <li key={s.name}>
                   <b>{s.name}</b>
                   <span>
@@ -39,9 +39,9 @@ export function BookSheet({ onClose }: { onClose: () => void }) {
             <button
               className="btn primary wide"
               disabled={owned}
-              onClick={() => dispatch({ type: 'addBook', bookId: book.id })}
+              onClick={() => dispatch({ type: 'addTome', tomeId: tome.id })}
             >
-              {owned ? 'In your spellbook' : `Add ${book.title}`}
+              {owned ? 'In your spellbook' : `Add ${tome.title}`}
             </button>
           </details>
         )

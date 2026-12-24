@@ -16,7 +16,7 @@ const NOW = new Date(2026, 5, 15, 12).getTime()
 
 const create = (spells = HABITS.map(starterSpell), name = '  Crouton  '): Action => ({
   type: 'createCharacter',
-  character: { name, classId: 'druid' },
+  character: { name, classId: 'witch' },
   spells,
   dayStartHour: 2,
   now: NOW,
@@ -32,7 +32,7 @@ describe('character creation', () => {
 
   it('swaps the sample spells for rituals, within the level 1 limit', () => {
     const state = reducer(initialState(NOW), create())
-    expect(state.character).toEqual({ name: 'Crouton', classId: 'druid' })
+    expect(state.character).toEqual({ name: 'Crouton', classId: 'witch' })
     expect(state.needsSetup).toBe(false)
     expect(state.spells.every((s) => s.ritual)).toBe(true)
     expect(state.spells.filter((s) => s.tier === 1)).toHaveLength(STARTER_ABILITY_SLOTS)
@@ -60,9 +60,9 @@ describe('character creation', () => {
     expect(hydrate(JSON.parse(JSON.stringify(state)), NOW).character).toEqual(state.character)
   })
 
-  it('keeps Warrior, Mage and Ranger free and locks the rest', () => {
+  it('keeps Wizard, Cleric and Druid free and locks the rest', () => {
     const free = CLASSES.filter((c) => !isLocked(c.id, false)).map((c) => c.id)
-    expect(free).toEqual(['warrior', 'mage', 'ranger'])
+    expect(free).toEqual(['wizard', 'cleric', 'druid'])
     expect(isLocked('custom', false)).toBe(true)
     expect(isLocked('custom', true)).toBe(false)
   })
@@ -88,18 +88,18 @@ describe('character creation', () => {
   })
 })
 
-describe('spell books', () => {
-  it('adds a book once, without preparing or duplicating anything', () => {
+describe('tomes', () => {
+  it('adds a tome once, without preparing or duplicating anything', () => {
     const start = initialState(NOW)
-    const state = reducer(start, { type: 'addBook', bookId: 'cleaning' })
+    const state = reducer(start, { type: 'addTome', tomeId: 'cleaning' })
     expect(state.spells.length).toBe(start.spells.length + 5)
     expect(state.today).toBe(start.today)
-    expect(reducer(state, { type: 'addBook', bookId: 'cleaning' })).toBe(state)
+    expect(reducer(state, { type: 'addTome', tomeId: 'cleaning' })).toBe(state)
   })
 
   it('skips a habit already there under another name', () => {
     const made = reducer(initialState(NOW), create([{ name: 'Mine', notes: 'Stretch for two minutes', tier: 0 }]))
-    const state = reducer(made, { type: 'addBook', bookId: 'fitness' })
+    const state = reducer(made, { type: 'addTome', tomeId: 'fitness' })
     expect(state.spells.filter((s) => s.notes === 'Stretch for two minutes')).toHaveLength(1)
   })
 })

@@ -1,26 +1,26 @@
 /**
- * Ready-made spell books: a themed set to copy into your own spellbook. Adding
+ * Ready-made tomes: a themed set to copy into your own spellbook. Adding
  * one prepares nothing, so it cannot make a day any fuller.
  */
 import type { Tier } from './types'
 
-export interface BookSpell {
+export interface TomeSpell {
   name: string
   notes: string
   tier: Tier
 }
 
-export interface SpellBook {
+export interface Tome {
   id: string
   icon: string
   title: string
   pitch: string
-  spells: BookSpell[]
+  spells: TomeSpell[]
 }
 
-const s = (tier: Tier, name: string, notes: string): BookSpell => ({ tier, name, notes })
+const s = (tier: Tier, name: string, notes: string): TomeSpell => ({ tier, name, notes })
 
-export const SPELL_BOOKS: SpellBook[] = [
+export const TOMES: Tome[] = [
   {
     id: 'weight',
     icon: '🥕',
