@@ -56,9 +56,9 @@ function saveAt(level) {
 
 let browser
 
-/** Opens the app on a small phone, with a save or as a new player. */
+/** Opens the app on the smallest phone it supports, with a save or as a new player. */
 async function open(save) {
-  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' })
+  const context = await browser.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' })
   if (save)
     await context.addInitScript((s) => {
       if (!localStorage.getItem('spell-slots/v2')) localStorage.setItem('spell-slots/v2', s)
@@ -81,6 +81,32 @@ async function scan(page, name) {
     return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)
   })
   check(`${name} passes the scan`, found.length === 0, found.join('\n        '))
+
+  const small = await page.evaluate(() => {
+    const inside = document.querySelector('dialog') ?? document
+    return [...inside.querySelectorAll('button, a, select, summary, textarea, input:not([type=checkbox], [hidden]), label:has(input)')].flatMap((el) => {
+      const box = el.getBoundingClientRect()
+      // A switch's tap area reaches past its edge.
+      const reach = el.matches('.switch') ? -2 * parseFloat(getComputedStyle(el, '::before').top) : 0
+      return box.width === 0 || (box.height + reach >= 44 && box.width >= 44) ? [] : [`${el.className || el.tagName} ${Math.round(box.width)}x${Math.round(box.height)}`]
+    })
+  })
+  check(`${name} has no tap area under 44px`, small.length === 0, small.join(', '))
+
+  const cut = await page.evaluate(async () => {
+    const root = document.documentElement
+    root.style.fontSize = '200%'
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    const wide = [...document.querySelectorAll('body *')].filter((el) => {
+      const box = el.getBoundingClientRect()
+      // The Close button's tap area and an orb's ring hang over the edge on purpose.
+      return box.width > 1 && !el.closest('.sr-only') && !el.matches('.sheet-head, .node-orb') && (box.right > innerWidth + 1 || box.left < -1 || (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline' && !el.matches('input, select, .switch, svg, svg *')))
+    })
+    const names = [...new Set(wide.map((el) => `${el.tagName}.${el.getAttribute('class') ?? ''} "${el.textContent.slice(0, 20)}"`))]
+    root.style.fontSize = ''
+    return names
+  })
+  check(`${name} fits at double text size`, cut.length === 0, cut.slice(0, 5).join('\n        '))
 }
 
 /** Every screen, and what opens from each. */
