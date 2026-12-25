@@ -64,7 +64,7 @@ Character tab says when an ability or a review is waiting.
 | ----- | ------- |
 | 6 | Personal records: longest run of weeks, highest target and total practice |
 | 7 | Mastery review: 30 days after first doing a spell, and after 20 completions, decide whether it can become a cantrip |
-| 8 | Custom ladders: up to nine tiers for a spell, with the next suggested after three completions |
+| 8 | Custom tiers: up to nine tiers for a spell, with the next suggested after three completions |
 | 11 | Multi-day spells: track a larger goal, such as 320 pages, a session at a time |
 | 12 | Specialization: choose an interest for a colour, themed spells and a small challenge |
 | 14 | Combinations: save a sequence, see its cost and prepare all or some of it |
