@@ -136,6 +136,37 @@ function dropRoutines(saved: Day & { routines?: unknown }): Day {
   return day
 }
 
+/** The walking ladder's tiers, from when Walk had one. */
+const WALKING = [10, 15, 20, 25, 30, 40, 50, 60, 75].map((n) => `${n} minutes`)
+
+/** Moves the chosen minutes into the name of a spell that had the walking ladder. What was done keeps its target. */
+function dropWalking(state: GameState): GameState {
+  const renamed = new Map<string, string>()
+  const spells = state.spells.map((s) => {
+    if ((s.ladder as string | null) !== 'walking') return s
+    const spell = { ...s, ladder: null, target: 1, declinedTarget: 0 }
+    if (s.goal) return spell
+    const minutes = WALKING[s.target - 1] ?? WALKING[0]
+    const name = `${s.name} ${minutes}`
+    renamed.set(s.id, name)
+    return { ...spell, name, notes: s.notes === 'The chosen number of minutes walked' ? `${minutes} walked` : s.notes }
+  })
+  if (renamed.size === 0) return { ...state, spells }
+  const days = Object.fromEntries(
+    Object.entries(state.days).map(([date, day]) => [
+      date,
+      {
+        ...day,
+        items: day.items.map((i) => {
+          const name = renamed.get(i.spellId)
+          return name && !i.done && date >= state.today ? { ...i, name, target: null, tier: null } : i
+        }),
+      },
+    ]),
+  )
+  return { ...state, spells, days }
+}
+
 /** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
   if (!looksLikeSave(raw)) return initialState(now)
@@ -146,7 +177,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const spells = data.spells.map((s) => makeSpell(dropSchedule(s, data.today)))
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
-  return rebalance(rollOver({ ...fresh, ...data, balance: data.balance ?? 1, spells, days, settings }, now))
+  return rebalance(rollOver(dropWalking({ ...fresh, ...data, balance: data.balance ?? 1, spells, days, settings }), now))
 }
 
 export function load(now = Date.now()): GameState {

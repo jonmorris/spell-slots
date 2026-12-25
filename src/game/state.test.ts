@@ -160,6 +160,23 @@ describe('a save from when spells repeated', () => {
   })
 })
 
+describe('a save from when Walk had difficulty targets', () => {
+  it('moves the chosen minutes into the name and keeps what was done', () => {
+    let s = run(atLevel(3), { type: 'addFromBook', catalogId: 'walk', prepare: '2026-03-01' })
+    s = run(cast(s), { type: 'prepare', date: '2026-03-02', spellId: s.spells[0].id })
+    const old = JSON.parse(JSON.stringify(s))
+    Object.assign(old.spells[0], { name: 'Walk', notes: 'The chosen number of minutes walked', ladder: 'walking', target: 3 })
+    for (const day of Object.values<{ items: object[] }>(old.days)) for (const i of day.items) Object.assign(i, { name: 'Walk', target: '20 minutes', tier: 3 })
+
+    const next = hydrate(old, NOW)
+    expect(next.spells[0]).toMatchObject({ name: 'Walk 20 minutes', notes: '20 minutes walked', ladder: null })
+    expect(items(next, '2026-03-01')).toEqual(old.days['2026-03-01'].items)
+    expect(items(next, '2026-03-02')[0]).toMatchObject({ name: 'Walk 20 minutes', target: null, tier: null })
+    expect(next.xp).toBe(old.xp)
+    expect(hydrate(JSON.parse(JSON.stringify(next)), NOW)).toEqual(next)
+  })
+})
+
 describe('cantrips', () => {
   it('knows no more than the level allows', () => {
     const s = run(fresh(), { type: 'enroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'counters' }, { type: 'enroll', cantripId: 'stretch' })
@@ -183,7 +200,7 @@ describe('cantrips', () => {
 
 describe('difficulty', () => {
   it('suggests the next target from level 3 after three completions', () => {
-    let s = run(atLevel(3), { type: 'addFromBook', catalogId: 'walk' })
+    let s = run(atLevel(3), { type: 'addFromBook', catalogId: 'read' })
     for (let n = 0; n < 3; n++) {
       s = run(s, { type: 'tick', now: at(n) }, { type: 'prepare', date: addDays('2026-03-01', n), spellId: s.spells[0].id })
       expect(suggestedTarget(s, s.spells[0])).toBeNull()
