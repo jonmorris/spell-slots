@@ -189,6 +189,13 @@ export interface Earned {
   answered: boolean
 }
 
+/** A book bought with gold, at the price paid. */
+export interface Bought {
+  bookId: string
+  price: number
+  on: string
+}
+
 export type PlanWhen = 'evening' | 'morning' | 'any'
 
 export interface GameState {
@@ -222,5 +229,6 @@ export interface GameState {
   accomplishments: Accomplishment[]
   signature: Signature | null
   earned: Earned[]
+  bought: Bought[]
   settings: { reduceMotion: boolean }
 }

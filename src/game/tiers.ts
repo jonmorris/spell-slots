@@ -1,4 +1,5 @@
 import { HIGHER, SPELLS, type HigherEntry } from './catalog'
+import { MARKET } from './market'
 import { practiceDates } from './practice'
 import type { GameState, Spell } from './types'
 
@@ -9,10 +10,11 @@ import type { GameState, Spell } from './types'
 export const tiersAbove = (catalogId: string): string[] =>
   HIGHER.filter((e) => e.needs.spell === catalogId).flatMap((e) => [e.id, ...tiersAbove(e.id)])
 
-/** 1 for a spell open to everyone, and one more for each tier it took to earn. */
+/** 1 for a starter spell, and one more for each tier it took to earn. Spells in a bought book start higher. */
 export function tierOf(catalogId: string): number {
   const entry = HIGHER.find((e) => e.id === catalogId)
-  return entry ? tierOf(entry.needs.spell) + 1 : 1
+  if (entry) return tierOf(entry.needs.spell) + 1
+  return MARKET.find((b) => b.spells.some((s) => s.id === catalogId))?.tier ?? 1
 }
 
 const copiesOf = (state: GameState, ids: string[]) =>

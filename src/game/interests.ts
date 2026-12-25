@@ -29,7 +29,7 @@ export const INTERESTS: Interest[] = [
       { id: 'strength-session', name: 'Do a strength session', finish: 'Session finished' },
       { id: 'mobility-session', name: 'Do 20 minutes of mobility work', finish: '20 minutes done' },
     ],
-    related: ['walk', 'workout', 'class'],
+    related: ['walk', 'workout', 'class', 'run'],
   },
   {
     id: 'creativity',
@@ -39,7 +39,7 @@ export const INTERESTS: Interest[] = [
       { id: 'write-page', name: 'Write one page', finish: 'One page written' },
       { id: 'share-work', name: 'Show someone what you made', finish: 'One piece shown' },
     ],
-    related: ['piano', 'journal'],
+    related: ['piano', 'journal', 'story-page'],
   },
 ]
 

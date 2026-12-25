@@ -323,6 +323,10 @@ Harder versions then came back in another shape. Instead of an amount to pick, t
 next step is a new spell you earn by doing the one before it: five days of "Walk 10
 minutes" earns "Walk 20 minutes". You keep both, and neither is worth more.
 
+The Library then became a small market. Casting any spell gives a gold piece, and
+gold buys books of spells that start harder. Tiers stayed free, because paying to
+walk further after earning it would charge people for doing well.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -348,3 +352,4 @@ minutes" earns "Walk 20 minutes". You keep both, and neither is worth more.
 | 2026-12-25 | 13 | Weekly planning removed |
 | 2026-12-25 | 13 | Removed "Also done", so everything done is a prepared spell |
 | 2026-12-25 | 13 | Added tiers of the starter spells, earned by practice |
+| 2026-12-25 | 13 | Added gold and books to buy |

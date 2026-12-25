@@ -1,10 +1,11 @@
 import { ABILITIES, abilityOn } from './abilities'
-import { cantripById, HIGHER, SPELLS } from './catalog'
+import { cantripById, HIGHER } from './catalog'
 import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
+import { buyBook, openSpells } from './market'
 import { answerTier, isEarned } from './tiers'
 import type { AbilityId, Day, Done, Enrollment, Goal, GameState, Item, MasteryAnswer, PlanWhen, Spell, Tick } from './types'
 
@@ -66,6 +67,7 @@ export function initialState(now = Date.now()): GameState {
     accomplishments: [],
     signature: null,
     earned: [],
+    bought: [],
     settings: { reduceMotion: false },
   }
 }
@@ -245,6 +247,7 @@ export type Action =
   | { type: 'addFromBook'; catalogId: string; prepare?: string }
   /** Leaves an earned tier in the Library for later. */
   | { type: 'declineTier'; catalogId: string }
+  | { type: 'buyBook'; bookId: string }
   | { type: 'updateSpell'; id: string; patch: Partial<Spell> }
   | { type: 'deleteSpell'; id: string }
   | { type: 'prepare'; date: string; spellId: string }
@@ -454,7 +457,7 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'addFromBook': {
-      const entry = [...SPELLS, ...VARIATIONS, ...HIGHER.filter((e) => isEarned(state, e.id))].find((s) => s.id === action.catalogId)
+      const entry = [...openSpells(state), ...VARIATIONS, ...HIGHER.filter((e) => isEarned(state, e.id))].find((s) => s.id === action.catalogId)
       if (!entry) return state
       const existing = state.spells.find((s) => s.catalogId === entry.id && !s.archived)
       if (existing) return action.prepare ? prepare(state, action.prepare, existing.id) : state
@@ -471,6 +474,9 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'declineTier':
       return answerTier(state, action.catalogId)
+
+    case 'buyBook':
+      return buyBook(state, action.bookId)
 
     case 'updateSpell': {
       const spells = state.spells.map((s) => 

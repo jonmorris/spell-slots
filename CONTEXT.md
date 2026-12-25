@@ -44,6 +44,10 @@ own, **earned** by doing the one below. On a custom ladder it is the chosen
 difficulty. It is not a slot size.
 _Avoid_: Target (as the name for it)
 
+**Gold**:
+What casting a spell gives besides XP. It buys books in the Library and nothing else.
+_Avoid_: Coins, points
+
 **Level**:
 Long-term progression, earned with XP. **Rank** is the name over a band of levels.
 

@@ -499,3 +499,28 @@ Judgement calls made while building it:
   the tier 2 spell.
 - The offer is a card on Today and is made once.
 - Custom ladders at level 8 are unchanged.
+
+## Gold buys books (2026-12-25)
+
+The owner wanted the Library to be a kind of marketplace, where spells are bought
+with gold you've earned or simply opted into, some of them needing a level or
+progress in the spell before. Of three ways to do it, the owner chose "Gold buys
+books": 1 gold for each spell cast, books at 15 or 30 gold, and some also needing
+level 5. Harder tiers stay free once earned.
+
+- Every spell cast counts, including the player's own, so someone who never uses
+  the starter books can still open new ones.
+- Paying for a tier would mean paying to walk further after already earning it.
+- Opting in without gold was simpler, but gave nothing to look forward to.
+- Cantrips give no gold. Up to five a day would outpace the spells.
+
+Judgement calls made while building it:
+
+- Gold is worked out from the history, so spells cast before it existed count and
+  undoing a cast takes its gold back. Undoing one after spending leaves a debt that
+  the next cast repays. The book stays.
+- Gold and the books to buy are only in the Library, so Today stays about the day.
+- A closed book can be opened to see its spells before paying.
+- Some specialization spells are also in a book. Specialization is unchanged and
+  still offers them free from level 12.
+- Gold is never sold for real money, like slots and XP.

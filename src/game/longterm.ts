@@ -1,8 +1,8 @@
 import { abilityOn } from './abilities'
-import { BOOKS } from './catalog'
 import { CHALLENGES, challengeById } from './challenges'
 import { addDays, weekday } from './date'
 import { interestById } from './interests'
+import { ownedBooks } from './market'
 import { isMastered } from './mastery'
 import { practiceDates } from './practice'
 import { newId } from './state'
@@ -89,7 +89,7 @@ export function collectionMastery(state: GameState, book: Collection): BookMaste
 
 /** A starter book's spells count through the player's own copies of them. */
 export function starterMastery(state: GameState, bookId: string): BookMastery {
-  const book = BOOKS.find((b) => b.id === bookId)
+  const book = ownedBooks(state).find((b) => b.id === bookId)
   if (!book) return { mastered: 0, total: 0 }
   const cantrips = book.cantrips.filter((c) => isMastered(state, c.id)).length
   const spells = book.spells.filter((e) => state.spells.some((s) => s.catalogId === e.id && isMastered(state, s.id))).length
@@ -169,7 +169,7 @@ export const BOOK_MINIMUM = 3
 export function recogniseBooks(state: GameState): GameState {
   if (!abilityOn(state, 'campaigns')) return state
   const books = [
-    ...BOOKS.map((b) => ({ id: b.id, name: b.name, ...starterMastery(state, b.id) })),
+    ...ownedBooks(state).map((b) => ({ id: b.id, name: b.name, ...starterMastery(state, b.id) })),
     ...state.books.map((b) => ({ id: b.id, name: b.name, ...collectionMastery(state, b) })),
   ]
   return books
