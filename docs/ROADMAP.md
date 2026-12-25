@@ -25,6 +25,7 @@ Decided on 2026-12-24:
 - **Paid:** live sync across devices.
 - **How it is paid:** one subscription, monthly or yearly, covering sync, the
   premium classes and the custom class.
+- **Price:** $3.99 a month or $29.99 a year.
 - **Never sold:** spell slots or XP. A purchasable slot contradicts the premise
   (`README.md → The idea`).
 
