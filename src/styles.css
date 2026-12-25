@@ -125,7 +125,7 @@ h1, h2, h3, b { font-weight: 500; }
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .section-title {
@@ -234,7 +234,8 @@ h1, h2, h3, b { font-weight: 500; }
  * Day header
  * ------------------------------------------------------------------ */
 .day-head {
-  padding: 20px 0 4px;
+  padding-top: 20px;
+  margin-bottom: 16px;
 }
 
 .day-date {
