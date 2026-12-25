@@ -55,6 +55,9 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 | Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
+The frame around your level grows more ornate at every level, most of all at a
+new rank. Pick metal, a book cover or an astrolabe under the card on Character.
+
 Some levels offer an optional ability on the Character screen. Nothing changes
 until you enable it, and turning one off keeps its data. Records, mastery
 reviews and challenges are under **Character → Progress**, and a dot on the

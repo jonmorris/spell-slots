@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
+import { MAX_LEVEL, levelInfo, rankFor, rankIndex } from '../game/config'
 import { addDays, formatDay } from '../game/date'
 import { masteryReviews } from '../game/mastery'
 import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
@@ -12,6 +12,7 @@ import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug } from './Debug'
 import { Challenges, Specialization } from './Challenges'
+import { FramePicker, LevelFrame, knownFrame } from './LevelFrame'
 import { Mastery, MasteryReviews } from './Mastery'
 import { Records } from './Records'
 import { SignatureSpell } from './SignatureSpell'
@@ -40,6 +41,7 @@ export function CharacterView() {
   const [importError, setImportError] = useState(false)
 
   const { level, xp } = state
+  const frame = knownFrame(state.settings.frame)
   const today = getDay(state, state.today)
   const max = capacity(state)
   const mastery = abilityOn(state, 'mastery')
@@ -224,7 +226,8 @@ export function CharacterView() {
 
       {page === 'character' ? (
         <>
-          <div className="hero">
+          <div className="hero" data-frame={frame} data-rank={rankIndex(level)}>
+            <LevelFrame frame={frame} level={level} />
             <div className="hero-level">{level}</div>
             <div className="hero-title">{rankFor(level)}</div>
             <div className="hero-xp">
@@ -235,6 +238,8 @@ export function CharacterView() {
               {max} slot{max === 1 ? '' : 's'} · {levelInfo(level).cantrips} cantrips
             </div>
           </div>
+
+          <FramePicker frame={frame} onPick={(id) => dispatch({ type: 'setFrame', frame: id })} />
 
           <AbilityOffer />
           {abilityOn(state, 'signature') ? <SignatureSpell /> : null}
