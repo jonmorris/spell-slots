@@ -16,6 +16,12 @@ export const ABILITIES: Ability[] = [
     name: 'Personal records',
     about: 'See your longest run of weeks, highest target and total practice for each activity, here on your Character screen.',
   },
+  {
+    id: 'mastery',
+    level: 7,
+    name: 'Mastery review',
+    about: 'When you have practised a repeating spell for a while, a question here asks whether it still takes effort to start. If it doesn’t, you can learn it as a cantrip.',
+  },
 ]
 
 export const abilityOn = (state: GameState, id: AbilityId) => state.abilities[id] === 'on'

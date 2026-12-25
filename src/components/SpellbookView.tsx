@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { BOOKS, cantripById } from '../game/catalog'
-import { cantripLimit, isRitual, knownCantrips } from '../game/state'
+import { BOOKS } from '../game/catalog'
+import { cantripInfo, cantripLimit, isRitual, knownCantrips } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { SpellEditor } from './SpellEditor'
@@ -59,7 +59,7 @@ export function SpellbookView() {
               <span className="book-body">
                 <span className="book-name">{spell.name}</span>
                 <span className="book-meta section-note">
-                  {[isRitual(spell) ? 'ritual' : '', repeats(spell), spell.due ? `due ${spell.due}` : '', spell.doneOn ? 'done' : '', spell.archived ? 'archived' : '']
+                  {[isRitual(spell) ? 'ritual' : '', repeats(spell), spell.due ? `due ${spell.due}` : '', spell.doneOn ? 'done' : '', spell.learned ? 'cantrip' : '', spell.archived ? 'archived' : '']
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
@@ -75,17 +75,19 @@ export function SpellbookView() {
         </div>
         {known.length === 0 ? <p className="empty-note">Pick some from the books below.</p> : null}
         {known.map((e) => {
-          const entry = cantripById(e.cantripId)!
+          const info = cantripInfo(state, e)
+          if (!info) return null
+          const learned = state.spells.some((s) => s.id === e.cantripId)
           return (
             <div className="known" key={e.cantripId}>
               <div className="planned-row">
-                <b>{e.option ? `${entry.name} (${e.option})` : entry.name}</b>
+                <b>{info.name}</b>
                 <button className="btn ghost small" onClick={() => dispatch({ type: 'unenroll', cantripId: e.cantripId })}>
-                  Remove
+                  {learned ? 'Turn back into a spell' : 'Remove'}
                 </button>
               </div>
               <p className="section-note">
-                {entry.finish}
+                {info.finish}
                 {e.startsOn > state.today ? '. Starts tomorrow.' : ''}
               </p>
               <DayPicker days={e.days} onChange={(days) => dispatch({ type: 'schedule', cantripId: e.cantripId, days })} />

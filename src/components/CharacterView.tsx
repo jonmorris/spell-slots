@@ -8,6 +8,7 @@ import type { PlanWhen } from '../game/types'
 import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
 import { AbilityOffer, AbilitySettings } from './Abilities'
+import { Mastery } from './Mastery'
 import { Records } from './Records'
 
 const rate = (r: Rate) => (r.total === 0 ? 'No scheduled activity' : `${r.done}/${r.total}`)
@@ -102,6 +103,8 @@ export function CharacterView() {
           </details>
         ))}
       </section>
+
+      {abilityOn(state, 'mastery') ? <Mastery /> : null}
 
       {abilityOn(state, 'records') ? <Records /> : null}
 

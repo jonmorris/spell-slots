@@ -263,3 +263,13 @@ Judgement calls made while building it:
 - A target's unit is read from its wording ("5 pages"). Amounts are only added
   or compared within one unit, and a target with no number is ranked by tier.
 - Weeks start on Sunday, as the day picker does.
+- Practice points and eligibility are worked out from the history instead of
+  being stored, so undo and past records can never disagree with them.
+- After Keep the mastery question returns in 90 days, after Adjust in 30, after
+  Later in 14. Turning a cantrip back into a spell counts as Keep.
+- Only daily and weekly spells can become cantrips, because a cantrip's schedule
+  is a set of weekdays. The app can't judge whether an action is small and has a
+  clear finish, so the player writes the least they will do and confirms it, for
+  book spells as well as their own.
+- A learned cantrip is the same spell with a flag, not a copy. That is what keeps
+  its ID and history, and what stops one date counting twice.

@@ -29,6 +29,12 @@ export interface Spell {
   doneOn: string | null
   /** Highest target whose suggestion was declined. */
   declinedTarget: number
+  /** Set when mastery was earned but there was no room for the cantrip yet. */
+  eligibleOn: string | null
+  /** The mastery question stays quiet until this date. */
+  askAfter: string | null
+  /** Set while this is a cantrip instead. Its id, history and settings stay here. */
+  learned: { minimum: string; on: string } | null
 }
 
 export interface Done {
@@ -81,6 +87,7 @@ export interface Day {
 }
 
 export interface Enrollment {
+  /** A catalog id, or a spell's own id once it has been learned. */
   cantripId: string
   days: number[]
   option: string | null
@@ -102,7 +109,9 @@ export interface Concentration {
 }
 
 /** Optional abilities a level can offer. */
-export type AbilityId = 'records'
+export type AbilityId = 'records' | 'mastery'
+
+export type MasteryAnswer = 'keep' | 'adjust' | 'later'
 
 export type PlanWhen = 'evening' | 'morning' | 'any'
 

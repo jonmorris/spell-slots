@@ -18,7 +18,8 @@ Bug reports go in GitHub issues.
   get ready. It is suggested when due and can be cast with items unticked.
 - **Concentration.** Pick one prepared spell to stay on, with an optional timer
   that counts up even while the app is closed. The time is not kept.
-- **Cantrips.** Small repeatable actions picked from a set list. They use no
+- **Cantrips.** Small repeatable actions picked from a set list, or learned from
+  a spell you have mastered. They use no
   slot, earn no XP and have their own count.
 - **XP.** 10 on the first spell you cast each day, and nothing else. No streaks,
   penalties or lost levels.
@@ -42,6 +43,7 @@ until you enable it, and turning one off keeps its data.
 | Level | Ability |
 | ----- | ------- |
 | 6 | Personal records: longest run of weeks, highest target and total practice |
+| 7 | Mastery review: after 30 days, 20 completions and 80% lately, decide whether a spell can become a cantrip |
 
 ## Running it
 
@@ -89,6 +91,7 @@ src/game/      the rules: pure functions and a reducer, no React
   config.ts    levels, XP and difficulty targets, versioned
   catalog.ts   the three starter books
   abilities.ts what each level offers
+  mastery.ts   when a spell can become a cantrip
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
   storage.ts   localStorage, and carrying the first version's save over
