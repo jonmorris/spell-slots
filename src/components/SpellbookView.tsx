@@ -16,26 +16,6 @@ import { Records } from './Records'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
 
-export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
-export function DayPicker({ days, onChange }: { days: number[]; onChange: (days: number[]) => void }) {
-  return (
-    <div className="day-picker" role="group" aria-label="Days">
-      {WEEKDAYS.map((label, day) => (
-        <button
-          type="button"
-          className="chip"
-          key={label}
-          aria-pressed={days.includes(day)}
-          onClick={() => onChange(days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort())}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 export type Shelf = 'spells' | 'cantrips' | 'learn' | 'progress'
 
 const SHELVES: [Shelf, string][] = [
@@ -159,7 +139,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
       {shelf === 'cantrips' ? (
         <>
-          <p className="day-sub">Small things you keep doing. They show up on their days and don't use a slot.</p>
+          <p className="day-sub">Small things you keep doing. They're on Today every day and don't use a slot.</p>
       <section className="section" data-tier="0">
         <div className="section-head">
           <h2 className="section-title">Your cantrips</h2>
@@ -182,7 +162,6 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
                 {info.finish}
                 {e.startsOn > state.today ? '. Starts tomorrow.' : ''}
               </p>
-              <DayPicker days={e.days} onChange={(days) => dispatch({ type: 'schedule', cantripId: e.cantripId, days })} />
             </div>
           )
         })}
