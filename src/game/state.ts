@@ -6,6 +6,7 @@ import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { buyBook, openSpells } from './market'
+import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, isEarned } from './tiers'
 import type { AbilityId, Day, Done, Enrollment, Goal, GameState, Item, MasteryAnswer, PlanWhen, Spell, Tick } from './types'
 
@@ -68,6 +69,7 @@ export function initialState(now = Date.now()): GameState {
     signature: null,
     earned: [],
     bought: [],
+    sideQuest: null,
     settings: { reduceMotion: false },
   }
 }
@@ -239,6 +241,7 @@ export type SpellDraft = Partial<Omit<Spell, 'id'>> & { name: string }
 
 export type Action =
   | LongTermAction
+  | SideQuestAction
   /** Prepares several in order, as far as the slots go. */
   | { type: 'prepareAll'; date: string; spellIds: string[] }
   | { type: 'tick'; now: number }
@@ -683,6 +686,11 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'replaceState':
       return action.state
+
+    case 'takeSideQuest':
+    case 'toggleSideQuest':
+    case 'dropSideQuest':
+      return applySideQuest(state, action)
 
     default:
       return applyLongTerm(state, action)

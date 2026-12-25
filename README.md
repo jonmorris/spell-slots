@@ -37,7 +37,10 @@ Bug reports go in GitHub issues.
   a spell you have mastered. They use no
   slot and have their own count. Save as many as interest you and swap them in
   when you like.
-- **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip,
+- **Side quests.** On trial. Today offers one small optional thing, or you can write
+  your own. It uses no slot, and there is one at a time and at most one done a day.
+  Yours waits until you do it or remove it. Ignoring the suggestion costs nothing.
+- **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip or side quest,
   20 for finishing a goal, challenge or campaign. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day.
 
