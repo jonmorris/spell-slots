@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { starterMastery } from '../game/longterm'
-import { canBuy, goldBalance, type MarketBook } from '../game/market'
+import { canBuy, skillPoints, type MarketBook } from '../game/market'
 import { isEarned } from '../game/tiers'
 import { skillTree, type BookNode, type SpellNode } from '../game/tree'
 import { useGame } from '../store'
@@ -97,7 +97,8 @@ function Ring({ part }: { part: number }) {
   )
 }
 
-const cost = (book: MarketBook, level: number) => `${book.price} gold${level < book.level ? ` · Level ${book.level}` : ''}`
+const count = (n: number) => `${n} point${n === 1 ? '' : 's'}`
+const cost = (book: MarketBook, level: number) => `${count(book.points)}${level < book.level ? ` · Level ${book.level}` : ''}`
 
 function BookButton({ node, onPick }: { node: BookNode; onPick: () => void }) {
   const { state } = useGame()
@@ -168,12 +169,12 @@ function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetPro
   )
 }
 
-/** What is inside a book, before and after paying for it. */
+/** What is inside a book, before and after opening it. */
 function BookSheet({ node, branch, onClose }: { node: BookNode; branch: string; onClose: () => void }) {
   const { state, dispatch } = useGame()
   const { book, bought } = node
-  const gold = Math.max(0, goldBalance(state))
-  const why = state.level < book.level ? `Opens at level ${book.level}` : gold < book.price ? `${book.price - gold} more gold to go` : null
+  const points = skillPoints(state)
+  const why = state.level < book.level ? `Opens at level ${book.level}` : points < book.points ? 'You get a point at your next level' : null
   return (
     <Sheet title={book.name} subtitle={`${branch} · ${bought ? 'Yours' : cost(book, state.level)}`} onClose={onClose}>
       {bought && abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
@@ -182,7 +183,7 @@ function BookSheet({ node, branch, onClose }: { node: BookNode; branch: string; 
       </ul>
       {bought ? null : (
         <>
-          <p className="section-note">You have {gold} gold. Each spell you cast gives 1.</p>
+          <p className="section-note">You have {count(points)}. Each level you gain gives one more.</p>
           <button
             className="btn primary wide gap-top"
             disabled={!canBuy(state, book)}
@@ -191,7 +192,7 @@ function BookSheet({ node, branch, onClose }: { node: BookNode; branch: string; 
               onClose()
             }}
           >
-            {why ?? `Buy for ${book.price} gold`}
+            {why ?? `Open for ${count(book.points)}`}
           </button>
         </>
       )}

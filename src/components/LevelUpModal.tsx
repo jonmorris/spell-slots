@@ -1,5 +1,6 @@
 import { ABILITIES } from '../game/abilities'
 import { levelInfo, rankFor } from '../game/config'
+import { booksLeft } from '../game/market'
 import { totals } from '../game/state'
 import { useGame } from '../store'
 
@@ -17,6 +18,7 @@ export function LevelUpModal() {
   const gains = [
     now.slots > before.slots ? `${now.slots} slots` : null,
     now.cantrips > before.cantrips ? `${now.cantrips} cantrips` : null,
+    booksLeft(state) ? `${count(level - seenLevel, 'skill point')} for your skill tree` : null,
     ...ABILITIES.filter((a) => a.level > seenLevel && a.level <= level).map((a) => `${a.name}, offered on your Character screen`),
   ].filter(Boolean)
   const close = () => dispatch({ type: 'seeLevel' })

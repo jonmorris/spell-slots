@@ -189,10 +189,13 @@ export interface Earned {
   answered: boolean
 }
 
-/** A book bought with gold, at the price paid. */
+/** A book opened on the skill tree. */
 export interface Bought {
   bookId: string
+  /** Gold paid, from when gold bought books. Kept so gold can be worked out again. */
   price: number
+  /** Skill points paid. Books bought with gold have none, so they cost no points. */
+  points?: number
   on: string
 }
 

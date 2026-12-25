@@ -30,9 +30,9 @@ Bug reports go in GitHub issues.
 - **Tiers.** Doing some starter spells enough earns a harder one: five days of
   "Walk 10 minutes" earns "Walk 20 minutes". It is a spell of its own, and you
   keep both. The skill tree in the Spellbook shows what each one takes.
-- **Gold.** Each spell you cast gives 1 gold, your own spells included. Gold buys
-  books on the skill tree, whose spells start at tier 2. Some also need a level. A
-  book you bought is yours for good.
+- **Skill points.** Each level you gain gives one. A point opens a book on the skill
+  tree, whose spells start at tier 2. Some also need a level. A book you opened is
+  yours for good.
 - **Cantrips.** Small repeatable actions picked from a set list, or learned from
   a spell you have mastered. They use no
   slot and have their own count. Save as many as interest you and swap them in
@@ -125,7 +125,7 @@ src/game/      the rules: pure functions and a reducer, no React
   abilities.ts what each level offers
   interests.ts what each specialization offers
   longterm.ts  goals, challenges, campaigns and collections
-  market.ts    gold, and the books it buys
+  market.ts    skill points, and the books they open
   mastery.ts   when a spell can become a cantrip
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes

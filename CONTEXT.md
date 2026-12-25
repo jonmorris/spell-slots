@@ -44,13 +44,14 @@ own, **earned** by doing the one below. On a custom ladder it is the chosen
 difficulty. It is not a slot size.
 _Avoid_: Target (as the name for it)
 
-**Gold**:
-What casting a spell gives besides XP. It buys books on the skill tree and nothing else.
-_Avoid_: Coins, points
+**Skill point**:
+What gaining a level gives. It opens a book on the skill tree. Practice, not points, opens
+the next tier of a spell.
+_Avoid_: Gold, coins
 
 **Skill tree**:
 Every spell the player can add, which ones lead to which, and what opens the rest. It
-has one **branch** for each starter book, and a book to buy sits on a branch.
+has one **branch** for each starter book, and a book to open with a skill point sits on a branch.
 _Avoid_: Library
 
 **Level**:

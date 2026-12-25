@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { BOOKS, cantripById, type CatalogEntry } from '../game/catalog'
 import { addDays } from '../game/date'
-import { goldBalance } from '../game/market'
+import { booksLeft, skillPoints } from '../game/market'
 import { goalProgress } from '../game/longterm'
 import { masteryReviews } from '../game/mastery'
 import { cantripInfo, cantripLimit, freeSlots, getDay, isOpen, isRitual, knownCantrips, spellNote, waitingCantrips } from '../game/state'
@@ -40,6 +40,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const today = getDay(state, state.today)
   const next = getDay(state, addDays(state.today, 1))
   const free = freeSlots(state, state.today)
+  const points = skillPoints(state)
   const challenges = abilityOn(state, 'interest') || abilityOn(state, 'challenges')
   const progress = challenges || abilityOn(state, 'mastery') || abilityOn(state, 'records')
   const reviews = abilityOn(state, 'mastery') ? masteryReviews(state).length : 0
@@ -87,7 +88,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
     <div className="view">
       <div className="day-head book-head">
         <h1 className="day-line">Spellbook</h1>
-        {shelf === 'tree' ? <span className="gold">{Math.max(0, goldBalance(state))} gold</span> : null}
+        {shelf === 'tree' && booksLeft(state) ? <span className="points">{points} skill point{points === 1 ? '' : 's'}</span> : null}
       </div>
 
       <div className="segments" role="group" aria-label="Spellbook">
