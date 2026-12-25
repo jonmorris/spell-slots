@@ -24,8 +24,8 @@ export function SideQuest() {
             <span className="cantrip-name">{quest.name}</span>
           </button>
           {quest.doneOn ? null : (
-            <button className="btn ghost small" aria-label={`Remove ${quest.name}`} onClick={() => dispatch({ type: 'dropSideQuest' })}>
-              Remove
+            <button className="btn ghost small" aria-label={`Drop quest: ${quest.name}`} onClick={() => dispatch({ type: 'dropSideQuest' })}>
+              Drop quest
             </button>
           )}
         </div>
@@ -34,7 +34,7 @@ export function SideQuest() {
           <p>{suggestion}</p>
           <div className="card-actions">
             <button className="btn small" onClick={() => dispatch({ type: 'takeSideQuest', name: suggestion })}>
-              I’ll do this
+              Accept quest
             </button>
             <button className="btn ghost small" onClick={() => setWriting(true)}>
               Write my own
