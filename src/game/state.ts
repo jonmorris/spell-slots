@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, SPELLS } from './catalog'
-import { LADDERS, MAX_TIERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP_PER_DAY, levelForXp, levelInfo } from './config'
+import { LADDERS, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP_PER_DAY, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, canBeCantrip, isEligible } from './mastery'
 import { addDays, dayKey, daysInMonth, keyToDate, weekday } from './date'
@@ -343,6 +343,8 @@ export type Action =
   | { type: 'setPlanWhen'; planWhen: PlanWhen }
   | { type: 'setReduceMotion'; value: boolean }
   | { type: 'seeLevel' }
+  /** For testing: jumps to the start of the next level. */
+  | { type: 'debugLevelUp' }
   | { type: 'replaceState'; state: GameState }
 
 const stamp = (done: boolean, now: number): Done => ({
@@ -369,11 +371,14 @@ function syncSpell(state: GameState, spellId: string): GameState {
 
 function award(state: GameState): GameState {
   if (state.awarded.includes(state.today)) return state
-  const xp = state.xp + XP_PER_DAY
+  return { ...reachXp(state, state.xp + XP_PER_DAY), awarded: [...state.awarded, state.today] }
+}
+
+function reachXp(state: GameState, xp: number): GameState {
   const level = Math.max(state.level, levelForXp(xp))
   const levelLog = [...state.levelLog]
   for (let l = state.level + 1; l <= level; l++) levelLog.push({ level: l, date: state.today })
-  return { ...state, xp, level, levelLog, awarded: [...state.awarded, state.today] }
+  return { ...state, xp, level, levelLog }
 }
 
 /** A fresh checklist for one occurrence, keeping any ticks already made on it. */
@@ -754,6 +759,10 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'seeLevel':
       return { ...state, seenLevel: state.level }
+
+    case 'debugLevelUp':
+      if (state.level >= MAX_LEVEL) return state
+      return reachXp(state, Math.max(state.xp, levelInfo(state.level + 1).xp))
 
     case 'replaceState':
       return action.state

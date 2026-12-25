@@ -190,6 +190,31 @@ try {
     await context.close()
   }
 
+  /* ---------- the debug level up never costs the real save ---------- */
+  {
+    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
+    const page = await context.newPage()
+    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    await setUp(page)
+    await page.waitForTimeout(300)
+    const before = await read(page)
+    await page.getByRole('tab', { name: 'Character' }).click()
+    for (let i = 0; i < 6; i++) {
+      await page.getByRole('button', { name: 'Level up', exact: true }).click()
+      await page.getByRole('button', { name: 'Continue' }).click()
+    }
+    check('six debug level ups reach level 7', (await read(page)).level === 7)
+    check('its ability is offered', await page.getByRole('region', { name: /^New ability/ }).isVisible())
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('tab', { name: 'Character' }).click()
+    if (process.env.SHOT) await page.getByRole('heading', { name: 'Debug' }).locator('../..').screenshot({ path: process.env.SHOT })
+    await page.getByRole('button', { name: 'Put my save back' }).click()
+    await page.waitForTimeout(300)
+    check('the real save comes back exactly', JSON.stringify(await read(page)) === JSON.stringify(before))
+    check('nothing is left set aside', (await page.getByRole('button', { name: 'Put my save back' }).count()) === 0)
+    await context.close()
+  }
+
   /* ---------- a multi-day spell, from the editor to finished ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })

@@ -9,6 +9,7 @@ import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
+import { Debug } from './Debug'
 import { Challenges, Specialization } from './Challenges'
 import { SignatureSpell } from './SignatureSpell'
 import { Mastery } from './Mastery'
@@ -213,6 +214,8 @@ export function CharacterView() {
         </div>
         {importError ? <p className="section-note block">That file could not be read as a Spell Slots backup.</p> : null}
       </section>
+
+      <Debug />
     </div>
   )
 }

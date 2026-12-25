@@ -282,6 +282,20 @@ describe('custom ladders', () => {
   })
 })
 
+describe('the debug level up', () => {
+  it('goes up one level at a time, then stops at the last', () => {
+    let s = run(fresh(), { type: 'debugLevelUp' })
+    expect([s.level, s.xp, s.seenLevel, s.levelLog.length]).toEqual([2, 10, 1, 2])
+    for (let i = 0; i < 30; i++) s = run(s, { type: 'debugLevelUp' })
+    expect([s.level, s.xp, s.levelLog.length]).toEqual([20, 5400, 20])
+  })
+
+  it('leaves today\'s XP still to earn', () => {
+    const s = cast(add(run(fresh(), { type: 'debugLevelUp' }), 'A'))
+    expect(s.xp).toBe(20)
+  })
+})
+
 describe('the first version\'s save', () => {
   const old = {
     version: 1,

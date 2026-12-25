@@ -73,6 +73,13 @@ switched off, that it moves to the next date, that older saves carry over, and
 that the concentration timer counts while the app is closed.
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
+## Testing levels
+
+**Character → Debug → Level up** jumps to the start of the next level. The first
+press sets your real save aside on the device, and **Put my save back** returns
+to it, undoing everything done since. It is there while the published site is a
+development preview, and should come out before the app is released.
+
 ## Deploying
 
 `.github/workflows/deploy.yml` publishes to GitHub Pages on every push to the
