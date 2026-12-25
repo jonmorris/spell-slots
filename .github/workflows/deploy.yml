@@ -10,7 +10,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # Per branch, so a push to another branch never cancels a deploy it won't replace.
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
