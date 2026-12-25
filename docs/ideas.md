@@ -18,3 +18,5 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-25 | "Meditation could be somewhere." The Calm branch was suggested in reply, if it gets built. For the skills exercise. |
 | 2026-12-25 | "Yeah for strength we should have some basic progressions. Probably after a certain point we can't dictate whole workouts. It's like a 0 to 1 and after that we switch to do a lift workout. Don't know if a progression on time makes any sense." Done for Strength the same day. |
 | 2026-12-25 | "Like 30 minute lift is a little arbitrary." Done for Strength the same day. |
+| 2026-12-25 | "Maybe you can get a bonus for certain things like if you accumulate enough minutes of walking in a week. If you're on the higher tier the threshold should increase." |
+| 2026-12-25 | "Maybe you get bonuses for focusing on a tree and for diversifying" |
