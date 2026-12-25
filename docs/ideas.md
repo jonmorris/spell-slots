@@ -21,3 +21,4 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-25 | "Maybe you can get a bonus for certain things like if you accumulate enough minutes of walking in a week. If you're on the higher tier the threshold should increase." |
 | 2026-12-25 | "Maybe you get bonuses for focusing on a tree and for diversifying" |
 | 2026-12-25 | "You might need to gain skill points in another way then leveling too." Then: "If we expand the tree we will. You'll need to get more for just doing things" |
+| 2026-12-25 | "Levels should probably go past 20." This would reopen "Levels stop at 20" in the decision log. |
