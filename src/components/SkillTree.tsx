@@ -78,13 +78,14 @@ function SpellButton({ node, name, onPick }: { node: SpellNode; name: string; on
   const note = status === 'open' ? (isEarned(state, node.entry.id) ? 'Earned, add it' : 'Add') : needs && !part ? `After ${needs.times} days` : null
   const said = status === 'added' ? 'in your Spellbook' : status === 'open' ? 'open to add' : part ? `${needs.done} of ${needs.times} days` : 'locked'
   return (
-    <button className={`node is-${part ? 'part' : status}`} aria-label={`${name}, tier ${tier}, ${said}`} onClick={onPick}>
-      <span className="node-orb">
+    <button className={`node is-${part ? 'part' : status}`} onClick={onPick}>
+      <span className="node-orb" aria-hidden="true">
         {part ? <Ring part={needs.done / needs.times} /> : null}
         {status === 'added' ? <CheckIcon /> : status === 'open' ? <PlusIcon /> : part ? `${needs.done}/${needs.times}` : <LockIcon />}
       </span>
       <span className="node-name">{name}</span>
       {note ? <span className="node-note">{note}</span> : null}
+      <span className="sr-only">{`, tier ${tier}, ${said}`}</span>
     </button>
   )
 }
@@ -104,10 +105,11 @@ function BookButton({ node, onPick }: { node: BookNode; onPick: () => void }) {
   const { state } = useGame()
   const note = node.bought ? null : cost(node.book, state.level)
   return (
-    <button className={`node is-book${node.bought ? ' is-bought' : ''}`} aria-label={`${node.book.name}, book, ${note ?? 'yours'}`} onClick={onPick}>
+    <button className={`node is-book${node.bought ? ' is-bought' : ''}`} onClick={onPick}>
       <span className="node-orb"><BookIcon /></span>
       <span className="node-name">{node.book.name}</span>
       {note ? <span className="node-note">{note}</span> : null}
+      <span className="sr-only">{note ? ', book' : ', book, yours'}</span>
     </button>
   )
 }
