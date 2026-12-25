@@ -29,7 +29,7 @@ export function TopBar() {
             aria-valuenow={Math.round(percent)}
             aria-label="Progress to the next level"
           >
-            <div className="xp-fill" style={{ width: `${percent}%` }} />
+            <div className="xp-fill" style={{ transform: `scaleX(${percent / 100})` }} />
           </div>
           <div className="xp-text">
             {atMax ? `${xp.toLocaleString()} XP. Max level` : `${into} / ${need} XP to level ${level + 1}`}

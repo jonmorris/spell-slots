@@ -73,6 +73,21 @@ just a coloured circle, and the whole visual language goes flat. A light theme
 is not a CSS variable swap here; it would be a redesign of the one thing that
 makes the app feel like what it is.
 
+## Only the orbs carry colour (2026-12-25)
+
+The first look had purple gradients, glows and washes on every screen, so the
+slots had to compete with the buttons around them. Surfaces are now a neutral
+dark grey, main buttons are off-white, and gold is the one accent, for progress
+and switches. The orb is a hollow ring that fills when its spell is cast. It
+keeps its colour and has no glow of its own, because the plain screen around it
+is what makes it read as light.
+
+Spacing sits on a 4px grid, text comes in a short set of sizes with two weights,
+and labels are in sentence case. The faint text now passes 4.5 to 1 contrast.
+
+The review used [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky
+(CC BY 4.0).
+
 ## History is capped
 
 `HISTORY_LIMIT` keeps the last 400 day records and drops the rest at the long

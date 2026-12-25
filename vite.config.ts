@@ -22,8 +22,8 @@ export default defineConfig({
         short_name: 'Spell Slots',
         description:
           'A priority tracker that gives your day a finite pool of spell slots. Choose what matters and follow through.',
-        theme_color: '#12101f',
-        background_color: '#12101f',
+        theme_color: '#141415',
+        background_color: '#141415',
         display: 'standalone',
         orientation: 'portrait',
         start_url: base,
