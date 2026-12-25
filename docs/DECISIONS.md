@@ -578,6 +578,8 @@ look, and stays dark only.
   tapped, not only its words.
 - Every screen works at double text size on a 320px wide phone. Sizes are in rem, long
   spell names wrap instead of being cut off, and the verify script checks both rules.
+- The outline of anything you tick, type in or fill has at least 3 to 1 contrast, using
+  one colour (`--edge`). Fainter lines are only for things that are clear without them.
 - `npm run verify` scans every screen with axe. A scan finds only some problems, so
   trying the app with a screen reader on real phones is still to do before release.
 
