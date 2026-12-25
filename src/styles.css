@@ -850,6 +850,7 @@ h1, h2, h3, b { font-weight: 500; }
 .planned-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .entry { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .entry .section-note { display: block; }
+.entry .book-name { white-space: normal; }
 .offer + .offer { margin-top: 8px; }
 .offer-next { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .book-entry:disabled { opacity: 0.45; cursor: not-allowed; }

@@ -139,18 +139,63 @@ function dropRoutines(saved: Day & { routines?: unknown }): Day {
 }
 
 /** The difficulty targets Read and Walk had built in, and what each called finished. */
-const BUILT_IN: Record<string, { targets: string[]; finish: string; done: string }> = {
+const BUILT_IN: Record<string, { targets: string[]; finish: string }> = {
   reading: {
     targets: [2, 5, 10, 15, 20, 25, 30, 40, 50].map((n) => `${n} pages`),
     finish: 'The chosen number of pages read',
-    done: 'read',
   },
   walking: {
     targets: [10, 15, 20, 25, 30, 40, 50, 60, 75].map((n) => `${n} minutes`),
     finish: 'The chosen number of minutes walked',
-    done: 'walked',
   },
 }
+
+/** Notes that starter spells used to come with, which only said the name again. */
+const REPEATED_NOTES = new Set([
+  '10 minutes walked',
+  '20 minutes walked',
+  '40 minutes walked',
+  '10 minutes done',
+  'One session finished',
+  'One workout finished',
+  'One meal cooked',
+  'Fresh sheets on the bed',
+  'One drawer sorted',
+  'One bill paid',
+  'One new dish cooked',
+  'One meal shared',
+  'One closet sorted',
+  'One room sorted',
+  '10 pages read',
+  '15 minutes practiced',
+  '20 minutes played',
+  'One page written',
+  'One hour spent',
+  '20 pages read',
+  '40 pages read',
+  '30 minutes practiced',
+  'One conversation had',
+  '40 minutes played',
+  'One piece played',
+  'Two hours spent',
+  'One call made',
+  'One visit',
+  'Ten minutes read',
+  'One chapter finished',
+  'Route walked',
+  'Session finished',
+  '20 minutes done',
+  '15 minutes drawn',
+  'One piece shown',
+  '20 minutes run',
+  'One class finished',
+  'One session together',
+  'One thing baked',
+  'One letter written',
+])
+
+/** Clears a starter spell's note if it only said the name again. The player's own notes stay. */
+const dropRepeatedNote = (s: Spell): Spell => (s.catalogId && REPEATED_NOTES.has(s.notes) ? { ...s, notes: '' } : s)
 
 /** Takes the chosen weekdays off a cantrip, so it is there every day. */
 function dropWeekdays(saved: Enrollment & { days?: unknown }): Enrollment {
@@ -170,7 +215,7 @@ function dropBuiltIn(state: GameState): GameState {
     const target = had.targets[s.target - 1] ?? had.targets[0]
     const name = `${s.name} ${target}`
     renamed.set(s.id, name)
-    return { ...spell, name, notes: s.notes === had.finish ? `${target} ${had.done}` : s.notes }
+    return { ...spell, name, notes: s.notes === had.finish ? '' : s.notes }
   })
   if (renamed.size === 0) return { ...state, spells }
   const days = Object.fromEntries(
@@ -202,7 +247,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const data = dropWeek(raw as GameState)
   const fresh = initialState(now)
   // Fields added since a save was written start at their defaults.
-  const spells = data.spells.map((s) => makeSpell(dropSchedule(s, data.today)))
+  const spells = data.spells.map((s) => dropRepeatedNote(makeSpell(dropSchedule(s, data.today))))
   const cantrips = data.cantrips.map(dropWeekdays)
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
