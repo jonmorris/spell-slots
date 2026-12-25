@@ -44,12 +44,33 @@ export const BOOKS: Book[] = [
     ],
     spells: [
       { id: 'walk', name: 'Walk 10 minutes', finish: '10 minutes walked' },
-      { id: 'workout', name: 'Go to the gym', finish: 'One session finished' },
       { id: 'early-night', name: 'Go to bed on time', finish: 'In bed when you meant to be' },
     ],
     higher: [
       { id: 'walk-20', name: 'Walk 20 minutes', finish: '20 minutes walked', needs: { spell: 'walk', times: TIER_DAYS[2] } },
       { id: 'walk-40', name: 'Walk 40 minutes', finish: '40 minutes walked', needs: { spell: 'walk-20', times: TIER_DAYS[3] } },
+    ],
+  },
+  {
+    id: 'strength',
+    name: 'Strength',
+    cantrips: [],
+    spells: [
+      { id: 'lift', name: 'Do a 10-minute beginner workout', finish: '10 minutes done' },
+      { id: 'pushups', name: 'Do push-ups against a wall', finish: 'One session finished' },
+      { id: 'squats', name: 'Practice squats with no weight', finish: 'One session finished' },
+      { id: 'rows', name: 'Practice rows with a light weight', finish: 'One session finished' },
+      { id: 'workout', name: 'Go to the gym', finish: 'One session finished' },
+    ],
+    higher: [
+      { id: 'lift-light', name: 'Do a full-body workout with light weights', finish: 'One workout finished', needs: { spell: 'lift', times: TIER_DAYS[2] } },
+      { id: 'lift-heavier', name: 'Do a full-body workout with one lift a little heavier', finish: 'One workout finished', needs: { spell: 'lift-light', times: TIER_DAYS[3] } },
+      { id: 'pushups-bench', name: 'Do push-ups on a bench or counter', finish: 'One session finished', needs: { spell: 'pushups', times: TIER_DAYS[2] } },
+      { id: 'pushups-floor', name: 'Do push-ups on the floor', finish: 'One session finished', needs: { spell: 'pushups-bench', times: TIER_DAYS[3] } },
+      { id: 'squats-light', name: 'Squat holding a light weight', finish: 'One session finished', needs: { spell: 'squats', times: TIER_DAYS[2] } },
+      { id: 'squats-heavier', name: 'Squat with a heavier weight', finish: 'One session finished', needs: { spell: 'squats-light', times: TIER_DAYS[3] } },
+      { id: 'rows-heavier', name: 'Row with a heavier weight', finish: 'One session finished', needs: { spell: 'rows', times: TIER_DAYS[2] } },
+      { id: 'pull-up', name: 'Work on a pull-up', finish: 'One session finished', needs: { spell: 'rows-heavier', times: TIER_DAYS[3] } },
     ],
   },
   {
@@ -121,6 +142,10 @@ export const RETIRED_CANTRIPS: CatalogEntry[] = [
 
 export const CANTRIPS = BOOKS.flatMap((b) => b.cantrips)
 export const SPELLS = BOOKS.flatMap((b) => b.spells)
+
+/** Single lifts are left out of the first-run list, which is for finding a first few things to do. */
+const NOT_FIRST = ['pushups', 'squats', 'rows']
+export const FIRST_SPELLS = SPELLS.filter((s) => !NOT_FIRST.includes(s.id))
 export const HIGHER = BOOKS.flatMap((b) => b.higher)
 
 export const cantripById = (id: string) => [...CANTRIPS, ...RETIRED_CANTRIPS].find((c) => c.id === id)

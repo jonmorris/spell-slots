@@ -32,7 +32,13 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
 
   return (
     <>
-      <div className="segments branches" role="group" aria-label="Branches">
+      <div
+        className="branches"
+        role="group"
+        aria-label="Branches"
+        // Up to four fit in one row. More than that share two.
+        style={{ gridTemplateColumns: `repeat(${branches.length > 4 ? Math.ceil(branches.length / 2) : branches.length}, 1fr)` }}
+      >
         {branches.map((b) => (
           <button key={b.book.id} aria-pressed={b === branch} onClick={() => setBranch(b.book.id)}>
             {b.book.name}
