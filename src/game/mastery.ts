@@ -1,65 +1,36 @@
 import { abilityOn } from './abilities'
 import { levelInfo } from './config'
-import { addDays, daysBetween } from './date'
+import { daysBetween } from './date'
+import { practiceDates } from './practice'
 import type { GameState, MasteryAnswer, Spell } from './types'
 
-/** Every threshold has to be met before a spell is put up for review. */
-export const MASTERY = { historyDays: 30, completed: 20, rate: 0.8, rateDays: 30 }
+/** Both have to be met before a spell is put up for review. Only what was done counts, never what wasn't. */
+export const MASTERY = { historyDays: 30, completed: 20 }
 
 /** Days before the question comes back after each answer. */
 export const ASK_AGAIN: Record<MasteryAnswer, number> = { keep: 90, adjust: 30, later: 14 }
 
 export interface Progress {
-  /** Days from the first scheduled occurrence through yesterday. */
+  /** Days since it was first done. */
   historyDays: number
+  /** Dates it was done on. One date counts once. */
   completed: number
-  recent: { done: number; total: number }
 }
 
-/** Scheduled practice only: a date the activity was due, as a spell or a cantrip, counts once. */
 export function masteryProgress(state: GameState, id: string): Progress {
-  const from = addDays(state.today, -MASTERY.rateDays)
-  let first = state.today
-  let completed = 0
-  const recent = { done: 0, total: 0 }
-  for (const day of Object.values(state.days)) {
-    if (day.date > state.today) continue
-    const due = [
-      ...day.routines.filter((r) => r.spellId === id),
-      ...day.cantrips.filter((c) => c.cantripId === id),
-    ]
-    if (due.length === 0) continue
-    const done = due.some((d) => d.done)
-    if (day.date < first) first = day.date
-    if (done) completed++
-    // Today isn't over, so it can't count against the rate yet.
-    if (day.date >= from && day.date < state.today) {
-      recent.total++
-      if (done) recent.done++
-    }
-  }
-  return { historyDays: daysBetween(first, state.today), completed, recent }
+  const dates = practiceDates(state, id)
+  return { historyDays: dates.length > 0 ? daysBetween(dates[0], state.today) : 0, completed: dates.length }
 }
 
 export function isPractised(state: GameState, id: string): boolean {
-  const { historyDays, completed, recent } = masteryProgress(state, id)
-  return (
-    historyDays >= MASTERY.historyDays &&
-    completed >= MASTERY.completed &&
-    recent.total > 0 &&
-    recent.done / recent.total >= MASTERY.rate
-  )
+  const { historyDays, completed } = masteryProgress(state, id)
+  return historyDays >= MASTERY.historyDays && completed >= MASTERY.completed
 }
 
-/** A cantrip is scheduled by weekday, so only daily and weekly spells can become one. */
-export const canBeCantrip = (spell: Spell) => ['daily', 'weekly'].includes(spell.recurrence.kind)
-
-/** Eligibility once saved is kept, even if the recent rate drops. */
 export const isEligible = (state: GameState, spell: Spell) =>
   !spell.archived &&
   !spell.learned &&
   !spell.goal &&
-  spell.recurrence.kind !== 'none' &&
   (spell.eligibleOn !== null || isPractised(state, spell.id))
 
 /** Whether an activity counts as mastered: the player's own judgment, or steady practice. */

@@ -34,7 +34,7 @@ function castBefore(state: GameState, id: string, agos: number[]): GameState {
     const date = addDays(TODAY, -ago)
     const day = days[date] ?? emptyDay(date)
     const item = { id: `${id}-${ago}`, spellId: id, name: id, cue: '', target: null, tier: null, done: true, doneAt: null }
-    days[date] = { ...day, items: [...day.items, item], routines: [...day.routines, { spellId: id, name: id, done: true, doneAt: null }] }
+    days[date] = { ...day, items: [...day.items, item] }
   }
   return { ...state, days }
 }
@@ -162,9 +162,8 @@ describe('campaigns', () => {
       { id: 'm2', name: 'First reviews', needed: 2, spellIds: ['draft', 'second'], doneOn: null, byHand: false },
     ],
   })
-  const once = { recurrence: { kind: 'none' as const } }
   const site = () =>
-    run(game(['campaigns'], { id: 'method', ...once }, { id: 'draft', ...once }, { id: 'second', ...once }), {
+    run(game(['campaigns'], { id: 'method' }, { id: 'draft' }, { id: 'second' }), {
       type: 'saveCampaign',
       campaign: campaign(),
     })
@@ -192,7 +191,7 @@ describe('campaigns', () => {
 describe('mastery', () => {
   const mastered = (on: AbilityId[]) => {
     const ids = ['a', 'b', 'c']
-    const s = game(['mastery', ...on], ...ids.map((id) => ({ id, recurrence: { kind: 'daily' as const } })), { id: 'new' })
+    const s = game(['mastery', ...on], ...ids.map((id) => ({ id })), { id: 'new' })
     return { ...ids.reduce((state, id) => castBefore(state, id, range(40)), s), enrolledOn: addDays(TODAY, -40) }
   }
 

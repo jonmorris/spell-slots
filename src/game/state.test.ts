@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, freeSlots, getDay, initialState, isScheduled, reducer, suggestedTarget, suggestions, summary, targetLabel, timerElapsed,
+  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -109,20 +109,26 @@ describe('dates', () => {
 
   it('does not punish or flood after a missed week', () => {
     let s = add(fresh(), 'Pay rent', true, { due: '2026-03-01' })
-    s = add(s, 'Daily', false, { recurrence: { kind: 'daily' } })
+    s = add(s, 'Read', false)
     const xp = s.xp
     s = run(s, { type: 'tick', now: at(7) })
     expect(s.xp).toBe(xp)
-    expect(items(s)).toHaveLength(0)
+    expect(getDay(s, s.today)).toEqual(emptyDay(s.today))
     expect(suggestions(s, s.today).due.map((x) => x.name)).toEqual(['Pay rent'])
-    expect(getDay(s, s.today).routines).toHaveLength(1)
-    expect(summary(s, 7).routines).toEqual({ done: 0, total: 6 })
   })
 
-  it('stops suggesting a finished one-off', () => {
-    let s = cast(add(fresh(), 'Once'))
+  it('keeps a cast spell to prepare again, and puts nothing on a day by itself', () => {
+    let s = add(add(cast(add(fresh(), 'Read')), 'Walk', false), 'Sketch', false)
     s = run(s, { type: 'tick', now: at(1) })
-    expect(Object.values(suggestions(s, s.today)).flat()).toHaveLength(0)
+    expect(items(s)).toEqual([])
+    expect(suggestions(s, s.today).rest.map((x) => x.name)).toEqual(['Read', 'Walk', 'Sketch'])
+  })
+
+  it('meets a due date by casting, and undo puts it back', () => {
+    const s = cast(add(fresh(), 'Pay rent', true, { due: '2026-03-02' }))
+    expect(s.spells[0].due).toBeNull()
+    expect(suggestions(s, '2026-03-02').due).toEqual([])
+    expect(cast(s).spells[0].due).toBe('2026-03-02')
   })
 
   it('keeps past names and targets when a spell is edited', () => {
@@ -131,6 +137,26 @@ describe('dates', () => {
     s = run(s, { type: 'tick', now: at(1) })
     s = run(s, { type: 'updateSpell', id: s.spells[0].id, patch: { name: 'Novel', target: 3 } })
     expect(items(s, '2026-03-01')[0]).toMatchObject({ name: 'Read', target: '2 pages' })
+  })
+})
+
+describe('a save from when spells repeated', () => {
+  const earlier = () => {
+    const s = JSON.parse(JSON.stringify(run(cast(add(fresh(), 'Read')), { type: 'tick', now: at(3) })))
+    s.spells[0] = { ...s.spells[0], recurrence: { kind: 'daily' }, doneOn: null }
+    s.spells.push({ ...s.spells[0], id: 'once', name: 'Call the dentist', recurrence: { kind: 'none' }, doneOn: '2026-03-02' })
+    for (const day of Object.values<Record<string, unknown>>(s.days)) day.routines = [{ spellId: s.spells[0].id, name: 'Read', done: false, doneAt: null }]
+    return s
+  }
+
+  it('keeps every spell and what was done, without the repeats or missed days', () => {
+    const old = earlier()
+    const s = hydrate(old, at(3))
+    expect(s.spells.map((x) => [x.name, x.archived])).toEqual([['Read', false], ['Call the dentist', true]])
+    expect(items(s, '2026-03-01')).toEqual(old.days['2026-03-01'].items)
+    expect(s.xp).toBe(old.xp)
+    expect(JSON.stringify(s)).not.toMatch(/recurrence|routines/)
+    expect(hydrate(JSON.parse(JSON.stringify(s)), at(3))).toEqual(s)
   })
 })
 
@@ -207,41 +233,19 @@ describe('concentration', () => {
 })
 
 describe('rituals', () => {
-  const trip = { recurrence: { kind: 'yearly' as const, month: 3, day: 1 }, checklist: ['Passport', 'Tickets'] }
-
-  it('repeats yearly, with 29 February falling on the 28th', () => {
-    const yearly = { kind: 'yearly' as const, month: 2, day: 29 }
-    expect(['2028-02-29', '2027-02-28', '2028-02-28', '2027-03-29'].map((d) => isScheduled(yearly, d))).toEqual([true, true, false, false])
-  })
-
-  it('is suggested when due, costs a slot and can be cast unticked', () => {
-    let s = add(fresh(), 'Renew passport', false, trip)
-    expect(suggestions(s, s.today).rituals.map((x) => x.name)).toEqual(['Renew passport'])
-    s = run(s, { type: 'prepare', date: s.today, spellId: s.spells[0].id })
+  it('costs a slot and can be cast unticked', () => {
+    const s = cast(add(fresh(), 'Renew passport', true, { checklist: ['Passport', 'Tickets'] }))
     expect(freeSlots(s, s.today)).toBe(0)
-    s = cast(s)
     expect(items(s)[0]).toMatchObject({ done: true, checklist: [{ done: false }, { done: false }] })
-    expect(suggestions(run(s, { type: 'tick', now: at(1) }), '2026-03-02').rituals).toHaveLength(0)
-  })
-
-  it('stays due after its date until it is cast', () => {
-    const s = run(add(fresh(), 'Renew passport', false, trip), { type: 'tick', now: at(5) })
-    expect(suggestions(s, s.today).rituals).toHaveLength(1)
   })
 
   it('starts each occurrence unticked', () => {
-    let s = add(atLevel(3), 'Bins', true, { recurrence: { kind: 'weekly', days: [0] }, checklist: ['Bags'] })
+    let s = add(atLevel(3), 'Bins', true, { checklist: ['Bags'] })
     s = run(s, { type: 'tickItem', date: s.today, itemId: items(s)[0].id, index: 0 })
     expect(items(s)[0].checklist).toEqual([{ text: 'Bags', done: true }])
     s = run(cast(s), { type: 'tick', now: at(7) }, { type: 'prepare', date: '2026-03-08', spellId: s.spells[0].id })
     expect(items(s)[0].checklist).toEqual([{ text: 'Bags', done: false }])
     expect(items(s, '2026-03-01')[0].checklist).toEqual([{ text: 'Bags', done: true }])
-  })
-
-  it('leaves daily spells as they were', () => {
-    const s = add(fresh(), 'Daily', true, { recurrence: { kind: 'daily' }, checklist: ['Ignored'] })
-    expect(items(s)[0].checklist).toBeUndefined()
-    expect(suggestions(s, addDays(s.today, 1)).recurring).toHaveLength(1)
   })
 
   it('opens a save from before checklists existed', () => {
@@ -257,7 +261,7 @@ describe('custom ladders', () => {
   const TIERS = ['1 song', '3 songs', 'A whole set']
   const guitar = () => {
     const s = run(atLevel(8), { type: 'setAbility', id: 'ladders', on: true })
-    return add(s, 'Guitar', false, { recurrence: { kind: 'daily' }, tiers: TIERS })
+    return add(s, 'Guitar', false, { tiers: TIERS })
   }
   const practise = (s: GameState, n: number) => {
     const day = run(s, { type: 'tick', now: at(n) })

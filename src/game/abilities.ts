@@ -20,7 +20,7 @@ export const ABILITIES: Ability[] = [
     id: 'mastery',
     level: 7,
     name: 'Mastery review',
-    about: 'When you have practised a repeating spell for a while, a question in your Spellbook asks whether it still takes effort to start. If it doesn’t, you can learn it as a cantrip.',
+    about: 'When you have practised a spell for a while, a question in your Spellbook asks whether it still takes effort to start. If it doesn’t, you can learn it as a cantrip.',
   },
   {
     id: 'ladders',

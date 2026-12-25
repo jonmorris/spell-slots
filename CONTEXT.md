@@ -28,7 +28,7 @@ A small repeatable action from the catalog, or learned from a mastered spell. No
 slot, no XP.
 
 **Ritual**:
-One weekly, monthly or yearly spell with its own preparation checklist.
+One spell with its own preparation checklist. It does not repeat by itself.
 _Avoid_: Routine group, combination
 
 **Concentration**:
@@ -50,10 +50,10 @@ Something optional a level offers, off until the player enables it.
 _Avoid_: Feature, unlock
 
 **Practice point**:
-One completed occurrence of an activity. Separate from XP.
+One date an activity was done on. Separate from XP.
 
 **Mastery**:
-Enough steady practice that a spell may no longer need a slot.
+Enough practice that a spell may no longer need a slot.
 
 ### Longer work
 

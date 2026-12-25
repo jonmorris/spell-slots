@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MASTERY, canBeCantrip, masteryProgress, masteryReviews } from '../game/mastery'
+import { MASTERY, masteryProgress, masteryReviews } from '../game/mastery'
 import { practiceDates } from '../game/practice'
 import { cantripInfo, cantripLimit, knownCantrips } from '../game/state'
 import type { Spell } from '../game/types'
@@ -11,7 +11,7 @@ export function Mastery() {
   const [adjusting, setAdjusting] = useState<string | null>(null)
   const reviews = masteryReviews(state)
   const practised = state.spells
-    .filter((s) => !s.archived && (s.recurrence.kind !== 'none' || s.learned))
+    .filter((s) => !s.archived)
     .map((s) => ({ spell: s, points: practiceDates(state, s.id).length }))
     .filter((p) => p.points > 0)
     .sort((a, b) => b.points - a.points)
@@ -24,7 +24,7 @@ export function Mastery() {
       {reviews.map((spell) => (
         <Review key={spell.id} spell={spell} onAdjust={() => setAdjusting(spell.id)} />
       ))}
-      {practised.length === 0 ? <p className="empty-note">Repeating spells earn a practice point each time you do them.</p> : null}
+      {practised.length === 0 ? <p className="empty-note">Spells earn a practice point each time you do them.</p> : null}
       <dl className="facts">
         {practised.map(({ spell, points }) => (
           <div key={spell.id}>
@@ -45,11 +45,10 @@ export function Mastery() {
 /** How far a spell is from being put up for review. */
 function Towards({ id }: { id: string }) {
   const { state } = useGame()
-  const { historyDays, completed, recent } = masteryProgress(state, id)
+  const { historyDays, completed } = masteryProgress(state, id)
   const missing = [
     historyDays < MASTERY.historyDays ? `day ${historyDays} of ${MASTERY.historyDays}` : null,
-    completed < MASTERY.completed ? `${completed} of ${MASTERY.completed} scheduled` : null,
-    recent.done < recent.total * MASTERY.rate ? `${recent.done} of ${recent.total} lately` : null,
+    completed < MASTERY.completed ? `${completed} of ${MASTERY.completed} times done` : null,
   ].filter(Boolean)
   return missing.length > 0 ? <span className="section-note block-note">{missing.join(' · ')}</span> : null
 }
@@ -77,9 +76,7 @@ function Review({ spell, onAdjust }: { spell: Spell; onAdjust: () => void }) {
           >
             Adjust
           </button>
-          {canBeCantrip(spell) ? (
-            <button className="btn small" onClick={() => setLearning(true)}>Learn as cantrip</button>
-          ) : null}
+          <button className="btn small" onClick={() => setLearning(true)}>Learn as cantrip</button>
           <button className="btn ghost small" onClick={() => answer('later')}>Later</button>
         </div>
       )}

@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
-import { formatDay } from '../game/date'
-import { capacity, getDay, initialState, planLimit, summary, totals, type Rate } from '../game/state'
+import { addDays, formatDay } from '../game/date'
+import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
 import { exportFile, importFile } from '../game/storage'
 import type { PlanWhen } from '../game/types'
 import { useGame } from '../store'
@@ -13,7 +13,13 @@ import { Debug } from './Debug'
 import { Specialization } from './Challenges'
 import { SignatureSpell } from './SignatureSpell'
 
-const rate = (r: Rate) => (r.total === 0 ? 'No scheduled activity' : `${r.done}/${r.total}`)
+/** Only what was done. Nothing here counts what wasn't. */
+const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
+  [
+    spells > 0 ? `${spells} spell${spells === 1 ? '' : 's'}` : '',
+    cantrips > 0 ? `${cantrips} cantrip${cantrips === 1 ? '' : 's'}` : '',
+    extras > 0 ? `${extras} other` : '',
+  ].filter(Boolean).join(' · ')
 
 export function CharacterView() {
   const { state, dispatch } = useGame()
@@ -24,7 +30,6 @@ export function CharacterView() {
 
   const { level, xp } = state
   const today = getDay(state, state.today)
-  const all = totals(state)
   const max = capacity(state)
   const pending = today.items.filter((i) => !i.done)
   const completed = Object.values(state.days)
@@ -156,31 +161,19 @@ export function CharacterView() {
               <h2 className="section-title">History</h2>
             </div>
             <dl className="facts">
-              <div>
-                <dt>Today</dt>
-                <dd>
-                  {today.items.filter((i) => i.done).length}/{today.items.length} spells ·{' '}
-                  {today.cantrips.filter((c) => c.done).length}/{today.cantrips.length} cantrips
-                </dd>
-              </div>
-              {[7, 30].map((days) => {
-                const s = summary(state, days)
-                return (
-                  <div key={days}>
-                    <dt>Last {days} days</dt>
-                    <dd>
-                      Spells: {rate(s.spells)}
-                      <br />
-                      Routines to yesterday: {rate(s.routines)}
-                    </dd>
-                  </div>
-                )
-              })}
+              {[
+                { label: 'Today', since: state.today },
+                { label: 'Last 7 days', since: addDays(state.today, -6) },
+                { label: 'Last 30 days', since: addDays(state.today, -29) },
+              ].filter(({ since }) => done(totals(state, since))).map(({ label, since }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{done(totals(state, since))}</dd>
+                </div>
+              ))}
               <div>
                 <dt>Lifetime</dt>
-                <dd>
-                  {all.spells} spell{all.spells === 1 ? '' : 's'} · {all.cantrips} cantrip{all.cantrips === 1 ? '' : 's'} · {all.extras} other
-                </dd>
+                <dd>{done(totals(state)) || 'Nothing yet'}</dd>
               </div>
             </dl>
             {completed.map((day) => (

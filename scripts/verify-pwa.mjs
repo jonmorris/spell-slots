@@ -182,10 +182,10 @@ try {
     const saved = {
       version: 2, onboarded: true, today, enrolledOn: today, planWhen: 'evening', cantrips: [],
       spells: [{
-        id: 's', name: 'Water the plants', notes: '', due: null, recurrence: { kind: 'none' }, cue: '', fallback: '',
+        id: 's', name: 'Water the plants', notes: '', due: null, recurrence: { kind: 'daily' }, cue: '', fallback: '',
         ladder: null, target: 1, catalogId: null, archived: false, createdAt: 0, doneOn: null, declinedTarget: 0,
       }],
-      days: { [today]: { date: today, routines: [], cantrips: [], extras: [], items: [
+      days: { [today]: { date: today, routines: [{ spellId: 's', name: 'Water the plants', done: false, doneAt: null }], cantrips: [], extras: [], items: [
         { id: 'i', spellId: 's', name: 'Water the plants', cue: '', target: null, tier: null, done: false, doneAt: null },
       ] } },
       xp: 640, awarded: [], level: 8, levelLog: [{ level: 8, date: today }], seenLevel: 8, preferredLimit: null,
@@ -195,7 +195,8 @@ try {
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
     const after = await read(page)
-    check('an earlier save keeps its plan, level and progress', JSON.stringify([after.days, after.xp, after.level]) === JSON.stringify([saved.days, 1770, 8]))
+    check('an earlier save keeps its plan, level and progress', JSON.stringify([after.days[today].items, after.xp, after.level]) === JSON.stringify([saved.days[today].items, 1770, 8]))
+    check('its spells no longer repeat', after.spells.length === 1 && !('recurrence' in after.spells[0]) && !('routines' in after.days[today]))
     await page.getByRole('tab', { name: 'Character' }).click()
     check('a player past level 6 is offered records', await page.getByRole('region', { name: 'New ability: Personal records' }).isVisible())
     check('nothing is on before it is enabled', (await page.getByRole('heading', { name: 'Personal records' }).count()) === 1)

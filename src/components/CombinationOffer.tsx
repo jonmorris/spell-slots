@@ -18,7 +18,7 @@ export function CombinationOffer({ combination, date }: { combination: Collectio
     const name = spell?.name ?? cantripById(m.id)?.name
     if (!name) return []
     const cantrip = m.kind === 'cantrip' || Boolean(spell?.learned)
-    return [{ id: m.id, name, cantrip, open: spell !== undefined && isOpen(spell) && !spell.doneOn && !planned.has(m.id) }]
+    return [{ id: m.id, name, cantrip, open: spell !== undefined && isOpen(spell) && !planned.has(m.id) }]
   })
   const spells = members.filter((m) => !m.cantrip && m.open)
   const cantrips = members.filter((m) => m.cantrip)
@@ -54,7 +54,7 @@ export function CombinationOffer({ combination, date }: { combination: Collectio
             </label>
           ) : (
             <p className="section-note block" key={m.id}>
-              {m.name}: {planned.has(m.id) ? 'already prepared' : 'done'}
+              {m.name}: {planned.has(m.id) ? 'already prepared' : 'archived or finished'}
             </p>
           ),
         )}

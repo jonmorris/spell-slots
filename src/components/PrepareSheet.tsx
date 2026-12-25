@@ -39,10 +39,8 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   const reasons: [Spell[], string | null][] = [
     [offered.tentative, 'Pencilled in'],
     [offered.campaigns, 'Next in a campaign'],
-    [offered.rituals, 'Ritual due'],
     [offered.due, null],
-    [offered.recurring, null],
-    [offered.unfinished, 'Not finished last time'],
+    [offered.unfinished, null],
   ]
 
   const place = (spellId: string) => {
@@ -81,7 +79,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   const listable = (s: Spell) => !ideaOf(s) && !(replacing && items.some((i) => i.spellId === s.id))
   const suggested = reasons.flatMap(([spells, reason]) => spells.filter(listable).map((s) => row(s, reason)))
   const rest = offered.rest.filter(listable).map((s) => row(s))
-  // A finished one-off is no longer offered, but it still holds its slot.
+  // An archived or deleted spell is no longer offered, but it still holds its slot.
   const listed = new Set([...suggested, ...rest].map((r) => r.id))
   const others = items
     .filter((i) => !replacing && !listed.has(i.spellId) && !state.spells.some((s) => s.id === i.spellId && ideaOf(s)))

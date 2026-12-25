@@ -56,7 +56,7 @@ export function Retrospective() {
         <h2 className="section-title">Archmage record</h2>
       </div>
       <dl className="facts">
-        {facts.map(([label, value]) => (
+        {facts.filter(([, value]) => value !== 0).map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>{value.toLocaleString()}</dd>

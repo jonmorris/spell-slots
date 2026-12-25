@@ -9,7 +9,7 @@ import { SpellPicker } from './SpellPicker'
 export function WeekSheet({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useGame()
   const [adding, setAdding] = useState<string | null>(null)
-  const spells = state.spells.filter((s) => isOpen(s) && !s.doneOn)
+  const spells = state.spells.filter(isOpen)
 
   return (
     <Sheet
