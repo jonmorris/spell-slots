@@ -3,6 +3,10 @@
 A priority tracker that gives each day a finite pool of spell slots. See
 `README.md` for the premise, the mechanics, and how to run and deploy it.
 
+## How we work: ideas versus decisions
+
+Follow `docs/agents/how-we-work.md` on every task. In short: everything the owner says is an idea unless they say "decide", "lock in" or "make that the rule", and only the owner promotes an idea to a decision.
+
 ## Running records
 
 `docs/DECISION-LOG.md` and `docs/CASE-STUDY.md` are repo-only indexes over the
