@@ -295,6 +295,10 @@ wrote the product and progression down and set that document as the direction.
 The build replaced tiered slots with one cost per task, separated routines from
 priorities, and made XP depend only on following through once a day.
 
+The specification's next abilities followed as tickets with testable criteria.
+Records, practice points and mastery are all worked out from the day history
+rather than stored, so undoing a cast undoes everything that followed from it.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -310,3 +314,5 @@ priorities, and made XP depend only on following through once a day.
 | 2026-12-24 | 12 | Added ready-made spell books |
 | 2026-12-24 | 12 | Every class became a spellcaster, and spell books became tomes |
 | 2026-12-25 | 13 | Added the progression specification and rebuild |
+| 2026-12-25 | 13 | Added the abilities built from the specification's tickets |
+| 2026-12-25 | 13 | Added the abilities for levels 11 to 20 |

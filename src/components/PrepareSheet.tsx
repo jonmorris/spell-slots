@@ -1,11 +1,17 @@
+import { abilityOn } from '../game/abilities'
 import { formatDay, formatLong } from '../game/date'
 import { freeSlots, getDay, newId, planLimit, suggestedTarget, suggestions, targetLabel } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { Checklist } from './Checklist'
+import { CombinationOffer } from './CombinationOffer'
 import { InlineAdd } from './TodayView'
 
 const GROUPS = [
+  ['tentative', 'Planned for this day'],
+  ['campaigns', 'Next in your campaigns'],
+  ['rituals', 'Rituals due'],
   ['due', 'Due'],
   ['recurring', 'Recurring'],
   ['unfinished', 'Unfinished'],
@@ -50,6 +56,7 @@ export function PrepareSheet({ date, onClose }: { date: string; onClose: () => v
               onChange={(e) => dispatch({ type: 'setCue', date, itemId: item.id, cue: e.target.value })}
             />
           )}
+          {item.done ? null : <Checklist item={item} date={date} />}
         </div>
       ))}
 
@@ -57,6 +64,10 @@ export function PrepareSheet({ date, onClose }: { date: string; onClose: () => v
         label="Add something new"
         onAdd={(name) => dispatch({ type: 'addSpell', id: newId(), spell: { name }, prepare: free > 0 ? date : undefined })}
       />
+
+      {abilityOn(state, 'combinations')
+        ? state.combinations.map((c) => <CombinationOffer key={c.id} combination={c} date={date} />)
+        : null}
 
       {GROUPS.map(([key, title]) =>
         offered[key].length === 0 ? null : (
@@ -77,7 +88,7 @@ export function PrepareSheet({ date, onClose }: { date: string; onClose: () => v
 function Offer({ spell, date, full }: { spell: Spell; date: string; full: boolean }) {
   const { state, dispatch } = useGame()
   const next = suggestedTarget(state, spell)
-  const meta = [targetLabel(spell), spell.due ? `due ${formatDay(spell.due, state.today).toLowerCase()}` : null]
+  const meta = [targetLabel(state, spell), spell.due ? `due ${formatDay(spell.due, state.today).toLowerCase()}` : null]
     .filter(Boolean)
     .join(' · ')
 
@@ -91,7 +102,7 @@ function Offer({ spell, date, full }: { spell: Spell; date: string; full: boolea
       </button>
       {next ? (
         <div className="offer-next">
-          <span className="section-note">Try {targetLabel(spell, next)}?</span>
+          <span className="section-note">Try {targetLabel(state, spell, next)}?</span>
           <button className="btn small" onClick={() => dispatch({ type: 'updateSpell', id: spell.id, patch: { target: next } })}>
             Raise
           </button>

@@ -26,6 +26,11 @@ export function weekday(key: string): number {
   return keyToDate(key).getDay()
 }
 
+/** Days in a month, where month is 1 to 12. */
+export function daysInMonth(year: number, month: number): number {
+  return new Date(year, month, 0).getDate()
+}
+
 export function msUntilNextDay(at: Date | number): number {
   const now = new Date(at)
   const next = new Date(now)

@@ -14,7 +14,12 @@ Bug reports go in GitHub issues.
   repeat, cue and a smaller fallback.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
   spends it; a pending one can be swapped, moved or removed.
-- **Cantrips.** Small repeatable actions picked from a set list. They use no
+- **Rituals.** A weekly, monthly or yearly spell can carry a list of things to
+  get ready. It is suggested when due and can be cast with items unticked.
+- **Concentration.** Pick one prepared spell to stay on, with an optional timer
+  that counts up even while the app is closed. The time is not kept.
+- **Cantrips.** Small repeatable actions picked from a set list, or learned from
+  a spell you have mastered. They use no
   slot, earn no XP and have their own count.
 - **XP.** 10 on the first spell you cast each day, and nothing else. No streaks,
   penalties or lost levels.
@@ -32,6 +37,24 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 Reading and Walking have nine difficulty targets. From level 3 the next one is
 suggested after three completions at the current one.
 
+Some levels offer an optional ability on the Character screen. Nothing changes
+until you enable it, and turning one off keeps its data.
+
+| Level | Ability |
+| ----- | ------- |
+| 6 | Personal records: longest run of weeks, highest target and total practice |
+| 7 | Mastery review: after 30 days, 20 completions and 80% lately, decide whether a spell can become a cantrip |
+| 8 | Custom ladders: up to nine tiers for a spell of your own |
+| 11 | Multi-day spells: track a larger goal, such as 320 pages, a session at a time |
+| 12 | Specialization: choose an interest for a colour, themed spells and a small challenge |
+| 13 | Weekly planning: pencil spells in for the week, and confirm them each day |
+| 14 | Combinations: save a sequence, see its cost and prepare all or some of it |
+| 16 | Custom spellbooks: group spells and cantrips into your own collections |
+| 17 | Legendary challenges: long, with milestones and no deadline |
+| 18 | Signature spell: feature a mastered spell with its own emblem |
+| 19 | Campaigns: milestones with linked spells, and mastery across a book |
+| 20 | Archmage record: a look back over everything done |
+
 ## Running it
 
 ```sh
@@ -46,7 +69,8 @@ npm run icons     # regenerate the app icons
 `npm run verify` builds nothing itself — run `npm run build` first. It starts a
 preview server and uses Playwright to check the things unit tests can't: that
 the service worker takes control, that the app renders with the network
-switched off, and that it moves to the next date and carries an older save over.
+switched off, that it moves to the next date, that older saves carry over, and
+that the concentration timer counts while the app is closed.
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Deploying
@@ -75,8 +99,14 @@ No backend, no state library, no UI framework beyond React itself.
 
 ```
 src/game/      the rules: pure functions and a reducer, no React
+  challenges.ts the challenges on offer
   config.ts    levels, XP and difficulty targets, versioned
   catalog.ts   the three starter books
+  abilities.ts what each level offers
+  interests.ts what each specialization offers
+  longterm.ts  goals, challenges, campaigns and collections
+  mastery.ts   when a spell can become a cantrip
+  practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
   storage.ts   localStorage, and carrying the first version's save over
 src/components/ the views

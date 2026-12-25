@@ -116,6 +116,95 @@ try {
     await context.close()
   }
 
+  /* ---------- the concentration timer counts while the app is closed ---------- */
+  {
+    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
+    const page = await context.newPage()
+    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    await setUp(page)
+    await page.getByRole('button', { name: 'Change Read five pages' }).click()
+    await page.getByRole('button', { name: 'Concentrate on this' }).click()
+    await page.getByRole('button', { name: 'Start a timer' }).click()
+    await page.waitForTimeout(300)
+    await page.close()
+    await new Promise((r) => setTimeout(r, 2200))
+
+    const reopened = await context.newPage()
+    await reopened.goto(ORIGIN, { waitUntil: 'networkidle' })
+    check('Today shows the whole plan while concentrating', await reopened.getByText('0 of 1 spell cast').isVisible())
+    await reopened.getByRole('button', { name: 'Back to Read five pages' }).click()
+    const shown = await reopened.getByRole('timer').textContent()
+    check(`the timer counted while closed (${shown})`, /^00:(0[2-9]|[1-5]\d)$/.test(shown))
+    await reopened.getByRole('button', { name: 'Cast', exact: true }).click()
+    await reopened.getByRole('button', { name: 'Continue' }).click()
+    check('casting ends concentration', (await read(reopened)).concentration === null)
+    await context.close()
+  }
+
+  /* ---------- a save from before the newer abilities opens unchanged ---------- */
+  {
+    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
+    const page = await context.newPage()
+    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    const today = await dayKeyIn(page)
+    const saved = {
+      version: 2, onboarded: true, today, enrolledOn: today, planWhen: 'evening', cantrips: [],
+      spells: [{
+        id: 's', name: 'Water the plants', notes: '', due: null, recurrence: { kind: 'none' }, cue: '', fallback: '',
+        ladder: null, target: 1, catalogId: null, archived: false, createdAt: 0, doneOn: null, declinedTarget: 0,
+      }],
+      days: { [today]: { date: today, routines: [], cantrips: [], extras: [], items: [
+        { id: 'i', spellId: 's', name: 'Water the plants', cue: '', target: null, tier: null, done: false, doneAt: null },
+      ] } },
+      xp: 640, awarded: [], level: 8, levelLog: [{ level: 8, date: today }], seenLevel: 8, preferredLimit: null,
+      settings: { reduceMotion: false },
+    }
+    // Leaving the page writes nothing, so what is stored here is what the reload reads.
+    await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
+    await page.reload({ waitUntil: 'networkidle' })
+    const after = await read(page)
+    check('an earlier save keeps its plan, XP and level', JSON.stringify([after.days, after.xp, after.level]) === JSON.stringify([saved.days, 640, 8]))
+    await page.getByRole('tab', { name: 'Character' }).click()
+    check('a player past level 6 is offered records', await page.getByRole('region', { name: 'New ability: Personal records' }).isVisible())
+    check('nothing is on before it is enabled', (await page.getByRole('heading', { name: 'Personal records' }).count()) === 1)
+    await page.getByRole('button', { name: 'Enable' }).click()
+    check('the next ability is offered after the first is answered', await page.getByRole('region', { name: 'New ability: Mastery review' }).isVisible())
+    await context.close()
+  }
+
+  /* ---------- a multi-day spell, from the editor to finished ---------- */
+  {
+    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
+    const page = await context.newPage()
+    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    const today = await dayKeyIn(page)
+    const saved = {
+      version: 2, onboarded: true, today, enrolledOn: today, planWhen: 'evening', cantrips: [], spells: [], days: {},
+      xp: 99999, awarded: [], level: 20, levelLog: [{ level: 20, date: today }], seenLevel: 20, preferredLimit: null,
+      settings: { reduceMotion: true }, abilities: { goals: 'on' },
+    }
+    await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('tab', { name: 'Spellbook' }).click()
+    await page.getByRole('button', { name: 'New spell', exact: true }).click()
+    await page.getByLabel('Name', { exact: true }).fill('Read a novel')
+    await page.getByLabel('Takes several days').check()
+    await page.getByLabel('In total').fill('320')
+    await page.getByLabel('Done so far').fill('300')
+    await page.getByLabel('Each session').fill('20')
+    await page.locator('.sheet-actions .btn.primary').click()
+    await page.getByRole('tab', { name: 'Today' }).click()
+    await page.getByRole('button', { name: 'Prepare a spell' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: /Read a novel/ }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.locator('.slot.filled button').first().click()
+    await page.getByRole('button', { name: 'Cast', exact: true }).click()
+    check('reaching the total asks before finishing', (await read(page)).accomplishments.length === 0)
+    await page.getByRole('button', { name: 'Finished', exact: true }).click()
+    check('finishing is recorded once', (await read(page)).accomplishments.length === 1)
+    await context.close()
+  }
+
   /* ---------- it installs, and runs with the network off ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })

@@ -1,8 +1,12 @@
 import { useState } from 'react'
-import { BOOKS, cantripById } from '../game/catalog'
-import { cantripLimit, knownCantrips } from '../game/state'
+import { abilityOn } from '../game/abilities'
+import { BOOKS } from '../game/catalog'
+import { goalProgress, starterMastery } from '../game/longterm'
+import { cantripInfo, cantripLimit, isRitual, knownCantrips } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
+import { Campaigns } from './Campaigns'
+import { Collections, MasteredCount } from './Collections'
 import { SpellEditor } from './SpellEditor'
 
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -30,6 +34,7 @@ function repeats(spell: Spell): string {
   if (r.kind === 'daily') return 'daily'
   if (r.kind === 'weekly') return r.days.map((d) => WEEKDAYS[d]).join(', ')
   if (r.kind === 'monthly') return `monthly on day ${r.day}`
+  if (r.kind === 'yearly') return `yearly on ${new Date(2000, r.month - 1, r.day).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
   return ''
 }
 
@@ -38,6 +43,11 @@ export function SpellbookView() {
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   const known = knownCantrips(state)
   const full = known.length >= cantripLimit(state)
+
+  const progressOf = (spell: Spell) =>
+    spell.goal && abilityOn(state, 'goals')
+      ? `${goalProgress(state, spell)}/${spell.goal.total} ${spell.goal.unit}${spell.goal.finishedOn ? ', finished' : ''}`
+      : ''
 
   return (
     <div className="view">
@@ -58,7 +68,7 @@ export function SpellbookView() {
               <span className="book-body">
                 <span className="book-name">{spell.name}</span>
                 <span className="book-meta section-note">
-                  {[repeats(spell), spell.due ? `due ${spell.due}` : '', spell.doneOn ? 'done' : '', spell.archived ? 'archived' : '']
+                  {[progressOf(spell), isRitual(spell) ? 'ritual' : '', repeats(spell), spell.due ? `due ${spell.due}` : '', spell.doneOn ? 'done' : '', spell.learned ? 'cantrip' : '', spell.archived ? 'archived' : '']
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
@@ -74,17 +84,19 @@ export function SpellbookView() {
         </div>
         {known.length === 0 ? <p className="empty-note">Pick some from the books below.</p> : null}
         {known.map((e) => {
-          const entry = cantripById(e.cantripId)!
+          const info = cantripInfo(state, e)
+          if (!info) return null
+          const learned = state.spells.some((s) => s.id === e.cantripId)
           return (
             <div className="known" key={e.cantripId}>
               <div className="planned-row">
-                <b>{e.option ? `${entry.name} (${e.option})` : entry.name}</b>
+                <b>{info.name}</b>
                 <button className="btn ghost small" onClick={() => dispatch({ type: 'unenroll', cantripId: e.cantripId })}>
-                  Remove
+                  {learned ? 'Turn back into a spell' : 'Remove'}
                 </button>
               </div>
               <p className="section-note">
-                {entry.finish}
+                {info.finish}
                 {e.startsOn > state.today ? '. Starts tomorrow.' : ''}
               </p>
               <DayPicker days={e.days} onChange={(days) => dispatch({ type: 'schedule', cantripId: e.cantripId, days })} />
@@ -93,9 +105,14 @@ export function SpellbookView() {
         })}
       </section>
 
+      {abilityOn(state, 'campaigns') ? <Campaigns /> : null}
+      {abilityOn(state, 'combinations') ? <Collections list="combinations" /> : null}
+      {abilityOn(state, 'books') ? <Collections list="books" onOpen={setEditing} /> : null}
+
       {BOOKS.map((book) => (
         <details className="section" key={book.id}>
           <summary className="section-title">{book.name}</summary>
+          {abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
           <h3 className="section-note block">Cantrips</h3>
           {book.cantrips.map((entry) => {
             const have = known.some((e) => e.cantripId === entry.id)

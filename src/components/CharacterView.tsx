@@ -1,10 +1,18 @@
 import { useRef, useState } from 'react'
+import { abilityOn } from '../game/abilities'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { formatDay } from '../game/date'
 import { capacity, getDay, initialState, planLimit, summary, totals, type Rate } from '../game/state'
 import { exportFile, importFile } from '../game/storage'
 import type { PlanWhen } from '../game/types'
 import { useGame } from '../store'
+import { Switch } from '../ui/Switch'
+import { AbilityOffer, AbilitySettings } from './Abilities'
+import { Accomplishments, Retrospective } from './Accomplishments'
+import { Challenges, Specialization } from './Challenges'
+import { SignatureSpell } from './SignatureSpell'
+import { Mastery } from './Mastery'
+import { Records } from './Records'
 
 const rate = (r: Rate) => (r.total === 0 ? 'No scheduled activity' : `${r.done}/${r.total}`)
 
@@ -46,6 +54,11 @@ export function CharacterView() {
           {max} slot{max === 1 ? '' : 's'} · {levelInfo(level).cantrips} cantrips
         </div>
       </div>
+
+      <AbilityOffer />
+      {abilityOn(state, 'signature') ? <SignatureSpell /> : null}
+
+      {abilityOn(state, 'mastery') ? <Mastery /> : null}
 
       <section className="section">
         <div className="section-head">
@@ -97,6 +110,12 @@ export function CharacterView() {
         ))}
       </section>
 
+      {abilityOn(state, 'records') ? <Records /> : null}
+      {abilityOn(state, 'interest') ? <Specialization /> : null}
+      {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <Challenges /> : null}
+      <Accomplishments />
+      {abilityOn(state, 'archmage') ? <Retrospective /> : null}
+
       <section className="section">
         <div className="section-head">
           <h2 className="section-title">Level record</h2>
@@ -110,6 +129,8 @@ export function CharacterView() {
           ))}
         </dl>
       </section>
+
+      <AbilitySettings />
 
       <section className="section">
         <div className="section-head">
@@ -151,18 +172,11 @@ export function CharacterView() {
             ))}
           </div>
         ) : null}
-        <div className="switch-row">
-          <span className="switch-text">
-            <b>Reduce motion</b>
-          </span>
-          <button
-            className="switch"
-            role="switch"
-            aria-checked={state.settings.reduceMotion}
-            aria-label="Reduce motion"
-            onClick={() => dispatch({ type: 'setReduceMotion', value: !state.settings.reduceMotion })}
-          />
-        </div>
+        <Switch
+          label="Reduce motion"
+          on={state.settings.reduceMotion}
+          onChange={(value) => dispatch({ type: 'setReduceMotion', value })}
+        />
       </section>
 
       <section className="section">

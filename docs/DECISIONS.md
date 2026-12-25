@@ -245,3 +245,57 @@ Judgement calls made while building it:
 - "Longest sustained practice" is the longest run of weeks with at least one
   completion, so one missed day does not end it.
 - A mastery review waits on the Character screen. It never pops up after a cast.
+
+## Judgement calls while building the tickets (2026-12-25)
+
+- Concentration ends when the spell is cast, removed or moved, and at midnight,
+  because yesterday's plan can no longer be cast.
+- The timer is worked out from the clock when it is shown, so nothing has to
+  run while the app is closed.
+- A ritual stays suggested after its date until it is cast. Otherwise a yearly
+  one with no free slot that day would be gone for a year. Weekly and monthly
+  spells without a checklist are suggested only on their day, as before.
+- A checklist belongs to one prepared occurrence, so removing a ritual from the
+  plan drops its ticks.
+- A new ability is offered on the Character screen, marked by a dot on its tab,
+  one at a time. "Maybe later" moves it to a list of switches there and it is
+  not offered again, so an answer is never nagged.
+- A target's unit is read from its wording ("5 pages"). Amounts are only added
+  or compared within one unit, and a target with no number is ranked by tier.
+- Weeks start on Sunday, as the day picker does.
+- Practice points and eligibility are worked out from the history instead of
+  being stored, so undo and past records can never disagree with them.
+- After Keep the mastery question returns in 90 days, after Adjust in 30, after
+  Later in 14. Turning a cantrip back into a spell counts as Keep.
+- Only daily and weekly spells can become cantrips, because a cantrip's schedule
+  is a set of weekdays. The app can't judge whether an action is small and has a
+  clear finish, so the player writes the least they will do and confirms it, for
+  book spells as well as their own.
+- A learned cantrip is the same spell with a flag, not a copy. That is what keeps
+  its ID and history, and what stops one date counting twice.
+- Custom ladders are for spells without a built-in one. Reading and Walking keep
+  their published tiers. Turning the ability off hides the tiers and keeps them.
+
+### Levels 11 to 20
+
+- A multi-day spell records what each session actually did. A shorter session
+  counts for what it was, and the usual amount changes only if the player ticks
+  the box. Reaching the total asks whether it is finished; it never closes itself.
+- Finishing a goal, challenge or campaign gives no XP, only an entry under
+  Accomplishments. Each session already earned its day.
+- Something finished today is unfinished again if the cast behind it is undone.
+  From the next day it is permanent, so later edits can't take it away.
+- A spell pencilled in for a date holds no slot there. It appears first when that
+  day is prepared, and is dropped if the day passes.
+- A combination too big for the free slots preselects what fits, in order, and
+  the player changes it. Its cantrips stay on their own schedule.
+- The challenges and their numbers (50 and 100 castings, 52 weeks, ten themed
+  casts) and the themed spells are first guesses. The specification asks for them
+  but doesn't list any.
+- Leaving a challenge removes it, with no record that it was left.
+- A signature spell's artwork is one of six drawn emblems, not an uploaded
+  picture. Storage on the device is small and has no backup.
+- A book is recognised as mastered from three activities up. Otherwise a custom
+  book of one would count.
+- A campaign suggests one spell: the next in its first unfinished milestone.
+- The Archmage record is worked out from the history, so it goes on growing.
