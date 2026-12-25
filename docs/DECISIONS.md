@@ -365,5 +365,6 @@ of them as the focus.
 The proposal says what the app is before asking for anything, and explains slot,
 spell, prepare, cast and cantrip where each first appears. Picks go into the
 spellbook and none is planned. The first prepare opens the app's own prepare
-sheet, so onboarding can't drift from the real thing. The planning question
+sheet, so onboarding can't drift from the real thing. The first focus is worded
+as a choice for today only, since the owner wants switching to cost nothing. The planning question
 goes, because nothing uses its answer; the setting stays on the Character screen.

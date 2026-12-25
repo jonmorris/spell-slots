@@ -84,7 +84,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             <p className="day-sub">
               {first
                 ? 'A spell in a slot is prepared. When you’ve done it, tap it on the Today screen to cast it.'
-                : 'Everything you picked is a spell, saved in your spellbook. Each day you prepare the ones you’ll focus on. You have one slot, so start with one.'}
+                : 'Everything you picked is a spell, saved in your spellbook. You have one slot, so prepare one to focus on today. Tomorrow you can choose a different one.'}
             </p>
           </div>
           <div className="slot filled gap-top" data-tier="2">
@@ -96,7 +96,8 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           </div>
           {first && waiting > 0 ? (
             <p className="day-sub">
-              {waiting === 1 ? 'The other one is' : `The other ${waiting} are`} in your spellbook for another day.
+              {waiting === 1 ? 'The other one is' : `The other ${waiting} are`} in your spellbook. You can switch any day, and you
+              won’t lose anything.
             </p>
           ) : null}
           <button className={`btn wide gap-top ${first ? '' : 'primary'}`} onClick={() => setPreparing(true)}>
