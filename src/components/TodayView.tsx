@@ -114,15 +114,6 @@ export function TodayView() {
         <CantripAdd />
       </section>
 
-      {state.daysAdventured < 3 ? (
-        <p className="creed">
-          <b>Two slots is the whole point.</b> You cannot prepare more than you
-          have, and you earn more only by finishing the days you already have.
-          Cantrips stay free forever — spend them freely, they are not what
-          makes a day too full.
-        </p>
-      ) : null}
-
       {preparingTier !== null ? (
         <PrepareSheet tier={preparingTier} onClose={() => setPreparingTier(null)} />
       ) : null}
