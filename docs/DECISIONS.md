@@ -382,6 +382,30 @@ people already want to do, fits in one day and has a clear end, and the step say
 so in one line. Kinship is a fourth starter book, for people. Cantrips that are no
 longer suggested still work for anyone who picked them.
 
+## Side quests
+
+`status: proposed` on 2026-12-25. They are on the preview site for the owner to
+judge, and have no log entry until they settle it.
+
+The owner said there should be side quests but not what one is, and chose to try
+two kinds: a one-time task the player writes, and an optional suggestion from the app.
+Both are the same thing once taken on, so there is one place for them on Today.
+
+Starting points to test, none of them chosen by the owner:
+
+- One at a time, and at most one done a day. A list of them would be a second plan
+  beside the slots.
+- No slot, and 2 XP, the same as a cantrip, which uses no slot either. Paying more
+  would make side quests a way around the slots.
+- One the player takes on waits until it is done or removed, because losing something
+  they typed at midnight would be worse. Nothing says how long it has waited.
+- A suggestion that is ignored is replaced the next day, with no record of it.
+- It is chosen before it is done, so it is not "Also done" again.
+- The suggestions are drafts, in `src/game/sidequests.ts`.
+
+A finished one is stored as an extra, the record "Also done" used. If side quests are
+taken out, the history and XP stay right and no save has to be converted.
+
 ## Choosing, preparing and editing spells (2026-12-25)
 
 The owner found choosing spells unintuitive everywhere. A spell vanished from

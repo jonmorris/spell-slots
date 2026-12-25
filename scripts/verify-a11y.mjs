@@ -114,6 +114,11 @@ async function screens(level) {
   const page = await open(saveAt(level))
   const at = (name) => `${name} at level ${level}`
   await scan(page, at('Today'))
+  await button(page, 'Write my own').click()
+  await scan(page, at('writing a side quest'))
+  await page.getByLabel('What is it?').fill('Return the package to the shop')
+  await page.keyboard.press('Enter')
+  await scan(page, at('Today with a side quest'))
   await button(page, 'Change Read five pages').click()
   await scan(page, at('a prepared spell'))
   await button(page, 'Edit spell').click()

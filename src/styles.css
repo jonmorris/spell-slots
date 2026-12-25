@@ -472,6 +472,9 @@ h1, h2, h3, b { font-weight: 500; }
   border-style: solid;
 }
 
+/* The heading above it already leaves the space. */
+.card.side-quest { margin-top: 0; }
+
 /* ------------------------------------------------------------------ *
  * Buttons
  * ------------------------------------------------------------------ */

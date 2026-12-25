@@ -13,6 +13,7 @@ import { Orb } from './Orb'
 import { Emblem } from './Emblem'
 import { PrepareSheet } from './PrepareSheet'
 import { SessionSheet } from './SessionSheet'
+import { SideQuest } from './SideQuest'
 import { SpellEditor } from './SpellEditor'
 import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
@@ -164,6 +165,8 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
               </button>
             ) : null}
           </section>
+
+          <SideQuest />
         </>
       )}
 
