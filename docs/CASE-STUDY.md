@@ -341,4 +341,5 @@ prepared and cast like any other spell.
 | 2026-12-25 | 13 | Replaced once-a-day XP with XP for everything completed |
 | 2026-12-25 | 13 | Repeat schedules and missed days removed |
 | 2026-12-25 | 13 | Walking and reading lost their built-in difficulty targets |
+| 2026-12-25 | 13 | Weekly planning removed |
 | 2026-12-25 | 13 | Removed "Also done", so everything done is a prepared spell |

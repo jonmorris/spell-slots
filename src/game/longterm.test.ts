@@ -3,7 +3,7 @@ import { ABILITIES } from './abilities'
 import { levelInfo } from './config'
 import { addDays } from './date'
 import { challengeProgress, collectionMastery, goalProgress, milestoneProgress, nextSteps } from './longterm'
-import { emptyDay, freeSlots, getDay, initialState, makeSpell, planLimit, reducer, suggestions, type Action } from './state'
+import { emptyDay, freeSlots, getDay, initialState, makeSpell, planLimit, reducer, type Action } from './state'
 import { hydrate } from './storage'
 import type { AbilityId, Campaign, GameState, Spell } from './types'
 
@@ -43,7 +43,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 describe('levels 11 to 20', () => {
   it('unlocks each ability at its own level and not before', () => {
     const later = ABILITIES.filter((a) => a.level > 10)
-    expect(later.map((a) => a.level)).toEqual([11, 12, 13, 14, 16, 17, 18, 19, 20])
+    expect(later.map((a) => a.level)).toEqual([11, 12, 14, 16, 17, 18, 19, 20])
     for (const a of later) {
       const below = { ...initialState(NOW), level: a.level - 1, xp: levelInfo(a.level - 1).xp }
       expect(run(below, { type: 'setAbility', id: a.id, on: true }).abilities).toEqual(below.abilities)
@@ -51,14 +51,21 @@ describe('levels 11 to 20', () => {
   })
 
   it('keeps everything when an ability is turned off', () => {
-    const s = run(game(['week'], { id: 'a' }), { type: 'pencil', date: addDays(TODAY, 1), spellId: 'a', on: true })
-    const off = run(s, { type: 'setAbility', id: 'week', on: false })
-    expect(off.tentative).toEqual(s.tentative)
+    const collection = { id: 'c', name: 'Evening', members: [{ kind: 'spell' as const, id: 'a' }] }
+    const s = run(game(['combinations'], { id: 'a' }), { type: 'saveCollection', list: 'combinations', collection })
+    const off = run(s, { type: 'setAbility', id: 'combinations', on: false })
+    expect(off.combinations).toEqual([collection])
+  })
+
+  it('opens a save that had weekly planning, without it', () => {
+    const s = game(['combinations'], { id: 'a' })
+    const old = JSON.parse(JSON.stringify({ ...s, abilities: { ...s.abilities, week: 'on' }, tentative: { [TODAY]: ['a'] } }))
+    expect(hydrate(old, NOW)).toEqual(s)
   })
 
   it('loads a save from before any of this', () => {
     const old = JSON.parse(JSON.stringify(game([], { id: 'a' })))
-    for (const key of ['interest', 'tentative', 'combinations', 'books', 'challenges', 'campaigns', 'accomplishments', 'signature'])
+    for (const key of ['interest', 'combinations', 'books', 'challenges', 'campaigns', 'accomplishments', 'signature'])
       delete old[key]
     delete old.spells[0].goal
     const s = run(hydrate(old, NOW), { type: 'tick', now: NOW })
@@ -97,22 +104,6 @@ describe('multi-day spells', () => {
     expect(toggle(done, 'book').accomplishments).toEqual([])
     expect(done.xp - toggle(done, 'book').xp).toBe(30)
     expect(run(done, tomorrow).accomplishments).toHaveLength(1)
-  })
-})
-
-describe('planning the week', () => {
-  const next = addDays(TODAY, 1)
-  it('holds no slot until the day is prepared, then leaves the plan', () => {
-    const s = run(game(['week'], { id: 'a' }), { type: 'pencil', date: next, spellId: 'a', on: true })
-    expect(getDay(s, next).items).toEqual([])
-    expect(freeSlots(s, next)).toBe(planLimit(s))
-    expect(suggestions(s, next).tentative.map((x) => x.id)).toEqual(['a'])
-    expect(suggestions(prepare(s, 'a', next), next).tentative).toEqual([])
-  })
-
-  it('lets go of days that have passed', () => {
-    const s = run(game(['week'], { id: 'a' }), { type: 'pencil', date: TODAY, spellId: 'a', on: true }, tomorrow)
-    expect(s.tentative[TODAY]).toBeUndefined()
   })
 })
 

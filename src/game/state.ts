@@ -58,7 +58,6 @@ export function initialState(now = Date.now()): GameState {
     concentration: null,
     abilities: {},
     interest: null,
-    tentative: {},
     combinations: [],
     books: [],
     challenges: [],
@@ -122,8 +121,6 @@ export const spellNote = (spell: Spell, today: string) =>
     : ''
 
 export interface Suggestions {
-  /** Pencilled in for this date. */
-  tentative: Spell[]
   /** The next step of each campaign. */
   campaigns: Spell[]
   due: Spell[]
@@ -142,13 +139,11 @@ export function suggestions(state: GameState, date: string): Suggestions {
   const carried = new Set(
     lastDate ? state.days[lastDate].items.filter((i) => !i.done).map((i) => i.spellId) : [],
   )
-  const pencilled = new Set(abilityOn(state, 'week') ? state.tentative[date] : [])
   const steps = new Set(nextSteps(state))
-  const out: Suggestions = { tentative: [], campaigns: [], due: [], unfinished: [], rest: [] }
+  const out: Suggestions = { campaigns: [], due: [], unfinished: [], rest: [] }
   for (const spell of state.spells) {
     if (!isOpen(spell) || planned.has(spell.id)) continue
-    if (pencilled.has(spell.id)) out.tentative.push(spell)
-    else if (steps.has(spell.id)) out.campaigns.push(spell)
+    if (steps.has(spell.id)) out.campaigns.push(spell)
     else if (spell.due && spell.due <= date) out.due.push(spell)
     else if (carried.has(spell.id)) out.unfinished.push(spell)
     else out.rest.push(spell)
@@ -225,9 +220,7 @@ const refreshToday = (state: GameState) => putDay(state, materialize(state, stat
 export function rollOver(state: GameState, now: number): GameState {
   const today = dayKey(now)
   if (today <= state.today) return refreshToday(state)
-  // Pencilled plans for days gone by are dropped, never carried over.
-  const tentative = Object.fromEntries(Object.entries(state.tentative).filter(([date]) => date >= today))
-  let next: GameState = { ...state, tentative }
+  let next = state
   // Bounded so a wildly wrong clock can't hang the app.
   let date = addDays(state.today, 1)
   for (let i = 0; date <= today && i < 800; i++, date = addDays(date, 1)) {
@@ -341,11 +334,7 @@ function prepare(state: GameState, date: string, spellId: string): GameState {
     done: false,
     doneAt: null,
   }
-  const pencilled = state.tentative[date]
-  const tentative = pencilled
-    ? { ...state.tentative, [date]: pencilled.filter((id) => id !== spellId) }
-    : state.tentative
-  return putDay({ ...state, tentative }, { ...day, items: [...day.items, item] })
+  return putDay(state, { ...day, items: [...day.items, item] })
 }
 
 /** What a session is recorded as. Undoing it puts the usual amount back as the target. */

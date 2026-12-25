@@ -37,7 +37,6 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   const offered = suggestions({ ...state, days: { ...state.days, [date]: { ...getDay(state, date), items: [] } } }, date)
   const ideaOf = (spell: Spell) => ideas.some((e) => e.id === spell.catalogId)
   const reasons: [Spell[], string | null][] = [
-    [offered.tentative, 'Pencilled in'],
     [offered.campaigns, 'Next in a campaign'],
     [offered.due, null],
     [offered.unfinished, null],

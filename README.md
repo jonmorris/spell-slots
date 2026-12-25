@@ -55,7 +55,6 @@ until you enable it, and turning one off keeps its data.
 | 8 | Custom ladders: up to nine tiers for a spell, with the next suggested after three completions |
 | 11 | Multi-day spells: track a larger goal, such as 320 pages, a session at a time |
 | 12 | Specialization: choose an interest for a colour, themed spells and a small challenge |
-| 13 | Weekly planning: pencil spells in for the week, and confirm them each day |
 | 14 | Combinations: save a sequence, see its cost and prepare all or some of it |
 | 16 | Custom spellbooks: group spells and cantrips into your own collections |
 | 17 | Legendary challenges: long, with milestones and no deadline |

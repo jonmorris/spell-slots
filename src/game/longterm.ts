@@ -16,7 +16,6 @@ import type {
 export type LongTermAction =
   | { type: 'finishGoal'; spellId: string }
   | { type: 'setInterest'; interest: InterestId | null }
-  | { type: 'pencil'; date: string; spellId: string; on: boolean }
   | { type: 'saveCollection'; list: 'combinations' | 'books'; collection: Collection }
   | { type: 'deleteCollection'; list: 'combinations' | 'books'; id: string }
   | { type: 'startChallenge'; challengeId: string; spellId?: string }
@@ -193,15 +192,6 @@ export function applyLongTerm(state: GameState, action: LongTermAction): GameSta
 
     case 'setInterest':
       return abilityOn(state, 'interest') ? { ...state, interest: action.interest } : state
-
-    case 'pencil': {
-      if (!abilityOn(state, 'week') || action.date < state.today) return state
-      const others = (state.tentative[action.date] ?? []).filter((id) => id !== action.spellId)
-      return {
-        ...state,
-        tentative: { ...state.tentative, [action.date]: action.on ? [...others, action.spellId] : others },
-      }
-    }
 
     case 'saveCollection': {
       const name = action.collection.name.trim()

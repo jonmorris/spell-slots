@@ -41,12 +41,6 @@ export const ABILITIES: Ability[] = [
     about: 'Choose an interest for some themed spells, a small challenge and a colour. You can switch at any time and keep your progress.',
   },
   {
-    id: 'week',
-    level: 13,
-    name: 'Weekly planning',
-    about: 'Pencil spells in for the days ahead, then confirm them when you prepare that day. You can still plan only today.',
-  },
-  {
     id: 'combinations',
     level: 14,
     name: 'Combinations',
