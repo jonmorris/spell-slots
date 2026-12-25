@@ -315,6 +315,10 @@ to set up and discouraging to miss, so now nothing repeats and only what was don
 is shown. The nine built-in targets for walking and reading went too: the amount
 is simply part of the name, "Walk 10 minutes".
 
+The "Also done" field followed. It let you log anything after the fact, which made
+preparing optional, and the owner saw that as a pitfall. Something unplanned is now
+prepared and cast like any other spell.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -338,3 +342,4 @@ is simply part of the name, "Walk 10 minutes".
 | 2026-12-25 | 13 | Repeat schedules and missed days removed |
 | 2026-12-25 | 13 | Walking and reading lost their built-in difficulty targets |
 | 2026-12-25 | 13 | Weekly planning removed |
+| 2026-12-25 | 13 | Removed "Also done", so everything done is a prepared spell |

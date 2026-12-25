@@ -254,8 +254,6 @@ export type Action =
   /** `amount` is what a multi-day session came to, if not the usual. */
   | { type: 'toggleItem'; itemId: string; now?: number; amount?: number }
   | { type: 'toggleCantrip'; cantripId: string; now?: number }
-  | { type: 'addExtra'; name: string; spellId?: string }
-  | { type: 'removeExtra'; id: string }
   | { type: 'enroll'; cantripId: string; option?: string | null }
   | { type: 'unenroll'; cantripId: string }
   /** Keeps a cantrip in the Spellbook for later, or stops keeping it. */
@@ -583,19 +581,6 @@ function apply(state: GameState, action: Action): GameState {
         c.cantripId === action.cantripId ? { ...c, ...stamp(!c.done, action.now ?? Date.now()) } : c,
       )
       return putDay(state, { ...day, cantrips })
-    }
-
-    case 'addExtra': {
-      const name = action.name.trim()
-      const day = getDay(state, state.today)
-      const spellId = action.spellId ?? null
-      if (!name || (spellId && day.extras.some((x) => x.spellId === spellId))) return state
-      return putDay(state, { ...day, extras: [...day.extras, { id: newId(), name, spellId }] })
-    }
-
-    case 'removeExtra': {
-      const day = getDay(state, state.today)
-      return putDay(state, { ...day, extras: day.extras.filter((x) => x.id !== action.id) })
     }
 
     case 'enroll': {

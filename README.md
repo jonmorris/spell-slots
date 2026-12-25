@@ -21,6 +21,8 @@ Bug reports go in GitHub issues.
   Casting a spell leaves it in the Spellbook to prepare again; archive it when
   you are finished with it. Days you don't do something are never counted or
   shown.
+- **Unplanned things.** Prepare them for today and cast them like any other
+  spell. Nothing is logged without being prepared.
 - **Rituals.** A spell can carry a list of things to get ready. It can be cast
   with items unticked.
 - **Concentration.** Pick one prepared spell to stay on, with an optional timer
@@ -29,9 +31,9 @@ Bug reports go in GitHub issues.
   a spell you have mastered. They use no
   slot and have their own count. Save as many as interest you and swap them in
   when you like.
-- **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip or
-  an unplanned extra, 20 for finishing a goal, challenge or campaign. Undoing
-  something takes its XP back. No streaks, and nothing is lost for a missed day.
+- **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip,
+  20 for finishing a goal, challenge or campaign. Undoing something takes its XP
+  back. No streaks, and nothing is lost for a missed day.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
 
