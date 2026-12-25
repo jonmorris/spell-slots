@@ -8,6 +8,9 @@ export const STORAGE_KEY = 'spell-slots/v2'
 /** The first version's save. It is read once and never changed. */
 export const OLD_KEY = 'spell-slots/v1'
 
+/** The real save, set aside while levels are being tested. */
+export const DEBUG_KEY = 'spell-slots/before-debug'
+
 /* The shape the first version wrote. Everything is optional: it is untrusted. */
 interface OldPrepared { id?: string; spellId?: string; name?: string; tier?: number; done?: boolean; doneAt?: number | null }
 interface OldDay { date: string; prepared?: OldPrepared[] }
@@ -128,6 +131,38 @@ export function save(state: GameState): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
   } catch {
     // Private browsing or a full quota. The session still works in memory.
+  }
+}
+
+export function hasSetAside(): boolean {
+  try {
+    return localStorage.getItem(DEBUG_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
+/** Keeps the first save set aside, so testing further never replaces it. False if it could not be kept. */
+export function setAside(state: GameState): boolean {
+  try {
+    if (!hasSetAside()) localStorage.setItem(DEBUG_KEY, JSON.stringify(state))
+    return hasSetAside()
+  } catch {
+    return false
+  }
+}
+
+/** Puts the real save back and returns it. The copy goes only once it is stored again. */
+export function putBack(now = Date.now()): GameState | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DEBUG_KEY) ?? 'null')
+    if (!looksLikeSave(raw)) return null
+    const state = hydrate(raw, now)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    localStorage.removeItem(DEBUG_KEY)
+    return state
+  } catch {
+    return null
   }
 }
 
