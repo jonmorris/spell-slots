@@ -149,7 +149,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
                 { title: `Suggested for ${when}`, rows: [...others, ...suggested] },
                 { title: 'The rest of your spellbook', rows: rest },
               ]),
-          { title: 'Ideas you could add', rows: ownOnly ? [] : books },
+          { title: 'Spells to learn', rows: ownOnly ? [] : books },
         ]}
         create={{
           open: adding,
