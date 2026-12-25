@@ -12,9 +12,13 @@ interface SheetProps {
 export function Sheet({ title, subtitle, onClose, children, footer }: SheetProps) {
   const panel = useRef<HTMLDivElement>(null)
 
+  // Held in a ref so a re-render never moves focus away from what is being typed.
+  const close = useRef(onClose)
+  close.current = onClose
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close.current()
     }
     document.addEventListener('keydown', onKey)
     const previous = document.body.style.overflow
@@ -24,7 +28,7 @@ export function Sheet({ title, subtitle, onClose, children, footer }: SheetProps
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = previous
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div className="scrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>

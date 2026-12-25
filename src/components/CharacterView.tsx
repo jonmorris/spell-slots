@@ -1,37 +1,35 @@
 import { useRef, useState } from 'react'
-import { formatDay, weekdayLetter } from '../game/date'
-import {
-  MAX_LEVEL,
-  TIER_INFO,
-  TIERS,
-  slotsForLevel,
-  titleForLevel,
-  totalSlots,
-} from '../game/rules'
-import { initialState, slotsSpent, slotsTotal } from '../game/state'
+import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
+import { formatDay } from '../game/date'
+import { capacity, getDay, initialState, planLimit, summary, totals, type Rate } from '../game/state'
 import { exportFile, importFile } from '../game/storage'
+import type { PlanWhen } from '../game/types'
 import { useGame } from '../store'
 
+const rate = (r: Rate) => (r.total === 0 ? 'No scheduled activity' : `${r.done}/${r.total}`)
+
 export function CharacterView() {
-  const { state, dispatch, level, xp, streak, progress } = useGame()
+  const { state, dispatch } = useGame()
   const fileInput = useRef<HTMLInputElement>(null)
   const [resetting, setResetting] = useState(false)
-  const [importError, setImportError] = useState<string | null>(null)
+  const [importError, setImportError] = useState(false)
 
-  const slots = state.today.slots
-  const next = level < MAX_LEVEL ? slotsForLevel(level + 1) : null
-  const casts = state.spells.reduce((sum, s) => sum + s.timesCast, 0)
-  const recent = [...state.history.slice(-29), state.today]
-  // Today is only filed at the long rest, so count it here to match the streak.
-  const days = state.daysAdventured + (state.today.prepared.length > 0 ? 1 : 0)
+  const { level, xp } = state
+  const today = getDay(state, state.today)
+  const all = totals(state)
+  const max = capacity(state)
+  const pending = today.items.filter((i) => !i.done)
+  const completed = Object.values(state.days)
+    .filter((d) => [d.items, d.cantrips].some((list) => list.some((x) => x.done)) || d.extras.length > 0)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 14)
 
   const onImport = async (file: File) => {
     try {
-      const imported = await importFile(file)
-      dispatch({ type: 'replaceState', state: imported })
-      setImportError(null)
+      dispatch({ type: 'replaceState', state: await importFile(file) })
+      setImportError(false)
     } catch {
-      setImportError('That file could not be read as a Spell Slots backup.')
+      setImportError(true)
     }
   }
 
@@ -39,111 +37,130 @@ export function CharacterView() {
     <div className="view">
       <div className="hero">
         <div className="hero-level">{level}</div>
-        <div className="hero-title">{titleForLevel(level)}</div>
+        <div className="hero-title">{rankFor(level)}</div>
         <div className="hero-xp">
           {xp.toLocaleString()} XP
-          {progress.atMax ? ' · maximum level' : ` · ${progress.needed - progress.into} to level ${level + 1}`}
+          {level >= MAX_LEVEL ? ' · max level' : ` · ${levelInfo(level + 1).xp - xp} to level ${level + 1}`}
         </div>
-      </div>
-
-      <div className="stat-grid">
-        <div className="stat">
-          <b>{streak}</b>
-          <span>Streak</span>
-        </div>
-        <div className="stat">
-          <b>{state.bestStreak}</b>
-          <span>Best</span>
-        </div>
-        <div className="stat">
-          <b>{days}</b>
-          <span>Days</span>
-        </div>
-        <div className="stat">
-          <b>{casts}</b>
-          <span>Cast</span>
+        <div className="hero-xp">
+          {max} slot{max === 1 ? '' : 's'} · {levelInfo(level).cantrips} cantrips
         </div>
       </div>
 
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Slots per day</h2>
-          <span className="section-note">{totalSlots(slots)} in total</span>
+          <h2 className="section-title">History</h2>
         </div>
-        <div className="slot-table">
-          {TIERS.map((tier) => {
-            const have = slots[tier]
-            const coming = next ? next[tier] - have : 0
-            if (have === 0 && coming === 0) return null
+        <dl className="facts">
+          <div>
+            <dt>Today</dt>
+            <dd>
+              {today.items.filter((i) => i.done).length}/{today.items.length} spells ·{' '}
+              {today.cantrips.filter((c) => c.done).length}/{today.cantrips.length} cantrips
+            </dd>
+          </div>
+          {[7, 30].map((days) => {
+            const s = summary(state, days)
             return (
-              <div className="slot-table-row" data-tier={tier} key={tier}>
-                <span className="slot-table-label">{TIER_INFO[tier].short}</span>
-                <span className="pip-row">
-                  {Array.from({ length: have }, (_, i) => (
-                    <span className="pip" key={`have-${i}`} />
-                  ))}
-                  {Array.from({ length: coming }, (_, i) => (
-                    <span className="pip future" key={`coming-${i}`} />
-                  ))}
-                </span>
-                {coming > 0 ? <span className="slot-table-next">+{coming} next level</span> : null}
+              <div key={days}>
+                <dt>Last {days} days</dt>
+                <dd>
+                  Spells: {rate(s.spells)}
+                  <br />
+                  Routines to yesterday: {rate(s.routines)}
+                </dd>
               </div>
             )
           })}
-        </div>
-        <p className="section-note" style={{ marginTop: 10, display: 'block' }}>
-          Cantrips stay free and unlimited at every level. They are never the
-          thing that makes a day too full.
-        </p>
+          <div>
+            <dt>Lifetime</dt>
+            <dd>
+              {all.spells} spell{all.spells === 1 ? '' : 's'} · {all.cantrips} cantrip{all.cantrips === 1 ? '' : 's'} · {all.extras} other
+            </dd>
+          </div>
+        </dl>
+        {completed.map((day) => (
+          <details className="log" key={day.date}>
+            <summary>{formatDay(day.date, state.today)}</summary>
+            <ul>
+              {day.items.filter((i) => i.done).map((i) => (
+                <li key={i.id}>{[i.name, i.target].filter(Boolean).join(' · ')}</li>
+              ))}
+              {day.cantrips.filter((c) => c.done).map((c) => (
+                <li key={c.cantripId}>{c.name}</li>
+              ))}
+              {day.extras.map((x) => (
+                <li key={x.id}>{x.name}</li>
+              ))}
+            </ul>
+          </details>
+        ))}
       </section>
 
-      {recent.length > 1 ? (
-        <section className="section">
-          <div className="section-head">
-            <h2 className="section-title">Recent days</h2>
-            <span className="section-note">Gold means every slot spent</span>
-          </div>
-          <div className="history-strip">
-            {recent.map((day) => {
-              const total = slotsTotal(day)
-              const fraction = total === 0 ? 0 : slotsSpent(day) / total
-              return (
-                <div
-                  className={day.complete ? 'history-day complete' : 'history-day'}
-                  key={day.date}
-                  title={`${formatDay(day.date, state.today.date)}: ${slotsSpent(day)}/${total} slots`}
-                >
-                  <div className="history-bar">
-                    <div className="history-fill" style={{ height: `${fraction * 100}%` }} />
-                  </div>
-                  <div className="history-label">{weekdayLetter(day.date)}</div>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      ) : null}
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">Level record</h2>
+        </div>
+        <dl className="facts">
+          {[...state.levelLog].reverse().map((l) => (
+            <div key={l.level}>
+              <dt>Level {l.level}</dt>
+              <dd>{formatDay(l.date, state.today)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <section className="section">
         <div className="section-head">
           <h2 className="section-title">Settings</h2>
         </div>
-        <div className="switch-row" style={{ marginTop: 0 }}>
+        <div className="field">
+          <label htmlFor="plan-when">When you like to plan</label>
+          <select id="plan-when" value={state.planWhen} onChange={(e) => dispatch({ type: 'setPlanWhen', planWhen: e.target.value as PlanWhen })}>
+            <option value="evening">The evening before</option>
+            <option value="morning">In the morning</option>
+            <option value="any">Whenever</option>
+          </select>
+        </div>
+        {max > 1 ? (
+          <div className="field">
+            <label htmlFor="limit">Spells to plan in a day</label>
+            <select
+              id="limit"
+              value={state.preferredLimit ?? ''}
+              onChange={(e) => dispatch({ type: 'setLimit', limit: e.target.value ? Number(e.target.value) : null })}
+            >
+              <option value="">All {max}</option>
+              {Array.from({ length: max - 1 }, (_, i) => (
+                <option key={i} value={i + 1}>{i + 1}</option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        {today.items.length > planLimit(state) && pending.length > 0 ? (
+          <div>
+            <p className="section-note block">Over your limit today. Remove any you want to drop.</p>
+            {pending.map((i) => (
+              <div className="planned-row" key={i.id}>
+                <span>{i.name}</span>
+                <button className="btn ghost small" onClick={() => dispatch({ type: 'unprepare', date: state.today, itemId: i.id })}>
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        <div className="switch-row">
           <span className="switch-text">
             <b>Reduce motion</b>
-            <span>Turn off the flourishes.</span>
           </span>
           <button
             className="switch"
             role="switch"
             aria-checked={state.settings.reduceMotion}
             aria-label="Reduce motion"
-            onClick={() =>
-              dispatch({
-                type: 'updateSettings',
-                patch: { reduceMotion: !state.settings.reduceMotion },
-              })
-            }
+            onClick={() => dispatch({ type: 'setReduceMotion', value: !state.settings.reduceMotion })}
           />
         </div>
       </section>
@@ -152,17 +169,12 @@ export function CharacterView() {
         <div className="section-head">
           <h2 className="section-title">Your data</h2>
         </div>
-        <p className="section-note" style={{ display: 'block', marginBottom: 10 }}>
-          Everything lives on this device only. Nothing is uploaded anywhere, so a
-          backup is the only way to move it.
+        <p className="section-note block">
+          Everything lives on this device only. Nothing is uploaded anywhere, so a backup is the only way to move it.
         </p>
         <div className="danger-zone">
-          <button className="btn small" onClick={() => exportFile(state)}>
-            Export backup
-          </button>
-          <button className="btn small" onClick={() => fileInput.current?.click()}>
-            Import backup
-          </button>
+          <button className="btn small" onClick={() => exportFile(state)}>Export backup</button>
+          <button className="btn small" onClick={() => fileInput.current?.click()}>Import backup</button>
           <input
             ref={fileInput}
             type="file"
@@ -176,30 +188,16 @@ export function CharacterView() {
           />
           {resetting ? (
             <>
-              <button
-                className="btn danger small"
-                onClick={() => {
-                  dispatch({ type: 'replaceState', state: initialState() })
-                  setResetting(false)
-                }}
-              >
+              <button className="btn danger small" onClick={() => dispatch({ type: 'replaceState', state: initialState() })}>
                 Erase everything
               </button>
-              <button className="btn ghost small" onClick={() => setResetting(false)}>
-                Cancel
-              </button>
+              <button className="btn ghost small" onClick={() => setResetting(false)}>Cancel</button>
             </>
           ) : (
-            <button className="btn ghost small" onClick={() => setResetting(true)}>
-              Start over
-            </button>
+            <button className="btn ghost small" onClick={() => setResetting(true)}>Start over</button>
           )}
         </div>
-        {importError ? (
-          <p className="section-note" style={{ display: 'block', marginTop: 8, color: 'var(--danger)' }}>
-            {importError}
-          </p>
-        ) : null}
+        {importError ? <p className="section-note block">That file could not be read as a Spell Slots backup.</p> : null}
       </section>
     </div>
   )

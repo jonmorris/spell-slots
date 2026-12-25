@@ -1,65 +1,102 @@
-/** Slot tiers. 0 is the cantrip tier: free, unlimited, never consumes a slot. */
-export type Tier = 0 | 1 | 2 | 3 | 4
+import type { LadderId } from './config'
 
-/** Counts of available slots, indexed by tier. Index 0 is unused (cantrips are free). */
-export type SlotTable = [number, number, number, number, number]
+export type Recurrence =
+  | { kind: 'none' }
+  | { kind: 'daily' }
+  | { kind: 'weekly'; days: number[] }
+  | { kind: 'monthly'; day: number }
 
-/** A thing you might do. Lives in the spellbook until you prepare it for a day. */
+/** A thing saved in the Spellbook. Its dated occurrences live in days. */
 export interface Spell {
   id: string
   name: string
   notes: string
-  tier: Tier
-  /** Rituals are re-prepared automatically every morning. */
-  ritual: boolean
+  due: string | null
+  recurrence: Recurrence
+  cue: string
+  fallback: string
+  ladder: LadderId | null
+  /** Default target on the ladder, 1 to 9. */
+  target: number
+  catalogId: string | null
   archived: boolean
   createdAt: number
-  timesCast: number
-  lastCastOn: string | null
+  /** Set while a one-off is completed, so it stops being suggested. */
+  doneOn: string | null
+  /** Highest target whose suggestion was declined. */
+  declinedTarget: number
 }
 
-/** A spell prepared into one of today's slots. */
-export interface Prepared {
-  id: string
-  spellId: string
-  /** Snapshot of the name, so renaming or deleting a spell never rewrites history. */
-  name: string
-  /** The spell's own tier. */
-  tier: Tier
-  /** The tier of the slot it occupies. Higher than `tier` means it was upcast. */
-  slotTier: Tier
+export interface Done {
   done: boolean
   doneAt: number | null
+  timeZone?: string
 }
 
-/** One day of adventuring. */
-export interface DayRecord {
+/** A prepared priority. It holds one slot for its date. */
+export interface Item extends Done {
+  id: string
+  spellId: string
+  name: string
+  cue: string
+  /** Snapshot of the chosen target, such as "5 pages". */
+  target: string | null
+  tier: number | null
+}
+
+/** A scheduled recurrence of a spell, kept whether or not it was prepared. */
+export interface Occurrence extends Done {
+  spellId: string
+  name: string
+}
+
+export interface CantripRecord extends Done {
+  cantripId: string
+  name: string
+}
+
+export interface Extra {
+  id: string
+  name: string
+  spellId: string | null
+}
+
+export interface Day {
   date: string
-  /** The slots available that day, snapshotted at dawn. */
-  slots: SlotTable
-  prepared: Prepared[]
-  /** True once every available slot has been spent. */
-  complete: boolean
-  /** XP earned during the day, including the rest bonus. */
-  xpEarned: number
-  startedAt: number
+  items: Item[]
+  routines: Occurrence[]
+  cantrips: CantripRecord[]
+  extras: Extra[]
 }
 
-export interface Settings {
-  reduceMotion: boolean
+export interface Enrollment {
+  cantripId: string
+  days: number[]
+  option: string | null
+  startsOn: string
+  /** First date it no longer applies. */
+  endsOn: string | null
 }
+
+export type PlanWhen = 'evening' | 'morning' | 'any'
 
 export interface GameState {
-  version: number
-  /** XP from finished days. Today's XP is derived, so undo is always exact. */
-  xpBanked: number
-  /** Streak as of `lastCompleteDate`. Use `currentStreak()` for the live value. */
-  streak: number
-  bestStreak: number
-  lastCompleteDate: string | null
-  daysAdventured: number
+  version: 2
+  onboarded: boolean
+  today: string
+  enrolledOn: string
+  planWhen: PlanWhen
   spells: Spell[]
-  today: DayRecord
-  history: DayRecord[]
-  settings: Settings
+  cantrips: Enrollment[]
+  days: Record<string, Day>
+  xp: number
+  /** Dates that have had their one XP award. */
+  awarded: string[]
+  /** Highest level reached. Never lowered. */
+  level: number
+  levelLog: { level: number; date: string }[]
+  /** Highest level the player has been told about. */
+  seenLevel: number
+  preferredLimit: number | null
+  settings: { reduceMotion: boolean }
 }

@@ -1,93 +1,142 @@
 import { useState } from 'react'
-import { TIER_INFO } from '../game/rules'
-import type { Tier } from '../game/types'
+import { BOOKS, cantripById } from '../game/catalog'
+import { cantripLimit, knownCantrips } from '../game/state'
+import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { SpellEditor } from './SpellEditor'
-import { PlusIcon } from '../ui/icons'
 
-const GROUPS: { tier: Tier; label: string }[] = [
-  { tier: 4, label: 'Fourth tier' },
-  { tier: 3, label: 'Third tier' },
-  { tier: 2, label: 'Second tier' },
-  { tier: 1, label: 'First tier' },
-  { tier: 0, label: 'Cantrips' },
-]
+export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+export function DayPicker({ days, onChange }: { days: number[]; onChange: (days: number[]) => void }) {
+  return (
+    <div className="day-picker" role="group" aria-label="Days">
+      {WEEKDAYS.map((label, day) => (
+        <button
+          type="button"
+          className="chip"
+          key={label}
+          aria-pressed={days.includes(day)}
+          onClick={() => onChange(days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort())}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function repeats(spell: Spell): string {
+  const r = spell.recurrence
+  if (r.kind === 'daily') return 'daily'
+  if (r.kind === 'weekly') return r.days.map((d) => WEEKDAYS[d]).join(', ')
+  if (r.kind === 'monthly') return `monthly on day ${r.day}`
+  return ''
+}
 
 export function SpellbookView() {
-  const { state } = useGame()
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [creating, setCreating] = useState(false)
-  const [showArchived, setShowArchived] = useState(false)
-
-  const preparedIds = new Set(state.today.prepared.map((p) => p.spellId))
-  const visible = state.spells.filter((s) => showArchived || !s.archived)
-  const archivedCount = state.spells.filter((s) => s.archived).length
+  const { state, dispatch } = useGame()
+  const [editing, setEditing] = useState<string | 'new' | null>(null)
+  const known = knownCantrips(state)
+  const full = known.length >= cantripLimit(state)
 
   return (
     <div className="view">
       <div className="day-head">
-        <div className="day-date">Spellbook</div>
-        <h1 className="day-line">Everything you might do</h1>
-        <p className="day-sub">
-          Nothing here costs you anything until you prepare it for a day.
-        </p>
+        <h1 className="day-line">Spellbook</h1>
       </div>
 
-      <button className="btn primary wide" style={{ marginTop: 16 }} onClick={() => setCreating(true)}>
-        <PlusIcon /> New spell
+      <button className="btn primary wide" onClick={() => setEditing('new')}>
+        New spell
       </button>
 
-      {visible.length === 0 ? (
-        <p className="empty-note" style={{ marginTop: 20 }}>
-          Your spellbook is empty. Add the things you keep meaning to do.
-        </p>
-      ) : null}
-
-      {GROUPS.map(({ tier, label }) => {
-        const spells = visible.filter((s) => s.tier === tier)
-        if (spells.length === 0) return null
-        return (
-          <section className="section" key={tier}>
-            <div className="section-head">
-              <h2 className="section-title">{label}</h2>
-              <span className="section-note">{TIER_INFO[tier].blurb}</span>
-            </div>
-            {spells.map((spell) => (
-              <button
-                className={spell.archived ? 'book-entry archived' : 'book-entry'}
-                key={spell.id}
-                data-tier={spell.tier}
-                onClick={() => setEditingId(spell.id)}
-              >
-                <span className="book-rune">{TIER_INFO[spell.tier].rune}</span>
-                <span className="book-body">
-                  <span className="book-name">{spell.name}</span>
-                  <span className="book-meta">
-                    {spell.ritual ? <span className="tag ritual">ritual</span> : null}
-                    {preparedIds.has(spell.id) ? <span className="tag">prepared today</span> : null}
-                    {spell.timesCast > 0 ? (
-                      <span className="tag">cast {spell.timesCast}×</span>
-                    ) : null}
-                  </span>
+      <section className="section">
+        {state.spells.length === 0 ? <p className="empty-note">No spells yet.</p> : null}
+        {[...state.spells]
+          .sort((a, b) => Number(a.archived) - Number(b.archived))
+          .map((spell) => (
+            <button className={spell.archived ? 'book-entry archived' : 'book-entry'} key={spell.id} onClick={() => setEditing(spell.id)}>
+              <span className="book-body">
+                <span className="book-name">{spell.name}</span>
+                <span className="book-meta section-note">
+                  {[repeats(spell), spell.due ? `due ${spell.due}` : '', spell.doneOn ? 'done' : '', spell.archived ? 'archived' : '']
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
-              </button>
-            ))}
-          </section>
-        )
-      })}
+              </span>
+            </button>
+          ))}
+      </section>
 
-      {archivedCount > 0 ? (
-        <button
-          className="btn ghost wide"
-          style={{ marginTop: 20 }}
-          onClick={() => setShowArchived((v) => !v)}
-        >
-          {showArchived ? 'Hide' : 'Show'} {archivedCount} archived
-        </button>
-      ) : null}
+      <section className="section" data-tier="0">
+        <div className="section-head">
+          <h2 className="section-title">Your cantrips</h2>
+          <span className="section-note">{known.length} of {cantripLimit(state)} known</span>
+        </div>
+        {known.length === 0 ? <p className="empty-note">Pick some from the books below.</p> : null}
+        {known.map((e) => {
+          const entry = cantripById(e.cantripId)!
+          return (
+            <div className="known" key={e.cantripId}>
+              <div className="planned-row">
+                <b>{e.option ? `${entry.name} (${e.option})` : entry.name}</b>
+                <button className="btn ghost small" onClick={() => dispatch({ type: 'unenroll', cantripId: e.cantripId })}>
+                  Remove
+                </button>
+              </div>
+              <p className="section-note">
+                {entry.finish}
+                {e.startsOn > state.today ? '. Starts tomorrow.' : ''}
+              </p>
+              <DayPicker days={e.days} onChange={(days) => dispatch({ type: 'schedule', cantripId: e.cantripId, days })} />
+            </div>
+          )
+        })}
+      </section>
 
-      {creating ? <SpellEditor spellId={null} onClose={() => setCreating(false)} /> : null}
-      {editingId ? <SpellEditor spellId={editingId} onClose={() => setEditingId(null)} /> : null}
+      {BOOKS.map((book) => (
+        <details className="section" key={book.id}>
+          <summary className="section-title">{book.name}</summary>
+          <h3 className="section-note block">Cantrips</h3>
+          {book.cantrips.map((entry) => {
+            const have = known.some((e) => e.cantripId === entry.id)
+            return (
+              <div className="entry" key={entry.id}>
+                <span className="book-body">
+                  <span className="book-name">{entry.name}</span>
+                  <span className="section-note">{entry.finish} · {entry.cadence}</span>
+                </span>
+                {(have || full ? [null] : (entry.options ?? [null])).map((option) => (
+                  <button
+                    className="btn small"
+                    key={option ?? 'add'}
+                    disabled={have || full}
+                    onClick={() => dispatch({ type: 'enroll', cantripId: entry.id, option })}
+                  >
+                    {have ? 'Known' : full ? 'Full' : (option ?? 'Add')}
+                  </button>
+                ))}
+              </div>
+            )
+          })}
+          <h3 className="section-note block">Spells</h3>
+          {book.spells.map((entry) => {
+            const have = state.spells.some((s) => s.catalogId === entry.id && !s.archived)
+            return (
+              <div className="entry" key={entry.id}>
+                <span className="book-body">
+                  <span className="book-name">{entry.name}</span>
+                  <span className="section-note">{entry.finish} · {entry.cadence}</span>
+                </span>
+                <button className="btn small" disabled={have} onClick={() => dispatch({ type: 'addFromBook', catalogId: entry.id })}>
+                  {have ? 'Added' : 'Add'}
+                </button>
+              </div>
+            )
+          })}
+        </details>
+      ))}
+
+      {editing ? <SpellEditor spellId={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
     </div>
   )
 }

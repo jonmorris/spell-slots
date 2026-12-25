@@ -39,61 +39,80 @@ async function waitForServer(attempts = 40) {
 const dayKeyIn = (page) =>
   page.evaluate(() => {
     const d = new Date()
-    d.setHours(d.getHours() - 3)
     const p = (n) => String(n).padStart(2, '0')
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
   })
 
 const read = (page) =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v1')))
+  page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
+
+/** Walks the first session: one priority, one cantrip, default planning time. */
+async function setUp(page) {
+  await page.getByLabel('Type one thing').fill('Read five pages')
+  await page.getByRole('button', { name: 'Add' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Make the bed' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
+}
 
 let browser
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
 
-  /* ---------- the day rolls over on its own ---------- */
+  /* ---------- the date moves on by itself ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    await setUp(page)
+    check('a new player starts with one prepared spell', (await page.locator('.day-line').textContent()) === '0 of 1 spell cast')
 
-    await page.getByRole('button', { name: /Empty 1st-tier slot/ }).first().click()
-    await page.getByRole('button', { name: /The one thing that matters today/ }).click()
-    await page.getByRole('button', { name: /Move your body/ }).first().click()
-    await page.getByRole('button', { name: /The one thing that matters today/ }).first().click()
-    await page.waitForTimeout(400)
+    await page.getByRole('button', { name: /^Read five pages/ }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('button', { name: 'Prepare tomorrow' }).click()
+    await page.getByLabel('Add something new').fill('Call the dentist')
+    await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
+    await page.getByRole('button', { name: 'Done' }).click()
+    await page.waitForTimeout(300)
 
     const before = await read(page)
-    check('a finished day is marked complete', before.today.complete)
+    check('the first cast earns 10 XP and level 2', before.xp === 10 && before.level === 2)
 
-    // Backdate the save so the next load looks like waking up two days later.
-    await page.evaluate(() => {
-      const key = 'spell-slots/v1'
-      const s = JSON.parse(localStorage.getItem(key))
-      const old = new Date()
-      old.setDate(old.getDate() - 2)
-      const p = (n) => String(n).padStart(2, '0')
-      s.today.date = `${old.getFullYear()}-${p(old.getMonth() + 1)}-${p(old.getDate())}`
-      localStorage.setItem(key, JSON.stringify(s))
-    })
+    // A day later.
+    await page.clock.install({ time: Date.now() + 24 * 60 * 60 * 1000 })
     await page.reload({ waitUntil: 'networkidle' })
     await page.waitForTimeout(500)
-
     const after = await read(page)
-    const today = await dayKeyIn(page)
-    check('XP is banked at the long rest', after.xpBanked === before.xpBanked + before.today.xpEarned)
-    check('the finished day is filed in history', after.history.length === 1)
-    check('the new day is today', after.today.date === today)
-    check('the streak is recorded', after.streak === 1)
-    check(
-      'rituals are re-prepared, unfinished',
-      after.today.prepared.length === 3 && after.today.prepared.every((p) => !p.done),
-    )
-    check('fresh slots are laid out', (await page.locator('.day-line').textContent()) === '0 of 2 slots spent')
-    check('no page errors during rollover', errors.length === 0)
+    check('the new day is today', after.today === (await dayKeyIn(page)))
+    check('the plan made yesterday is today\'s', (await page.locator('.slot-name').first().textContent()) === 'Call the dentist')
+    check('XP carries over', after.xp === 10)
+    check('the cantrip is back, unfinished', after.days[after.today].cantrips.length === 1 && !after.days[after.today].cantrips[0].done)
+    check('no page errors', errors.length === 0)
+    await context.close()
+  }
+
+  /* ---------- a first-version save carries over ---------- */
+  {
+    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
+    const old = JSON.stringify({
+      version: 1,
+      xpBanked: 200,
+      spells: [{ id: 'a', name: 'Water the plants', tier: 1, ritual: false }],
+      today: { date: '2020-01-01', prepared: [] },
+      history: [],
+    })
+    await context.addInitScript((v) => {
+      if (!localStorage.getItem('spell-slots/v1')) localStorage.setItem('spell-slots/v1', v)
+    }, old)
+    const page = await context.newPage()
+    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    await page.getByRole('tab', { name: 'Spellbook' }).click()
+    check('old spells are still there', await page.getByText('Water the plants').isVisible())
+    check('the old save is left untouched', (await page.evaluate(() => localStorage.getItem('spell-slots/v1'))) === old)
     await context.close()
   }
 
@@ -125,16 +144,18 @@ try {
       ['192x192', '512x512'].every((s) => manifest.icons.some((i) => i.sizes === s)),
     )
 
-    await page.getByRole('button', { name: /Move your body/ }).first().click()
+    await setUp(page)
+    await page.getByRole('button', { name: /^Read five pages/ }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
     await page.waitForTimeout(300)
     await context.setOffline(true)
     await page.reload({ waitUntil: 'load' })
     await page.waitForTimeout(800)
 
-    check('it renders with the network off', (await page.locator('.day-line').textContent()) === '1 of 2 slots spent')
+    check('it renders with the network off', (await page.locator('.day-line').textContent()) === '1 of 1 spell cast')
     check(
       'progress survives an offline reload',
-      (await page.locator('.slot.spent .slot-name').first().textContent()) === 'Move your body',
+      (await page.locator('.slot.spent .slot-name').first().textContent()) === 'Read five pages',
     )
     await context.close()
   }

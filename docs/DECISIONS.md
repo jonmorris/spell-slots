@@ -206,3 +206,22 @@ Cloudflare and paid subscriptions. This reverses *No accounts, sync, or
 backend* above, which was right for a personal tool and cannot support a paid
 one. The plan and the open questions are in `docs/ROADMAP.md`. Until the
 backend ships, the app behaves as the README describes.
+
+## The progression specification (2026-12-25)
+
+The owner supplied a product and progression specification and set it as the
+direction. Where it differs from earlier decisions, it wins: one slot at level 1
+instead of two, every spell costing one slot instead of tiers, curated cantrips
+instead of typed ones, 10 XP once a day with no streak bonus, and a day ending
+at local midnight instead of 3am.
+
+Judgement calls made while building it:
+
+- A first-version save keeps its earned level. XP is set to that level's new
+  threshold, so the much lower thresholds don't jump anyone several levels.
+- Its typed cantrips become ordinary spells unless they match the catalog.
+- The first version's save is read and never changed.
+- Book spells repeat at their suggested cadence.
+- Reminders are not built. They need a server or platform scheduling the app
+  doesn't have, and the specification keeps unavailable features out of view.
+- Later-release abilities are not shown anywhere.
