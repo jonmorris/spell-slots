@@ -21,17 +21,24 @@ interface PickListProps {
   groups: PickGroup[]
   /** Names the search box, such as "Find a spell". */
   label: string
-  /** Lets the player use what they typed as something new. */
-  create?: { label: (name: string) => string; onCreate: (name: string) => void }
+  /**
+   * Lets the player use what they typed as something new. The box stays away until
+   * they ask for it, so a phone's keyboard never covers the choices by itself.
+   */
+  create?: { open: boolean; label: (name: string) => string; onCreate: (name: string) => void }
 }
+
+/** Past this many rows, a list with nothing to add gets a search box. */
+const MANY = 10
 
 /**
  * The one way to choose spells, wherever that happens. A row keeps its place when
- * it is picked and shows a tick, and one box both finds and adds.
+ * it is picked and shows a tick. The box for something new also finds what is there.
  */
 export function PickList({ groups, label, create }: PickListProps) {
   const [text, setText] = useState('')
-  const query = text.trim().toLowerCase()
+  const boxed = create ? create.open : groups.reduce((n, g) => n + g.rows.length, 0) > MANY
+  const query = boxed ? text.trim().toLowerCase() : ''
   const shown = groups
     .map((g) => ({ ...g, rows: g.rows.filter((r) => r.name.toLowerCase().includes(query)) }))
     .filter((g) => g.rows.length > 0)
@@ -40,29 +47,32 @@ export function PickList({ groups, label, create }: PickListProps) {
 
   return (
     <div className="pick-list">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!offer) return
-          offer.onCreate(text.trim())
-          setText('')
-        }}
-      >
-        <input
-          className="pick-search"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={label}
-          aria-label={label}
-          enterKeyHint={create ? 'done' : 'search'}
-        />
-        {offer ? (
-          <button className="pick-row pick-new" type="submit">
-            <span className="pick-mark" aria-hidden="true">+</span>
-            <span className="book-body">{offer.label(text.trim())}</span>
-          </button>
-        ) : null}
-      </form>
+      {boxed ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!offer) return
+            offer.onCreate(text.trim())
+            setText('')
+          }}
+        >
+          <input
+            className="pick-search"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            autoFocus={create !== undefined}
+            placeholder={label}
+            aria-label={label}
+            enterKeyHint={create ? 'done' : 'search'}
+          />
+          {offer ? (
+            <button className="pick-row pick-new" type="submit">
+              <span className="pick-mark" aria-hidden="true">+</span>
+              <span className="book-body">{offer.label(text.trim())}</span>
+            </button>
+          ) : null}
+        </form>
+      ) : null}
       {shown.length === 0 && !offer ? <p className="empty-note gap-top">{query ? 'Nothing matches.' : 'Nothing to choose from yet.'}</p> : null}
       {shown.map((group, i) => (
         <section className="pick-group" key={group.title ?? i}>

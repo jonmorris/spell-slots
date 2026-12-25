@@ -30,6 +30,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   const when = formatDay(date, state.today).toLowerCase()
   // Fixed while the sheet is open, so an idea doesn't jump to another group once it is ticked.
   const [ideas] = useState(() => SPELLS.filter((e) => !state.spells.some((s) => s.catalogId === e.id && !s.archived)))
+  const [adding, setAdding] = useState(false)
   const full = free === 0 && !replacing
 
   // Worked out as if nothing were prepared yet, so what is ticked keeps its place.
@@ -128,9 +129,10 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
       }
       onClose={onClose}
       footer={
-        <button className={replacing ? 'btn wide gap-top' : 'btn primary wide gap-top'} onClick={onClose}>
-          {replacing ? 'Cancel' : 'Done'}
-        </button>
+        <div className="sheet-actions">
+          <button className="btn" onClick={() => setAdding(!adding)}>{adding ? 'Back to list' : 'New spell'}</button>
+          <button className={replacing ? 'btn grow' : 'btn primary grow'} onClick={onClose}>{replacing ? 'Cancel' : 'Done'}</button>
+        </div>
       }
     >
       {replacing ? null : (
@@ -141,7 +143,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
         </div>
       )}
       <PickList
-        label="Find or add a spell"
+        label="Name your new spell"
         groups={[
           ...(few
             ? [{ title: 'Your spells', rows: [...others, ...suggested, ...rest] }]
@@ -152,8 +154,10 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
           { title: 'Ideas you could add', rows: ownOnly ? [] : books },
         ]}
         create={{
+          open: adding,
           label: (name) => (full ? `Save “${name}” for later` : `Add “${name}”`),
           onCreate: (name) => {
+            setAdding(false)
             if (replacing) dispatch({ type: 'unprepare', date, itemId: replacing.id })
             dispatch({ type: 'addSpell', id: newId(), spell: { name }, prepare: full ? undefined : date })
             if (replacing) onClose()

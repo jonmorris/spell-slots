@@ -377,7 +377,8 @@ the list when it was picked, tapping one in the Spellbook opened its edit form,
 and planning tomorrow hid behind a button at the bottom of Today.
 
 - One list is used wherever spells are chosen. A row keeps its place and shows a
-  tick, and one box both finds and adds.
+  tick. Adding something new is a button beside Done, because a text box at the
+  top brought up the keyboard over half the screen.
 - A tap in the Spellbook shows what can be done with the spell. Editing is one of
   those things, and preparing is a button on the row.
 - The Spellbook is split into Prepared and Not prepared. The starter books are
