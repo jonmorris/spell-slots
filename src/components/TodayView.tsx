@@ -184,11 +184,7 @@ function CantripAdd() {
 
 function headline(complete: boolean, empty: number, readyToCast: number): string {
   if (complete) return 'The day is complete. Anything more is a gift, not a duty.'
-  if (empty > 0) {
-    return `${empty} slot${empty === 1 ? '' : 's'} still empty. What deserves ${
-      empty === 1 ? 'it' : 'them'
-    }?`
-  }
+  if (empty > 0) return `${empty} slot${empty === 1 ? '' : 's'} still empty.`
   if (readyToCast > 0) {
     return `Everything is prepared. ${readyToCast} left to cast.`
   }
