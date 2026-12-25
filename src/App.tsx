@@ -25,7 +25,7 @@ export default function App() {
     return (
       <div className="app">
         <main>
-          <Onboarding />
+          <Onboarding onFinish={() => setTab('today')} />
         </main>
       </div>
     )
