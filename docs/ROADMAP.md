@@ -23,12 +23,13 @@ Decided on 2026-12-24:
   yet on sale.
 - **Free account:** backs up your save, so a new phone restores it.
 - **Paid:** live sync across devices.
+- **How it is paid:** one subscription, monthly or yearly, covering sync, the
+  premium classes and the custom class.
 - **Never sold:** spell slots or XP. A purchasable slot contradicts the premise
   (`README.md → The idea`).
 
 Still open:
 
-- Whether the custom class is paid (built as paid for now).
 - Whether any tomes are paid (all free for now).
 - Where free play stops: the free classes are "free up to a point". Leaning to
   no cap on the game (paid adds convenience and looks), possibly a level cap.
