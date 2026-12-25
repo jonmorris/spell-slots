@@ -64,7 +64,6 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
         <h1 className="day-line">
           {total === 0 ? 'No spells prepared' : `${castCount} of ${total} spell${total === 1 ? '' : 's'} cast`}
         </h1>
-        {total > 0 && castCount === total ? <p className="day-sub">Done for today.</p> : null}
       </div>
 
       <section className="section" aria-label="Prepared spells">
