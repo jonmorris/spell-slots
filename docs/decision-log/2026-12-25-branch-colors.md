@@ -1,0 +1,1 @@
+| 2026-12-25 | Design | Each branch of the skill tree has a color, also shown as a dot and name in the Spellbook list, and color is never the only sign | DECISIONS.md → A skill tree replaces the Library |

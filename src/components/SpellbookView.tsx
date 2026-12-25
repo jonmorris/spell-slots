@@ -3,6 +3,7 @@ import { abilityOn } from '../game/abilities'
 import { BOOKS, cantripById, type CatalogEntry } from '../game/catalog'
 import { addDays } from '../game/date'
 import { booksLeft, skillPoints } from '../game/market'
+import { branchOf } from '../game/tree'
 import { goalProgress } from '../game/longterm'
 import { cantripInfo, cantripLimit, freeSlots, getDay, isOpen, isRitual, knownCantrips, spellNote, waitingCantrips } from '../game/state'
 import type { Item, Spell } from '../game/types'
@@ -48,11 +49,17 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const row = (s: Spell) => {
     const item = today.items.find((i) => i.spellId === s.id)
     const note = [progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.learned ? 'Cantrip' : '', s.archived ? 'Archived' : ''].filter(Boolean).join(' · ')
+    const branch = branchOf(s.catalogId)
     return (
       <div className="book-row" key={s.id}>
         <button className="book-open" onClick={() => setOpened(s.id)}>
           <span className="pick-name">{s.name}</span>
-          {note ? <span className="section-note">{note}</span> : null}
+          {branch || note ? (
+            <span className="section-note" data-branch={branch?.id}>
+              {branch ? <><i className="branch-dot" aria-hidden="true" />{branch.name}</> : null}
+              {branch && note ? ' · ' : ''}{note}
+            </span>
+          ) : null}
         </button>
         {item ? (
           <span className="on-today">{item.done ? 'Cast' : 'Today'} <CheckIcon /></span>

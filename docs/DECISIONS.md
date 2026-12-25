@@ -601,6 +601,10 @@ and chose "Build it, stop at tier 3".
   found too close to the mark for a spell you have done.
 - A spell can be unprepared or taken out of the Spellbook from the tree. Taking it out
   archives it, and adding it again brings back the same spell with its history.
+- Each branch has its own color, on the tree and as a dot beside the branch name in the
+  Spellbook list. The owner chose both from pictures. The name always comes with the
+  color. Buttons stay purple, and gold stays for books and progress. Three spare colors
+  are set for the branches we may add.
 - Tier 4 spells at level 13 were drafted and left out for now. Level 13 still has no
   ability.
 
