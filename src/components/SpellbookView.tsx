@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { BOOKS } from '../game/catalog'
+import { BOOKS, CANTRIPS, cantripById, type CatalogEntry } from '../game/catalog'
 import { addDays } from '../game/date'
 import { goalProgress, starterMastery } from '../game/longterm'
 import { masteryReviews } from '../game/mastery'
-import { cantripInfo, cantripLimit, freeSlots, getDay, isOpen, isRitual, knownCantrips, spellNote } from '../game/state'
+import { cantripInfo, cantripLimit, freeSlots, getDay, isOpen, isRitual, knownCantrips, spellNote, waitingCantrips } from '../game/state'
 import type { Item, Spell } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
@@ -31,6 +31,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const [opened, setOpened] = useState<string | null>(null)
   const [text, setText] = useState('')
   const known = knownCantrips(state)
+  const later = waitingCantrips(state).flatMap((id) => cantripById(id) ?? [])
   const full = known.length >= cantripLimit(state)
 
   const today = getDay(state, state.today)
@@ -166,33 +167,24 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           )
         })}
       </section>
+      {full ? <p className="section-note block">You know as many as you can for now. Remove one to add another.</p> : null}
+      {later.length > 0 ? (
+        <section className="section" data-tier="0">
+          <div className="section-head">
+            <h2 className="section-title">Saved for later</h2>
+          </div>
+          {later.map((c) => (
+            <CantripOffer key={c.id} entry={c} full={full} saved />
+          ))}
+        </section>
+      ) : null}
       <section className="section" data-tier="0">
         <div className="section-head">
           <h2 className="section-title">Add a cantrip</h2>
         </div>
-        {full ? <p className="section-note block">You know as many as you can for now. Remove one to add another.</p> : null}
-        {BOOKS.flatMap((book) => book.cantrips)
-          .filter((entry) => !known.some((e) => e.cantripId === entry.id))
-          .map((entry) => (
-            <div className="entry" key={entry.id}>
-              <span className="book-body">
-                <span className="book-name">{entry.name}</span>
-                <span className="section-note">{entry.finish}</span>
-              </span>
-              {full
-                ? null
-                : (entry.options ?? [null]).map((option) => (
-                    <button
-                      className="btn small"
-                      key={option ?? 'add'}
-                      aria-label={option ? `Add ${entry.name}, ${option}` : `Add ${entry.name}`}
-                      onClick={() => dispatch({ type: 'enroll', cantripId: entry.id, option })}
-                    >
-                      {option ?? 'Add'}
-                    </button>
-                  ))}
-            </div>
-          ))}
+        {CANTRIPS.filter((c) => !known.some((e) => e.cantripId === c.id) && !later.includes(c)).map((c) => (
+          <CantripOffer key={c.id} entry={c} full={full} />
+        ))}
       </section>
         </>
       ) : null}
@@ -246,6 +238,40 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         />
       ) : null}
       {editing ? <SpellEditor spellId={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
+    </div>
+  )
+}
+
+/** A cantrip that could be added. A saved one can also be taken off the list. */
+function CantripOffer({ entry, full, saved }: { entry: CatalogEntry; full: boolean; saved?: boolean }) {
+  const { dispatch } = useGame()
+  return (
+    <div className="entry">
+      <span className="book-body">
+        <span className="book-name">{entry.name}</span>
+        <span className="section-note">{entry.finish}</span>
+      </span>
+      {full
+        ? null
+        : (entry.options ?? [null]).map((option) => (
+            <button
+              className="btn small"
+              key={option ?? 'add'}
+              aria-label={option ? `Add ${entry.name}, ${option}` : `Add ${entry.name}`}
+              onClick={() => dispatch({ type: 'enroll', cantripId: entry.id, option })}
+            >
+              {option ?? 'Add'}
+            </button>
+          ))}
+      {saved ? (
+        <button
+          className="btn ghost small"
+          aria-label={`Take ${entry.name} off the list`}
+          onClick={() => dispatch({ type: 'saveCantrip', cantripId: entry.id, on: false })}
+        >
+          ×
+        </button>
+      ) : null}
     </div>
   )
 }

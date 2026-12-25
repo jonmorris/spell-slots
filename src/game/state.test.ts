@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { CANTRIPS, RETIRED_CANTRIPS, SPELLS } from './catalog'
+import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed,
+  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, waitingCantrips,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -413,5 +415,44 @@ describe('swapping', () => {
   it('leaves a cast spell alone', () => {
     const s = add(cast(add(fresh(), 'Read')), 'Fix the bike', false)
     expect(run(s, { type: 'swap', date: s.today, itemId: items(s)[0].id, spellId: s.spells[1].id })).toBe(s)
+  })
+})
+
+describe('cantrips kept for later', () => {
+  const save = (cantripId: string, on = true): Action => ({ type: 'saveCantrip', cantripId, on })
+
+  it('keeps any number without using a place or showing up today', () => {
+    const s = run(fresh(), save('bed'), save('counters'), save('stretch'), save('bed'), save('nonsense'))
+    expect(waitingCantrips(s)).toEqual(['counters', 'stretch', 'bed'])
+    expect(s.cantrips).toEqual([])
+    expect(cantrips(s)).toEqual([])
+  })
+
+  it('stops waiting while it is known, and waits again once swapped out', () => {
+    let s = run(fresh(), save('bed'), save('stretch'), { type: 'enroll', cantripId: 'bed' })
+    expect(waitingCantrips(s)).toEqual(['stretch'])
+    s = run(s, { type: 'unenroll', cantripId: 'bed' })
+    expect(waitingCantrips(s)).toEqual(['bed', 'stretch'])
+    expect(waitingCantrips(run(s, save('bed', false)))).toEqual(['stretch'])
+  })
+
+  it('loads a save from before they could be kept', () => {
+    const { savedCantrips: _, ...older } = run(fresh(), { type: 'enroll', cantripId: 'bed' })
+    const s = hydrate(older, NOW)
+    expect(s.savedCantrips).toEqual([])
+    expect(s.cantrips).toHaveLength(1)
+  })
+})
+
+describe('starter suggestions', () => {
+  it('keeps a cantrip that is no longer suggested for a player who has it', () => {
+    const known = run(fresh(), { type: 'enroll', cantripId: 'flashcards' })
+    const s = hydrate(JSON.parse(JSON.stringify(known)), at(1))
+    expect(cantrips(s).map((c) => c.name)).toEqual(['Review flashcards (5 cards)'])
+  })
+
+  it('never uses an id twice', () => {
+    const ids = [...CANTRIPS, ...RETIRED_CANTRIPS, ...SPELLS, ...VARIATIONS].map((e) => e.id)
+    expect(new Set(ids).size).toBe(ids.length)
   })
 })
