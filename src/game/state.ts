@@ -7,7 +7,7 @@ import { addDays, dayKey, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { buyBook, openSpells } from './market'
 import { applySideQuest, type SideQuestAction } from './sidequests'
-import { answerTier, isEarned } from './tiers'
+import { answerTier, isAdded, isEarned, putAway } from './tiers'
 import type { AbilityId, Day, Done, Enrollment, Goal, GameState, Item, MasteryAnswer, PlanWhen, Spell, Tick } from './types'
 
 export function newId(): string {
@@ -460,6 +460,11 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'addFromBook': {
+      const had = putAway(state, action.catalogId)
+      if (had && !isAdded(state, action.catalogId)) {
+        const back = apply(state, { type: 'updateSpell', id: had.id, patch: { archived: false } })
+        return action.prepare ? prepare(back, action.prepare, had.id) : back
+      }
       const entry = [...openSpells(state), ...VARIATIONS, ...HIGHER.filter((e) => isEarned(state, e.id))].find((s) => s.id === action.catalogId)
       if (!entry) return state
       const existing = state.spells.find((s) => s.catalogId === entry.id && !s.archived)

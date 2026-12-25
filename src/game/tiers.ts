@@ -41,6 +41,10 @@ export const isEarned = (state: GameState, catalogId: string) => state.earned.so
 export const isAdded = (state: GameState, catalogId: string) =>
   state.spells.some((s) => s.catalogId === catalogId && !s.archived)
 
+/** The copy that was put away last, which adding the spell again brings back. */
+export const putAway = (state: GameState, catalogId: string): Spell | undefined =>
+  state.spells.filter((s) => s.catalogId === catalogId && s.archived).sort((a, b) => b.createdAt - a.createdAt)[0]
+
 /** What the spell below a tier is called, in the player's own words if they changed it. */
 export const nameBelow = (state: GameState, entry: HigherEntry): string =>
   (copiesOf(state, [entry.needs.spell])[0] ?? [...SPELLS, ...HIGHER].find((e) => e.id === entry.needs.spell))?.name ?? ''

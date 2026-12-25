@@ -6,7 +6,7 @@ import { isEarned } from '../game/tiers'
 import { skillTree, type BookNode, type SpellNode } from '../game/tree'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
-import { BookIcon, CheckIcon, LockIcon, PlusIcon } from '../ui/icons'
+import { BookIcon, LockIcon, OpenBookIcon, PlusIcon } from '../ui/icons'
 import { MasteredCount } from './Collections'
 
 type Picked = { kind: 'spell' | 'book'; id: string }
@@ -87,7 +87,7 @@ function SpellButton({ node, name, onPick }: { node: SpellNode; name: string; on
     <button className={`node is-${part ? 'part' : status}`} onClick={onPick}>
       <span className="node-orb" aria-hidden="true">
         {part ? <Ring part={needs.done / needs.times} /> : null}
-        {status === 'added' ? <CheckIcon /> : status === 'open' ? <PlusIcon /> : part ? `${needs.done}/${needs.times}` : <LockIcon />}
+        {status === 'added' ? <OpenBookIcon /> : status === 'open' ? <PlusIcon /> : part ? `${needs.done}/${needs.times}` : <LockIcon />}
       </span>
       <span className="node-name">{name}</span>
       {note ? <span className="node-note">{note}</span> : null}

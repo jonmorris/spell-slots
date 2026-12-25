@@ -46,6 +46,15 @@ export function StarIcon({ className }: IconProps) {
   )
 }
 
+/** In the Spellbook. A check means done. */
+export function OpenBookIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M12 7v13M12 7c-2-1.6-4.6-2-8-2v13c3.4 0 6 .4 8 2 2-1.6 4.6-2 8-2V5c-3.4 0-6 .4-8 2z" />
+    </svg>
+  )
+}
+
 export function LockIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>

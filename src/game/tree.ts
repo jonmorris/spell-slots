@@ -1,6 +1,6 @@
 import { BOOKS, HIGHER, type Book, type CatalogEntry, type HigherEntry } from './catalog'
 import { isBought, MARKET, type MarketBook } from './market'
-import { daysTowards, isAdded, isEarned, nameBelow, tiersAbove, tierOf } from './tiers'
+import { daysTowards, isAdded, isEarned, nameBelow, putAway, tiersAbove, tierOf } from './tiers'
 import type { GameState } from './types'
 
 /* The skill tree: which spells lead to which, and what is open. It only arranges
@@ -31,7 +31,7 @@ export interface Branch {
 }
 
 function node(state: GameState, entry: CatalogEntry, open: boolean, higher?: HigherEntry): SpellNode {
-  const status = isAdded(state, entry.id) ? 'added' : open ? 'open' : 'locked'
+  const status = isAdded(state, entry.id) ? 'added' : open || putAway(state, entry.id) ? 'open' : 'locked'
   return {
     entry,
     tier: tierOf(entry.id),

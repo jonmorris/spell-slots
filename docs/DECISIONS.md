@@ -596,6 +596,10 @@ and chose "Build it, stop at tier 3".
 - Every tier is shown, not just the next one, because seeing where a spell leads is
   the point of the tree.
 - Nothing on it closes over time or counts missed days.
+- A spell in the Spellbook is marked with an open book. It was a check, which the owner
+  found too close to the mark for a spell you have done.
+- A spell can be unprepared or taken out of the Spellbook from the tree. Taking it out
+  archives it, and adding it again brings back the same spell with its history.
 - Tier 4 spells at level 13 were drafted and left out for now. Level 13 still has no
   ability.
 

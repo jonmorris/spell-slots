@@ -50,3 +50,16 @@ describe('the skill tree', () => {
     expect(find(run(bought, { type: 'addFromBook', catalogId: 'run' }), 'run').status).toBe('added')
   })
 })
+
+it('brings a spell back with its days when it is taken out and added again', () => {
+  const s = walked(3)
+  const id = s.spells[0].id
+  const today = run(s, { type: 'prepare', date: s.today, spellId: id })
+  const out = run(today, { type: 'updateSpell', id, patch: { archived: true } })
+  expect(find(out, 'walk').status).toBe('open')
+  expect(out.days[s.today].items).toEqual([])
+  const back = run(out, { type: 'addFromBook', catalogId: 'walk', prepare: s.today })
+  expect(back.spells.map((x) => [x.id, x.archived])).toEqual([[id, false]])
+  expect(back.days[s.today].items.map((i) => i.spellId)).toEqual([id])
+  expect(find(back, 'walk-20')).toMatchObject({ needs: { done: 3 } })
+})
