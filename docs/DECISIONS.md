@@ -191,6 +191,14 @@ default triage labels. The skills expect architecture decision records in
 `docs/adr/`; they are pointed at this file and the decision log instead, so
 there is one record of decisions rather than two.
 
+## Ideas versus decisions
+
+The owner thinks out loud, so a passing remark could turn into a rule nobody
+chose. `docs/agents/how-we-work.md` says how agents tell the two apart. It is
+copied from the owner's `ai-project-base` template, with only the places
+things are recorded changed to match this repo: this file and the decision log
+instead of ADRs, and `CONTEXT.md` instead of `GLOSSARY.md`.
+
 ## Removed on 2026-12-25
 
 The owner had the app restored to how it was before PR #4. It added content and
