@@ -32,7 +32,7 @@ export const BOOKS: Book[] = [
     ],
     spells: [
       { id: 'walk', name: 'Walk 10 minutes', finish: '10 minutes walked' },
-      { id: 'workout', name: 'Go to the gym', finish: 'One visit done' },
+      { id: 'workout', name: 'Go to the gym', finish: 'One session finished' },
       { id: 'early-night', name: 'Go to bed on time', finish: 'In bed when you meant to be' },
     ],
   },

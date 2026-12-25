@@ -56,7 +56,7 @@ async function setUp(page) {
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: /^Prepare a spell/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: /^Read five pages/ }).click()
-  await page.getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Make the bed' }).click()
   await page.getByRole('button', { name: 'Go to Today' }).click()
@@ -83,7 +83,7 @@ try {
     await page.getByRole('button', { name: 'New spell' }).click()
     await page.getByLabel('Name your new spell').fill('Call the dentist')
     await page.getByRole('button', { name: 'Add “Call the dentist”' }).click()
-    await page.getByRole('button', { name: 'Done' }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
     await page.getByRole('button', { name: 'Today', exact: true }).click()
     await page.waitForTimeout(300)
 
