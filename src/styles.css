@@ -969,7 +969,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .book-row .btn { flex: none; }
 .on-today { display: flex; align-items: center; gap: 4px; flex: none; font-size: 0.8125rem; font-weight: 500; color: var(--tier-2); }
 .on-today svg { width: 16px; height: 16px; stroke-width: 2.5; }
-.prepared-on { min-height: 48px; margin-top: 16px; padding: 0 8px 0 16px; border-radius: var(--control); background: var(--violet-deep); border: 1px solid var(--violet-line); }
+.prepared-on { flex-wrap: wrap; min-height: 48px; margin-top: 16px; padding: 0 8px 0 16px; border-radius: var(--control); background: var(--violet-deep); border: 1px solid var(--violet-line); }
 
 .field-label { display: block; margin-bottom: 8px; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
 .stepper { display: flex; align-items: center; gap: 12px; }
