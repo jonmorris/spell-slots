@@ -156,7 +156,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
             {tiers.length > MAX_TIERS ? <p className="section-note block">Nine tiers at most. There are {tiers.length}.</p> : null}
             {spell && spell.pastTiers.length > 0 ? (
               <details className="log">
-                <summary>Earlier ladders</summary>
+                <summary>Earlier tiers</summary>
                 {spell.pastTiers.map((past, i) => (
                   <p className="section-note block" key={i}>Until {past.until}: {past.tiers.join(', ')}</p>
                 ))}

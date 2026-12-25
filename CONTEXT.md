@@ -40,7 +40,7 @@ Everything the player has saved. A **book** is a curated starter set.
 
 **Tier**:
 How hard a version of a spell is. A starter spell's higher tiers are spells of their
-own, **earned** by doing the one below. On a custom ladder it is the chosen
+own, **earned** by doing the one below. With custom tiers it is the chosen
 difficulty. It is not a slot size.
 _Avoid_: Target (as the name for it)
 

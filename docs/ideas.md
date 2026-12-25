@@ -10,7 +10,7 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-25 | "The run for 20 is probably too high to start" |
 | 2026-12-25 | "There's also a couch to 5k progression for running that is effectively an interval system that's probably a better place to start" |
 | 2026-12-25 | "The details of the skills and progression is like a whole exercise we can defer." Until then, no spells, steps or branches are added or tuned. |
-| 2026-12-25 | "I'm also thinking users can build their own skill progressions." |
+| 2026-12-25 | "I'm also thinking users can build their own skill progressions." The closest thing today is Custom tiers at level 8, but those are picked by hand and don't unlock on the tree. |
 | 2026-12-25 | "There's another idea that's kinda like a stand alone project with a set of tasks. Like Christmas shopping and you have tasks for each person. It's kinda a challenge or dungeon." |
 | 2026-12-25 | "There should definitely be side quests." What a side quest would be is still open. |
 | 2026-12-25 | "I think maybe along these lines there could be a encounter type thing if you have an emergency thing you need to prioritize" |

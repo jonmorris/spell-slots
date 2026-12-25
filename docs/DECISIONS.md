@@ -530,7 +530,8 @@ Judgement calls made while building it:
 - What was done before this counts. A walk already named "Walk 20 minutes" becomes
   the tier 2 spell.
 - The offer is a card on Today and is made once.
-- Custom ladders at level 8 are unchanged.
+- Custom ladders at level 8 are unchanged. The owner asked if "ladders" was outdated, so
+  the app now calls them custom tiers. The saved id is still `ladders`.
 
 ## Gold buys books (2026-12-25)
 
