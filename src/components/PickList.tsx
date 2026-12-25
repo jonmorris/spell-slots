@@ -15,6 +15,8 @@ export interface PickRow {
 export interface PickGroup {
   title?: string
   rows: PickRow[]
+  /** Starts closed, showing only its title. A search still looks inside. */
+  folded?: boolean
 }
 
 interface PickListProps {
@@ -37,6 +39,7 @@ const MANY = 10
  */
 export function PickList({ groups, label, create }: PickListProps) {
   const [text, setText] = useState('')
+  const [unfolded, setUnfolded] = useState<string[]>([])
   const boxed = create ? create.open : groups.reduce((n, g) => n + g.rows.length, 0) > MANY
   const query = boxed ? text.trim().toLowerCase() : ''
   const shown = groups
@@ -74,23 +77,30 @@ export function PickList({ groups, label, create }: PickListProps) {
         </form>
       ) : null}
       {shown.length === 0 && !offer ? <p className="empty-note gap-top">{query ? 'Nothing matches.' : 'Nothing to choose from yet.'}</p> : null}
-      {shown.map((group, i) => (
-        <section className="pick-group" key={group.title ?? i}>
-          {group.title ? <h3 className="section-title">{group.title}</h3> : null}
-          {group.rows.map((row) => (
-            <div key={row.id}>
-              <button className="pick-row" type="button" aria-pressed={Boolean(row.on)} disabled={row.disabled} onClick={row.onPick}>
-                <span className="pick-mark">{row.on ? <CheckIcon /> : null}</span>
-                <span className="book-body">
-                  <span className="pick-name">{row.name}</span>
-                  {row.note ? <span className="section-note">{row.note}</span> : null}
-                </span>
-              </button>
-              {row.below}
-            </div>
-          ))}
-        </section>
-      ))}
+      {shown.map((group, i) =>
+        group.folded && group.title && query === '' && !unfolded.includes(group.title) ? (
+          <button className="pick-fold" type="button" aria-expanded={false} key={group.title} onClick={() => setUnfolded([...unfolded, group.title!])}>
+            <span className="pick-name">{group.title}</span>
+            <span className="section-note">{group.rows.length} spells</span>
+          </button>
+        ) : (
+          <section className="pick-group" key={group.title ?? i}>
+            {group.title ? <h3 className="section-title">{group.title}</h3> : null}
+            {group.rows.map((row) => (
+              <div key={row.id}>
+                <button className="pick-row" type="button" aria-pressed={Boolean(row.on)} disabled={row.disabled} onClick={row.onPick}>
+                  <span className="pick-mark">{row.on ? <CheckIcon /> : null}</span>
+                  <span className="book-body">
+                    <span className="pick-name">{row.name}</span>
+                    {row.note ? <span className="section-note">{row.note}</span> : null}
+                  </span>
+                </button>
+                {row.below}
+              </div>
+            ))}
+          </section>
+        ),
+      )}
     </div>
   )
 }
