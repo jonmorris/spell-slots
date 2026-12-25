@@ -32,6 +32,21 @@ export const MARKET: MarketBook[] = [
     higher: [],
   },
   {
+    id: 'iron',
+    name: 'Iron',
+    branch: 'strength',
+    points: 1,
+    level: 1,
+    tier: 2,
+    cantrips: [],
+    spells: [
+      { id: 'deadlift', name: 'Practice deadlifts with a light weight', finish: 'One session finished' },
+      { id: 'overhead-press', name: 'Practice overhead presses with a light weight', finish: 'One session finished' },
+      { id: 'train-friend', name: 'Train with a friend', finish: 'One session together' },
+    ],
+    higher: [],
+  },
+  {
     id: 'feasts',
     name: 'Feasts',
     branch: 'hearth',

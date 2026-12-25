@@ -334,6 +334,9 @@ and the books for sale as forks. It was drawn and approved before any of it was 
 Gold lasted a few hours. With a tree on screen, a point for each level was the plainer
 way to pay for a book, and it gave levelling up something to choose.
 
+Weight lifting became the fifth branch. It suits a tree well: a push-up against a wall
+leads to one on a bench, then one on the floor.
+
 With the main screens in place, they were checked against WCAG and Apple's and Google's
 guidance. The text contrast had held up, but the pop-ups hadn't: Android's Back left the
 app instead of closing them. Moving them to the browser's own dialog fixed that, along
@@ -367,4 +370,5 @@ with the keyboard and screen reader problems.
 | 2026-12-25 | 13 | Added gold and books to buy |
 | 2026-12-25 | 13 | Added the skill tree in place of the Library |
 | 2026-12-25 | 13 | Skill points replaced gold |
+| 2026-12-25 | 13 | Added a Strength branch to the skill tree |
 | 2026-12-25 | 13 | Added the accessibility and mobile rounds |
