@@ -10,3 +10,11 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-25 | "The run for 20 is probably too high to start" |
 | 2026-12-25 | "There's also a couch to 5k progression for running that is effectively an interval system that's probably a better place to start" |
 | 2026-12-25 | "The details of the skills and progression is like a whole exercise we can defer." Until then, no spells, steps or branches are added or tuned. |
+| 2026-12-25 | "I'm also thinking users can build their own skill progressions." |
+| 2026-12-25 | "There's another idea that's kinda like a stand alone project with a set of tasks. Like Christmas shopping and you have tasks for each person. It's kinda a challenge or dungeon." |
+| 2026-12-25 | "There should definitely be side quests." What a side quest would be is still open. |
+| 2026-12-25 | "I think maybe along these lines there could be a encounter type thing if you have an emergency thing you need to prioritize" |
+| 2026-12-25 | "We can pull from cleaning mama for some hearth ideas we should reword them" (probably the Clean Mama cleaning routines). For the skills exercise. |
+| 2026-12-25 | "Meditation could be somewhere." The Calm branch was suggested in reply, if it gets built. For the skills exercise. |
+| 2026-12-25 | "Yeah for strength we should have some basic progressions. Probably after a certain point we can't dictate whole workouts. It's like a 0 to 1 and after that we switch to do a lift workout. Don't know if a progression on time makes any sense." For the skills exercise. |
+| 2026-12-25 | "Like 30 minute lift is a little arbitrary." For the skills exercise. |

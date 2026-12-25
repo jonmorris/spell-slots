@@ -72,7 +72,7 @@ export interface CantripRecord extends Done {
   name: string
 }
 
-/** Something logged without being prepared. No longer added; earlier ones stay in the history. */
+/** Something done without a slot: a side quest, or a thing logged before "Also done" was removed. */
 export interface Extra {
   id: string
   name: string
@@ -199,6 +199,13 @@ export interface Bought {
   on: string
 }
 
+/** The one side quest taken on. On trial: see game/sidequests.ts. */
+export interface SideQuest {
+  id: string
+  name: string
+  doneOn: string | null
+}
+
 export type PlanWhen = 'evening' | 'morning' | 'any'
 
 export interface GameState {
@@ -233,5 +240,6 @@ export interface GameState {
   signature: Signature | null
   earned: Earned[]
   bought: Bought[]
+  sideQuest: SideQuest | null
   settings: { reduceMotion: boolean }
 }
