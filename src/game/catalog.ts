@@ -1,11 +1,8 @@
-import type { LadderId } from './config'
-
 export interface CatalogEntry {
   id: string
   name: string
   /** What counts as finished. */
   finish: string
-  ladder?: LadderId
   /** Bounded template choices. The first is the default. */
   options?: string[]
 }
@@ -60,7 +57,7 @@ export const BOOKS: Book[] = [
       { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written' },
     ],
     spells: [
-      { id: 'read', name: 'Read', finish: 'The chosen number of pages read', ladder: 'reading' },
+      { id: 'read', name: 'Read 10 pages', finish: '10 pages read' },
       { id: 'language', name: 'Practice a language for 15 minutes', finish: '15 minutes practiced' },
       { id: 'piano', name: 'Practice an instrument for 20 minutes', finish: '20 minutes played' },
       { id: 'journal', name: 'Write one page in a journal', finish: 'One page written' },

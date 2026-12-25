@@ -134,7 +134,8 @@ describe('dates', () => {
   })
 
   it('keeps past names and targets when a spell is edited', () => {
-    let s = run(fresh(), { type: 'addFromBook', catalogId: 'read', prepare: '2026-03-01' })
+    const tiers = ['2 pages', '5 pages', '10 pages']
+    let s = add(run(atLevel(8), { type: 'setAbility', id: 'ladders', on: true }), 'Read', true, { tiers })
     s = cast(s)
     s = run(s, { type: 'tick', now: at(1) })
     s = run(s, { type: 'updateSpell', id: s.spells[0].id, patch: { name: 'Novel', target: 3 } })
@@ -162,18 +163,22 @@ describe('a save from when spells repeated', () => {
   })
 })
 
-describe('a save from when Walk had difficulty targets', () => {
-  it('moves the chosen minutes into the name and keeps what was done', () => {
-    let s = run(atLevel(3), { type: 'addFromBook', catalogId: 'walk', prepare: '2026-03-01' })
+describe('a save from when Read and Walk had difficulty targets', () => {
+  it.each([
+    ['read', 'reading', 'Read', 'The chosen number of pages read', '10 pages', '10 pages read'],
+    ['walk', 'walking', 'Walk', 'The chosen number of minutes walked', '20 minutes', '20 minutes walked'],
+  ])('moves the chosen target of %s into the name and keeps what was done', (catalogId, ladder, name, notes, target, finish) => {
+    let s = run(atLevel(3), { type: 'addFromBook', catalogId, prepare: '2026-03-01' })
     s = run(cast(s), { type: 'prepare', date: '2026-03-02', spellId: s.spells[0].id })
     const old = JSON.parse(JSON.stringify(s))
-    Object.assign(old.spells[0], { name: 'Walk', notes: 'The chosen number of minutes walked', ladder: 'walking', target: 3 })
-    for (const day of Object.values<{ items: object[] }>(old.days)) for (const i of day.items) Object.assign(i, { name: 'Walk', target: '20 minutes', tier: 3 })
+    Object.assign(old.spells[0], { name, notes, ladder, target: 3 })
+    for (const day of Object.values<{ items: object[] }>(old.days)) for (const i of day.items) Object.assign(i, { name, target, tier: 3 })
 
     const next = hydrate(old, NOW)
-    expect(next.spells[0]).toMatchObject({ name: 'Walk 20 minutes', notes: '20 minutes walked', ladder: null })
+    expect(next.spells[0]).toMatchObject({ name: `${name} ${target}`, notes: finish, target: 1 })
+    expect(next.spells[0]).not.toHaveProperty('ladder')
     expect(items(next, '2026-03-01')).toEqual(old.days['2026-03-01'].items)
-    expect(items(next, '2026-03-02')[0]).toMatchObject({ name: 'Walk 20 minutes', target: null, tier: null })
+    expect(items(next, '2026-03-02')[0]).toMatchObject({ name: `${name} ${target}`, target: null, tier: null })
     expect(next.xp).toBe(old.xp)
     expect(hydrate(JSON.parse(JSON.stringify(next)), NOW)).toEqual(next)
   })
@@ -207,18 +212,6 @@ describe('a save from when cantrips had weekdays', () => {
     const s = hydrate(old, at(1))
     expect(s.cantrips[0]).not.toHaveProperty('days')
     expect(cantrips(s).map((c) => c.cantripId)).toEqual(['bed'])
-  })
-})
-
-describe('difficulty', () => {
-  it('suggests the next target from level 3 after three completions', () => {
-    let s = run(atLevel(3), { type: 'addFromBook', catalogId: 'read' })
-    for (let n = 0; n < 3; n++) {
-      s = run(s, { type: 'tick', now: at(n) }, { type: 'prepare', date: addDays('2026-03-01', n), spellId: s.spells[0].id })
-      expect(suggestedTarget(s, s.spells[0])).toBeNull()
-      s = cast(s)
-    }
-    expect(suggestedTarget(s, s.spells[0])).toBe(2)
   })
 })
 
@@ -297,9 +290,11 @@ describe('custom ladders', () => {
     return cast(run(day, { type: 'prepare', date: day.today, spellId: day.spells[0].id }))
   }
 
-  it('works like the built-in ones and only suggests the next tier', () => {
+  it('suggests only the next tier, after three completions', () => {
     let s = guitar()
-    for (let n = 0; n < 5; n++) s = practise(s, n)
+    for (let n = 0; n < 2; n++) s = practise(s, n)
+    expect(suggestedTarget(s, s.spells[0])).toBeNull()
+    for (let n = 2; n < 5; n++) s = practise(s, n)
     expect(items(s)[0].target).toBe('1 song')
     expect(suggestedTarget(s, s.spells[0])).toBe(2)
     s = run(s, { type: 'updateSpell', id: s.spells[0].id, patch: { target: 3 } })

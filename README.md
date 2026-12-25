@@ -43,9 +43,6 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 | Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
-Reading has nine difficulty targets. From level 3 the next one is suggested after
-three completions at the current one.
-
 Some levels offer an optional ability on the Character screen. Nothing changes
 until you enable it, and turning one off keeps its data.
 
@@ -53,7 +50,7 @@ until you enable it, and turning one off keeps its data.
 | ----- | ------- |
 | 6 | Personal records: longest run of weeks, highest target and total practice |
 | 7 | Mastery review: 30 days after first doing a spell, and after 20 completions, decide whether it can become a cantrip |
-| 8 | Custom ladders: up to nine tiers for a spell of your own |
+| 8 | Custom ladders: up to nine tiers for a spell, with the next suggested after three completions |
 | 11 | Multi-day spells: track a larger goal, such as 320 pages, a session at a time |
 | 12 | Specialization: choose an interest for a colour, themed spells and a small challenge |
 | 13 | Weekly planning: pencil spells in for the week, and confirm them each day |

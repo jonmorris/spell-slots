@@ -137,26 +137,39 @@ function dropRoutines(saved: Day & { routines?: unknown }): Day {
   return day
 }
 
+/** The difficulty targets Read and Walk had built in, and what each called finished. */
+const BUILT_IN: Record<string, { targets: string[]; finish: string; done: string }> = {
+  reading: {
+    targets: [2, 5, 10, 15, 20, 25, 30, 40, 50].map((n) => `${n} pages`),
+    finish: 'The chosen number of pages read',
+    done: 'read',
+  },
+  walking: {
+    targets: [10, 15, 20, 25, 30, 40, 50, 60, 75].map((n) => `${n} minutes`),
+    finish: 'The chosen number of minutes walked',
+    done: 'walked',
+  },
+}
+
 /** Takes the chosen weekdays off a cantrip, so it is there every day. */
 function dropWeekdays(saved: Enrollment & { days?: unknown }): Enrollment {
   const { days: _, ...cantrip } = saved
   return cantrip
 }
 
-/** The walking ladder's tiers, from when Walk had one. */
-const WALKING = [10, 15, 20, 25, 30, 40, 50, 60, 75].map((n) => `${n} minutes`)
-
-/** Moves the chosen minutes into the name of a spell that had the walking ladder. What was done keeps its target. */
-function dropWalking(state: GameState): GameState {
+/** Moves the chosen target into the name of a spell that had a built-in ladder. What was done keeps its target. */
+function dropBuiltIn(state: GameState): GameState {
   const renamed = new Map<string, string>()
-  const spells = state.spells.map((s) => {
-    if ((s.ladder as string | null) !== 'walking') return s
-    const spell = { ...s, ladder: null, target: 1, declinedTarget: 0 }
+  const spells = state.spells.map((saved: Spell & { ladder?: string | null }) => {
+    const { ladder, ...s } = saved
+    const had = BUILT_IN[ladder ?? '']
+    if (!had) return s
+    const spell = { ...s, target: 1, declinedTarget: 0 }
     if (s.goal) return spell
-    const minutes = WALKING[s.target - 1] ?? WALKING[0]
-    const name = `${s.name} ${minutes}`
+    const target = had.targets[s.target - 1] ?? had.targets[0]
+    const name = `${s.name} ${target}`
     renamed.set(s.id, name)
-    return { ...spell, name, notes: s.notes === 'The chosen number of minutes walked' ? `${minutes} walked` : s.notes }
+    return { ...spell, name, notes: s.notes === had.finish ? `${target} ${had.done}` : s.notes }
   })
   if (renamed.size === 0) return { ...state, spells }
   const days = Object.fromEntries(
@@ -185,7 +198,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const cantrips = data.cantrips.map(dropWeekdays)
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
-  return rebalance(rollOver(dropWalking({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings }), now))
+  return rebalance(rollOver(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings }), now))
 }
 
 export function load(now = Date.now()): GameState {

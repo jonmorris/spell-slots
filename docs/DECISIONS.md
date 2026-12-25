@@ -300,8 +300,9 @@ Judgement calls made while building it:
   book spells as well as their own.
 - A learned cantrip is the same spell with a flag, not a copy. That is what keeps
   its ID and history, and what stops one date counting twice.
-- Custom ladders are for spells without a built-in one. Reading keeps its
-  published tiers. (Walking had them too: see Walking is a plain spell.) Turning the ability off hides the tiers and keeps them.
+- *Changed the same day: see Walking and reading are plain spells.* Custom ladders
+  are for spells without a built-in one. Turning the ability off hides the tiers
+  and keeps them.
 
 ### Levels 11 to 20
 
@@ -435,7 +436,7 @@ Judgement calls made while building it:
   before this change can't open a save written after it, so going back needs a
   conversion rather than a plain revert.
 
-## Walking is a plain spell (2026-12-25)
+## Walking and reading are plain spells (2026-12-25)
 
 The owner didn't want the "minutes walked" complication. Walk was built in with
 nine lengths, while a spell of your own has no plain way to set a duration. The
@@ -443,8 +444,11 @@ length now goes in the name: the starter spell is "Walk 10 minutes".
 
 Judgement calls made while building it:
 
-- A Walk already in a save takes the minutes chosen for it into its name. What was
-  done keeps its target, so its records stay.
-- Walking no longer gets a harder target suggested, and new walks add no minutes
-  to Personal records. They still count as times done.
-- Reading keeps its page targets, since the owner spoke only about walking.
+- Read had the same thing in pages, so it is now "Read 10 pages". The owner spoke
+  only about walking.
+- A Read or Walk already in a save takes the target chosen for it into its name.
+  What was done keeps its target, so its records stay.
+- No spell has built-in difficulty targets, so nothing is suggested at level 3. A
+  harder tier is still suggested for custom ladders, which any spell can now have.
+- New walks and reading add no minutes or pages to Personal records. They still
+  count as times done.

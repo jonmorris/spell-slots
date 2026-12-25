@@ -39,17 +39,7 @@ export function rankFor(level: number): string {
   return 'Apprentice'
 }
 
-/** Difficulty suggestions start here, after this many completions at one target. */
-export const SUGGEST_LEVEL = 3
+/** A harder tier is suggested after this many completions at one target. */
 export const SUGGEST_AFTER = 3
 
 export const MAX_TIERS = 9
-
-export type LadderId = 'reading'
-
-export const LADDERS: Record<LadderId, { name: string; targets: string[] }> = {
-  reading: {
-    name: 'Reading',
-    targets: [2, 5, 10, 15, 20, 25, 30, 40, 50].map((n) => `${n} pages`),
-  },
-}

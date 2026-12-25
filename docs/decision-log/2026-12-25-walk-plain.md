@@ -1,1 +1,1 @@
-| 2026-12-25 | Reversed | Walking has no built-in difficulty targets; the length is part of the spell's name | DECISIONS.md → Walking is a plain spell |
+| 2026-12-25 | Reversed | Walking and reading have no built-in difficulty targets; the amount is part of the spell's name | DECISIONS.md → Walking and reading are plain spells |
