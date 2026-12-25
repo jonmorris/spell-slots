@@ -369,7 +369,7 @@ spellbook and none is planned. No text field shows until "Add your own" is tappe
 so the keyboard never covers the choices. The first prepare opens the app's own prepare
 sheet, so onboarding can't drift from the real thing. Cantrips
 work the same way, as the owner asked: pick any number, then choose the ones to
-start with, and the rest wait in the Spellbook under Saved for later. With no more
+start with, and the rest wait in the Spellbook under Not in use. With no more
 picks than places, the choosing step is skipped. The first focus is worded
 as a choice for today only, since the owner wants switching to cost nothing. The
 planning question goes, because nothing uses its answer; the setting stays on the
@@ -393,7 +393,7 @@ and planning tomorrow hid behind a button at the bottom of Today.
   top brought up the keyboard over half the screen.
 - A tap in the Spellbook shows what can be done with the spell. Editing is one of
   those things, and preparing is a button on the row.
-- The Spellbook is split into Prepared and Not prepared. The starter books are
+- The Spellbook is split into prepared spells and the rest. The starter books are
   on the skill tree, because they are not the player's until added. They show one
   branch at a time, since a list of every suggestion was too long to scan.
 - Today and Tomorrow are two sides of one screen, laid out the same way.
@@ -402,6 +402,15 @@ and planning tomorrow hid behind a button at the bottom of Today.
   challenges. Character has the character, with settings and saves beside it.
 - The edit form shows the name, how often and how much. The rest is under More
   options, which starts open when any of it is filled in.
+- Cantrips are listed as In use and Not in use, and one you stop using always lands
+  under Not in use. Every button is a word that says what it does, because the
+  owner couldn't tell Remove from ×.
+- A spell or cantrip has a second line only when it adds something to the name.
+  "Teeth flossed" under "Floss" said nothing new.
+
+`status: proposed`: the Spellbook's second group is called Known, after the owner
+floated the word for spells that aren't prepared. It is on the preview to try.
+Cantrips avoid the word, so it has one meaning.
 
 ## Nothing repeats, and missed days don't count (2026-12-25)
 

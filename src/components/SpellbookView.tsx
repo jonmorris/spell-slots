@@ -34,7 +34,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const [opened, setOpened] = useState<string | null>(null)
   const [text, setText] = useState('')
   const known = knownCantrips(state)
-  const later = waitingCantrips(state).flatMap((id) => cantripById(id) ?? [])
+  const unused = waitingCantrips(state).flatMap((id) => cantripById(id) ?? [])
   const full = known.length >= cantripLimit(state)
 
   const today = getDay(state, state.today)
@@ -124,7 +124,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
               {waiting.length > 0 ? (
                 <section className="section">
                   <div className="section-head">
-                    <h2 className="section-title">Not prepared</h2>
+                    <h2 className="section-title">Known</h2>
                   </div>
                   {waiting.map(row)}
                 </section>
@@ -148,8 +148,8 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           <p className="day-sub">Small things you keep doing. They're on Today every day and don't use a slot.</p>
       <section className="section" data-tier="0">
         <div className="section-head">
-          <h2 className="section-title">Your cantrips</h2>
-          <span className="section-note">{known.length} of {cantripLimit(state)} known</span>
+          <h2 className="section-title">In use</h2>
+          <span className="section-note">{known.length} of {cantripLimit(state)}</span>
         </div>
         {known.length === 0 ? <p className="empty-note">None yet. Pick some below.</p> : null}
         {known.map((e) => {
@@ -160,25 +160,27 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
             <div className="known" key={e.cantripId}>
               <div className="planned-row">
                 <b>{info.name}</b>
-                <button className="btn ghost small" onClick={() => dispatch({ type: 'unenroll', cantripId: e.cantripId })}>
-                  {learned ? 'Turn back into a spell' : 'Remove'}
+                <button className="btn ghost small" onClick={() => {
+                  // It moves to Not in use. A learned one is a spell again instead.
+                  if (!learned) dispatch({ type: 'saveCantrip', cantripId: e.cantripId, on: true })
+                  dispatch({ type: 'unenroll', cantripId: e.cantripId })
+                }}>
+                  {learned ? 'Turn back into a spell' : 'Stop using'}
                 </button>
               </div>
-              <p className="section-note">
-                {info.finish}
-                {e.startsOn > state.today ? '. Starts tomorrow.' : ''}
-              </p>
+              {info.finish ? <p className="section-note">{info.finish}</p> : null}
+              {e.startsOn > state.today ? <p className="section-note">Starts tomorrow</p> : null}
             </div>
           )
         })}
       </section>
-      {full ? <p className="section-note block">You know as many as you can for now. Remove one to add another.</p> : null}
-      {later.length > 0 ? (
+      {full ? <p className="section-note block">You're using as many as you can for now. Stop using one to make room.</p> : null}
+      {unused.length > 0 ? (
         <section className="section" data-tier="0">
           <div className="section-head">
-            <h2 className="section-title">Saved for later</h2>
+            <h2 className="section-title">Not in use</h2>
           </div>
-          {later.map((c) => (
+          {unused.map((c) => (
             <CantripOffer key={c.id} entry={c} full={full} saved />
           ))}
         </section>
@@ -188,7 +190,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           <h2 className="section-title">Add a cantrip</h2>
         </div>
         {BOOKS.map((book) => {
-          const left = book.cantrips.filter((c) => !known.some((e) => e.cantripId === c.id) && !later.includes(c))
+          const left = book.cantrips.filter((c) => !known.some((e) => e.cantripId === c.id) && !unused.includes(c))
           return left.length === 0 ? null : (
             <ShelfBook key={book.id} shelf="cantrips" title={book.name} note={`${left.length} cantrip${left.length === 1 ? '' : 's'}`}>
               {left.map((c) => <CantripOffer key={c.id} entry={c} full={full} />)}
@@ -232,14 +234,14 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   )
 }
 
-/** A cantrip that could be added. A saved one can also be taken off the list. */
+/** A cantrip that could be used. A saved one can also be taken off the list. */
 function CantripOffer({ entry, full, saved }: { entry: CatalogEntry; full: boolean; saved?: boolean }) {
   const { dispatch } = useGame()
   return (
     <div className="entry">
       <span className="book-body">
         <span className="book-name">{entry.name}</span>
-        <span className="section-note">{entry.finish}</span>
+        {entry.finish ? <span className="section-note">{entry.finish}</span> : null}
       </span>
       {full
         ? null
@@ -247,19 +249,19 @@ function CantripOffer({ entry, full, saved }: { entry: CatalogEntry; full: boole
             <button
               className="btn small"
               key={option ?? 'add'}
-              aria-label={option ? `Add ${entry.name}, ${option}` : `Add ${entry.name}`}
+              aria-label={`${saved ? 'Use' : 'Add'} ${entry.name}${option ? `, ${option}` : ''}`}
               onClick={() => dispatch({ type: 'enroll', cantripId: entry.id, option })}
             >
-              {option ?? 'Add'}
+              {option ?? (saved ? 'Use' : 'Add')}
             </button>
           ))}
       {saved ? (
         <button
           className="btn ghost small"
-          aria-label={`Take ${entry.name} off the list`}
+          aria-label={`Take off list: ${entry.name}`}
           onClick={() => dispatch({ type: 'saveCantrip', cantripId: entry.id, on: false })}
         >
-          ×
+          Take off list
         </button>
       ) : null}
     </div>
