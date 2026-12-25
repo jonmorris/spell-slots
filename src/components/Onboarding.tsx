@@ -13,8 +13,16 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const [adding, setAdding] = useState(false)
   const [preparing, setPreparing] = useState(false)
   const known = knownCantrips(state)
+  const limit = cantripLimit(state)
+  const isKnown = (id: string) => known.some((e) => e.cantripId === id)
+  const habits = CANTRIPS.filter((c) => state.savedCantrips.includes(c.id))
   const own = state.spells.filter((s) => !s.catalogId)
   const waiting = state.spells.filter((s) => s.id !== first?.spellId).length
+
+  const finish = () => {
+    dispatch({ type: 'finishSetup', planWhen: state.planWhen })
+    onFinish()
+  }
 
   return (
     <div className="view" key={step}>
@@ -49,7 +57,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <div className="day-head">
             <h1 className="day-line">What would you like to do?</h1>
             <p className="day-sub">
-              Pick a few things to try, or add your own. This is only a list to choose from. You won’t do them all today.
+              Pick a few to choose from, or add your own. A good one fits in a day and has a clear end, like one drawer instead of the whole house.
             </p>
           </div>
           <PickList
@@ -144,8 +152,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <div className="day-head">
             <h1 className="day-line">Any small habits to keep up?</h1>
             <p className="day-sub">
-              Pick up to {cantripLimit(state)}. These are cantrips: quick things that come back every day and don’t use a
-              slot.
+              Pick as many as interest you. These are cantrips: quick things that come back every day and don’t use a slot.
             </p>
           </div>
           <PickList
@@ -153,26 +160,63 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             groups={[
               {
                 rows: CANTRIPS.map((c) => {
-                  const on = known.some((e) => e.cantripId === c.id)
+                  const on = habits.includes(c)
                   return {
                     id: c.id,
                     name: c.name,
                     on,
-                    disabled: !on && known.length >= cantripLimit(state),
-                    onPick: () => dispatch(on ? { type: 'unenroll', cantripId: c.id } : { type: 'enroll', cantripId: c.id }),
+                    onPick: () => {
+                      if (on && isKnown(c.id)) dispatch({ type: 'unenroll', cantripId: c.id })
+                      dispatch({ type: 'saveCantrip', cantripId: c.id, on: !on })
+                    },
                   }
                 }),
               },
             ]}
           />
-          <button
-            className="btn primary wide gap-top"
-            onClick={() => {
-              dispatch({ type: 'finishSetup', planWhen: state.planWhen })
-              onFinish()
-            }}
-          >
-            Go to Today
+          <div className="sheet-actions pinned">
+            <button
+              className={`btn grow ${habits.length > 0 ? 'primary' : 'ghost'}`}
+              onClick={() => {
+                if (habits.length > limit) return setStep(4)
+                // Few enough to start them all, so there is nothing to choose.
+                for (const c of habits) dispatch({ type: 'enroll', cantripId: c.id })
+                finish()
+              }}
+            >
+              {habits.length === 0 ? 'Skip for now' : habits.length > limit ? 'Next' : 'Go to Today'}
+            </button>
+          </div>
+        </>
+      ) : null}
+
+      {step === 4 ? (
+        <>
+          <div className="day-head">
+            <h1 className="day-line">Now choose {limit} to start with</h1>
+            <p className="day-sub">
+              The rest stay in your spellbook. You can swap them whenever you like, and you won’t lose anything.
+            </p>
+          </div>
+          <PickList
+            label="Find a cantrip"
+            groups={[
+              {
+                rows: habits.map((c) => {
+                  const on = isKnown(c.id)
+                  return {
+                    id: c.id,
+                    name: c.name,
+                    on,
+                    disabled: !on && known.length >= limit,
+                    onPick: () => dispatch({ type: on ? 'unenroll' : 'enroll', cantripId: c.id }),
+                  }
+                }),
+              },
+            ]}
+          />
+          <button className={`btn wide gap-top ${known.length > 0 ? 'primary' : 'ghost'}`} onClick={finish}>
+            {known.length > 0 ? 'Go to Today' : 'Skip for now'}
           </button>
         </>
       ) : null}

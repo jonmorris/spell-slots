@@ -369,10 +369,20 @@ The proposal says what the app is before asking for anything, and explains slot,
 spell, prepare, cast and cantrip where each first appears. Picks go into the
 spellbook and none is planned. No text field shows until "Add your own" is tapped,
 so the keyboard never covers the choices. The first prepare opens the app's own prepare
-sheet, so onboarding can't drift from the real thing. The first focus is worded
+sheet, so onboarding can't drift from the real thing. Cantrips
+work the same way, as the owner asked: pick any number, then choose the ones to
+start with, and the rest wait in the Spellbook under Saved for later. With no more
+picks than places, the choosing step is skipped. The first focus is worded
 as a choice for today only, since the owner wants switching to cost nothing. The
 planning question goes, because nothing uses its answer; the setting stays on the
 Character screen.
+
+The suggestions were rewritten the same day. The owner found some, such as
+"Complete one lesson", both vague and specific, and wants the list to show what
+the app is good for and how big a day's task should be. So each is something
+people already want to do, fits in one day and has a clear end, and the step says
+so in one line. Kinship is a fourth starter book, for people. Cantrips that are no
+longer suggested still work for anyone who picked them.
 
 ## Choosing, preparing and editing spells (2026-12-25)
 
@@ -442,5 +452,3 @@ Judgement calls made while building it:
   harder tier is still suggested for custom ladders, which any spell can now have.
 - New walks and reading add no minutes or pages to Personal records. They still
   count as times done.
-- The flashcards cantrip keeps its choice of 5 or 10 cards. It is picked once when
-  the cantrip is added and nothing is tracked.

@@ -19,7 +19,7 @@ export const INTERESTS: Interest[] = [
       { id: 'finish-chapter', name: 'Finish a chapter', finish: 'One chapter finished' },
       { id: 'explain-it', name: 'Write down what you learned', finish: 'One paragraph written' },
     ],
-    related: ['read', 'lesson'],
+    related: ['read', 'lesson', 'language'],
   },
   {
     id: 'fitness',
@@ -39,7 +39,7 @@ export const INTERESTS: Interest[] = [
       { id: 'write-page', name: 'Write one page', finish: 'One page written' },
       { id: 'share-work', name: 'Show someone what you made', finish: 'One piece shown' },
     ],
-    related: ['piano'],
+    related: ['piano', 'journal'],
   },
 ]
 

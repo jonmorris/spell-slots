@@ -191,6 +191,8 @@ export interface GameState {
   planWhen: PlanWhen
   spells: Spell[]
   cantrips: Enrollment[]
+  /** Catalog ids the player is interested in, whether or not they are known now. */
+  savedCantrips: string[]
   days: Record<string, Day>
   xp: number
   /** Which balance `xp` was earned under. */
