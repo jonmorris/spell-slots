@@ -352,3 +352,13 @@ Judgement calls made while building it:
   numbers the owner chose.
 - Extras have no daily limit, so they can be farmed. The only player affected is
   the one doing it.
+
+## A warmer opening
+
+`status: proposed` on 2026-12-25, waiting for the owner.
+
+The owner said that opening on "What matters today?" felt cold, and that the
+small text made no sense. The proposal says what the app is before asking for
+anything, and explains slot, spell, cast and cantrip where each first appears.
+A first spell can be removed again before moving on. The planning question goes,
+because nothing uses its answer; the setting stays on the Character screen.

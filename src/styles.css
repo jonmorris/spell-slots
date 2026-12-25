@@ -309,6 +309,14 @@ h1, h2, h3, b { font-weight: 500; }
   );
 }
 
+.orb.is-locked { border: 2px dashed var(--line-strong); }
+
+.first-slots {
+  display: flex;
+  gap: 12px;
+  margin: 32px 0 24px;
+}
+
 .orb.is-spent {
   border: 2px solid var(--accent);
   background: radial-gradient(circle at 32% 28%, #fff 2%, var(--accent) 62%);
