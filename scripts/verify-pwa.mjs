@@ -283,6 +283,15 @@ try {
     await page.getByRole('button', { name: 'See Walk 10 minutes' }).click()
     await page.getByRole('button', { name: 'Add to Spellbook' }).click()
     check('an added spell is marked on the tree', await page.getByRole('button', { name: /^Walk 10 minutes.*, tier 1, in your Spellbook$/ }).isVisible())
+    const added = page.getByRole('button', { name: /^Walk 10 minutes.*in your Spellbook/ })
+    await added.click()
+    await page.getByRole('button', { name: 'Prepare for tomorrow' }).click()
+    await page.getByRole('button', { name: 'Unprepare' }).click()
+    check('a spell can be unprepared from the tree', await page.getByRole('button', { name: 'Prepare for tomorrow' }).isVisible())
+    await page.getByRole('button', { name: 'Take out of Spellbook' }).click()
+    await page.getByRole('button', { name: /^Walk 10 minutes.*open to add/ }).click()
+    await page.getByRole('button', { name: 'Add to Spellbook' }).click()
+    check('a spell taken out can be added again', await added.isVisible())
     await page.waitForTimeout(300)
 
     // Four earlier days of walking, and today's one left to do.

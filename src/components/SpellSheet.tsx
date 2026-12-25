@@ -8,12 +8,14 @@ import { Sheet } from '../ui/Sheet'
 interface SpellSheetProps {
   spell: Spell
   progress?: string
+  /** Opened from the skill tree, where a spell put away goes back to being one to add. */
+  onTree?: boolean
   onEdit: () => void
   onClose: () => void
 }
 
 /** What you can do with a saved spell. Editing is one of the choices, not what a tap does. */
-export function SpellSheet({ spell, progress, onEdit, onClose }: SpellSheetProps) {
+export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSheetProps) {
   const { state, dispatch } = useGame()
   const about = [progress, targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · ')
   const usable = isOpen(spell)
@@ -43,9 +45,10 @@ export function SpellSheet({ spell, progress, onEdit, onClose }: SpellSheetProps
             onClose()
           }}
         >
-          {spell.archived ? 'Restore' : 'Archive'}
+          {spell.archived ? 'Restore' : onTree ? 'Take out of Spellbook' : 'Archive'}
         </button>
       )}
+      {onTree && !spell.learned ? <p className="section-note block">Its progress is kept if you add it again.</p> : null}
     </Sheet>
   )
 }
@@ -63,7 +66,7 @@ function PrepareOn({ spell, date, label, primary }: { spell: Spell; date: string
         <span>{item.done ? `Cast ${label}` : `Prepared for ${label}`}</span>
         {item.done ? null : (
           <button className="btn ghost small" onClick={() => dispatch({ type: 'unprepare', date, itemId: item.id })}>
-            Remove
+            Unprepare
           </button>
         )}
       </div>

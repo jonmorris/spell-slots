@@ -206,6 +206,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         <SpellSheet
           spell={spell}
           progress={progressOf(spell)}
+          onTree={shelf === 'tree'}
           onClose={() => setOpened(null)}
           onEdit={() => {
             setOpened(null)
