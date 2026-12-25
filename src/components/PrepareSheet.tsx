@@ -80,7 +80,7 @@ export function PrepareSheet({ date, onClose }: { date: string; onClose: () => v
 function Offer({ spell, date, full }: { spell: Spell; date: string; full: boolean }) {
   const { state, dispatch } = useGame()
   const next = suggestedTarget(state, spell)
-  const meta = [targetLabel(spell), spell.due ? `due ${formatDay(spell.due, state.today).toLowerCase()}` : null]
+  const meta = [targetLabel(state, spell), spell.due ? `due ${formatDay(spell.due, state.today).toLowerCase()}` : null]
     .filter(Boolean)
     .join(' · ')
 
@@ -94,7 +94,7 @@ function Offer({ spell, date, full }: { spell: Spell; date: string; full: boolea
       </button>
       {next ? (
         <div className="offer-next">
-          <span className="section-note">Try {targetLabel(spell, next)}?</span>
+          <span className="section-note">Try {targetLabel(state, spell, next)}?</span>
           <button className="btn small" onClick={() => dispatch({ type: 'updateSpell', id: spell.id, patch: { target: next } })}>
             Raise
           </button>

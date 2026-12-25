@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { LADDERS } from '../game/config'
+import { abilityOn } from '../game/abilities'
+import { LADDERS, MAX_TIERS } from '../game/config'
 import { daysInMonth, keyToDate } from '../game/date'
 import type { Recurrence } from '../game/types'
 import { useGame } from '../store'
@@ -23,16 +24,22 @@ export function SpellEditor({ spellId, onClose }: Props) {
   const [due, setDue] = useState(spell?.due ?? '')
   const [recurrence, setRecurrence] = useState<Recurrence>(spell?.recurrence ?? { kind: 'none' })
   const [checklist, setChecklist] = useState((spell?.checklist ?? []).join('\n'))
+  const [tierText, setTierText] = useState((spell?.tiers ?? []).join('\n'))
   const [cue, setCue] = useState(spell?.cue ?? '')
   const [fallback, setFallback] = useState(spell?.fallback ?? '')
   const [target, setTarget] = useState(spell?.target ?? 1)
   const [confirming, setConfirming] = useState(false)
 
+  const customisable = !spell?.ladder && abilityOn(state, 'ladders')
+  const tiers = spell?.ladder ? LADDERS[spell.ladder].targets : customisable ? lines(tierText) : []
+
   const save = () => {
     if (!name.trim()) return
-    const fields = { name: name.trim(), notes, due: due || null, recurrence, checklist: lines(checklist), cue, fallback, target }
-    if (spell) dispatch({ type: 'updateSpell', id: spell.id, patch: fields })
-    else dispatch({ type: 'addSpell', spell: fields })
+    const fields = { name: name.trim(), notes, due: due || null, recurrence, checklist: lines(checklist), cue, fallback, target: tiers.length > 0 ? Math.min(target, tiers.length) : target }
+    // Tiers hidden by a switched-off ability are left as they are.
+    const all = customisable ? { ...fields, tiers: tiers.length > 0 ? tiers : null } : fields
+    if (spell) dispatch({ type: 'updateSpell', id: spell.id, patch: all })
+    else dispatch({ type: 'addSpell', spell: all })
     onClose()
   }
 
@@ -53,7 +60,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
           <button className="btn ghost" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn primary grow" onClick={save} disabled={!name.trim()}>
+          <button className="btn primary grow" onClick={save} disabled={!name.trim() || tiers.length > MAX_TIERS}>
             {spell ? 'Save' : 'Add to spellbook'}
           </button>
         </div>
@@ -63,11 +70,31 @@ export function SpellEditor({ spellId, onClose }: Props) {
         <label htmlFor="spell-name">Name</label>
         <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
-      {spell?.ladder ? (
+      {customisable ? (
+        <div className="field">
+          <label htmlFor="spell-tiers">Tiers, easiest first</label>
+          <textarea
+            id="spell-tiers"
+            value={tierText}
+            onChange={(e) => setTierText(e.target.value)}
+            placeholder={'One per line, up to nine (optional)\n10 minutes\n20 minutes'}
+          />
+          {tiers.length > MAX_TIERS ? <p className="section-note block">Nine tiers at most. There are {tiers.length}.</p> : null}
+          {spell && spell.pastTiers.length > 0 ? (
+            <details className="log">
+              <summary>Earlier ladders</summary>
+              {spell.pastTiers.map((past, i) => (
+                <p className="section-note block" key={i}>Until {past.until}: {past.tiers.join(', ')}</p>
+              ))}
+            </details>
+          ) : null}
+        </div>
+      ) : null}
+      {tiers.length > 0 ? (
         <div className="field">
           <label htmlFor="spell-target">Usual target</label>
-          <select id="spell-target" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
-            {LADDERS[spell.ladder].targets.map((t, i) => (
+          <select id="spell-target" value={Math.min(target, tiers.length)} onChange={(e) => setTarget(Number(e.target.value))}>
+            {tiers.map((t, i) => (
               <option key={t} value={i + 1}>{t}</option>
             ))}
           </select>

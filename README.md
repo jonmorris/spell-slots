@@ -44,6 +44,7 @@ until you enable it, and turning one off keeps its data.
 | ----- | ------- |
 | 6 | Personal records: longest run of weeks, highest target and total practice |
 | 7 | Mastery review: after 30 days, 20 completions and 80% lately, decide whether a spell can become a cantrip |
+| 8 | Custom ladders: up to nine tiers for a spell of your own |
 
 ## Running it
 

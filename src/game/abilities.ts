@@ -22,6 +22,12 @@ export const ABILITIES: Ability[] = [
     name: 'Mastery review',
     about: 'When you have practised a repeating spell for a while, a question here asks whether it still takes effort to start. If it doesn’t, you can learn it as a cantrip.',
   },
+  {
+    id: 'ladders',
+    level: 8,
+    name: 'Custom ladders',
+    about: 'Give any spell of your own up to nine difficulty tiers, like Reading and Walking have. Set them when you edit a spell.',
+  },
 ]
 
 export const abilityOn = (state: GameState, id: AbilityId) => state.abilities[id] === 'on'

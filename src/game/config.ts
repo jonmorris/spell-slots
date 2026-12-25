@@ -41,6 +41,8 @@ export function rankFor(level: number): string {
 export const SUGGEST_LEVEL = 3
 export const SUGGEST_AFTER = 3
 
+export const MAX_TIERS = 9
+
 export type LadderId = 'reading' | 'walking'
 
 export const LADDERS: Record<LadderId, { name: string; targets: string[] }> = {

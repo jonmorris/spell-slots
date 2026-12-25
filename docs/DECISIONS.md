@@ -273,3 +273,5 @@ Judgement calls made while building it:
   book spells as well as their own.
 - A learned cantrip is the same spell with a flag, not a copy. That is what keeps
   its ID and history, and what stops one date counting twice.
+- Custom ladders are for spells without a built-in one. Reading and Walking keep
+  their published tiers. Turning the ability off hides the tiers and keeps them.

@@ -20,6 +20,10 @@ export interface Spell {
   cue: string
   fallback: string
   ladder: LadderId | null
+  /** The player's own ladder, easiest first. */
+  tiers: string[] | null
+  /** Ladders this one replaced, oldest first, each with the date it was replaced. */
+  pastTiers: { tiers: string[]; until: string }[]
   /** Default target on the ladder, 1 to 9. */
   target: number
   catalogId: string | null
@@ -109,7 +113,7 @@ export interface Concentration {
 }
 
 /** Optional abilities a level can offer. */
-export type AbilityId = 'records' | 'mastery'
+export type AbilityId = 'records' | 'mastery' | 'ladders'
 
 export type MasteryAnswer = 'keep' | 'adjust' | 'later'
 

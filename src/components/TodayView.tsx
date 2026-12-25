@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { LADDERS } from '../game/config'
 import { addDays, formatLong } from '../game/date'
-import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, planLimit } from '../game/state'
+import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, planLimit, tiersOf } from '../game/state'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
@@ -159,6 +158,7 @@ interface ItemSheetProps {
 function ItemSheet({ item, onClose, onSwap, onConcentrate }: ItemSheetProps) {
   const { state, dispatch } = useGame()
   const spell = state.spells.find((s) => s.id === item.spellId)
+  const tiers = spell ? tiersOf(state, spell) : []
   const [date, setDate] = useState(addDays(state.today, 1))
   const remove = () => {
     dispatch({ type: 'unprepare', date: state.today, itemId: item.id })
@@ -172,7 +172,7 @@ function ItemSheet({ item, onClose, onSwap, onConcentrate }: ItemSheetProps) {
       </button>
       <Checklist item={item} date={state.today} />
       {spell?.fallback ? <p className="section-note block">Smaller version: {spell.fallback}</p> : null}
-      {spell?.ladder ? (
+      {spell && tiers.length > 0 ? (
         <div className="field">
           <label htmlFor="item-target">Target for this one</label>
           <select
@@ -180,7 +180,7 @@ function ItemSheet({ item, onClose, onSwap, onConcentrate }: ItemSheetProps) {
             value={item.tier ?? spell.target}
             onChange={(e) => dispatch({ type: 'resize', date: state.today, itemId: item.id, tier: Number(e.target.value) })}
           >
-            {LADDERS[spell.ladder].targets.map((t, i) => (
+            {tiers.map((t, i) => (
               <option key={t} value={i + 1}>{t}</option>
             ))}
           </select>

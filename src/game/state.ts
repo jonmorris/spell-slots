@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, SPELLS } from './catalog'
-import { LADDERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP_PER_DAY, levelForXp, levelInfo } from './config'
+import { LADDERS, MAX_TIERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP_PER_DAY, levelForXp, levelInfo } from './config'
 import { ASK_AGAIN, canBeCantrip, isEligible } from './mastery'
 import { addDays, dayKey, daysInMonth, keyToDate, weekday } from './date'
 import type { AbilityId, Day, Done, Enrollment, GameState, Item, MasteryAnswer, PlanWhen, Recurrence, Spell, Tick } from './types'
@@ -24,6 +24,8 @@ export function makeSpell(partial: Partial<Spell> & { name: string }): Spell {
     cue: '',
     fallback: '',
     ladder: null,
+    tiers: null,
+    pastTiers: [],
     target: 1,
     catalogId: null,
     archived: false,
@@ -124,8 +126,14 @@ export function cantripInfo(state: GameState, e: Enrollment): { name: string; fi
   return spell ? { name: spell.name, finish: spell.learned?.minimum ?? '' } : null
 }
 
-export function targetLabel(spell: Spell, tier = spell.target): string | null {
-  return spell.ladder ? LADDERS[spell.ladder].targets[tier - 1] : null
+/** The tiers a spell can be prepared at, easiest first. A custom ladder needs its ability on. */
+export function tiersOf(state: GameState, spell: Spell): string[] {
+  if (spell.ladder) return LADDERS[spell.ladder].targets
+  return abilityOn(state, 'ladders') ? (spell.tiers ?? []) : []
+}
+
+export function targetLabel(state: GameState, spell: Spell, tier = spell.target): string | null {
+  return tiersOf(state, spell)[tier - 1] ?? null
 }
 
 export interface Suggestions {
@@ -162,12 +170,13 @@ export function suggestions(state: GameState, date: string): Suggestions {
 
 /** The next target to offer, once the current one has been met often enough. */
 export function suggestedTarget(state: GameState, spell: Spell): number | null {
-  if (!spell.ladder || state.level < SUGGEST_LEVEL || spell.target >= 9) return null
+  if (state.level < SUGGEST_LEVEL || spell.target >= tiersOf(state, spell).length) return null
   const next = spell.target + 1
   if (spell.declinedTarget >= next) return null
+  const label = targetLabel(state, spell)
   let count = 0
   for (const day of Object.values(state.days))
-    count += day.items.filter((i) => i.spellId === spell.id && i.done && i.tier === spell.target).length
+    count += day.items.filter((i) => i.spellId === spell.id && i.done && i.target === label).length
   return count >= SUGGEST_AFTER ? next : null
 }
 
@@ -356,8 +365,8 @@ function prepare(state: GameState, date: string, spellId: string): GameState {
     spellId,
     name: spell.name,
     cue: spell.cue,
-    target: targetLabel(spell),
-    tier: spell.ladder ? spell.target : null,
+    target: targetLabel(state, spell),
+    tier: targetLabel(state, spell) ? spell.target : null,
     ...checklistFor(spell),
     done: false,
     doneAt: null,
@@ -379,6 +388,19 @@ const patchSpell = (state: GameState, id: string, patch: Partial<Spell>): GameSt
   ...state,
   spells: state.spells.map((s) => (s.id === id ? { ...s, ...patch } : s)),
 })
+
+/** Files the old ladder when a spell's own tiers change. Past occurrences keep their own copy of the target. */
+function keepLadder(before: Spell, after: Spell, today: string): Spell {
+  const tiers = after.tiers?.length ? after.tiers.slice(0, MAX_TIERS) : null
+  if (JSON.stringify(tiers) === JSON.stringify(before.tiers)) return { ...after, tiers }
+  return {
+    ...after,
+    tiers,
+    pastTiers: before.tiers ? [...before.pastTiers, { tiers: before.tiers, until: today }] : before.pastTiers,
+    target: Math.min(after.target, tiers?.length ?? 1),
+    declinedTarget: 0,
+  }
+}
 
 /** Adds a known cantrip if there is room, starting today unless today is already taken. */
 function enroll(
@@ -480,7 +502,9 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'updateSpell': {
-      const spells = state.spells.map((s) => (s.id === action.id ? { ...s, ...action.patch, id: s.id } : s))
+      const spells = state.spells.map((s) => 
+        s.id === action.id ? keepLadder(s, { ...s, ...action.patch, id: s.id }, state.today) : s,
+      )
       const spell = spells.find((s) => s.id === action.id)
       if (!spell) return state
       if (spell.learned && spell.archived) {
@@ -543,11 +567,11 @@ function apply(state: GameState, action: Action): GameState {
     case 'resize': {
       const item = getDay(state, action.date).items.find((i) => i.id === action.itemId)
       const spell = state.spells.find((s) => s.id === item?.spellId)
-      if (!item || item.done || !spell?.ladder) return state
+      if (!item || item.done || !spell || !targetLabel(state, spell, action.tier)) return state
       return mapItems(state, action.date, item.id, (i) => ({
         ...i,
         tier: action.tier,
-        target: targetLabel(spell, action.tier),
+        target: targetLabel(state, spell, action.tier),
       }))
     }
 

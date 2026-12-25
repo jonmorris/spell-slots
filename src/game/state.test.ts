@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, freeSlots, getDay, initialState, isScheduled, reducer, suggestedTarget, suggestions, summary, timerElapsed,
+  capacity, concentratingOn, freeSlots, getDay, initialState, isScheduled, reducer, suggestedTarget, suggestions, summary, targetLabel, timerElapsed,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -236,6 +236,49 @@ describe('rituals', () => {
     delete old.spells[0].checklist
     delete old.concentration
     expect(hydrate(old, NOW)).toEqual(s)
+  })
+})
+
+describe('custom ladders', () => {
+  const TIERS = ['1 song', '3 songs', 'A whole set']
+  const guitar = () => {
+    const s = run(atLevel(8), { type: 'setAbility', id: 'ladders', on: true })
+    return add(s, 'Guitar', false, { recurrence: { kind: 'daily' }, tiers: TIERS })
+  }
+  const practise = (s: GameState, n: number) => {
+    const day = run(s, { type: 'tick', now: at(n) })
+    return cast(run(day, { type: 'prepare', date: day.today, spellId: day.spells[0].id }))
+  }
+
+  it('works like the built-in ones and only suggests the next tier', () => {
+    let s = guitar()
+    for (let n = 0; n < 5; n++) s = practise(s, n)
+    expect(items(s)[0].target).toBe('1 song')
+    expect(suggestedTarget(s, s.spells[0])).toBe(2)
+    s = run(s, { type: 'updateSpell', id: s.spells[0].id, patch: { target: 3 } })
+    for (let n = 5; n < 9; n++) s = practise(s, n)
+    expect(suggestedTarget(s, s.spells[0])).toBeNull()
+  })
+
+  it('keeps the old ladder and past targets when it is edited', () => {
+    let s = practise(guitar(), 0)
+    s = run(s, { type: 'updateSpell', id: s.spells[0].id, patch: { tiers: ['2 songs'], target: 1 } })
+    expect(items(s)[0].target).toBe('1 song')
+    expect(s.spells[0].pastTiers).toEqual([{ tiers: TIERS, until: '2026-03-01' }])
+    expect(items(practise(s, 1))[0].target).toBe('2 songs')
+  })
+
+  it('holds nine tiers at most', () => {
+    const s = run(guitar(), { type: 'updateSpell', id: 'x', patch: {} })
+    const many = Array.from({ length: 12 }, (_, i) => `${i + 1} songs`)
+    expect(run(s, { type: 'updateSpell', id: s.spells[0].id, patch: { tiers: many } }).spells[0].tiers).toHaveLength(9)
+  })
+
+  it('goes quiet when turned off and comes back whole', () => {
+    const off = run(guitar(), { type: 'setAbility', id: 'ladders', on: false })
+    expect(targetLabel(off, off.spells[0])).toBeNull()
+    const on = run(off, { type: 'setAbility', id: 'ladders', on: true })
+    expect(targetLabel(on, on.spells[0])).toBe('1 song')
   })
 })
 
