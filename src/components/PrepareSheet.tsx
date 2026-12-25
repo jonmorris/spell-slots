@@ -1,88 +1,105 @@
-import { useMemo, useState } from 'react'
-import { TIER_INFO } from '../game/rules'
-import { eligibleSpells, unfinishedYesterday } from '../game/state'
-import type { Spell, Tier } from '../game/types'
-import { Sheet } from '../ui/Sheet'
+import { formatDay, formatLong } from '../game/date'
+import { freeSlots, getDay, newId, planLimit, suggestedTarget, suggestions, targetLabel } from '../game/state'
+import type { Spell } from '../game/types'
 import { useGame } from '../store'
+import { Sheet } from '../ui/Sheet'
+import { InlineAdd } from './TodayView'
 
-/** Picks what goes into an empty slot: something from the spellbook, or something new. */
-export function PrepareSheet({ tier, onClose }: { tier: Tier; onClose: () => void }) {
+const GROUPS = [
+  ['due', 'Due'],
+  ['recurring', 'Recurring'],
+  ['unfinished', 'Unfinished'],
+  ['rest', 'Spellbook'],
+] as const
+
+export function PrepareSheet({ date, onClose }: { date: string; onClose: () => void }) {
   const { state, dispatch } = useGame()
-  const [name, setName] = useState('')
-
-  const carried = useMemo(() => unfinishedYesterday(state), [state])
-  const options = useMemo(() => {
-    const spells = eligibleSpells(state, tier)
-    return [...spells].sort((a, b) => {
-      const carriedDelta = Number(carried.has(b.id)) - Number(carried.has(a.id))
-      if (carriedDelta) return carriedDelta
-      if (b.tier !== a.tier) return b.tier - a.tier
-      return (b.lastCastOn ?? '').localeCompare(a.lastCastOn ?? '')
-    })
-  }, [state, tier, carried])
-
-  const prepare = (spell: Spell) => {
-    dispatch({ type: 'prepare', spellId: spell.id, slotTier: tier })
-    onClose()
-  }
-
-  const createAndPrepare = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!name.trim()) return
-    dispatch({ type: 'addSpell', name, tier, prepareInto: tier })
-    onClose()
-  }
+  const items = getDay(state, date).items
+  const free = freeSlots(state, date)
+  const offered = suggestions(state, date)
 
   return (
     <Sheet
-      title={`Prepare a ${TIER_INFO[tier].short}-tier slot`}
-      subtitle={TIER_INFO[tier].hint}
+      title={`Prepare ${formatDay(date, state.today).toLowerCase()}`}
+      subtitle={`${formatLong(date)}. ${free} of ${planLimit(state)} slot${planLimit(state) === 1 ? '' : 's'} free.`}
       onClose={onClose}
+      footer={
+        <button className="btn primary wide gap-top" onClick={onClose}>
+          Done
+        </button>
+      }
     >
-      <form onSubmit={createAndPrepare} data-tier={tier}>
-        <div className="inline-add" style={{ marginTop: 0 }}>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Name something new…"
-            aria-label="Name a new spell"
-            enterKeyHint="done"
-          />
-          <button className="btn primary small" type="submit" disabled={!name.trim()}>
-            Prepare
-          </button>
-        </div>
-      </form>
-
-      {options.length === 0 ? (
-        <p className="empty-note" style={{ marginTop: 16 }}>
-          Nothing in the spellbook fits this slot yet. Name something above.
-        </p>
-      ) : (
-        <div className="section" style={{ marginTop: 20 }}>
-          <div className="section-head">
-            <h3 className="section-title">From your spellbook</h3>
+      {items.map((item) => (
+        <div className="planned" key={item.id}>
+          <div className="planned-row">
+            <b>{item.name}</b>
+            {item.done ? (
+              <span className="section-note">Cast</span>
+            ) : (
+              <button className="slot-drop" aria-label={`Remove ${item.name}`} onClick={() => dispatch({ type: 'unprepare', date, itemId: item.id })}>
+                ×
+              </button>
+            )}
           </div>
-          {options.map((spell) => (
-            <button className="book-entry" key={spell.id} data-tier={spell.tier} onClick={() => prepare(spell)}>
-              <span className="book-rune">{TIER_INFO[spell.tier].rune}</span>
-              <span className="book-body">
-                <span className="book-name">{spell.name}</span>
-                <span className="book-meta">
-                  {carried.has(spell.id) ? (
-                    <span className="tag upcast">unfinished yesterday</span>
-                  ) : null}
-                  {spell.tier < tier ? <span className="tag upcast">upcast</span> : null}
-                  {spell.ritual ? <span className="tag ritual">ritual</span> : null}
-                  {spell.timesCast > 0 ? (
-                    <span className="tag">cast {spell.timesCast}×</span>
-                  ) : null}
-                </span>
-              </span>
-            </button>
-          ))}
+          {item.done ? null : (
+            <input
+              className="cue"
+              value={item.cue}
+              placeholder="When? After dinner (optional)"
+              aria-label={`Cue for ${item.name}`}
+              onChange={(e) => dispatch({ type: 'setCue', date, itemId: item.id, cue: e.target.value })}
+            />
+          )}
         </div>
+      ))}
+
+      <InlineAdd
+        label="Add something new"
+        onAdd={(name) => dispatch({ type: 'addSpell', id: newId(), spell: { name }, prepare: free > 0 ? date : undefined })}
+      />
+
+      {GROUPS.map(([key, title]) =>
+        offered[key].length === 0 ? null : (
+          <section className="section" key={key}>
+            <div className="section-head">
+              <h3 className="section-title">{title}</h3>
+            </div>
+            {offered[key].map((spell) => (
+              <Offer key={spell.id} spell={spell} date={date} full={free === 0} />
+            ))}
+          </section>
+        ),
       )}
     </Sheet>
+  )
+}
+
+function Offer({ spell, date, full }: { spell: Spell; date: string; full: boolean }) {
+  const { state, dispatch } = useGame()
+  const next = suggestedTarget(state, spell)
+  const meta = [targetLabel(spell), spell.due ? `due ${formatDay(spell.due, state.today).toLowerCase()}` : null]
+    .filter(Boolean)
+    .join(' · ')
+
+  return (
+    <div className="offer">
+      <button className="book-entry" disabled={full} onClick={() => dispatch({ type: 'prepare', date, spellId: spell.id })}>
+        <span className="book-body">
+          <span className="book-name">{spell.name}</span>
+          {meta ? <span className="book-meta section-note">{meta}</span> : null}
+        </span>
+      </button>
+      {next ? (
+        <div className="offer-next">
+          <span className="section-note">Try {targetLabel(spell, next)}?</span>
+          <button className="btn small" onClick={() => dispatch({ type: 'updateSpell', id: spell.id, patch: { target: next } })}>
+            Raise
+          </button>
+          <button className="btn ghost small" onClick={() => dispatch({ type: 'updateSpell', id: spell.id, patch: { declinedTarget: next } })}>
+            Keep
+          </button>
+        </div>
+      ) : null}
+    </div>
   )
 }

@@ -21,7 +21,7 @@ export default defineConfig({
         name: 'Spell Slots',
         short_name: 'Spell Slots',
         description:
-          'A priority tracker that gives your day a finite pool of spell slots. Spend them all and level up.',
+          'A priority tracker that gives your day a finite pool of spell slots. Choose what matters and follow through.',
         theme_color: '#12101f',
         background_color: '#12101f',
         display: 'standalone',

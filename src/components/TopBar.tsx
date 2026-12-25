@@ -1,9 +1,14 @@
-import { titleForLevel } from '../game/rules'
+import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { useGame } from '../store'
 
 export function TopBar() {
-  const { level, xp, streak, progress } = useGame()
-  const streakAlive = streak > 0
+  const { state } = useGame()
+  const { level, xp } = state
+  const atMax = level >= MAX_LEVEL
+  const floor = levelInfo(level).xp
+  const need = atMax ? 0 : levelInfo(level + 1).xp - floor
+  const into = atMax ? 0 : Math.min(need, Math.max(0, xp - floor))
+  const percent = atMax ? 100 : (into / need) * 100
 
   return (
     <header className="topbar">
@@ -14,32 +19,20 @@ export function TopBar() {
         </div>
         <div className="topbar-main">
           <div className="topbar-title">
-            <span className="title-name">{titleForLevel(level)}</span>
-            <span
-              className={streakAlive ? 'streak' : 'streak cold'}
-              title={
-                streakAlive
-                  ? `${streak} day${streak === 1 ? '' : 's'} of spending every slot`
-                  : 'Spend every slot today to start a streak'
-              }
-            >
-              {streakAlive ? '🔥' : '·'} {streak}
-            </span>
+            <span className="title-name">{rankFor(level)}</span>
           </div>
           <div
             className="xp-meter"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={Math.round(progress.fraction * 100)}
+            aria-valuenow={Math.round(percent)}
             aria-label="Progress to the next level"
           >
-            <div className="xp-fill" style={{ width: `${progress.fraction * 100}%` }} />
+            <div className="xp-fill" style={{ width: `${percent}%` }} />
           </div>
           <div className="xp-text">
-            {progress.atMax
-              ? `${xp.toLocaleString()} XP. Max level`
-              : `${progress.into.toLocaleString()} / ${progress.needed.toLocaleString()} XP to level ${level + 1}`}
+            {atMax ? `${xp.toLocaleString()} XP. Max level` : `${into} / ${need} XP to level ${level + 1}`}
           </div>
         </div>
       </div>

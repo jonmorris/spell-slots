@@ -288,6 +288,17 @@ Capacity should be a number the tool knows, enforces, and grows with you.
 
 ---
 
+## 13. A written specification as the reset
+
+After several rounds of changes drifted from what the owner wanted, the owner
+wrote the product and progression down and set that document as the direction.
+The build replaced tiered slots with one cost per task, separated routines from
+priorities, and made XP depend only on following through once a day.
+
+[[Owner: what prompted writing it down, and what you expect it to change.]]
+
+---
+
 ## Log of additions
 
 | Date | Module | Change |
@@ -298,3 +309,4 @@ Capacity should be a number the tool knows, enforces, and grows with you.
 | 2026-12-24 | 12 | Classes get colour schemes and a free/premium split |
 | 2026-12-24 | 12 | Added ready-made spell books |
 | 2026-12-24 | 12 | Every class became a spellcaster, and spell books became tomes |
+| 2026-12-25 | 13 | Added the progression specification and rebuild |

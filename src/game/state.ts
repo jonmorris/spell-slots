@@ -1,341 +1,503 @@
-import { DAY_START_HOUR, dayKey, isYesterday } from './date'
-import {
-  TIERS,
-  castXp,
-  levelForXp,
-  restBonusXp,
-  slotsForLevel,
-  totalSlots,
-} from './rules'
-import type { DayRecord, GameState, Prepared, Settings, SlotTable, Spell, Tier } from './types'
-
-export const STATE_VERSION = 1
-
-/** History beyond this is dropped, so a device that runs for years stays small. */
-export const HISTORY_LIMIT = 400
+import { cantripById, SPELLS } from './catalog'
+import { LADDERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP_PER_DAY, levelForXp, levelInfo } from './config'
+import { addDays, dayKey, keyToDate, weekday } from './date'
+import type { Day, Done, Enrollment, GameState, Item, PlanWhen, Recurrence, Spell } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-export const DEFAULT_SETTINGS: Settings = { reduceMotion: false }
+export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6]
 
-export function makeDay(date: string, slots: SlotTable, now = Date.now()): DayRecord {
-  return { date, slots, prepared: [], complete: false, xpEarned: 0, startedAt: now }
-}
+export const emptyDay = (date: string): Day => ({ date, items: [], routines: [], cantrips: [], extras: [] })
 
-export function makeSpell(partial: Partial<Spell> & { name: string; tier: Tier }): Spell {
+export function makeSpell(partial: Partial<Spell> & { name: string }): Spell {
   return {
     id: newId(),
     notes: '',
-    ritual: false,
+    due: null,
+    recurrence: { kind: 'none' },
+    cue: '',
+    fallback: '',
+    ladder: null,
+    target: 1,
+    catalogId: null,
     archived: false,
     createdAt: Date.now(),
-    timesCast: 0,
-    lastCastOn: null,
+    doneOn: null,
+    declinedTarget: 0,
     ...partial,
   }
 }
 
-const STARTER_SPELLS: { name: string; tier: Tier; ritual: boolean; notes: string }[] = [
-  { name: 'The one thing that matters today', tier: 1, ritual: false, notes: 'Swap this for something real.' },
-  { name: 'Move your body', tier: 1, ritual: true, notes: '' },
-  { name: 'Make the bed', tier: 0, ritual: true, notes: '' },
-  { name: 'Drink a glass of water', tier: 0, ritual: true, notes: '' },
-  { name: 'Tidy one surface', tier: 0, ritual: false, notes: '' },
-]
-
 export function initialState(now = Date.now()): GameState {
-  const settings = { ...DEFAULT_SETTINGS }
-  const spells = STARTER_SPELLS.map(makeSpell)
-  const base: GameState = {
-    version: STATE_VERSION,
-    xpBanked: 0,
-    streak: 0,
-    bestStreak: 0,
-    lastCompleteDate: null,
-    daysAdventured: 0,
-    spells,
-    today: makeDay(dayKey(now, DAY_START_HOUR), slotsForLevel(1), now),
-    history: [],
-    settings,
-  }
-  return recompute(prepareRituals(base))
-}
-
-/* ------------------------------------------------------------------ *
- * Selectors
- * ------------------------------------------------------------------ */
-
-export function totalXp(state: GameState): number {
-  return state.xpBanked + state.today.xpEarned
-}
-
-export function currentLevel(state: GameState): number {
-  return levelForXp(totalXp(state))
-}
-
-/** The streak including today, which only counts once today is complete. */
-export function currentStreak(state: GameState): number {
-  const { lastCompleteDate, streak, today } = state
-  const carried =
-    lastCompleteDate && isYesterday(lastCompleteDate, today.date) ? streak : 0
-  return today.complete ? carried + 1 : carried
-}
-
-/** Prepared spells occupying slots of a given tier. */
-export function preparedInTier(day: DayRecord, tier: Tier): Prepared[] {
-  return day.prepared.filter((p) => p.slotTier === tier)
-}
-
-export function cantrips(day: DayRecord): Prepared[] {
-  return preparedInTier(day, 0)
-}
-
-export function openSlots(day: DayRecord, tier: Tier): number {
-  return Math.max(0, day.slots[tier] - preparedInTier(day, tier).length)
-}
-
-/** Slots across every tier with nothing prepared in them. */
-export function openSlotsTotal(day: DayRecord): number {
-  return TIERS.reduce<number>((sum, tier) => sum + openSlots(day, tier), 0)
-}
-
-export function slotsSpent(day: DayRecord): number {
-  return TIERS.reduce<number>(
-    (sum, tier) => sum + preparedInTier(day, tier).filter((p) => p.done).length,
-    0,
-  )
-}
-
-export function slotsTotal(day: DayRecord): number {
-  return totalSlots(day.slots)
-}
-
-export function isDayComplete(day: DayRecord): boolean {
-  return TIERS.every(
-    (tier) => preparedInTier(day, tier).filter((p) => p.done).length === day.slots[tier],
-  )
-}
-
-export function spellById(state: GameState, id: string): Spell | undefined {
-  return state.spells.find((s) => s.id === id)
-}
-
-/** Spells that can still be dropped into a slot of this tier (upcasting allowed). */
-export function eligibleSpells(state: GameState, slotTier: Tier): Spell[] {
-  const preparedIds = new Set(state.today.prepared.map((p) => p.spellId))
-  return state.spells.filter(
-    (s) =>
-      !s.archived &&
-      !preparedIds.has(s.id) &&
-      (slotTier === 0 ? s.tier === 0 : s.tier !== 0 && s.tier <= slotTier),
-  )
-}
-
-/** Yesterday's unfinished spells, offered first when preparing a new day. */
-export function unfinishedYesterday(state: GameState): Set<string> {
-  const last = state.history[state.history.length - 1]
-  if (!last || !isYesterday(last.date, state.today.date)) return new Set()
-  return new Set(last.prepared.filter((p) => !p.done).map((p) => p.spellId))
-}
-
-/* ------------------------------------------------------------------ *
- * Core recomputation
- * ------------------------------------------------------------------ */
-
-/**
- * Re-derives today's completion and XP from scratch. Called after every change
- * to today, which keeps undo exact: unchecking the last spell takes back the
- * rest bonus as cleanly as checking it granted it.
- */
-export function recompute(state: GameState): GameState {
-  const day = state.today
-  const complete = isDayComplete(day)
-  const castXpTotal = day.prepared
-    .filter((p) => p.done)
-    .reduce((sum, p) => sum + castXp(p.slotTier), 0)
-  const carried =
-    state.lastCompleteDate && isYesterday(state.lastCompleteDate, day.date)
-      ? state.streak
-      : 0
-  const bonus = complete ? restBonusXp(carried + 1) : 0
-  const today = { ...day, complete, xpEarned: castXpTotal + bonus }
-  return { ...state, today }
-}
-
-/** Adds every ritual that isn't prepared yet, as far as the slots allow. */
-function prepareRituals(state: GameState): GameState {
-  let day = state.today
-  const alreadyPrepared = new Set(day.prepared.map((p) => p.spellId))
-  for (const spell of state.spells) {
-    if (!spell.ritual || spell.archived || alreadyPrepared.has(spell.id)) continue
-    if (spell.tier !== 0 && openSlots(day, spell.tier) === 0) continue
-    day = {
-      ...day,
-      prepared: [...day.prepared, makePrepared(spell, spell.tier)],
-    }
-    alreadyPrepared.add(spell.id)
-  }
-  return { ...state, today: day }
-}
-
-function makePrepared(spell: Spell, slotTier: Tier): Prepared {
+  const today = dayKey(now)
   return {
-    id: newId(),
-    spellId: spell.id,
-    name: spell.name,
-    tier: spell.tier,
-    slotTier,
-    done: false,
-    doneAt: null,
+    version: 2,
+    onboarded: false,
+    today,
+    enrolledOn: today,
+    planWhen: 'evening',
+    spells: [],
+    cantrips: [],
+    days: { [today]: emptyDay(today) },
+    xp: 0,
+    awarded: [],
+    level: 1,
+    levelLog: [{ level: 1, date: today }],
+    seenLevel: 1,
+    preferredLimit: null,
+    settings: { reduceMotion: false },
   }
 }
 
-/* ------------------------------------------------------------------ *
- * Actions
- * ------------------------------------------------------------------ */
+/* ---------------------------------------------------------------- selectors */
+
+export const getDay = (state: GameState, date: string): Day => state.days[date] ?? emptyDay(date)
+
+export const capacity = (state: GameState) => levelInfo(state.level).slots
+export const cantripLimit = (state: GameState) => levelInfo(state.level).cantrips
+export const planLimit = (state: GameState) =>
+  Math.min(capacity(state), state.preferredLimit ?? capacity(state))
+
+export const freeSlots = (state: GameState, date: string) =>
+  Math.max(0, planLimit(state) - getDay(state, date).items.length)
+
+export function isScheduled(recurrence: Recurrence, date: string): boolean {
+  switch (recurrence.kind) {
+    case 'daily':
+      return true
+    case 'weekly':
+      return recurrence.days.includes(weekday(date))
+    case 'monthly': {
+      // The 31st falls on the last day of a shorter month.
+      const d = keyToDate(date)
+      const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+      return d.getDate() === Math.min(recurrence.day, last)
+    }
+    default:
+      return false
+  }
+}
+
+const enrolledOnDate = (e: Enrollment, date: string) =>
+  e.startsOn <= date && (e.endsOn === null || date < e.endsOn)
+
+/** Cantrips that are still known, counted against the limit. */
+export const knownCantrips = (state: GameState) => state.cantrips.filter((e) => e.endsOn === null)
+
+export function targetLabel(spell: Spell, tier = spell.target): string | null {
+  return spell.ladder ? LADDERS[spell.ladder].targets[tier - 1] : null
+}
+
+export interface Suggestions {
+  due: Spell[]
+  recurring: Spell[]
+  unfinished: Spell[]
+  rest: Spell[]
+}
+
+/** What to offer while preparing a date. Each spell appears once. */
+export function suggestions(state: GameState, date: string): Suggestions {
+  const planned = new Set(getDay(state, date).items.map((i) => i.spellId))
+  const lastDate = Object.keys(state.days)
+    .filter((d) => d < date && state.days[d].items.length > 0)
+    .sort()
+    .pop()
+  const carried = new Set(
+    lastDate ? state.days[lastDate].items.filter((i) => !i.done).map((i) => i.spellId) : [],
+  )
+  const out: Suggestions = { due: [], recurring: [], unfinished: [], rest: [] }
+  for (const spell of state.spells) {
+    if (spell.archived || planned.has(spell.id)) continue
+    const oneOff = spell.recurrence.kind === 'none'
+    if (oneOff && spell.doneOn) continue
+    if (spell.due && spell.due <= date) out.due.push(spell)
+    else if (isScheduled(spell.recurrence, date)) out.recurring.push(spell)
+    else if (carried.has(spell.id)) out.unfinished.push(spell)
+    else out.rest.push(spell)
+  }
+  return out
+}
+
+/** The next target to offer, once the current one has been met often enough. */
+export function suggestedTarget(state: GameState, spell: Spell): number | null {
+  if (!spell.ladder || state.level < SUGGEST_LEVEL || spell.target >= 9) return null
+  const next = spell.target + 1
+  if (spell.declinedTarget >= next) return null
+  let count = 0
+  for (const day of Object.values(state.days))
+    count += day.items.filter((i) => i.spellId === spell.id && i.done && i.tier === spell.target).length
+  return count >= SUGGEST_AFTER ? next : null
+}
+
+export interface Rate {
+  done: number
+  total: number
+}
+
+/** Prepared spells and routines over the last `days` days. Routines stop at yesterday. */
+export function summary(state: GameState, days: number): { spells: Rate; routines: Rate } {
+  const spells = { done: 0, total: 0 }
+  const routines = { done: 0, total: 0 }
+  for (let back = 0; back < days; back++) {
+    const date = addDays(state.today, -back)
+    if (date < state.enrolledOn) break
+    const day = state.days[date]
+    if (!day) continue
+    spells.total += day.items.length
+    spells.done += day.items.filter((i) => i.done).length
+    if (back === 0) continue
+    const all = [...day.routines, ...day.cantrips]
+    routines.total += all.length
+    routines.done += all.filter((r) => r.done).length
+  }
+  return { spells, routines }
+}
+
+export function totals(state: GameState, since = '') {
+  let spells = 0
+  let cantrips = 0
+  let extras = 0
+  for (const day of Object.values(state.days)) {
+    if (day.date < since) continue
+    spells += day.items.filter((i) => i.done).length
+    cantrips += day.cantrips.filter((c) => c.done).length
+    extras += day.extras.length
+  }
+  return { spells, cantrips, extras }
+}
+
+/* ---------------------------------------------------------------- rollover */
+
+/** Adds what is scheduled on a date. Safe to run any number of times. */
+function materialize(state: GameState, date: string): Day {
+  const day = getDay(state, date)
+  const routines = [...day.routines]
+  for (const spell of state.spells) {
+    if (spell.archived || !isScheduled(spell.recurrence, date)) continue
+    if (routines.some((r) => r.spellId === spell.id)) continue
+    const done = day.items.some((i) => i.spellId === spell.id && i.done)
+    routines.push({ spellId: spell.id, name: spell.name, done, doneAt: null })
+  }
+  const cantrips = [...day.cantrips]
+  for (const e of state.cantrips) {
+    if (!enrolledOnDate(e, date) || !e.days.includes(weekday(date))) continue
+    if (cantrips.some((c) => c.cantripId === e.cantripId)) continue
+    const entry = cantripById(e.cantripId)
+    if (!entry) continue
+    const name = e.option ? `${entry.name} (${e.option})` : entry.name
+    cantrips.push({ cantripId: e.cantripId, name, done: false, doneAt: null })
+  }
+  return { ...day, routines, cantrips }
+}
+
+const putDay = (state: GameState, day: Day): GameState => ({
+  ...state,
+  days: { ...state.days, [day.date]: day },
+})
+
+const refreshToday = (state: GameState) => putDay(state, materialize(state, state.today))
+
+/** Moves to the current date, recording what was scheduled on any days missed. */
+export function rollOver(state: GameState, now: number): GameState {
+  const today = dayKey(now)
+  if (today <= state.today) return refreshToday(state)
+  let next = state
+  // Bounded so a wildly wrong clock can't hang the app.
+  let date = addDays(state.today, 1)
+  for (let i = 0; date <= today && i < 800; i++, date = addDays(date, 1)) {
+    next = putDay(next, materialize(next, date))
+  }
+  return refreshToday({ ...next, today })
+}
+
+/* ---------------------------------------------------------------- actions */
+
+export type SpellDraft = Partial<Omit<Spell, 'id'>> & { name: string }
 
 export type Action =
   | { type: 'tick'; now: number }
-  | { type: 'addSpell'; name: string; tier: Tier; ritual?: boolean; notes?: string; prepareInto?: Tier }
-  | { type: 'updateSpell'; id: string; patch: Partial<Omit<Spell, 'id'>> }
+  | { type: 'finishSetup'; planWhen: PlanWhen }
+  | { type: 'addSpell'; spell: SpellDraft; prepare?: string; id?: string }
+  | { type: 'addFromBook'; catalogId: string; prepare?: string }
+  | { type: 'updateSpell'; id: string; patch: Partial<Spell> }
   | { type: 'deleteSpell'; id: string }
-  | { type: 'prepare'; spellId: string; slotTier: Tier }
-  | { type: 'unprepare'; preparedId: string }
-  | { type: 'toggleDone'; preparedId: string; now?: number }
-  | { type: 'updateSettings'; patch: Partial<Settings> }
+  | { type: 'prepare'; date: string; spellId: string }
+  | { type: 'unprepare'; date: string; itemId: string }
+  | { type: 'setCue'; date: string; itemId: string; cue: string }
+  | { type: 'resize'; date: string; itemId: string; tier: number }
+  | { type: 'reschedule'; itemId: string; to: string }
+  | { type: 'toggleItem'; itemId: string; now?: number }
+  | { type: 'toggleCantrip'; cantripId: string; now?: number }
+  | { type: 'addExtra'; name: string; spellId?: string }
+  | { type: 'removeExtra'; id: string }
+  | { type: 'enroll'; cantripId: string; option?: string | null }
+  | { type: 'unenroll'; cantripId: string }
+  | { type: 'schedule'; cantripId: string; days: number[] }
+  | { type: 'setLimit'; limit: number | null }
+  | { type: 'setPlanWhen'; planWhen: PlanWhen }
+  | { type: 'setReduceMotion'; value: boolean }
+  | { type: 'seeLevel' }
   | { type: 'replaceState'; state: GameState }
+
+const stamp = (done: boolean, now: number): Done => ({
+  done,
+  doneAt: done ? now : null,
+  timeZone: done ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
+})
+
+/** Keeps the date-level record of a spell in step with its plan and extras. */
+function syncSpell(state: GameState, spellId: string): GameState {
+  const day = getDay(state, state.today)
+  const done =
+    day.items.some((i) => i.spellId === spellId && i.done) ||
+    day.extras.some((x) => x.spellId === spellId)
+  const routines = day.routines.map((r) => (r.spellId === spellId ? { ...r, done } : r))
+  const spells = state.spells.map((s) =>
+    s.id !== spellId || s.recurrence.kind !== 'none'
+      ? s
+      : { ...s, doneOn: done ? state.today : s.doneOn === state.today ? null : s.doneOn },
+  )
+  return putDay({ ...state, spells }, { ...day, routines })
+}
+
+function award(state: GameState): GameState {
+  if (state.awarded.includes(state.today)) return state
+  const xp = state.xp + XP_PER_DAY
+  const level = Math.max(state.level, levelForXp(xp))
+  const levelLog = [...state.levelLog]
+  for (let l = state.level + 1; l <= level; l++) levelLog.push({ level: l, date: state.today })
+  return { ...state, xp, level, levelLog, awarded: [...state.awarded, state.today] }
+}
+
+function prepare(state: GameState, date: string, spellId: string): GameState {
+  const spell = state.spells.find((s) => s.id === spellId)
+  const day = getDay(state, date)
+  if (!spell || spell.archived || date < state.today) return state
+  if (day.items.some((i) => i.spellId === spellId) || freeSlots(state, date) === 0) return state
+  // One occurrence can't count as both a cantrip and a spell.
+  if (spell.catalogId && day.cantrips.some((c) => c.cantripId === spell.catalogId)) return state
+  const item: Item = {
+    id: newId(),
+    spellId,
+    name: spell.name,
+    cue: spell.cue,
+    target: targetLabel(spell),
+    tier: spell.ladder ? spell.target : null,
+    done: false,
+    doneAt: null,
+  }
+  return putDay(state, { ...day, items: [...day.items, item] })
+}
+
+function mapItems(state: GameState, date: string, itemId: string, fn: (i: Item) => Item | null): GameState {
+  const day = getDay(state, date)
+  const items = day.items.flatMap((i) => {
+    if (i.id !== itemId) return [i]
+    const next = fn(i)
+    return next ? [next] : []
+  })
+  return putDay(state, { ...day, items })
+}
 
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
-    case 'tick':
-      return rollOverIfNeeded(state, action.now)
+    case 'tick': {
+      const next = rollOver(state, action.now)
+      return JSON.stringify(next) === JSON.stringify(state) ? state : next
+    }
+
+    case 'finishSetup':
+      return { ...state, onboarded: true, planWhen: action.planWhen }
 
     case 'addSpell': {
-      const spell = makeSpell({
-        name: action.name.trim(),
-        tier: action.tier,
-        ritual: action.ritual ?? false,
-        notes: action.notes ?? '',
-      })
-      if (!spell.name) return state
-      const withSpell = { ...state, spells: [...state.spells, spell] }
-      if (action.prepareInto === undefined) return withSpell
-      return reducer(withSpell, {
-        type: 'prepare',
-        spellId: spell.id,
-        slotTier: action.prepareInto,
+      const name = action.spell.name.trim()
+      if (!name) return state
+      const spell = makeSpell({ ...action.spell, name, ...(action.id ? { id: action.id } : {}) })
+      let next = refreshToday({ ...state, spells: [...state.spells, spell] })
+      if (action.prepare) next = prepare(next, action.prepare, spell.id)
+      return next
+    }
+
+    case 'addFromBook': {
+      const entry = SPELLS.find((s) => s.id === action.catalogId)
+      if (!entry) return state
+      const existing = state.spells.find((s) => s.catalogId === entry.id && !s.archived)
+      if (existing) return action.prepare ? prepare(state, action.prepare, existing.id) : state
+      return reducer(state, {
+        type: 'addSpell',
+        prepare: action.prepare,
+        spell: {
+          name: entry.name,
+          notes: entry.finish,
+          ladder: entry.ladder ?? null,
+          catalogId: entry.id,
+          // The book's suggested cadence, so finishing it once doesn't retire it.
+          recurrence: entry.cadence === 'weekly' ? { kind: 'weekly', days: [weekday(state.today)] } : { kind: 'daily' },
+        },
       })
     }
 
     case 'updateSpell': {
-      const spells = state.spells.map((s) =>
-        s.id === action.id ? { ...s, ...action.patch } : s,
-      )
-      let next = { ...state, spells }
-      // Keep today's card in step with a rename, and drop it if it was archived.
-      const patch = action.patch
-      const prepared = next.today.prepared
-        .filter((p) => p.spellId !== action.id || !patch.archived)
-        .map((p) =>
-          p.spellId === action.id && patch.name !== undefined
-            ? { ...p, name: patch.name }
-            : p,
-        )
-      next = { ...next, today: { ...next.today, prepared } }
-      return recompute(next)
+      const spells = state.spells.map((s) => (s.id === action.id ? { ...s, ...action.patch, id: s.id } : s))
+      const spell = spells.find((s) => s.id === action.id)
+      if (!spell) return state
+      // Only today and later follow an edit. The past stays as it was.
+      const days = { ...state.days }
+      for (const day of Object.values(state.days)) {
+        if (day.date < state.today) continue
+        days[day.date] = {
+          ...day,
+          items: day.items
+            .filter((i) => i.spellId !== spell.id || i.done || !spell.archived)
+            .map((i) => (i.spellId === spell.id && !i.done ? { ...i, name: spell.name } : i)),
+          routines: day.routines.filter(
+            (r) => r.spellId !== spell.id || r.done || (!spell.archived && isScheduled(spell.recurrence, day.date)),
+          ),
+        }
+      }
+      return refreshToday({ ...state, spells, days })
     }
 
     case 'deleteSpell': {
-      const spells = state.spells.filter((s) => s.id !== action.id)
-      const prepared = state.today.prepared.filter((p) => p.spellId !== action.id)
-      return recompute({ ...state, spells, today: { ...state.today, prepared } })
+      const days = { ...state.days }
+      for (const day of Object.values(state.days)) {
+        if (day.date < state.today) continue
+        days[day.date] = {
+          ...day,
+          items: day.items.filter((i) => i.spellId !== action.id || i.done),
+          routines: day.routines.filter((r) => r.spellId !== action.id || r.done),
+        }
+      }
+      return { ...state, days, spells: state.spells.filter((s) => s.id !== action.id) }
     }
 
-    case 'prepare': {
-      const spell = spellById(state, action.spellId)
-      if (!spell || spell.archived) return state
-      if (state.today.prepared.some((p) => p.spellId === spell.id)) return state
-      const slotTier = action.slotTier
-      if (slotTier === 0 && spell.tier !== 0) return state
-      if (slotTier !== 0 && (spell.tier === 0 || spell.tier > slotTier)) return state
-      if (slotTier !== 0 && openSlots(state.today, slotTier) === 0) return state
-      const prepared = [...state.today.prepared, makePrepared(spell, slotTier)]
-      return recompute({ ...state, today: { ...state.today, prepared } })
+    case 'prepare':
+      return prepare(state, action.date, action.spellId)
+
+    case 'unprepare':
+      if (action.date < state.today) return state
+      return mapItems(state, action.date, action.itemId, (i) => (i.done ? i : null))
+
+    case 'setCue':
+      return mapItems(state, action.date, action.itemId, (i) => ({ ...i, cue: action.cue }))
+
+    case 'resize': {
+      const item = getDay(state, action.date).items.find((i) => i.id === action.itemId)
+      const spell = state.spells.find((s) => s.id === item?.spellId)
+      if (!item || item.done || !spell?.ladder) return state
+      return mapItems(state, action.date, item.id, (i) => ({
+        ...i,
+        tier: action.tier,
+        target: targetLabel(spell, action.tier),
+      }))
     }
 
-    case 'unprepare': {
-      const prepared = state.today.prepared.filter((p) => p.id !== action.preparedId)
-      return recompute({ ...state, today: { ...state.today, prepared } })
+    case 'reschedule': {
+      const item = getDay(state, state.today).items.find((i) => i.id === action.itemId)
+      if (!item || item.done || action.to <= state.today) return state
+      const removed = mapItems(state, state.today, item.id, () => null)
+      const day = getDay(removed, action.to)
+      if (day.items.some((i) => i.spellId === item.spellId)) return removed
+      if (freeSlots(removed, action.to) > 0) return putDay(removed, { ...day, items: [...day.items, item] })
+      // No room on that date, so it comes back as due then.
+      return { ...removed, spells: removed.spells.map((s) => (s.id === item.spellId ? { ...s, due: action.to } : s)) }
     }
 
-    case 'toggleDone': {
-      const now = action.now ?? Date.now()
-      const target = state.today.prepared.find((p) => p.id === action.preparedId)
-      if (!target) return state
-      const done = !target.done
-      const prepared = state.today.prepared.map((p) =>
-        p.id === action.preparedId ? { ...p, done, doneAt: done ? now : null } : p,
+    case 'toggleItem': {
+      const item = getDay(state, state.today).items.find((i) => i.id === action.itemId)
+      if (!item) return state
+      const done = !item.done
+      let next = mapItems(state, state.today, item.id, (i) => ({ ...i, ...stamp(done, action.now ?? Date.now()) }))
+      next = syncSpell(next, item.spellId)
+      return done ? award(next) : next
+    }
+
+    case 'toggleCantrip': {
+      const day = getDay(state, state.today)
+      const cantrips = day.cantrips.map((c) =>
+        c.cantripId === action.cantripId ? { ...c, ...stamp(!c.done, action.now ?? Date.now()) } : c,
       )
-      const spells = state.spells.map((s) =>
-        s.id === target.spellId
-          ? {
-              ...s,
-              timesCast: Math.max(0, s.timesCast + (done ? 1 : -1)),
-              lastCastOn: done ? state.today.date : s.lastCastOn,
-            }
-          : s,
-      )
-      return recompute({ ...state, spells, today: { ...state.today, prepared } })
+      return putDay(state, { ...day, cantrips })
     }
 
-    case 'updateSettings': {
-      const settings = { ...state.settings, ...action.patch }
-      return { ...state, settings }
+    case 'addExtra': {
+      const name = action.name.trim()
+      const day = getDay(state, state.today)
+      const spellId = action.spellId ?? null
+      if (!name || (spellId && day.extras.some((x) => x.spellId === spellId))) return state
+      const next = putDay(state, { ...day, extras: [...day.extras, { id: newId(), name, spellId }] })
+      return spellId ? syncSpell(next, spellId) : next
     }
+
+    case 'removeExtra': {
+      const day = getDay(state, state.today)
+      const extra = day.extras.find((x) => x.id === action.id)
+      const next = putDay(state, { ...day, extras: day.extras.filter((x) => x.id !== action.id) })
+      return extra?.spellId ? syncSpell(next, extra.spellId) : next
+    }
+
+    case 'enroll': {
+      const entry = cantripById(action.cantripId)
+      if (!entry) return state
+      const option = action.option ?? entry.options?.[0] ?? null
+      const tomorrow = addDays(state.today, 1)
+      const current = state.cantrips.find((e) => e.cantripId === entry.id)
+      if (current?.endsOn === null) return state
+      if (knownCantrips(state).length >= cantripLimit(state)) return state
+      if (current && current.endsOn === tomorrow) {
+        const cantrips = state.cantrips.map((e) => (e === current ? { ...e, endsOn: null } : e))
+        return refreshToday({ ...state, cantrips })
+      }
+      // A place freed by a finished cantrip opens tomorrow.
+      const occupied = state.cantrips.filter((e) => e.endsOn === null || e.endsOn > state.today).length
+      const startsOn = occupied >= cantripLimit(state) ? tomorrow : state.today
+      const cantrips = [
+        ...state.cantrips.filter((e) => e.cantripId !== entry.id),
+        { cantripId: entry.id, days: EVERY_DAY, option, startsOn, endsOn: null },
+      ]
+      return refreshToday({ ...state, cantrips })
+    }
+
+    case 'unenroll': {
+      const day = getDay(state, state.today)
+      const finished = day.cantrips.some((c) => c.cantripId === action.cantripId && c.done)
+      const endsOn = finished ? addDays(state.today, 1) : state.today
+      const cantrips = state.cantrips.map((e) =>
+        e.cantripId === action.cantripId && e.endsOn === null ? { ...e, endsOn } : e,
+      )
+      const records = day.cantrips.filter((c) => c.cantripId !== action.cantripId || c.done)
+      return putDay({ ...state, cantrips }, { ...day, cantrips: records })
+    }
+
+    case 'schedule': {
+      const cantrips = state.cantrips.map((e) =>
+        e.cantripId === action.cantripId ? { ...e, days: action.days } : e,
+      )
+      const day = getDay(state, state.today)
+      const off = !action.days.includes(weekday(state.today))
+      const records = day.cantrips.filter((c) => !off || c.cantripId !== action.cantripId || c.done)
+      return refreshToday(putDay({ ...state, cantrips }, { ...day, cantrips: records }))
+    }
+
+    case 'setLimit':
+      return { ...state, preferredLimit: action.limit }
+
+    case 'setPlanWhen':
+      return { ...state, planWhen: action.planWhen }
+
+    case 'setReduceMotion':
+      return { ...state, settings: { reduceMotion: action.value } }
+
+    case 'seeLevel':
+      return { ...state, seenLevel: state.level }
 
     case 'replaceState':
-      return recompute(action.state)
+      return action.state
 
     default:
       return state
   }
-}
-
-/**
- * A long rest. Banks the finished day, advances the streak, and lays out fresh
- * slots for the level the character has actually reached.
- */
-export function rollOverIfNeeded(state: GameState, now: number): GameState {
-  const today = dayKey(now, DAY_START_HOUR)
-  if (today === state.today.date) return state
-
-  const finished = recompute(state).today
-  const touched = finished.prepared.length > 0
-  let next: GameState = { ...state, xpBanked: state.xpBanked + finished.xpEarned }
-
-  if (touched) {
-    const history = [...state.history, finished].slice(-HISTORY_LIMIT)
-    next = { ...next, history, daysAdventured: state.daysAdventured + 1 }
-  }
-
-  if (finished.complete) {
-    const carried =
-      state.lastCompleteDate && isYesterday(state.lastCompleteDate, finished.date)
-        ? state.streak
-        : 0
-    const streak = carried + 1
-    next = {
-      ...next,
-      streak,
-      lastCompleteDate: finished.date,
-      bestStreak: Math.max(state.bestStreak, streak),
-    }
-  }
-
-  const level = levelForXp(next.xpBanked)
-  next = { ...next, today: makeDay(today, slotsForLevel(level), now) }
-  return recompute(prepareRituals(next))
 }

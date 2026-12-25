@@ -1,0 +1,178 @@
+import { describe, expect, it } from 'vitest'
+import { LEVELS, levelForXp, levelInfo } from './config'
+import { addDays } from './date'
+import { capacity, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, summary, type Action } from './state'
+import { hydrate, looksLikeSave } from './storage'
+import type { GameState } from './types'
+
+const NOW = new Date(2026, 2, 1, 12).getTime()
+const DAY = 24 * 60 * 60 * 1000
+const at = (n: number) => NOW + n * DAY
+
+const run = (state: GameState, ...actions: Action[]) => actions.reduce(reducer, state)
+const fresh = () => initialState(NOW)
+const items = (s: GameState, date = s.today) => getDay(s, date).items
+const cantrips = (s: GameState) => getDay(s, s.today).cantrips
+const add = (s: GameState, name: string, prepare: boolean | string = true, extra = {}) =>
+  run(s, { type: 'addSpell', spell: { name, ...extra }, prepare: prepare === true ? s.today : prepare || undefined })
+const cast = (s: GameState, i = 0) => run(s, { type: 'toggleItem', itemId: items(s)[i].id })
+const atLevel = (level: number): GameState => ({ ...fresh(), level, xp: levelInfo(level).xp })
+
+describe('levels', () => {
+  it('grants each level at its threshold and not one point below', () => {
+    for (const row of LEVELS.slice(1)) {
+      expect(levelForXp(row.xp)).toBe(row.level)
+      expect(levelForXp(row.xp - 1)).toBe(row.level - 1)
+    }
+    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([10, 50, 120, 210, 1200, 2700, 5400])
+  })
+})
+
+describe('first session and XP', () => {
+  it('lets a new player prepare one priority at once', () => {
+    const s = add(add(fresh(), 'Call the dentist'), 'Second')
+    expect(items(s).map((i) => i.name)).toEqual(['Call the dentist'])
+    expect(s.spells).toHaveLength(2)
+  })
+
+  it('awards 10 XP once a day, keeping it through undo and retries', () => {
+    let s = atLevel(10)
+    s = add(add(s, 'A'), 'B')
+    s = cast(cast(s), 1)
+    expect(s.xp).toBe(1210)
+    expect(freeSlots(s, s.today)).toBe(3)
+    s = cast(cast(s))
+    expect(s.xp).toBe(1210)
+    expect(items(s).filter((i) => i.done)).toHaveLength(2)
+  })
+
+  it('reaches level 2 on the first cast and keeps the second slot free', () => {
+    const s = cast(add(fresh(), 'A'))
+    expect([s.xp, s.level, capacity(s), freeSlots(s, s.today)]).toEqual([10, 2, 2, 1])
+  })
+
+  it('gives no XP for cantrips or extras', () => {
+    let s = run(fresh(), { type: 'enroll', cantripId: 'bed' })
+    s = run(s, { type: 'toggleCantrip', cantripId: 'bed' }, { type: 'addExtra', name: 'Fixed the gate' })
+    expect(s.xp).toBe(0)
+  })
+})
+
+describe('slots', () => {
+  it('keeps a spent slot spent while a pending spell is swapped', () => {
+    let s = atLevel(3)
+    s = add(add(add(s, 'A'), 'B'), 'C')
+    s = cast(s)
+    expect(freeSlots(s, s.today)).toBe(0)
+    s = run(s, { type: 'unprepare', date: s.today, itemId: items(s)[0].id })
+    expect(items(s)).toHaveLength(3)
+    s = run(s, { type: 'unprepare', date: s.today, itemId: items(s)[1].id })
+    s = add(s, 'D')
+    expect(items(s).map((i) => i.name)).toEqual(['A', 'C', 'D'])
+    expect(items(s)[0].done).toBe(true)
+  })
+
+  it('never deletes commitments when the preferred limit drops', () => {
+    let s = add(add(atLevel(3), 'A'), 'B')
+    s = run(s, { type: 'setLimit', limit: 1 })
+    expect(items(s)).toHaveLength(2)
+    expect(freeSlots(s, s.today)).toBe(0)
+  })
+})
+
+describe('dates', () => {
+  it('leaves today alone when tomorrow is prepared, and activates it once', () => {
+    let s = add(atLevel(3), 'A')
+    const tomorrow = addDays(s.today, 1)
+    s = add(s, 'B', tomorrow)
+    expect(items(s).map((i) => i.name)).toEqual(['A'])
+    s = run(s, { type: 'tick', now: at(1) }, { type: 'tick', now: at(1) })
+    expect(items(s).map((i) => i.name)).toEqual(['B'])
+  })
+
+  it('does not punish or flood after a missed week', () => {
+    let s = add(fresh(), 'Pay rent', true, { due: '2026-03-01' })
+    s = add(s, 'Daily', false, { recurrence: { kind: 'daily' } })
+    const xp = s.xp
+    s = run(s, { type: 'tick', now: at(7) })
+    expect(s.xp).toBe(xp)
+    expect(items(s)).toHaveLength(0)
+    expect(suggestions(s, s.today).due.map((x) => x.name)).toEqual(['Pay rent'])
+    expect(getDay(s, s.today).routines).toHaveLength(1)
+    expect(summary(s, 7).routines).toEqual({ done: 0, total: 6 })
+  })
+
+  it('stops suggesting a finished one-off', () => {
+    let s = cast(add(fresh(), 'Once'))
+    s = run(s, { type: 'tick', now: at(1) })
+    expect(Object.values(suggestions(s, s.today)).flat()).toHaveLength(0)
+  })
+
+  it('keeps past names and targets when a spell is edited', () => {
+    let s = run(fresh(), { type: 'addFromBook', catalogId: 'read', prepare: '2026-03-01' })
+    s = cast(s)
+    s = run(s, { type: 'tick', now: at(1) })
+    s = run(s, { type: 'updateSpell', id: s.spells[0].id, patch: { name: 'Novel', target: 3 } })
+    expect(items(s, '2026-03-01')[0]).toMatchObject({ name: 'Read', target: '2 pages' })
+  })
+})
+
+describe('cantrips', () => {
+  it('knows no more than the level allows', () => {
+    const s = run(fresh(), { type: 'enroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'counters' }, { type: 'enroll', cantripId: 'stretch' })
+    expect(cantrips(s).map((c) => c.cantripId)).toEqual(['bed', 'counters'])
+  })
+
+  it('starts a replacement tomorrow once the old one is done', () => {
+    let s = run(fresh(), { type: 'enroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'counters' })
+    s = run(s, { type: 'toggleCantrip', cantripId: 'bed' }, { type: 'unenroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'stretch' })
+    expect(cantrips(s).map((c) => c.cantripId)).toEqual(['bed', 'counters'])
+    s = run(s, { type: 'tick', now: at(1) })
+    expect(cantrips(s).map((c) => c.cantripId)).toEqual(['counters', 'stretch'])
+  })
+
+  it('exchanges a pending one immediately', () => {
+    let s = run(fresh(), { type: 'enroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'counters' })
+    s = run(s, { type: 'unenroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'stretch' })
+    expect(cantrips(s).map((c) => c.cantripId)).toEqual(['counters', 'stretch'])
+  })
+})
+
+describe('difficulty', () => {
+  it('suggests the next target from level 3 after three completions', () => {
+    let s = run(atLevel(3), { type: 'addFromBook', catalogId: 'walk' })
+    for (let n = 0; n < 3; n++) {
+      s = run(s, { type: 'tick', now: at(n) }, { type: 'prepare', date: addDays('2026-03-01', n), spellId: s.spells[0].id })
+      expect(suggestedTarget(s, s.spells[0])).toBeNull()
+      s = cast(s)
+    }
+    expect(suggestedTarget(s, s.spells[0])).toBe(2)
+  })
+})
+
+describe('the first version\'s save', () => {
+  const old = {
+    version: 1,
+    xpBanked: 500,
+    spells: [
+      { id: 'a', name: 'Move your body', tier: 1, ritual: true },
+      { id: 'b', name: 'Make the bed', tier: 0, ritual: true },
+      { id: 'c', name: 'Water the fern', tier: 0 },
+    ],
+    today: { date: '2026-03-01', xpEarned: 15, prepared: [{ id: 'p', spellId: 'a', name: 'Move your body', tier: 1, done: true }] },
+    history: [],
+  }
+
+  it('keeps tasks, today and the earned level', () => {
+    const s = hydrate(old, NOW)
+    expect(s.level).toBe(3)
+    expect(s.onboarded).toBe(true)
+    expect(s.spells.map((x) => x.name)).toEqual(['Move your body', 'Water the fern'])
+    expect(cantrips(s).map((c) => c.cantripId)).toEqual(['bed'])
+    expect(items(s)[0]).toMatchObject({ name: 'Move your body', done: true })
+  })
+
+  it('refuses a file that is not a save', () => {
+    expect(looksLikeSave({ hello: 1 })).toBe(false)
+  })
+})

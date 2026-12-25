@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { CharacterView } from './components/CharacterView'
 import { LevelUpModal } from './components/LevelUpModal'
+import { Onboarding } from './components/Onboarding'
 import { SpellbookView } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
+import { useGame } from './store'
 import { BookIcon, OrbIcon, StarIcon } from './ui/icons'
 
-type Tab = 'today' | 'spellbook' | 'character'
+export type Tab = 'today' | 'spellbook' | 'character'
 
 const TABS: { id: Tab; label: string; Icon: typeof OrbIcon }[] = [
   { id: 'today', label: 'Today', Icon: OrbIcon },
@@ -15,14 +17,25 @@ const TABS: { id: Tab; label: string; Icon: typeof OrbIcon }[] = [
 ]
 
 export default function App() {
+  const { state } = useGame()
   const [tab, setTab] = useState<Tab>('today')
+
+  if (!state.onboarded) {
+    return (
+      <div className="app">
+        <main>
+          <Onboarding />
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="app">
       <TopBar />
 
       <main id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'today' ? <TodayView /> : null}
+        {tab === 'today' ? <TodayView openSpellbook={() => setTab('spellbook')} /> : null}
         {tab === 'spellbook' ? <SpellbookView /> : null}
         {tab === 'character' ? <CharacterView /> : null}
       </main>

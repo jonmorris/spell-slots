@@ -1,58 +1,43 @@
 # Spell Slots
 
-A priority tracker built on a hard limit. Your day grants a finite number of
-spell slots, and no amount of enthusiasm adds more. Put the things that matter
-into them, spend them all, rest, and the slots come back tomorrow.
+A daily planner that helps you choose what deserves attention today, follow
+through and see what you've done over time.
 
 It is an offline-first PWA. Everything lives on your device; there is no
 account, no server, and nothing to sign up for.
 
 Bug reports go in GitHub issues.
 
-## The idea
+## How it works
 
-Most to-do apps let you write down twenty things and then feel bad about
-nineteen of them. This one won't let you. At level 1 you get **two slots**. That
-is the entire day. The interesting question stops being *what could I do* and
-becomes *what deserves a slot*.
+- **Spellbook.** Save as many tasks as you like, with optional notes, due date,
+  repeat, cue and a smaller fallback.
+- **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
+  spends it; a pending one can be swapped, moved or removed.
+- **Cantrips.** Small repeatable actions picked from a set list. They use no
+  slot, earn no XP and have their own count.
+- **XP.** 10 on the first spell you cast each day, and nothing else. No streaks,
+  penalties or lost levels.
 
-- **Spell slots** are for the things that cost real energy. They are capped,
-  and they refill each morning on a long rest.
-- **Cantrips** are free and unlimited — water the plants, reply to that text.
-  They never compete with the things that matter, so spend them freely.
-- **Rituals** are spells you prepare automatically every morning: the habits
-  you are trying to make automatic.
-
-Aim to spend every slot. A day with every slot spent is **complete**, pays a
-rest bonus, and extends your streak. There is no penalty for a day you don't
-finish — you just don't get the bonus.
+A day ends at local midnight. A plan made for tomorrow takes over then.
 
 ## Levelling
 
-Casting spells and completing days earns XP, and XP earns levels. A level does
-one thing: it gives you **more slots**. Capacity is something you grow into by
-finishing the days you already have, rather than something you assume on a
-Monday morning and abandon by Thursday.
+| Level | 1 | 2  | 3  | 4   | 5   | 10    | 15    | 20    |
+| ----- | - | -- | -- | --- | --- | ----- | ----- | ----- |
+| XP    | 0 | 10 | 50 | 120 | 210 | 1,200 | 2,700 | 5,400 |
+| Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
+| Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
-| Level | 1st | 2nd | 3rd | 4th |
-| ----- | --- | --- | --- | --- |
-| 1     | 2   |     |     |     |
-| 3     | 3   | 1   |     |     |
-| 6     | 4   | 2   | 1   |     |
-| 11    | 6   | 3   | 2   | 1   |
-| 20    | 9   | 6   | 4   | 3   |
-
-Tiers are about effort, not importance: a 1st-tier slot is a focused
-twenty minutes, a 4th-tier slot is the thing that would make the day matter.
-A small spell can be **upcast** into a bigger slot when that's all you have
-left — you spent the energy, so you get the bigger slot's XP.
+Reading and Walking have nine difficulty targets. From level 3 the next one is
+suggested after three completions at the current one.
 
 ## Running it
 
 ```sh
 npm install
 npm run dev       # development server
-npm test          # the rules engine, 33 tests
+npm test          # the rules
 npm run build     # typecheck and build to dist/
 npm run verify    # drives the built app in a real browser (see below)
 npm run icons     # regenerate the app icons
@@ -61,7 +46,7 @@ npm run icons     # regenerate the app icons
 `npm run verify` builds nothing itself — run `npm run build` first. It starts a
 preview server and uses Playwright to check the things unit tests can't: that
 the service worker takes control, that the app renders with the network
-switched off, and that leaving it for two days rolls the day over correctly.
+switched off, and that it moves to the next date and carries an older save over.
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Deploying
@@ -89,25 +74,20 @@ install a PWA or register a service worker without it.
 No backend, no state library, no UI framework beyond React itself.
 
 ```
-src/game/      the rules engine — pure functions and a reducer, no React
-  rules.ts     slot table, XP curve, levels, tiers
-  state.ts     the reducer, selectors, and the long rest
-  date.ts      day keys; each day starts at 3am
-  storage.ts   localStorage, with repair for partial or damaged saves
+src/game/      the rules: pure functions and a reducer, no React
+  config.ts    levels, XP and difficulty targets, versioned
+  catalog.ts   the three starter books
+  state.ts     the reducer, selectors and date changes
+  storage.ts   localStorage, and carrying the first version's save over
 src/components/ the views
 scripts/       icon generation and the browser verification run
 ```
 
-Two decisions are worth knowing about:
+**Days are records keyed by local date.** Each keeps its own plan and what was
+scheduled, so editing a spell or a schedule never rewrites the past.
 
-**Today's XP is derived, not accumulated.** `xpBanked` holds XP from finished
-days; today's is recomputed from scratch after every change. Unchecking the
-last spell of the day takes back the rest bonus exactly as cleanly as checking
-it granted it, with no drift.
-
-**A day is a key, not a timestamp.** A day starts at 3am, so
-finishing something at 1am still spends the previous day's slot, which is how
-people actually experience a late night.
+**XP is a ledger of dates.** A date is paid once, so undo and repeat casts can't
+pay twice.
 
 ## Your data
 

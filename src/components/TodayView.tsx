@@ -1,180 +1,202 @@
 import { useState } from 'react'
-import { TIERS, TIER_INFO } from '../game/rules'
-import {
-  cantrips,
-  openSlots,
-  openSlotsTotal,
-  preparedInTier,
-  slotsSpent,
-  slotsTotal,
-} from '../game/state'
-import type { Prepared, Tier } from '../game/types'
-import { formatDay } from '../game/date'
+import { LADDERS } from '../game/config'
+import { addDays, formatLong } from '../game/date'
+import { cantripLimit, freeSlots, getDay, knownCantrips, planLimit } from '../game/state'
+import type { Item } from '../game/types'
 import { useGame } from '../store'
+import { CheckIcon } from '../ui/icons'
+import { Sheet } from '../ui/Sheet'
 import { Orb } from './Orb'
 import { PrepareSheet } from './PrepareSheet'
-import { CheckIcon } from '../ui/icons'
 
-export function TodayView() {
+export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
   const { state, dispatch } = useGame()
-  const day = state.today
-  const [preparingTier, setPreparingTier] = useState<Tier | null>(null)
+  const day = getDay(state, state.today)
+  const tomorrow = addDays(state.today, 1)
+  const [preparing, setPreparing] = useState<string | null>(null)
+  const [managing, setManaging] = useState<string | null>(null)
 
-  const spent = slotsSpent(day)
-  const total = slotsTotal(day)
-  const empty = openSlotsTotal(day)
-  const list = cantrips(day)
+  const total = day.items.length
+  const cast = day.items.filter((i) => i.done).length
+  const free = freeSlots(state, state.today)
+  const planned = getDay(state, tomorrow).items.length
+  const managed = day.items.find((i) => i.id === managing)
+  const cantripsDone = day.cantrips.filter((c) => c.done).length
 
   return (
     <div className="view">
       <div className="day-head">
-        <div className="day-date">{formatDay(day.date, day.date)}</div>
+        <div className="day-date">{formatLong(state.today)}</div>
         <h1 className="day-line">
-          {spent} of {total} slot{total === 1 ? '' : 's'} spent
+          {total === 0 ? 'No spells prepared' : `${cast} of ${total} spell${total === 1 ? '' : 's'} cast`}
         </h1>
-        <p className="day-sub">{headline(day.complete, empty, total - spent - empty)}</p>
+        {total > 0 && cast === total ? <p className="day-sub">Done for today.</p> : null}
       </div>
 
-      {TIERS.filter((tier) => day.slots[tier] > 0).map((tier) => {
-        const filled = preparedInTier(day, tier)
-        const free = openSlots(day, tier)
-        return (
-          <section className="tier-group" data-tier={tier} key={tier}>
-            <div className="tier-head">
-              <span className="tier-pip" />
-              <h2 className="tier-name">{TIER_INFO[tier].short}-tier</h2>
-              <span className="tier-count">
-                {filled.filter((p) => p.done).length}/{day.slots[tier]} spent
+      <section className="section" aria-label="Prepared spells">
+        {day.items.map((item) => (
+          <div className={item.done ? 'slot filled spent' : 'slot filled'} data-tier="2" key={item.id}>
+            <button
+              className="slot-main"
+              aria-pressed={item.done}
+              onClick={() => dispatch({ type: 'toggleItem', itemId: item.id })}
+            >
+              <Orb state={item.done ? 'spent' : 'ready'} />
+              <span className="slot-body">
+                <span className="slot-name">{item.name}</span>
+                <span className="slot-meta">{[item.done ? 'Cast' : 'Prepared', item.target, item.cue].filter(Boolean).join(' · ')}</span>
               </span>
-            </div>
-
-            {filled.map((prepared) => (
-              <SlotRow
-                key={prepared.id}
-                prepared={prepared}
-                onToggle={() => dispatch({ type: 'toggleDone', preparedId: prepared.id })}
-                onDrop={() => dispatch({ type: 'unprepare', preparedId: prepared.id })}
-              />
-            ))}
-
-            {Array.from({ length: free }, (_, i) => (
-              <button
-                className="slot empty"
-                key={`empty-${i}`}
-                onClick={() => setPreparingTier(tier)}
-              >
-                <Orb state="empty" />
-                <span className="slot-body">
-                  <span className="slot-name">Empty {TIER_INFO[tier].short}-tier slot</span>
-                  <span className="slot-meta">{TIER_INFO[tier].blurb}</span>
-                </span>
+            </button>
+            {item.done ? null : (
+              <button className="slot-drop" aria-label={`Change ${item.name}`} onClick={() => setManaging(item.id)}>
+                ⋯
               </button>
-            ))}
-          </section>
-        )
-      })}
+            )}
+          </div>
+        ))}
+
+        {total > planLimit(state) ? (
+          <p className="section-note block">
+            More is prepared than your limit of {planLimit(state)}. Nothing is removed unless you remove it.
+          </p>
+        ) : null}
+
+        {free > 0 ? (
+          <button className="btn wide gap-top" onClick={() => setPreparing(state.today)}>
+            Prepare a spell
+          </button>
+        ) : null}
+      </section>
 
       <section className="section" data-tier="0">
         <div className="section-head">
           <h2 className="section-title">Cantrips</h2>
-          <span className="section-note">
-            Free, they cost no slot
-          </span>
+          {day.cantrips.length > 0 ? (
+            <span className="section-note">{cantripsDone}/{day.cantrips.length} cantrips</span>
+          ) : null}
         </div>
-
-        {list.map((prepared) => (
-          <div className={prepared.done ? 'cantrip done' : 'cantrip'} key={prepared.id}>
+        {day.cantrips.map((c) => (
+          <div className={c.done ? 'cantrip done' : 'cantrip'} key={c.cantripId}>
             <button
               className="cantrip-main"
-              onClick={() => dispatch({ type: 'toggleDone', preparedId: prepared.id })}
-              aria-pressed={prepared.done}
+              aria-pressed={c.done}
+              onClick={() => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })}
             >
-              <span className="cantrip-box">{prepared.done ? <CheckIcon /> : null}</span>
-              <span className="cantrip-name">{prepared.name}</span>
+              <span className="cantrip-box">{c.done ? <CheckIcon /> : null}</span>
+              <span className="cantrip-name">{c.name}</span>
             </button>
-            <button
-              className="slot-drop"
-              aria-label={`Remove ${prepared.name}`}
-              onClick={() => dispatch({ type: 'unprepare', preparedId: prepared.id })}
-            >
+          </div>
+        ))}
+        {knownCantrips(state).length < cantripLimit(state) ? (
+          <button className="btn ghost small" onClick={openSpellbook}>
+            Choose cantrips
+          </button>
+        ) : null}
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">Also done</h2>
+        </div>
+        {day.extras.map((x) => (
+          <div className="cantrip done" key={x.id}>
+            <span className="cantrip-main">
+              <span className="cantrip-name">{x.name}</span>
+            </span>
+            <button className="slot-drop" aria-label={`Remove ${x.name}`} onClick={() => dispatch({ type: 'removeExtra', id: x.id })}>
               ×
             </button>
           </div>
         ))}
-
-        <CantripAdd />
+        <InlineAdd label="Log something else you did" onAdd={(name) => dispatch({ type: 'addExtra', name })} />
       </section>
 
-      {preparingTier !== null ? (
-        <PrepareSheet tier={preparingTier} onClose={() => setPreparingTier(null)} />
-      ) : null}
-    </div>
-  )
-}
-
-function SlotRow({
-  prepared,
-  onToggle,
-  onDrop,
-}: {
-  prepared: Prepared
-  onToggle: () => void
-  onDrop: () => void
-}) {
-  const upcast = prepared.tier < prepared.slotTier
-  return (
-    <div
-      className={prepared.done ? 'slot filled spent' : 'slot filled'}
-      data-tier={prepared.slotTier}
-    >
-      <button className="slot-main" onClick={onToggle} aria-pressed={prepared.done}>
-        <Orb state={prepared.done ? 'spent' : 'ready'} />
-        <span className="slot-body">
-          <span className="slot-name">{prepared.name}</span>
-          <span className="slot-meta">
-            {prepared.done ? 'Cast' : 'Prepared'}
-            {upcast ? <span className="tag upcast">upcast</span> : null}
-          </span>
-        </span>
+      <button className="btn ghost wide gap-top" onClick={() => setPreparing(tomorrow)}>
+        {planned > 0 ? `Tomorrow: ${planned} prepared` : 'Prepare tomorrow'}
       </button>
-      {prepared.done ? null : (
-        <button className="slot-drop" onClick={onDrop} aria-label={`Unprepare ${prepared.name}`}>
-          ×
-        </button>
-      )}
+
+      {preparing ? <PrepareSheet date={preparing} onClose={() => setPreparing(null)} /> : null}
+      {managed ? <ItemSheet item={managed} onClose={() => setManaging(null)} onSwap={() => setPreparing(state.today)} /> : null}
     </div>
   )
 }
 
-function CantripAdd() {
-  const { dispatch } = useGame()
-  const [text, setText] = useState('')
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!text.trim()) return
-    dispatch({ type: 'addSpell', name: text, tier: 0, prepareInto: 0 })
-    setText('')
+function ItemSheet({ item, onClose, onSwap }: { item: Item; onClose: () => void; onSwap: () => void }) {
+  const { state, dispatch } = useGame()
+  const spell = state.spells.find((s) => s.id === item.spellId)
+  const [date, setDate] = useState(addDays(state.today, 1))
+  const remove = () => {
+    dispatch({ type: 'unprepare', date: state.today, itemId: item.id })
+    onClose()
   }
 
   return (
-    <form className="inline-add" onSubmit={submit}>
-      <input
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Add a cantrip…"
-        aria-label="Add a cantrip"
-        enterKeyHint="done"
-      />
-      <button className="btn small" type="submit" disabled={!text.trim()}>
+    <Sheet title={item.name} onClose={onClose}>
+      {spell?.fallback ? <p className="section-note block">Smaller version: {spell.fallback}</p> : null}
+      {spell?.ladder ? (
+        <div className="field">
+          <label htmlFor="item-target">Target for this one</label>
+          <select
+            id="item-target"
+            value={item.tier ?? spell.target}
+            onChange={(e) => dispatch({ type: 'resize', date: state.today, itemId: item.id, tier: Number(e.target.value) })}
+          >
+            {LADDERS[spell.ladder].targets.map((t, i) => (
+              <option key={t} value={i + 1}>{t}</option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+      <div className="field">
+        <label htmlFor="item-date">Move to</label>
+        <div className="inline-add">
+          <input id="item-date" type="date" min={addDays(state.today, 1)} value={date} onChange={(e) => setDate(e.target.value)} />
+          <button
+            className="btn small"
+            disabled={!date || date <= state.today}
+            onClick={() => {
+              dispatch({ type: 'reschedule', itemId: item.id, to: date })
+              onClose()
+            }}
+          >
+            Move
+          </button>
+        </div>
+      </div>
+      <div className="danger-zone">
+        <button
+          className="btn small"
+          onClick={() => {
+            remove()
+            onSwap()
+          }}
+        >
+          Swap
+        </button>
+        <button className="btn ghost small" onClick={remove}>
+          Remove
+        </button>
+      </div>
+    </Sheet>
+  )
+}
+
+export function InlineAdd({ label, onAdd, disabled }: { label: string; onAdd: (name: string) => void; disabled?: boolean }) {
+  const [text, setText] = useState('')
+  return (
+    <form
+      className="inline-add"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!text.trim() || disabled) return
+        onAdd(text)
+        setText('')
+      }}
+    >
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`${label}…`} aria-label={label} enterKeyHint="done" />
+      <button className="btn small" type="submit" disabled={!text.trim() || disabled}>
         Add
       </button>
     </form>
   )
-}
-
-function headline(complete: boolean, empty: number, readyToCast: number): string {
-  if (complete) return 'Done for today.'
-  if (empty > 0) return `${empty} slot${empty === 1 ? '' : 's'} still empty.`
-  return `Everything is prepared. ${readyToCast} left to cast.`
 }

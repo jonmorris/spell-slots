@@ -1,79 +1,121 @@
-import { DEFAULT_SETTINGS, STATE_VERSION, initialState, newId, recompute } from './state'
-import { slotsForLevel } from './rules'
-import type { GameState, Tier } from './types'
+import { CANTRIPS } from './catalog'
+import { XP_PER_DAY, levelForXp, levelInfo } from './config'
+import { dayKey } from './date'
+import { EVERY_DAY, emptyDay, initialState, makeSpell, newId, rollOver } from './state'
+import type { Day, GameState } from './types'
 
-export const STORAGE_KEY = 'spell-slots/v1'
+export const STORAGE_KEY = 'spell-slots/v2'
+/** The first version's save. It is read once and never changed. */
+export const OLD_KEY = 'spell-slots/v1'
 
-/** Whether a parsed object is plausibly one of our saves at all. */
+/* The shape the first version wrote. Everything is optional: it is untrusted. */
+interface OldPrepared { id?: string; spellId?: string; name?: string; tier?: number; done?: boolean; doneAt?: number | null }
+interface OldDay { date: string; prepared?: OldPrepared[] }
+interface OldSave {
+  xpBanked?: number
+  today: OldDay & { xpEarned?: number }
+  history?: OldDay[]
+  spells: { id?: string; name?: string; notes?: string; tier?: number; ritual?: boolean; archived?: boolean; createdAt?: number; timesCast?: number; lastCastOn?: string | null }[]
+  settings?: { reduceMotion?: boolean }
+}
+
+const oldLevel = (xp: number) => {
+  let level = 1
+  while (level < 20 && xp >= 75 * level * level + 75 * level) level++
+  return level
+}
+
 export function looksLikeSave(raw: unknown): boolean {
   if (!raw || typeof raw !== 'object') return false
-  const data = raw as Partial<GameState>
-  return (
-    Array.isArray(data.spells) &&
-    typeof data.today === 'object' &&
-    data.today !== null &&
-    typeof data.today.date === 'string'
+  const data = raw as { spells?: unknown; today?: unknown; days?: unknown; version?: unknown }
+  if (!Array.isArray(data.spells)) return false
+  if (data.version === 2) return typeof data.today === 'string' && typeof data.days === 'object'
+  return typeof (data.today as OldDay | undefined)?.date === 'string'
+}
+
+/** Carries a first-version save over without losing tasks, history or level. */
+export function migrate(old: OldSave, now = Date.now()): GameState {
+  const state = initialState(now)
+  const today = old.today.date
+  const oldDays = [...(old.history ?? []), old.today].filter((d) => typeof d?.date === 'string')
+  const cantripFor = (name = '') => CANTRIPS.find((c) => c.name.toLowerCase() === name.trim().toLowerCase())
+
+  const awarded = oldDays
+    .filter((d) => d.prepared?.some((p) => p.done && p.tier !== 0))
+    .map((d) => d.date)
+  const earned = oldLevel((old.xpBanked ?? 0) + (old.today.xpEarned ?? 0))
+  const xp = Math.max(awarded.length * XP_PER_DAY, levelInfo(earned).xp)
+  const level = Math.max(earned, levelForXp(xp))
+
+  // Old free-typed cantrips become spells; ones in the catalog stay cantrips.
+  const kept = old.spells
+    .filter((s) => s.tier === 0 && !s.archived)
+    .map((s) => cantripFor(s.name))
+    .filter((c) => c !== undefined)
+    .slice(0, levelInfo(level).cantrips)
+  const keptIds = new Set(kept.map((c) => c.id))
+  const isKept = (name?: string) => keptIds.has(cantripFor(name)?.id ?? '')
+
+  const spells = old.spells
+    .filter((s) => !(s.tier === 0 && isKept(s.name)))
+    .map((s) =>
+      makeSpell({
+        id: s.id ?? newId(),
+        name: String(s.name ?? 'Unnamed spell'),
+        notes: s.notes ?? '',
+        recurrence: s.ritual ? { kind: 'daily' } : { kind: 'none' },
+        archived: Boolean(s.archived),
+        createdAt: s.createdAt ?? now,
+        doneOn: !s.ritual && s.timesCast ? (s.lastCastOn ?? null) : null,
+      }),
+    )
+
+  const days: Record<string, Day> = {}
+  for (const d of oldDays) {
+    const day = emptyDay(d.date)
+    for (const p of d.prepared ?? []) {
+      const done = { done: Boolean(p.done), doneAt: p.doneAt ?? null }
+      const cantrip = p.tier === 0 && isKept(p.name) ? cantripFor(p.name) : undefined
+      if (cantrip) day.cantrips.push({ cantripId: cantrip.id, name: cantrip.name, ...done })
+      else day.items.push({ id: p.id ?? newId(), spellId: p.spellId ?? newId(), name: String(p.name ?? 'Unnamed spell'), cue: '', target: null, tier: null, ...done })
+    }
+    days[d.date] = day
+  }
+
+  const first = Object.keys(days).sort()[0] ?? today
+  return rollOver(
+    {
+      ...state,
+      onboarded: true,
+      today,
+      enrolledOn: first,
+      spells,
+      days,
+      cantrips: kept.map((c) => ({ cantripId: c.id, days: EVERY_DAY, option: c.options?.[0] ?? null, startsOn: today, endsOn: null })),
+      xp,
+      awarded,
+      level,
+      levelLog: [{ level, date: dayKey(now) }],
+      seenLevel: level,
+      settings: { reduceMotion: Boolean(old.settings?.reduceMotion) },
+    },
+    now,
   )
 }
 
-const TIERS_VALID = new Set([0, 1, 2, 3, 4])
-
-function asTier(value: unknown): Tier {
-  return (TIERS_VALID.has(value as number) ? value : 1) as Tier
-}
-
-/**
- * Coerces whatever came out of storage (or an import file) into a usable state.
- * Anything missing falls back to a default rather than throwing, so a partial
- * or older save still opens.
- */
+/** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
+  if (!looksLikeSave(raw)) return initialState(now)
+  if ((raw as { version?: number }).version !== 2) return migrate(raw as OldSave, now)
+  const data = raw as GameState
   const fresh = initialState(now)
-  if (!raw || typeof raw !== 'object') return fresh
-  const data = raw as Partial<GameState>
-  if (!data.today || !Array.isArray(data.spells)) return fresh
-
-  const settings = { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) }
-  const state: GameState = {
-    version: STATE_VERSION,
-    xpBanked: num(data.xpBanked, 0),
-    streak: num(data.streak, 0),
-    bestStreak: num(data.bestStreak, 0),
-    lastCompleteDate: typeof data.lastCompleteDate === 'string' ? data.lastCompleteDate : null,
-    daysAdventured: num(data.daysAdventured, 0),
-    spells: data.spells.map((s) => ({
-      ...s,
-      // An id and a valid tier are load-bearing: React keys and slot maths
-      // both depend on them, and a hand-edited export might be missing either.
-      id: s.id ?? newId(),
-      name: String(s.name ?? 'Unnamed spell'),
-      tier: asTier(s.tier),
-      notes: s.notes ?? '',
-      ritual: Boolean(s.ritual),
-      archived: Boolean(s.archived),
-      timesCast: num(s.timesCast, 0),
-      lastCastOn: s.lastCastOn ?? null,
-    })),
-    today: {
-      ...data.today,
-      slots: data.today.slots ?? slotsForLevel(1),
-      prepared: Array.isArray(data.today.prepared) ? data.today.prepared : [],
-    },
-    history: Array.isArray(data.history) ? data.history : [],
-    settings,
-  }
-  return recompute(state)
-}
-
-function num(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+  return rollOver({ ...fresh, ...data, settings: { ...fresh.settings, ...data.settings } }, now)
 }
 
 export function load(now = Date.now()): GameState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return initialState(now)
-    return hydrate(JSON.parse(raw), now)
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_KEY)
+    return raw ? hydrate(JSON.parse(raw), now) : initialState(now)
   } catch {
     return initialState(now)
   }
@@ -83,7 +125,7 @@ export function save(state: GameState): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
   } catch {
-    // Private-browsing or a full quota. The session still works in memory.
+    // Private browsing or a full quota. The session still works in memory.
   }
 }
 
@@ -92,15 +134,13 @@ export function exportFile(state: GameState): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `spell-slots-${state.today.date}.json`
+  a.download = `spell-slots-${state.today}.json`
   a.click()
   URL.revokeObjectURL(url)
 }
 
 export async function importFile(file: File): Promise<GameState> {
   const parsed = JSON.parse(await file.text())
-  // Without this, importing any valid JSON would hand back a fresh game and
-  // quietly wipe whatever the player already had.
   if (!looksLikeSave(parsed)) throw new Error('Not a Spell Slots backup')
   return hydrate(parsed)
 }
