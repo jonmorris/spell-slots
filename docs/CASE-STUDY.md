@@ -300,8 +300,9 @@ Records, practice points and mastery are all worked out from the day history
 rather than stored, so undoing a cast undoes everything that followed from it.
 
 With the features in, a review of the look found purple gradients and glow on
-every screen competing with the slots. The chrome went neutral, and the orbs are
-now the only thing that carries colour.
+every screen competing with the slots. The chrome went neutral grey, which was
+clearer but lost character, so the purple came back as flat colour and only the
+cast orbs glow.
 
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
@@ -321,3 +322,4 @@ now the only thing that carries colour.
 | 2026-12-25 | 13 | Added the abilities built from the specification's tickets |
 | 2026-12-25 | 13 | Added the abilities for levels 11 to 20 |
 | 2026-12-25 | 13 | Restyled the app so only the slot orbs carry colour |
+| 2026-12-25 | 13 | Brought the purple back as flat colour |

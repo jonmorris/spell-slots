@@ -2,16 +2,19 @@
  * Tokens
  * ------------------------------------------------------------------ */
 :root {
-  --bg: #141415;
-  --bg-deep: #0f0f10;
-  --surface: #19191b;
-  --surface-2: #232325;
-  --surface-3: #2b2b2e;
-  --line: rgba(237, 237, 237, 0.08);
-  --line-strong: rgba(237, 237, 237, 0.14);
-  --text: #ededed;
-  --muted: #a1a1a6;
-  --faint: #8b8b91;
+  --bg: #14111f;
+  --bg-deep: #0f0c18;
+  --surface: #1c1829;
+  --surface-2: #282239;
+  --surface-3: #342c4b;
+  --violet: #7c4fe0;
+  --violet-deep: #35246b;
+  --violet-line: #54409a;
+  --line: rgba(230, 222, 255, 0.09);
+  --line-strong: rgba(230, 222, 255, 0.16);
+  --text: #f0edf9;
+  --muted: #aca4c4;
+  --faint: #958cb0;
 
   --cantrip: #5eead4;
   --tier-1: #7dd3fc;
@@ -171,8 +174,9 @@ h1, h2, h3, b { font-weight: 500; }
   height: 48px;
   flex: none;
   border-radius: var(--control);
-  background: var(--surface-2);
+  background: var(--violet-deep);
   border: 1px solid var(--line-strong);
+  border-color: var(--violet-line);
 }
 
 .level-badge b {
@@ -183,7 +187,7 @@ h1, h2, h3, b { font-weight: 500; }
 .level-badge span {
   line-height: 1;
   font-size: 0.75rem;
-  color: var(--faint);
+  color: #b9aee0;
 }
 
 .topbar-main { flex: 1; min-width: 0; }
@@ -279,11 +283,12 @@ h1, h2, h3, b { font-weight: 500; }
 }
 
 .slot.spent {
-  background: transparent;
+  background: var(--cast, #2f2358);
+  border-color: var(--cast-line, var(--violet-line));
 }
 
-/* The orb: a hollow ring that fills when its spell is cast. The one thing that
-   carries colour, so the chrome around it stays neutral. */
+/* The orb: a hollow ring that fills when its spell is cast. The only thing that
+   gives off light, so everything around it is flat colour. */
 .orb {
   position: relative;
   width: 34px;
@@ -308,6 +313,7 @@ h1, h2, h3, b { font-weight: 500; }
   border: 2px solid var(--accent);
   background: radial-gradient(circle at 32% 28%, #fff 2%, var(--accent) 62%);
   animation: ignite 420ms var(--ease);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 @keyframes ignite {
@@ -348,9 +354,8 @@ h1, h2, h3, b { font-weight: 500; }
   white-space: nowrap;
 }
 
-.slot.spent .slot-name {
-  color: var(--muted);
-}
+.slot.spent .slot-name { color: #d9d0f5; }
+.slot.spent .slot-meta { color: #b9aee0; }
 
 .slot-meta {
   display: flex;
@@ -467,8 +472,8 @@ h1, h2, h3, b { font-weight: 500; }
 
 .btn.primary {
   border-color: transparent;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--violet);
+  color: #fff;
 }
 
 .btn.ghost { background: transparent; }
@@ -646,13 +651,14 @@ h1, h2, h3, b { font-weight: 500; }
   padding: 24px 16px;
   border-radius: 20px;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--violet-deep);
   text-align: center;
+  border-color: var(--violet-line);
 }
 
 .hero-level { font-size: 2.5rem; font-weight: 500; line-height: 1; }
 .hero-title { margin-top: 4px; color: var(--gold); font-weight: 500; }
-.hero-xp { margin-top: 4px; font-size: 0.8125rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.hero-xp { margin-top: 4px; font-size: 0.8125rem; color: #cabff0; font-variant-numeric: tabular-nums; }
 
 /* Slots the next level will bring: outlined, not yet yours. */
 
@@ -743,7 +749,7 @@ h1, h2, h3, b { font-weight: 500; }
 
 .tab[aria-selected='true'] {
   color: var(--text);
-  background: var(--surface-2);
+  background: var(--violet-deep);
 }
 
 .sr-only {
@@ -785,7 +791,7 @@ h1, h2, h3, b { font-weight: 500; }
 .book-entry { margin-top: 8px; }
 .day-picker { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
 .chip { min-width: 42px; min-height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); font-size: 0.875rem; color: var(--faint); }
-.chip[aria-pressed='true'] { color: var(--text); background: var(--surface-3); }
+.chip[aria-pressed='true'] { color: var(--text); background: var(--violet-deep); border-color: var(--violet-line); }
 details > summary { cursor: pointer; min-height: 36px; }
 .facts { margin: 0; }
 .facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
@@ -838,6 +844,11 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .emblem-choice[aria-pressed='true'] { border-color: var(--gold); }
 .signature-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .slot.signature { --accent: var(--gold); }
+/* A cast row takes the colour of its orb when that isn't violet. */
+[data-interest] .slot, .slot.signature {
+  --cast: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  --cast-line: color-mix(in srgb, var(--accent) 45%, transparent);
+}
 .slot.signature.spent .emblem { animation: ignite 700ms var(--ease); }
 .slot.signature.spent .emblem circle { fill: var(--gold); }
 .slot.signature.spent .emblem path { stroke: var(--bg-deep); }
