@@ -358,7 +358,12 @@ Judgement calls made while building it:
 `status: proposed` on 2026-12-25, waiting for the owner.
 
 The owner said that opening on "What matters today?" felt cold, and that the
-small text made no sense. The proposal says what the app is before asking for
-anything, and explains slot, spell, cast and cantrip where each first appears.
-A first spell can be removed again before moving on. The planning question goes,
-because nothing uses its answer; the setting stays on the Character screen.
+small text made no sense. They then described the flow they want: pick a few
+things to try, then do a first prepare that works as it will later, choosing one
+of them as the focus.
+
+The proposal says what the app is before asking for anything, and explains slot,
+spell, prepare, cast and cantrip where each first appears. Picks go into the
+spellbook and none is planned. The first prepare opens the app's own prepare
+sheet, so onboarding can't drift from the real thing. The planning question
+goes, because nothing uses its answer; the setting stays on the Character screen.

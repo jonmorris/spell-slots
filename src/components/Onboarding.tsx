@@ -3,13 +3,17 @@ import { CANTRIPS, SPELLS } from '../game/catalog'
 import { cantripLimit, getDay, knownCantrips, newId } from '../game/state'
 import { useGame } from '../store'
 import { Orb } from './Orb'
+import { PrepareSheet } from './PrepareSheet'
 import { InlineAdd } from './TodayView'
 
 export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const { state, dispatch } = useGame()
   const [first] = getDay(state, state.today).items
   const [step, setStep] = useState(0)
+  const [preparing, setPreparing] = useState(false)
   const known = knownCantrips(state)
+  const own = state.spells.filter((s) => !s.catalogId)
+  const waiting = state.spells.filter((s) => s.id !== first?.spellId).length
 
   return (
     <div className="view" key={step}>
@@ -31,10 +35,10 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             <span className="orb is-locked" />
           </div>
           <p className="day-sub">
-            You start with one slot. Doing what you planned earns XP, and as you level up you get more slots, up to five.
+            You start with one slot. Doing what you planned earns XP, and leveling up gets you more slots, up to five.
           </p>
           <button className="btn primary wide gap-top" onClick={() => setStep(1)}>
-            Pick something for today
+            Get started
           </button>
         </>
       ) : null}
@@ -42,49 +46,70 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
       {step === 1 ? (
         <>
           <div className="day-head">
-            <h1 className="day-line">{first ? 'That’s your first spell' : 'What’s one thing you want to get done today?'}</h1>
+            <h1 className="day-line">What would you like to do?</h1>
             <p className="day-sub">
-              {first
-                ? 'A spell is anything you put in a slot. When you’ve done it, tap it on the Today screen to cast it.'
-                : 'Big or small, as long as it matters to you. It goes in today’s slot.'}
+              Pick a few things to try, or add your own. This is only a list to choose from. You won’t do them all today.
             </p>
           </div>
-          {first ? (
-            <div className="slot filled gap-top" data-tier="2">
-              <Orb state="ready" />
-              <span className="slot-body">
-                <span className="slot-name">{first.name}</span>
-                <span className="slot-meta">In today’s slot</span>
-              </span>
-              <button
-                className="slot-drop"
-                aria-label={`Remove ${first.name}`}
-                onClick={() => dispatch({ type: 'deleteSpell', id: first.spellId })}
-              >
-                ×
-              </button>
-            </div>
-          ) : (
-            <>
-              <InlineAdd
-                label="Call the dentist, finish the report"
-                onAdd={(name) => dispatch({ type: 'addSpell', id: newId(), spell: { name }, prepare: state.today })}
+          <InlineAdd label="Add your own" onAdd={(name) => dispatch({ type: 'addSpell', id: newId(), spell: { name } })} />
+          {own.map((s) => (
+            <Choice key={s.id} name={s.name} on onToggle={() => dispatch({ type: 'deleteSpell', id: s.id })} />
+          ))}
+          {SPELLS.map((entry) => {
+            const picked = state.spells.find((s) => s.catalogId === entry.id)
+            return (
+              <Choice
+                key={entry.id}
+                name={entry.name}
+                on={!!picked}
+                onToggle={() =>
+                  dispatch(picked ? { type: 'deleteSpell', id: picked.id } : { type: 'addFromBook', catalogId: entry.id })
+                }
               />
-              <p className="section-note block">Or pick one of these</p>
-              {SPELLS.map((s) => (
-                <button className="book-entry" key={s.id} onClick={() => dispatch({ type: 'addFromBook', catalogId: s.id, prepare: state.today })}>
-                  {s.name}
-                </button>
-              ))}
-            </>
-          )}
-          <button className={`btn wide gap-top ${first ? 'primary' : 'ghost'}`} onClick={() => setStep(2)}>
-            {first ? 'Next' : 'Skip for now'}
+            )
+          })}
+          <button
+            className={`btn wide gap-top ${state.spells.length > 0 ? 'primary' : 'ghost'}`}
+            onClick={() => setStep(state.spells.length > 0 ? 2 : 3)}
+          >
+            {state.spells.length > 0 ? 'Next' : 'Skip for now'}
           </button>
         </>
       ) : null}
 
       {step === 2 ? (
+        <>
+          <div className="day-head">
+            <h1 className="day-line">{first ? 'Today is ready' : 'Now choose one for today'}</h1>
+            <p className="day-sub">
+              {first
+                ? 'A spell in a slot is prepared. When you’ve done it, tap it on the Today screen to cast it.'
+                : 'Everything you picked is a spell, saved in your spellbook. Each day you prepare the ones you’ll focus on. You have one slot, so start with one.'}
+            </p>
+          </div>
+          <div className="slot filled gap-top" data-tier="2">
+            {first ? <Orb state="ready" /> : <span className="orb is-locked" />}
+            <span className="slot-body">
+              <span className="slot-name">{first ? first.name : 'Empty slot'}</span>
+              {first ? <span className="slot-meta">Prepared</span> : null}
+            </span>
+          </div>
+          {first && waiting > 0 ? (
+            <p className="day-sub">
+              {waiting === 1 ? 'The other one is' : `The other ${waiting} are`} in your spellbook for another day.
+            </p>
+          ) : null}
+          <button className={`btn wide gap-top ${first ? '' : 'primary'}`} onClick={() => setPreparing(true)}>
+            {first ? 'Change' : 'Prepare a spell'}
+          </button>
+          <button className={`btn wide gap-top ${first ? 'primary' : 'ghost'}`} onClick={() => setStep(3)}>
+            {first ? 'Next' : 'Skip for now'}
+          </button>
+          {preparing ? <PrepareSheet date={state.today} onClose={() => setPreparing(false)} /> : null}
+        </>
+      ) : null}
+
+      {step === 3 ? (
         <>
           <div className="day-head">
             <h1 className="day-line">Any small habits to keep up?</h1>
@@ -96,16 +121,13 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           {CANTRIPS.map((c) => {
             const on = known.some((e) => e.cantripId === c.id)
             return (
-              <button
-                className="book-entry"
+              <Choice
                 key={c.id}
-                aria-pressed={on}
+                name={c.name}
+                on={on}
                 disabled={!on && known.length >= cantripLimit(state)}
-                onClick={() => dispatch(on ? { type: 'unenroll', cantripId: c.id } : { type: 'enroll', cantripId: c.id })}
-              >
-                <span className="book-body">{c.name}</span>
-                {on ? <span aria-hidden="true">✓</span> : null}
-              </button>
+                onToggle={() => dispatch(on ? { type: 'unenroll', cantripId: c.id } : { type: 'enroll', cantripId: c.id })}
+              />
             )
           })}
           <button
@@ -120,5 +142,21 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
         </>
       ) : null}
     </div>
+  )
+}
+
+interface ChoiceProps {
+  name: string
+  on: boolean
+  disabled?: boolean
+  onToggle: () => void
+}
+
+function Choice({ name, on, disabled, onToggle }: ChoiceProps) {
+  return (
+    <button className="book-entry" aria-pressed={on} disabled={disabled} onClick={onToggle}>
+      <span className="book-body">{name}</span>
+      {on ? <span aria-hidden="true">✓</span> : null}
+    </button>
   )
 }
