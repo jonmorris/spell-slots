@@ -22,7 +22,7 @@ history on every device. It would also need a server, a privacy policy, and
 somebody's uptime. For a habit tracker whose whole value is opening it every
 morning, local-only is a feature: nothing to sign up for, nothing to leak,
 works on a plane. Export/import covers moving devices. Revisit only if people
-actually ask to use it on two devices.
+actually ask to use it on two devices. *Reversed 2026-12-24: see Going commercial.*
 
 **No reminders or notifications.** A notification is an interruption that
 claims to be a priority, which is exactly the thing this app exists to push
@@ -121,6 +121,68 @@ Effort labels say what the work feels like ("an hour", "deep") rather than what
 it costs the system ("2 slots"), because the player is budgeting attention,
 not currency.
 
+## What it is for
+
+Stated by the owner on 2026-12-24. A day holds only so much before you tire,
+and habits form by following through. The game draws on both: a level 1
+character has few spell slots for tasks or habits, earns more by using them,
+and is never handed so many that the day overfills. Both tasks and habits
+belong in a slot.
+
+This is a design premise, not a scientific claim. The research on decision
+fatigue is disputed, so product copy should not promise it as proven.
+
+Cantrips keep earning XP, and streaks earn a bonus. Cantrips can currently be
+farmed for levels; the numbers are to be balanced later.
+
+Progression is to be balanced on habit-formation research, so that the top
+level is not reached quickly and each step feels earned. The current curve lets
+a consistent player reach level 20 in under two months.
+
+A streak counts days on which any experience was earned, replacing the
+full-day streak. Cantrips are a little credit for easy things; spell slots are
+the main focus, whether a habit or a one-off task. Levels are meta progression.
+A streak survives a single missed day. Whether habits also keep their own
+streaks is open again (`docs/ROADMAP.md → Exploring: progression`). Not built
+yet.
+
+## Character creation
+
+New players build a character before they see a slot: a name, a joke class,
+when their day ends, and their first habits as spells. It is the one place the
+app is openly irreverent. The jokes are about the genre and about ordinary human
+chaos, and never about failing: *Voice* still holds once play begins. Classes
+change which habits are suggested and how the app looks, and no rules, because
+a class with rules would be something to get wrong on day one.
+
+Every class is a spellcaster, so spells, cantrips and slots make sense for all
+of them. Wizard, Cleric and Druid are free. The joke classes and building your
+own are premium: the paid thing is identity, never capacity. Tier colours stay the same
+under every class, since they carry meaning. Nothing is on sale yet, so locked
+classes can be previewed but not chosen, and `?preview=premium` unlocks them for
+review. That switch is not protection and goes away when the server can say who
+has paid.
+
+Chosen habits become rituals, since a habit someone wants to start is one they
+want back tomorrow. Creation can be skipped or rolled at random, and a save from
+before it existed is never interrupted or overwritten.
+
+## Tomes
+
+Ready-made sets for common goals, called tomes to stay distinct from the
+Spellbook. Adding one copies its spells into the
+player's spellbook and prepares nothing, so a tome can never make a day fuller
+than the slots allow. The weight tome is about habits only: no calories,
+weigh-ins or targets, which an app that never scolds has no business setting.
+All tomes are free for now; whether any are premium is open.
+
+## The header
+
+A small app name sits above a row about the character: class crest and level,
+name and class, streak and XP. Apps rarely carry a website-style header, since
+the bottom tabs navigate, so the name stays small and the space goes to the
+player.
+
 ## Agent skills
 
 The engineering skills read their per-repo setup from `docs/agents/`. Issues
@@ -128,3 +190,11 @@ are tracked in GitHub Issues, where the code already lives, with the five
 default triage labels. The skills expect architecture decision records in
 `docs/adr/`; they are pointed at this file and the decision log instead, so
 there is one record of decisions rather than two.
+
+## Going commercial
+
+On 2026-12-24 the owner set a new direction: a freemium product with accounts on
+Cloudflare and paid subscriptions. This reverses *No accounts, sync, or
+backend* above, which was right for a personal tool and cannot support a paid
+one. The plan and the open questions are in `docs/ROADMAP.md`. Until the
+backend ships, the app behaves as the README describes.

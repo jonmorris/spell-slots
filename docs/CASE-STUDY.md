@@ -173,6 +173,29 @@ promised to deliver.
 Writing the reason next to each one is what makes the list useful: it converts
 "we never got to it" into a decision that can be revisited on purpose.
 
+Deferred is not forever. On 2026-12-24 the first of these was reversed: the
+project is becoming a freemium product, which needs accounts and a backend.
+The written reason made it clear what was being traded away.
+
+[[Why go commercial, and why now?]]
+
+## 12. Character creation as onboarding
+
+*Optional [design, product]. **Evidence:** `[ ]` the class picker; `[ ]` the finished character sheet.*
+
+Onboarding borrows the best part of a tabletop game: making the character. The
+player names them, picks a class such as Houseplant Witch, and chooses habits as
+spells. Along the way they meet the two-slot limit by hitting it, not by reading
+about it.
+
+The class also colours the whole app, which gives the paid tier something to
+sell that isn't capacity: Wizard, Cleric and Druid are free, the rest are not.
+
+For people who don't know where to start, ready-made tomes cover common
+goals. They fill the spellbook, never the day.
+
+[[Where did the idea come from? How did real people react?]]
+
 ## 8. Quality, and what it caught
 
 *Optional [engineering, process]. **Evidence:** `[x]` 62 passing tests, 15 browser checks; `[ ]` terminal capture of `npm test` and `npm run verify` green.*
@@ -270,3 +293,8 @@ Capacity should be a number the tool knows, enforces, and grows with you.
 | Date | Module | Change |
 | --- | --- | --- |
 | 2026-11-19 | All | Initial draft, backfilled from git history, the README, and the decision log |
+| 2026-12-24 | 7 | The no-accounts decision is reversed for a commercial direction |
+| 2026-12-24 | 12 | Added character creation |
+| 2026-12-24 | 12 | Classes get colour schemes and a free/premium split |
+| 2026-12-24 | 12 | Added ready-made spell books |
+| 2026-12-24 | 12 | Every class became a spellcaster, and spell books became tomes |
