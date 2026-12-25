@@ -121,7 +121,7 @@ No backend, no state library, no UI framework beyond React itself.
 src/game/      the rules: pure functions and a reducer, no React
   challenges.ts the challenges on offer
   config.ts    levels, XP and difficulty targets, versioned
-  catalog.ts   the four starter books
+  catalog.ts   the starter books
   abilities.ts what each level offers
   interests.ts what each specialization offers
   longterm.ts  goals, challenges, campaigns and collections

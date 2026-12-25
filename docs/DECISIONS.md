@@ -563,10 +563,30 @@ now. Two currencies doing the same job would be more to follow.
 
 Judgement calls made while building it:
 
-- Every book costs 1 point. Making and Fellowship still need level 5, so all four can
-  be open by then. After that there is nothing to spend a point on until more books
-  exist, so points are hidden once every book is open.
+- Every book costs 1 point. Making and Fellowship still need level 5. Points are hidden
+  once every book is open, because there is nothing left to spend them on.
 - Undoing a cast can take a level back. Points stop at zero and the book stays open.
 - Gold is off the screens. What it would take to bring it back is still in the save:
   every cast, and the gold paid for each book.
 - Gold for colours and themes is an idea in `docs/ideas.md`. It is not built.
+
+## Weight lifting is its own branch (2026-12-25)
+
+The owner expects more than four branches and asked for weight lifting, in Vitality or
+on its own. Shown a draft of eight branches, the owner chose "Strength on its own"
+first. The other three are ideas in `docs/ideas.md`.
+
+- Lifting has clear steps, and adding them to Vitality would make that branch long.
+- Each spell is one session, with no weight or reps in the name to keep track of. Lifts
+  start with no weight or a light one, and most can be done at home.
+- Days towards a tier never have to be in a row, so rest days cost nothing.
+- Go to the gym moved here from Vitality. It keeps its id, so nothing changes for
+  anyone who has it.
+
+Judgement calls made while building it:
+
+- The spells and the book Iron are drafts.
+- The branch buttons use two rows once there are more than four, so eight fit on a
+  narrow phone.
+- The first-run list offers the beginner workout but not the single lifts, which would
+  make it longer without showing anything new.

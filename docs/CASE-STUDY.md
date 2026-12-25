@@ -334,6 +334,9 @@ and the books for sale as forks. It was drawn and approved before any of it was 
 Gold lasted a few hours. With a tree on screen, a point for each level was the plainer
 way to pay for a book, and it gave levelling up something to choose.
 
+Weight lifting became the fifth branch. It suits a tree well: a push-up against a wall
+leads to one on a bench, then one on the floor.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -362,3 +365,4 @@ way to pay for a book, and it gave levelling up something to choose.
 | 2026-12-25 | 13 | Added gold and books to buy |
 | 2026-12-25 | 13 | Added the skill tree in place of the Library |
 | 2026-12-25 | 13 | Skill points replaced gold |
+| 2026-12-25 | 13 | Added a Strength branch to the skill tree |
