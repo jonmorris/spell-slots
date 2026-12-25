@@ -937,18 +937,7 @@ h1, h2, h3, p { margin: 0; }
 /* ------------------------------------------------------------------ *
  * Banners and celebration
  * ------------------------------------------------------------------ */
-.banner {
-  margin-top: 18px;
-  padding: 16px;
-  border-radius: var(--radius);
-  border: 1px solid rgba(245, 194, 107, 0.35);
-  background: linear-gradient(140deg, rgba(245, 194, 107, 0.15), rgba(139, 92, 246, 0.12));
-  text-align: center;
-  animation: rise 360ms var(--ease);
-}
 
-.banner b { display: block; font-size: 1.04rem; color: var(--gold); }
-.banner p { margin-top: 4px; font-size: 0.86rem; color: var(--muted); }
 
 .levelup {
   width: min(360px, calc(100vw - 40px));

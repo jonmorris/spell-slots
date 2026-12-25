@@ -35,12 +35,6 @@ export function TodayView() {
         <p className="day-sub">{headline(day.complete, empty, total - spent - empty)}</p>
       </div>
 
-      {day.complete ? (
-        <div className="banner">
-          <p>Nothing more is asked of you today.</p>
-        </div>
-      ) : null}
-
       {TIERS.filter((tier) => day.slots[tier] > 0).map((tier) => {
         const filled = preparedInTier(day, tier)
         const free = openSlots(day, tier)
