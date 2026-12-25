@@ -59,7 +59,7 @@ Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
 - [ ] Payment provider: merchant of record (handles sales tax and VAT for you)
       or plain Stripe (cheaper per sale, tax is yours)
 - [ ] Name and domain, including a trademark search
-- [ ] Web only at launch, or app stores too (stores bring their own payment rules)
+- [x] Web only at launch, or app stores too: web first
 - [ ] Target launch date
 
 ### 1. Foundations
