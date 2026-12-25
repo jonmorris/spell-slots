@@ -5,7 +5,7 @@ import { INTERESTS, interestById } from '../game/interests'
 import { challengeName, challengeProgress } from '../game/longterm'
 import type { InterestId } from '../game/types'
 import { useGame } from '../store'
-import { LibraryBook } from './ShelfBook'
+import { AddBook } from './ShelfBook'
 import { SpellPicker } from './SpellPicker'
 
 export function Specialization() {
@@ -32,11 +32,11 @@ export function Specialization() {
   )
 }
 
-/** The spells that come with the chosen interest, listed with the other books. */
+/** The spells that come with the chosen interest, listed under the skill tree. */
 export function ThemedSpells() {
   const { state } = useGame()
   const interest = interestById(state.interest)
-  return interest ? <LibraryBook title={`${interest.name} specialization`} entries={interest.variations} /> : null
+  return interest ? <AddBook title={`${interest.name} specialization`} entries={interest.variations} /> : null
 }
 
 export function Challenges() {

@@ -18,7 +18,7 @@ export function TierOffer() {
           Add to Spellbook
         </button>
         <button className="btn ghost small" onClick={() => dispatch({ type: 'declineTier', catalogId: entry.id })}>
-          Leave in the Library
+          Leave on the tree
         </button>
       </div>
     </div>

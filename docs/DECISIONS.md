@@ -394,8 +394,8 @@ and planning tomorrow hid behind a button at the bottom of Today.
 - A tap in the Spellbook shows what can be done with the spell. Editing is one of
   those things, and preparing is a button on the row.
 - The Spellbook is split into Prepared and Not prepared. The starter books are
-  under Library, because they are not the player's until added. They open one at
-  a time, since a list of every suggestion was too long to scan.
+  on the skill tree, because they are not the player's until added. They show one
+  branch at a time, since a list of every suggestion was too long to scan.
 - Today and Tomorrow are two sides of one screen, laid out the same way.
 - Swapping happens in one step, so backing out never leaves a slot empty.
 - Everything about spells is in the Spellbook, including mastery, records and
@@ -485,15 +485,14 @@ still ideas and are not built.
   mastery.
 - Every tier costs one slot and gives the same XP. More for harder ones would make
   the easy version feel like the wrong choice on a tired day.
-- You keep both spells. An earned tier waits in the Library until it is added.
+- You keep both spells. An earned tier waits on the skill tree until it is added.
 - Anyone can still write a harder spell of their own without earning it.
 
 Judgement calls made while building it:
 
 - What it takes is one `needs` field on each catalog entry, read in one place in
   `src/game/tiers.ts`, because the owner is thinking about other prerequisites.
-- The Library shows only the next tier of each spell. Its count appears after the
-  first day done, so nothing shows a zero.
+- The count towards a tier appears after the first day done, so nothing shows a zero.
 - Undoing the cast that earned a tier takes it back that day. After that it stays.
 - What was done before this counts. A walk already named "Walk 20 minutes" becomes
   the tier 2 spell.
@@ -519,8 +518,32 @@ Judgement calls made while building it:
 - Gold is worked out from the history, so spells cast before it existed count and
   undoing a cast takes its gold back. Undoing one after spending leaves a debt that
   the next cast repays. The book stays.
-- Gold and the books to buy are only in the Library, so Today stays about the day.
+- Gold and the books to buy are only on the skill tree, so Today stays about the day.
 - A closed book can be opened to see its spells before paying.
 - Some specialization spells are also in a book. Specialization is unchanged and
   still offers them free from level 12.
 - Gold is never sold for real money, like slots and XP.
+
+## A skill tree replaces the Library (2026-12-25)
+
+The owner asked for a skill tree and progression. Tiers, books, gold and levels all
+worked, but nothing showed them together. The owner was shown a drawing and a plan
+and chose "Build it, stop at tier 3".
+
+- The four branches are the four starter books, shown one at a time so the tree fits
+  a phone. Each spell grows left to right into its harder tiers. One with no harder
+  version stands alone.
+- Each book to buy sits on a branch and its spells start at tier 2.
+- Every tier is shown, not just the next one, because seeing where a spell leads is
+  the point of the tree.
+- Nothing on it closes over time or counts missed days.
+- Tier 4 spells at level 13 were drafted and left out for now. Level 13 still has no
+  ability.
+
+Judgement calls made while building it:
+
+- The tree is worked out in `src/game/tree.ts` from the catalog, tiers and market.
+  Nothing about it is stored, so saves are unchanged.
+- Which branch each book sits on is a draft, like the books themselves.
+- The player's own spells and cantrips are not on it. Specialization spells are
+  listed under it, because they come from an interest and not from a branch.

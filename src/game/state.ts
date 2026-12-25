@@ -245,7 +245,7 @@ export type Action =
   | { type: 'finishSetup'; planWhen: PlanWhen }
   | { type: 'addSpell'; spell: SpellDraft; prepare?: string; id?: string }
   | { type: 'addFromBook'; catalogId: string; prepare?: string }
-  /** Leaves an earned tier in the Library for later. */
+  /** Leaves an earned tier on the skill tree for later. */
   | { type: 'declineTier'; catalogId: string }
   | { type: 'buyBook'; bookId: string }
   | { type: 'updateSpell'; id: string; patch: Partial<Spell> }

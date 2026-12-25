@@ -1,0 +1,1 @@
+| 2026-12-25 | Product | A skill tree replaces the Library: a branch for each starter book, books to buy on the branches, nothing past tier 3 for now | DECISIONS.md → A skill tree replaces the Library |
