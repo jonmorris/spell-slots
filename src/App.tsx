@@ -6,6 +6,7 @@ import { Onboarding } from './components/Onboarding'
 import { SpellbookView, type Shelf } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
+import { masteryReviews } from './game/mastery'
 import { useGame } from './store'
 import { BookIcon, OrbIcon, StarIcon } from './ui/icons'
 
@@ -21,6 +22,8 @@ export default function App() {
   const { state } = useGame()
   const [tab, setTab] = useState<Tab>('today')
   const [shelf, setShelf] = useState<Shelf>('spells')
+
+  const news = [offeredAbility(state) ? 'New ability' : '', masteryReviews(state).length > 0 ? 'Spell to review' : ''].filter(Boolean).join(', ')
 
   if (!state.onboarded) {
     return (
@@ -55,7 +58,7 @@ export default function App() {
           >
             <Icon />
             {label}
-            {id === 'character' && offeredAbility(state) ? <span className="tab-dot" role="img" aria-label="New ability" /> : null}
+            {id === 'character' && news ? <span className="tab-dot" role="img" aria-label={news} /> : null}
           </button>
         ))}
       </nav>

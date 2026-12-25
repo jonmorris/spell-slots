@@ -422,7 +422,7 @@ and planning tomorrow hid behind a button at the bottom of Today.
   branch at a time, since a list of every suggestion was too long to scan.
 - Today and Tomorrow are two sides of one screen, laid out the same way.
 - Swapping happens in one step, so backing out never leaves a slot empty.
-- Everything about spells is in the Spellbook, including mastery, records and
+- *Changed the same day: see Progress is in one place.* Everything about spells is in the Spellbook, including mastery, records and
   challenges. Character has the character, with settings and saves beside it.
 - The edit form shows the name, how often and how much. The rest is under More
   options, which starts open when any of it is filled in.
@@ -645,3 +645,22 @@ Judgement calls made while building it:
   narrow phone.
 - The first-run list offers the beginner workout but not the single lifts, which would
   make it longer without showing anything new.
+
+## Progress is in one place (2026-12-25)
+
+Mastery, records and challenges had a Progress section in the Spellbook, while history,
+accomplishments and the level record were on Character. The owner wasn't sure progress
+belonged in the Spellbook and said "Feels like we have that in two places". Asked
+whether to move it all to Character, the owner said yes. The Spellbook is now only for
+choosing and preparing spells.
+
+Judgement calls made while building it:
+
+- Progress is a page of its own on Character, between Character and Settings. On one
+  page with the level, abilities and signature spell it would be a very long scroll.
+- Nothing is listed twice. With Personal records on, each spell's mastery is a line in
+  its record instead of a second list. The Archmage record leaves out totals, dates and
+  activities that are already on the page.
+- A waiting mastery review comes first on Progress. It is counted on the Progress
+  button, and the Character tab shows the same dot a new ability does. It still never
+  pops up.

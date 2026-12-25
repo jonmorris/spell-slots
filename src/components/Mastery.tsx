@@ -1,14 +1,27 @@
 import { useState } from 'react'
-import { MASTERY, masteryProgress, masteryReviews } from '../game/mastery'
+import { isEligible, MASTERY, masteryProgress, masteryReviews } from '../game/mastery'
 import { cantripInfo, cantripLimit, knownCantrips } from '../game/state'
-import type { Spell } from '../game/types'
+import type { GameState, Spell } from '../game/types'
 import { useGame } from '../store'
 import { SpellEditor } from './SpellEditor'
 
-export function Mastery() {
+/** The spells asking whether they still take effort. */
+export function MasteryReviews() {
   const { state } = useGame()
   const [adjusting, setAdjusting] = useState<string | null>(null)
-  const reviews = masteryReviews(state)
+  return (
+    <>
+      {masteryReviews(state).map((spell) => (
+        <Review key={spell.id} spell={spell} onAdjust={() => setAdjusting(spell.id)} />
+      ))}
+      {adjusting ? <SpellEditor spellId={adjusting} onClose={() => setAdjusting(null)} /> : null}
+    </>
+  )
+}
+
+/** Practice towards a cantrip. With personal records on, those show it instead. */
+export function Mastery() {
+  const { state } = useGame()
   const practised = state.spells
     .filter((s) => !s.archived)
     .map((s) => ({ spell: s, points: masteryProgress(state, s.id).completed }))
@@ -20,9 +33,6 @@ export function Mastery() {
       <div className="section-head">
         <h2 className="section-title">Mastery</h2>
       </div>
-      {reviews.map((spell) => (
-        <Review key={spell.id} spell={spell} onAdjust={() => setAdjusting(spell.id)} />
-      ))}
       {practised.length === 0 ? <p className="empty-note">Spells earn a practice point each time you do them.</p> : null}
       <dl className="facts">
         {practised.map(({ spell, points }) => (
@@ -30,26 +40,25 @@ export function Mastery() {
             <dt>{spell.name}</dt>
             <dd>
               {points} practice point{points === 1 ? '' : 's'}
-              {!spell.learned && !spell.eligibleOn && !spell.goal ? <Towards id={spell.id} /> : null}
-              {spell.learned ? ' · cantrip' : spell.eligibleOn ? ' · can be a cantrip' : ''}
+              <span className="section-note block-note">{masteryNote(state, spell)}</span>
             </dd>
           </div>
         ))}
       </dl>
-      {adjusting ? <SpellEditor spellId={adjusting} onClose={() => setAdjusting(null)} /> : null}
     </section>
   )
 }
 
-/** How far a spell is from being put up for review. */
-function Towards({ id }: { id: string }) {
-  const { state } = useGame()
-  const { historyDays, completed } = masteryProgress(state, id)
-  const missing = [
-    historyDays < MASTERY.historyDays ? `day ${historyDays} of ${MASTERY.historyDays}` : null,
-    completed < MASTERY.completed ? `${completed} of ${MASTERY.completed} times done` : null,
-  ].filter(Boolean)
-  return missing.length > 0 ? <span className="section-note block-note">{missing.join(' · ')}</span> : null
+/** How far a spell is from being a cantrip. Empty for one that can't become one. */
+export function masteryNote(state: GameState, spell: Spell): string {
+  if (spell.learned) return 'Already a cantrip'
+  if (spell.goal) return ''
+  if (isEligible(state, spell)) return 'Can be a cantrip'
+  const { historyDays, completed } = masteryProgress(state, spell.id)
+  return [
+    historyDays < MASTERY.historyDays ? `Day ${historyDays} of ${MASTERY.historyDays}` : '',
+    completed < MASTERY.completed ? `${completed} of ${MASTERY.completed} times done` : '',
+  ].filter(Boolean).join(' · ')
 }
 
 function Review({ spell, onAdjust }: { spell: Spell; onAdjust: () => void }) {
@@ -59,7 +68,7 @@ function Review({ spell, onAdjust }: { spell: Spell; onAdjust: () => void }) {
 
   return (
     <div className="card" role="group" aria-label={`Review ${spell.name}`}>
-      <h3 className="card-title">{spell.name}</h3>
+      <h2 className="card-title">{spell.name}</h2>
       <p className="day-sub">Does this still take effort to start?</p>
       {learning ? (
         <Learn spell={spell} onCancel={() => setLearning(false)} />

@@ -13,7 +13,8 @@ Bug reports go in GitHub issues.
 - **Spellbook.** Save as many tasks as you like, with optional notes, due date,
   cue and a smaller fallback. Tapping one shows what you can do with it,
   and Prepare puts it in a slot today. Everything about spells lives here;
-  everything about you, and the settings, is under Character.
+  everything about you is under Character, with your progress and the settings
+  beside it.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
   spends it; a pending one can be swapped, moved or removed at no cost. Today
   and tomorrow sit side by side on the Today screen.
@@ -55,7 +56,9 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
 Some levels offer an optional ability on the Character screen. Nothing changes
-until you enable it, and turning one off keeps its data.
+until you enable it, and turning one off keeps its data. Records, mastery
+reviews and challenges are under **Character → Progress**, and a dot on the
+Character tab says when an ability or a review is waiting.
 
 | Level | Ability |
 | ----- | ------- |
@@ -69,7 +72,7 @@ until you enable it, and turning one off keeps its data.
 | 17 | Legendary challenges: long, with milestones and no deadline |
 | 18 | Signature spell: feature a mastered spell with its own emblem |
 | 19 | Campaigns: milestones with linked spells, and mastery across a book |
-| 20 | Archmage record: a look back over everything done |
+| 20 | Archmage record: when you began, days with a spell cast, different activities and longest run of weeks |
 
 ## Running it
 

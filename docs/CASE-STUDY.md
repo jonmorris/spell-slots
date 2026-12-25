@@ -342,6 +342,10 @@ guidance. The text contrast had held up, but the pop-ups hadn't: Android's Back 
 app instead of closing them. Moving them to the browser's own dialog fixed that, along
 with the keyboard and screen reader problems.
 
+Progress had ended up in two places: records and mastery in the Spellbook, history and
+accomplishments on Character. The owner noticed while using it. Putting them on one page
+showed how much was said twice, and the duplicates went.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -372,3 +376,4 @@ with the keyboard and screen reader problems.
 | 2026-12-25 | 13 | Skill points replaced gold |
 | 2026-12-25 | 13 | Added a Strength branch to the skill tree |
 | 2026-12-25 | 13 | Added the accessibility and mobile rounds |
+| 2026-12-25 | 13 | Moved all progress to Character |
