@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { BOOKS, CANTRIPS, cantripById, type CatalogEntry } from '../game/catalog'
+import { BOOKS, cantripById, type CatalogEntry } from '../game/catalog'
 import { addDays } from '../game/date'
 import { goalProgress, starterMastery } from '../game/longterm'
 import { masteryReviews } from '../game/mastery'
@@ -13,15 +13,16 @@ import { Challenges, ThemedSpells } from './Challenges'
 import { Collections, MasteredCount } from './Collections'
 import { Mastery } from './Mastery'
 import { Records } from './Records'
+import { LibraryBook, ShelfBook } from './ShelfBook'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
 
-export type Shelf = 'spells' | 'cantrips' | 'learn' | 'progress'
+export type Shelf = 'spells' | 'cantrips' | 'library' | 'progress'
 
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],
   ['cantrips', 'Cantrips'],
-  ['learn', 'Spells to learn'],
+  ['library', 'Library'],
   ['progress', 'Progress'],
 ]
 
@@ -107,7 +108,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
             <input className="pick-search gap-top" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a spell" aria-label="Find a spell" />
           ) : null}
           {state.spells.length === 0 ? (
-            <p className="empty-note gap-top">No spells yet. Write your own, or add some from Spells to learn.</p>
+            <p className="empty-note gap-top">No spells yet. Write your own, or add some from the Library.</p>
           ) : (
             <>
               <section className="section">
@@ -182,38 +183,27 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         <div className="section-head">
           <h2 className="section-title">Add a cantrip</h2>
         </div>
-        {CANTRIPS.filter((c) => !known.some((e) => e.cantripId === c.id) && !later.includes(c)).map((c) => (
-          <CantripOffer key={c.id} entry={c} full={full} />
-        ))}
+        {BOOKS.map((book) => {
+          const left = book.cantrips.filter((c) => !known.some((e) => e.cantripId === c.id) && !later.includes(c))
+          return left.length === 0 ? null : (
+            <ShelfBook key={book.id} shelf="cantrips" title={book.name} note={`${left.length} cantrip${left.length === 1 ? '' : 's'}`}>
+              {left.map((c) => <CantripOffer key={c.id} entry={c} full={full} />)}
+            </ShelfBook>
+          )
+        })}
       </section>
         </>
       ) : null}
 
-      {shelf === 'learn' ? (
+      {shelf === 'library' ? (
         <>
-          <p className="day-sub">Suggestions, in case you want some. They aren't in your spellbook until you add them.</p>
-
-      {abilityOn(state, 'interest') ? <ThemedSpells /> : null}
-      {BOOKS.map((book) => (
-        <details className="section" key={book.id} open>
-          <summary className="section-title">{book.name}</summary>
-          {abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
-          {book.spells.map((entry) => {
-            const have = state.spells.some((s) => s.catalogId === entry.id && !s.archived)
-            return (
-              <div className="entry" key={entry.id}>
-                <span className="book-body">
-                  <span className="book-name">{entry.name}</span>
-                  <span className="section-note">{entry.finish}</span>
-                </span>
-                <button className="btn small" disabled={have} onClick={() => dispatch({ type: 'addFromBook', catalogId: entry.id })}>
-                  {have ? 'Added' : 'Add'}
-                </button>
-              </div>
-            )
-          })}
-        </details>
-      ))}
+          <p className="day-sub">Open a book and add the spells you want to your own.</p>
+          {abilityOn(state, 'interest') ? <ThemedSpells /> : null}
+          {BOOKS.map((book) => (
+            <LibraryBook key={book.id} title={book.name} entries={book.spells}>
+              {abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
+            </LibraryBook>
+          ))}
         </>
       ) : null}
 

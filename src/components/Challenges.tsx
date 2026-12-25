@@ -5,6 +5,7 @@ import { INTERESTS, interestById } from '../game/interests'
 import { challengeName, challengeProgress } from '../game/longterm'
 import type { InterestId } from '../game/types'
 import { useGame } from '../store'
+import { LibraryBook } from './ShelfBook'
 import { SpellPicker } from './SpellPicker'
 
 export function Specialization() {
@@ -33,30 +34,9 @@ export function Specialization() {
 
 /** The spells that come with the chosen interest, listed with the other books. */
 export function ThemedSpells() {
-  const { state, dispatch } = useGame()
+  const { state } = useGame()
   const interest = interestById(state.interest)
-  if (!interest) return null
-  return (
-    <section className="section">
-      <div className="section-head">
-        <h2 className="section-title">{interest.name} specialization</h2>
-      </div>
-      {interest?.variations.map((entry) => {
-        const have = state.spells.some((s) => s.catalogId === entry.id && !s.archived)
-        return (
-          <div className="entry" key={entry.id}>
-            <span className="book-body">
-              <span className="book-name">{entry.name}</span>
-              <span className="section-note">{entry.finish}</span>
-            </span>
-            <button className="btn small" disabled={have} onClick={() => dispatch({ type: 'addFromBook', catalogId: entry.id })}>
-              {have ? 'Added' : 'Add'}
-            </button>
-          </div>
-        )
-      })}
-    </section>
-  )
+  return interest ? <LibraryBook title={`${interest.name} specialization`} entries={interest.variations} /> : null
 }
 
 export function Challenges() {
