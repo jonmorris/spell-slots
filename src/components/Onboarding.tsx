@@ -5,7 +5,7 @@ import type { PlanWhen } from '../game/types'
 import { useGame } from '../store'
 import { InlineAdd } from './TodayView'
 
-export function Onboarding() {
+export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const { state, dispatch } = useGame()
   const prepared = getDay(state, state.today).items
   const [step, setStep] = useState(0)
@@ -86,7 +86,13 @@ export function Onboarding() {
               {planWhen === value ? <span aria-hidden="true">✓</span> : null}
             </button>
           ))}
-          <button className="btn primary wide gap-top" onClick={() => dispatch({ type: 'finishSetup', planWhen })}>
+          <button
+            className="btn primary wide gap-top"
+            onClick={() => {
+              dispatch({ type: 'finishSetup', planWhen })
+              onFinish()
+            }}
+          >
             Start
           </button>
         </>
