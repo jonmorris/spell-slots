@@ -550,6 +550,10 @@ look, and stays dark only.
   main area from screen readers and promises arrow keys.
 - The installed app turns with the phone. Someone whose phone is mounted sideways can't
   turn it back.
+- Anything tapped is at least 44px, and 48px where there is room. A whole row can be
+  tapped, not only its words.
+- Every screen works at double text size on a 320px wide phone. Sizes are in rem, long
+  spell names wrap instead of being cut off, and the verify script checks both rules.
 - `npm run verify` scans every screen with axe. A scan finds only some problems, so
   trying the app with a screen reader on real phones is still to do before release.
 

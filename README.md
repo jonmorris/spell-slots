@@ -84,8 +84,9 @@ preview server and uses Playwright to check the things unit tests can't: that
 the service worker takes control, that the app renders with the network
 switched off, that it moves to the next date, that older saves carry over, and
 that the concentration timer counts while the app is closed. It then runs
-`npm run verify:a11y`, which scans every screen for accessibility problems and
-checks that pop-ups work from the keyboard.
+`npm run verify:a11y`, which scans every screen for accessibility problems,
+small tap areas and text that doesn't fit at double size, and checks that
+pop-ups work from the keyboard.
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Testing levels
