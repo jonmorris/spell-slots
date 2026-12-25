@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { HIGHER, SPELLS } from './catalog'
 import { MARKET } from './market'
 import { emptyDay, initialState, reducer, type Action } from './state'
-import { skillTree } from './tree'
+import { branchOf, skillTree } from './tree'
 import type { GameState } from './types'
 
 const NOW = new Date(2026, 5, 1, 12).getTime()
@@ -62,4 +63,17 @@ it('brings a spell back with its days when it is taken out and added again', () 
   expect(back.spells.map((x) => [x.id, x.archived])).toEqual([[id, false]])
   expect(back.days[s.today].items.map((i) => i.spellId)).toEqual([id])
   expect(find(back, 'walk-20')).toMatchObject({ needs: { done: 3 } })
+})
+
+it('knows the branch of every spell on the tree, and none for a spell of your own', () => {
+  for (const branch of skillTree(initialState(NOW))) {
+    const spells = [...branch.chains.flat(), ...branch.books.flatMap((b) => b.spells)]
+    for (const s of spells) expect(branchOf(s.entry.id)?.id, s.entry.id).toBe(branch.book.id)
+  }
+  expect(branchOf(null)).toBeNull()
+})
+
+it('has a color for every branch', () => {
+  const css = readFileSync('src/styles.css', 'utf8')
+  for (const b of skillTree(initialState(NOW))) expect(css).toContain(`[data-branch='${b.book.id}'] { --branch: #`)
 })

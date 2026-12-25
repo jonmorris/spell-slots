@@ -43,6 +43,13 @@ function node(state: GameState, entry: CatalogEntry, open: boolean, higher?: Hig
   }
 }
 
+/** The branch a starter spell, a harder one or a book's spell grows on. Null for a spell the player wrote. */
+export function branchOf(catalogId: string | null): Book | null {
+  const root = HIGHER.reduceRight((id, e) => (e.id === id ? e.needs.spell : id), catalogId)
+  const market = MARKET.find((m) => m.spells.some((s) => s.id === root))
+  return BOOKS.find((b) => b.id === market?.branch || b.spells.some((s) => s.id === root)) ?? null
+}
+
 export const skillTree = (state: GameState): Branch[] =>
   BOOKS.map((book) => ({
     book,
