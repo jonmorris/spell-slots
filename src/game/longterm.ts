@@ -6,6 +6,7 @@ import { interestById } from './interests'
 import { isMastered } from './mastery'
 import { practiceDates } from './practice'
 import { newId } from './state'
+import { settleTiers, tiersAbove } from './tiers'
 import type {
   Accomplishment, Campaign, ChallengeRun, Collection, GameState, InterestId, Milestone, Signature, Spell,
 } from './types'
@@ -46,7 +47,9 @@ export function challengeProgress(state: GameState, run: ChallengeRun): number {
   const challenge = challengeById(run.challengeId)
   if (!challenge) return 0
   const interest = challenge.interest ? interestById(challenge.interest) : null
-  const themed = interest ? [...interest.related, ...interest.variations.map((v) => v.id)] : []
+  const themed = interest
+    ? [...interest.related.flatMap((id) => [id, ...tiersAbove(id)]), ...interest.variations.map((v) => v.id)]
+    : []
   const ids = run.spellId
     ? [run.spellId]
     : state.spells.filter((s) => s.catalogId !== null && themed.includes(s.catalogId)).map((s) => s.id)
@@ -116,7 +119,7 @@ const finished = (state: GameState, doneOn: string | null, reached: boolean) =>
 
 /** Brings finish dates and accomplishments in step with the history. Runs after every action. */
 export function settle(state: GameState): GameState {
-  let next = state
+  let next = settleTiers(state)
 
   for (const spell of state.spells) {
     if (spell.goal?.finishedOn !== state.today || goalReached(state, spell)) continue

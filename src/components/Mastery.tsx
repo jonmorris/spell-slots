@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { MASTERY, masteryProgress, masteryReviews } from '../game/mastery'
-import { practiceDates } from '../game/practice'
 import { cantripInfo, cantripLimit, knownCantrips } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
@@ -12,7 +11,7 @@ export function Mastery() {
   const reviews = masteryReviews(state)
   const practised = state.spells
     .filter((s) => !s.archived)
-    .map((s) => ({ spell: s, points: practiceDates(state, s.id).length }))
+    .map((s) => ({ spell: s, points: masteryProgress(state, s.id).completed }))
     .filter((p) => p.points > 0)
     .sort((a, b) => b.points - a.points)
 

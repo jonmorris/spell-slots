@@ -27,6 +27,9 @@ Bug reports go in GitHub issues.
   with items unticked.
 - **Concentration.** Pick one prepared spell to stay on, with an optional timer
   that counts up even while the app is closed. The time is not kept.
+- **Tiers.** Doing some starter spells enough earns a harder one: five days of
+  "Walk 10 minutes" earns "Walk 20 minutes". It is a spell of its own, and you
+  keep both. The Library shows what each one takes.
 - **Cantrips.** Small repeatable actions picked from a set list, or learned from
   a spell you have mastered. They use no
   slot and have their own count. Save as many as interest you and swap them in
@@ -122,6 +125,7 @@ src/game/      the rules: pure functions and a reducer, no React
   mastery.ts   when a spell can become a cantrip
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
+  tiers.ts     harder versions of the starter spells, and what earns them
   storage.ts   localStorage, and carrying the first version's save over
 src/components/ the views
 scripts/       icon generation and the browser verification run

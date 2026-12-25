@@ -2,6 +2,7 @@ import { CANTRIPS, RETIRED_CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
 import { emptyDay, initialState, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
+import { matchTier } from './tiers'
 import type { Day, Enrollment, GameState, Spell } from './types'
 
 export const STORAGE_KEY = 'spell-slots/v2'
@@ -205,7 +206,8 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const cantrips = data.cantrips.map(dropWeekdays)
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
-  return rebalance(rollOver(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings }), now))
+  const current = dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings })
+  return rebalance(rollOver({ ...current, spells: current.spells.map(matchTier) }, now))
 }
 
 export function load(now = Date.now()): GameState {

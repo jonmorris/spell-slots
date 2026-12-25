@@ -181,6 +181,14 @@ export interface Signature {
   art: number
 }
 
+/** A higher tier the player has earned. It stays earned. */
+export interface Earned {
+  catalogId: string
+  on: string
+  /** Whether the player has answered the offer to add it. */
+  answered: boolean
+}
+
 export type PlanWhen = 'evening' | 'morning' | 'any'
 
 export interface GameState {
@@ -213,5 +221,6 @@ export interface GameState {
   campaigns: Campaign[]
   accomplishments: Accomplishment[]
   signature: Signature | null
+  earned: Earned[]
   settings: { reduceMotion: boolean }
 }
