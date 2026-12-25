@@ -50,6 +50,7 @@ export function initialState(now = Date.now()): GameState {
     planWhen: 'evening',
     spells: [],
     cantrips: [],
+    savedCantrips: [],
     days: { [today]: emptyDay(today) },
     xp: 0,
     balance: CONFIG_VERSION,
@@ -93,6 +94,10 @@ const enrolledOnDate = (e: Enrollment, date: string) =>
 
 /** Cantrips that are still known, counted against the limit. */
 export const knownCantrips = (state: GameState) => state.cantrips.filter((e) => e.endsOn === null)
+
+/** Cantrips kept for later: saved, but not known now. */
+export const waitingCantrips = (state: GameState) =>
+  state.savedCantrips.filter((id) => !knownCantrips(state).some((e) => e.cantripId === id))
 
 /** What a known cantrip is called and what finishes it, from the catalog or the spell it was. */
 export function cantripInfo(state: GameState, e: Enrollment): { name: string; finish: string } | null {
@@ -264,6 +269,8 @@ export type Action =
   | { type: 'removeExtra'; id: string }
   | { type: 'enroll'; cantripId: string; option?: string | null }
   | { type: 'unenroll'; cantripId: string }
+  /** Keeps a cantrip in the Spellbook for later, or stops keeping it. */
+  | { type: 'saveCantrip'; cantripId: string; on: boolean }
   | { type: 'answerMastery'; spellId: string; answer: MasteryAnswer }
   /** Keeps the eligibility for when there is room. */
   | { type: 'saveMastery'; spellId: string }
@@ -612,6 +619,12 @@ function apply(state: GameState, action: Action): GameState {
       const entry = cantripById(action.cantripId)
       if (!entry) return state
       return enroll(state, entry.id, { option: action.option ?? entry.options?.[0] ?? null })
+    }
+
+    case 'saveCantrip': {
+      if (!cantripById(action.cantripId)) return state
+      const others = state.savedCantrips.filter((id) => id !== action.cantripId)
+      return { ...state, savedCantrips: action.on ? [...others, action.cantripId] : others }
     }
 
     case 'answerMastery': {

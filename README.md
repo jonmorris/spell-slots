@@ -27,7 +27,8 @@ Bug reports go in GitHub issues.
   that counts up even while the app is closed. The time is not kept.
 - **Cantrips.** Small repeatable actions picked from a set list, or learned from
   a spell you have mastered. They use no
-  slot and have their own count.
+  slot and have their own count. Save as many as interest you and swap them in
+  when you like.
 - **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip or
   an unplanned extra, 20 for finishing a goal, challenge or campaign. Undoing
   something takes its XP back. No streaks, and nothing is lost for a missed day.
