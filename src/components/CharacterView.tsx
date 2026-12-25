@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { addDays, formatDay } from '../game/date'
+import { masteryReviews } from '../game/mastery'
 import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
 import { exportFile, importFile } from '../game/storage'
 import type { PlanWhen } from '../game/types'
@@ -10,8 +11,18 @@ import { Switch } from '../ui/Switch'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug } from './Debug'
-import { Specialization } from './Challenges'
+import { Challenges, Specialization } from './Challenges'
+import { Mastery, MasteryReviews } from './Mastery'
+import { Records } from './Records'
 import { SignatureSpell } from './SignatureSpell'
+
+type Page = 'character' | 'progress' | 'settings'
+
+const PAGES: [Page, string][] = [
+  ['character', 'Character'],
+  ['progress', 'Progress'],
+  ['settings', 'Settings'],
+]
 
 /** Only what was done. Nothing here counts what wasn't. */
 const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
@@ -24,13 +35,16 @@ const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
 export function CharacterView() {
   const { state, dispatch } = useGame()
   const fileInput = useRef<HTMLInputElement>(null)
-  const [settings, setSettings] = useState(false)
+  const [page, setPage] = useState<Page>('character')
   const [resetting, setResetting] = useState(false)
   const [importError, setImportError] = useState(false)
 
   const { level, xp } = state
   const today = getDay(state, state.today)
   const max = capacity(state)
+  const mastery = abilityOn(state, 'mastery')
+  const records = abilityOn(state, 'records')
+  const reviews = masteryReviews(state).length
   const pending = today.items.filter((i) => !i.done)
   const completed = Object.values(state.days)
     .filter((d) => [d.items, d.cantrips].some((list) => list.some((x) => x.done)) || d.extras.length > 0)
@@ -50,11 +64,77 @@ export function CharacterView() {
     <div className="view">
       <h1 className="sr-only">Character</h1>
       <div className="segments" role="group" aria-label="Character">
-        <button aria-pressed={!settings} onClick={() => setSettings(false)}>Character</button>
-        <button aria-pressed={settings} onClick={() => setSettings(true)}>Settings</button>
+        {PAGES.map(([id, label]) => (
+          <button key={id} aria-pressed={page === id} onClick={() => setPage(id)}>
+            {label}{id === 'progress' && reviews > 0 ? ` (${reviews})` : ''}
+          </button>
+        ))}
       </div>
 
-      {settings ? (
+      {page === 'progress' ? (
+        <>
+          {mastery ? <MasteryReviews /> : null}
+          {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <Challenges /> : null}
+          <Accomplishments />
+
+          <section className="section">
+            <div className="section-head">
+              <h2 className="section-title">History</h2>
+            </div>
+            <dl className="facts">
+              {[
+                { label: 'Today', since: state.today },
+                { label: 'Last 7 days', since: addDays(state.today, -6) },
+                { label: 'Last 30 days', since: addDays(state.today, -29) },
+              ].filter(({ since }) => done(totals(state, since))).map(({ label, since }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{done(totals(state, since))}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>Lifetime</dt>
+                <dd>{done(totals(state)) || 'Nothing yet'}</dd>
+              </div>
+            </dl>
+            {completed.map((day) => (
+              <details className="log" key={day.date}>
+                <summary>{formatDay(day.date, state.today)}</summary>
+                <ul>
+                  {day.items.filter((i) => i.done).map((i) => (
+                    <li key={i.id}>{[i.name, i.target].filter(Boolean).join(' · ')}</li>
+                  ))}
+                  {day.cantrips.filter((c) => c.done).map((c) => (
+                    <li key={c.cantripId}>{c.name}</li>
+                  ))}
+                  {day.extras.map((x) => (
+                    <li key={x.id}>{x.name}</li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </section>
+
+          {records ? <Records /> : mastery ? <Mastery /> : null}
+          {abilityOn(state, 'archmage') ? <Retrospective /> : null}
+
+          <section className="section">
+            <div className="section-head">
+              <h2 className="section-title">Level record</h2>
+            </div>
+            <dl className="facts">
+              {[...state.levelLog].reverse().map((l) => (
+                <div key={l.level}>
+                  <dt>Level {l.level}</dt>
+                  <dd>{formatDay(l.date, state.today)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </>
+      ) : null}
+
+      {page === 'settings' ? (
         <>
           <section className="section">
             <div className="section-head">
@@ -140,7 +220,9 @@ export function CharacterView() {
 
           <Debug />
         </>
-      ) : (
+      ) : null}
+
+      {page === 'character' ? (
         <>
           <div className="hero">
             <div className="hero-level">{level}</div>
@@ -157,65 +239,10 @@ export function CharacterView() {
           <AbilityOffer />
           {abilityOn(state, 'signature') ? <SignatureSpell /> : null}
 
-          <section className="section">
-            <div className="section-head">
-              <h2 className="section-title">History</h2>
-            </div>
-            <dl className="facts">
-              {[
-                { label: 'Today', since: state.today },
-                { label: 'Last 7 days', since: addDays(state.today, -6) },
-                { label: 'Last 30 days', since: addDays(state.today, -29) },
-              ].filter(({ since }) => done(totals(state, since))).map(({ label, since }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{done(totals(state, since))}</dd>
-                </div>
-              ))}
-              <div>
-                <dt>Lifetime</dt>
-                <dd>{done(totals(state)) || 'Nothing yet'}</dd>
-              </div>
-            </dl>
-            {completed.map((day) => (
-              <details className="log" key={day.date}>
-                <summary>{formatDay(day.date, state.today)}</summary>
-                <ul>
-                  {day.items.filter((i) => i.done).map((i) => (
-                    <li key={i.id}>{[i.name, i.target].filter(Boolean).join(' · ')}</li>
-                  ))}
-                  {day.cantrips.filter((c) => c.done).map((c) => (
-                    <li key={c.cantripId}>{c.name}</li>
-                  ))}
-                  {day.extras.map((x) => (
-                    <li key={x.id}>{x.name}</li>
-                  ))}
-                </ul>
-              </details>
-            ))}
-          </section>
-
           {abilityOn(state, 'interest') ? <Specialization /> : null}
-          <Accomplishments />
-          {abilityOn(state, 'archmage') ? <Retrospective /> : null}
-
-          <section className="section">
-            <div className="section-head">
-              <h2 className="section-title">Level record</h2>
-            </div>
-            <dl className="facts">
-              {[...state.levelLog].reverse().map((l) => (
-                <div key={l.level}>
-                  <dt>Level {l.level}</dt>
-                  <dd>{formatDay(l.date, state.today)}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
           <AbilitySettings />
         </>
-      )}
+      ) : null}
     </div>
   )
 }

@@ -14,13 +14,13 @@ export const ABILITIES: Ability[] = [
     id: 'records',
     level: 6,
     name: 'Personal records',
-    about: 'See your longest run of weeks, highest target and total practice for each activity, under Progress in your Spellbook.',
+    about: 'See your longest run of weeks, highest target and total practice for each activity, under Progress on this screen.',
   },
   {
     id: 'mastery',
     level: 7,
     name: 'Mastery review',
-    about: 'When you have practised a spell for a while, a question in your Spellbook asks whether it still takes effort to start. If it doesn’t, you can learn it as a cantrip.',
+    about: 'When you have practised a spell for a while, a question under Progress on this screen asks whether it still takes effort to start. If it doesn’t, you can learn it as a cantrip.',
   },
   {
     id: 'ladders',

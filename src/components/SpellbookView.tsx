@@ -4,28 +4,24 @@ import { BOOKS, cantripById, type CatalogEntry } from '../game/catalog'
 import { addDays } from '../game/date'
 import { booksLeft, skillPoints } from '../game/market'
 import { goalProgress } from '../game/longterm'
-import { masteryReviews } from '../game/mastery'
 import { cantripInfo, cantripLimit, freeSlots, getDay, isOpen, isRitual, knownCantrips, spellNote, waitingCantrips } from '../game/state'
 import type { Item, Spell } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Campaigns } from './Campaigns'
-import { Challenges, ThemedSpells } from './Challenges'
+import { ThemedSpells } from './Challenges'
 import { Collections } from './Collections'
-import { Mastery } from './Mastery'
-import { Records } from './Records'
 import { ShelfBook } from './ShelfBook'
 import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
 
-export type Shelf = 'spells' | 'cantrips' | 'tree' | 'progress'
+export type Shelf = 'spells' | 'cantrips' | 'tree'
 
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],
   ['cantrips', 'Cantrips'],
   ['tree', 'Tree'],
-  ['progress', 'Progress'],
 ]
 
 export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shelf: Shelf) => void }) {
@@ -41,9 +37,6 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const next = getDay(state, addDays(state.today, 1))
   const free = freeSlots(state, state.today)
   const points = skillPoints(state)
-  const challenges = abilityOn(state, 'interest') || abilityOn(state, 'challenges')
-  const progress = challenges || abilityOn(state, 'mastery') || abilityOn(state, 'records')
-  const reviews = abilityOn(state, 'mastery') ? masteryReviews(state).length : 0
   const spell = state.spells.find((s) => s.id === opened)
   const found = state.spells.filter((s) => s.name.toLowerCase().includes(text.trim().toLowerCase()))
   const holds = (list: Item[], s: Spell) => list.some((i) => i.spellId === s.id)
@@ -92,9 +85,9 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
       </div>
 
       <div className="segments" role="group" aria-label="Spellbook">
-        {SHELVES.filter(([id]) => id !== 'progress' || progress).map(([id, label]) => (
+        {SHELVES.map(([id, label]) => (
           <button key={id} aria-pressed={shelf === id} onClick={() => onShelf(id)}>
-            {label}{id === 'progress' && reviews > 0 ? ` (${reviews})` : ''}
+            {label}
           </button>
         ))}
       </div>
@@ -206,15 +199,6 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           <p className="day-sub">Doing a spell enough opens the harder one beside it.</p>
           <SkillTree onOpen={setOpened} />
           {abilityOn(state, 'interest') ? <ThemedSpells /> : null}
-        </>
-      ) : null}
-
-      {shelf === 'progress' ? (
-        <>
-          <p className="day-sub">How your spells are coming along.</p>
-          {abilityOn(state, 'mastery') ? <Mastery /> : null}
-          {challenges ? <Challenges /> : null}
-          {abilityOn(state, 'records') ? <Records /> : null}
         </>
       ) : null}
 

@@ -30,7 +30,7 @@ async function waitForServer(attempts = 40) {
   throw new Error('preview server never came up')
 }
 
-const ABILITIES = ['records', 'mastery', 'ladders', 'goals', 'interest', 'combinations', 'books', 'challenges', 'campaigns', 'signature']
+const ABILITIES = ['records', 'mastery', 'ladders', 'goals', 'interest', 'combinations', 'books', 'challenges', 'campaigns', 'signature', 'archmage']
 
 /** A player partway through, or with everything open. */
 function saveAt(level) {
@@ -39,11 +39,17 @@ function saveAt(level) {
   const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
   const spell = (id, name, catalogId = null) => ({ id, name, catalogId, notes: 'Done when it is done', createdAt: 0 })
   const item = (id, spellId, name, done) => ({ id, spellId, name, cue: 'After dinner', target: null, tier: null, done, doneAt: null })
+  // Enough practice for a mastery review to be waiting.
+  const earlier = level < 20 ? {} : Object.fromEntries(Array.from({ length: 20 }, (_, i) => {
+    const then = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 40 + i)
+    const date = `${then.getFullYear()}-${p(then.getMonth() + 1)}-${p(then.getDate())}`
+    return [date, { date, extras: [], cantrips: [], items: [item(date, 'b', 'Call the dentist about the appointment', true)] }]
+  }))
   return {
     version: 2, onboarded: true, today, enrolledOn: today, planWhen: 'evening',
     spells: [spell('a', 'Read five pages'), spell('b', 'Call the dentist about the appointment'), spell('c', 'Walk 10 minutes', 'walk')],
     cantrips: [{ cantripId: 'bed', option: null, startsOn: today, endsOn: null }],
-    days: { [today]: {
+    days: { ...earlier, [today]: {
       date: today, extras: [],
       items: level > 1 ? [item('i', 'a', 'Read five pages', false), item('j', 'c', 'Walk 10 minutes', true)] : [item('i', 'a', 'Read five pages', false)],
       cantrips: [{ cantripId: 'bed', name: 'Make the bed', done: false, doneAt: null }],
@@ -146,6 +152,13 @@ async function screens(level) {
 
   await section(page, 'Character').click()
   await scan(page, at('Character'))
+  await button(page, /^Progress/).click()
+  await scan(page, at('Progress'))
+  if (level === 20) {
+    check('a waiting review is marked on the Character tab', await page.getByRole('img', { name: 'Spell to review' }).isVisible())
+    check('and counted on Progress', await button(page, 'Progress (1)').isVisible())
+    check('and can be answered there', await button(page, 'Keep as spell').isVisible())
+  }
   await button(page, 'Settings').click()
   await scan(page, at('Settings'))
   if (level < 20) {
