@@ -124,7 +124,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
               {waiting.length > 0 ? (
                 <section className="section">
                   <div className="section-head">
-                    <h2 className="section-title">Not prepared</h2>
+                    <h2 className="section-title">Known</h2>
                   </div>
                   {waiting.map(row)}
                 </section>
@@ -168,10 +168,8 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
                   {learned ? 'Turn back into a spell' : 'Stop using'}
                 </button>
               </div>
-              <p className="section-note">
-                {info.finish}
-                {e.startsOn > state.today ? '. Starts tomorrow.' : ''}
-              </p>
+              {info.finish ? <p className="section-note">{info.finish}</p> : null}
+              {e.startsOn > state.today ? <p className="section-note">Starts tomorrow</p> : null}
             </div>
           )
         })}
@@ -243,7 +241,7 @@ function CantripOffer({ entry, full, saved }: { entry: CatalogEntry; full: boole
     <div className="entry">
       <span className="book-body">
         <span className="book-name">{entry.name}</span>
-        <span className="section-note">{entry.finish}</span>
+        {entry.finish ? <span className="section-note">{entry.finish}</span> : null}
       </span>
       {full
         ? null
@@ -260,10 +258,10 @@ function CantripOffer({ entry, full, saved }: { entry: CatalogEntry; full: boole
       {saved ? (
         <button
           className="btn ghost small"
-          aria-label={`Take ${entry.name} off the list`}
+          aria-label={`Take off list: ${entry.name}`}
           onClick={() => dispatch({ type: 'saveCantrip', cantripId: entry.id, on: false })}
         >
-          ×
+          Take off list
         </button>
       ) : null}
     </div>

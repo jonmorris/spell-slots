@@ -171,11 +171,22 @@ describe('a save from when spells repeated', () => {
   })
 })
 
+describe('a starter spell whose note only said its name again', () => {
+  it.each([
+    ['10 pages read', ''],
+    ['The blue book', 'The blue book'],
+  ])('turns the note %j into %j', (notes, kept) => {
+    const old = JSON.parse(JSON.stringify(run(atLevel(1), { type: 'addFromBook', catalogId: 'read' })))
+    old.spells[0].notes = notes
+    expect(hydrate(old, NOW).spells[0].notes).toBe(kept)
+  })
+})
+
 describe('a save from when Read and Walk had difficulty targets', () => {
   it.each([
-    ['read', 'reading', 'Read', 'The chosen number of pages read', '10 pages', '10 pages read'],
-    ['walk', 'walking', 'Walk', 'The chosen number of minutes walked', '20 minutes', '20 minutes walked'],
-  ])('moves the chosen target of %s into the name and keeps what was done', (catalogId, ladder, name, notes, target, finish) => {
+    ['read', 'reading', 'Read', 'The chosen number of pages read', '10 pages'],
+    ['walk', 'walking', 'Walk', 'The chosen number of minutes walked', '20 minutes'],
+  ])('moves the chosen target of %s into the name and keeps what was done', (catalogId, ladder, name, notes, target) => {
     let s = run(atLevel(3), { type: 'addFromBook', catalogId, prepare: '2026-03-01' })
     s = run(cast(s), { type: 'prepare', date: '2026-03-02', spellId: s.spells[0].id })
     const old = JSON.parse(JSON.stringify(s))
@@ -183,7 +194,7 @@ describe('a save from when Read and Walk had difficulty targets', () => {
     for (const day of Object.values<{ items: object[] }>(old.days)) for (const i of day.items) Object.assign(i, { name, target, tier: 3 })
 
     const next = hydrate(old, NOW)
-    expect(next.spells[0]).toMatchObject({ name: `${name} ${target}`, notes: finish, target: 1 })
+    expect(next.spells[0]).toMatchObject({ name: `${name} ${target}`, notes: '', target: 1 })
     expect(next.spells[0]).not.toHaveProperty('ladder')
     expect(items(next, '2026-03-01')).toEqual(old.days['2026-03-01'].items)
     expect(items(next, '2026-03-02')[0]).toMatchObject({ name: `${name} ${target}`, target: null, tier: null })

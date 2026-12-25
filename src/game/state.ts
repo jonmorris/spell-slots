@@ -102,7 +102,7 @@ export const waitingCantrips = (state: GameState) =>
 /** What a known cantrip is called and what finishes it, from the catalog or the spell it was. */
 export function cantripInfo(state: GameState, e: Enrollment): { name: string; finish: string } | null {
   const entry = cantripById(e.cantripId)
-  if (entry) return { name: e.option ? `${entry.name} (${e.option})` : entry.name, finish: entry.finish }
+  if (entry) return { name: e.option ? `${entry.name} (${e.option})` : entry.name, finish: entry.finish ?? '' }
   const spell = state.spells.find((s) => s.id === e.cantripId)
   return spell ? { name: spell.name, finish: spell.learned?.minimum ?? '' } : null
 }
@@ -466,7 +466,7 @@ function apply(state: GameState, action: Action): GameState {
         prepare: action.prepare,
         spell: {
           name: entry.name,
-          notes: entry.finish,
+          notes: entry.finish ?? '',
           catalogId: entry.id,
         },
       })

@@ -137,7 +137,7 @@ function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetPro
     <Sheet title={entry.name} subtitle={`${from?.name ?? branch} · Tier ${tier}`} onClose={onClose}>
       {status === 'open' ? (
         <>
-          <p className="block">Done when: {entry.finish}</p>
+          {entry.finish ? <p className="block">Done when: {entry.finish}</p> : null}
           <button
             className="btn primary wide gap-top"
             onClick={() => {
