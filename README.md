@@ -11,9 +11,12 @@ Bug reports go in GitHub issues.
 ## How it works
 
 - **Spellbook.** Save as many tasks as you like, with optional notes, due date,
-  repeat, cue and a smaller fallback.
+  repeat, cue and a smaller fallback. Tapping one shows what you can do with it,
+  and Prepare puts it in a slot today. Everything about spells lives here;
+  everything about you, and the settings, is under Character.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
-  spends it; a pending one can be swapped, moved or removed.
+  spends it; a pending one can be swapped, moved or removed at no cost. Today
+  and tomorrow sit side by side on the Today screen.
 - **Rituals.** A weekly, monthly or yearly spell can carry a list of things to
   get ready. It is suggested when due and can be cast with items unticked.
 - **Concentration.** Pick one prepared spell to stay on, with an optional timer

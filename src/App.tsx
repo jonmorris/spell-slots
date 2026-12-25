@@ -3,7 +3,7 @@ import { offeredAbility } from './game/abilities'
 import { CharacterView } from './components/CharacterView'
 import { LevelUpModal } from './components/LevelUpModal'
 import { Onboarding } from './components/Onboarding'
-import { SpellbookView } from './components/SpellbookView'
+import { SpellbookView, type Shelf } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
 import { useGame } from './store'
@@ -20,6 +20,7 @@ const TABS: { id: Tab; label: string; Icon: typeof OrbIcon }[] = [
 export default function App() {
   const { state } = useGame()
   const [tab, setTab] = useState<Tab>('today')
+  const [shelf, setShelf] = useState<Shelf>('spells')
 
   if (!state.onboarded) {
     return (
@@ -36,8 +37,11 @@ export default function App() {
       <TopBar />
 
       <main id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'today' ? <TodayView openSpellbook={() => setTab('spellbook')} /> : null}
-        {tab === 'spellbook' ? <SpellbookView /> : null}
+        {tab === 'today' ? <TodayView openCantrips={() => {
+          setShelf('cantrips')
+          setTab('spellbook')
+        }} /> : null}
+        {tab === 'spellbook' ? <SpellbookView shelf={shelf} onShelf={setShelf} /> : null}
         {tab === 'character' ? <CharacterView /> : null}
       </main>
 

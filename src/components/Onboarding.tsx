@@ -3,8 +3,8 @@ import { CANTRIPS, SPELLS } from '../game/catalog'
 import { cantripLimit, getDay, knownCantrips, newId } from '../game/state'
 import { useGame } from '../store'
 import { Orb } from './Orb'
+import { PickList } from './PickList'
 import { PrepareSheet } from './PrepareSheet'
-import { InlineAdd } from './TodayView'
 
 export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const { state, dispatch } = useGame()
@@ -51,23 +51,30 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               Pick a few things to try, or add your own. This is only a list to choose from. You won’t do them all today.
             </p>
           </div>
-          <InlineAdd label="Add your own" onAdd={(name) => dispatch({ type: 'addSpell', id: newId(), spell: { name } })} />
-          {own.map((s) => (
-            <Choice key={s.id} name={s.name} on onToggle={() => dispatch({ type: 'deleteSpell', id: s.id })} />
-          ))}
-          {SPELLS.map((entry) => {
-            const picked = state.spells.find((s) => s.catalogId === entry.id)
-            return (
-              <Choice
-                key={entry.id}
-                name={entry.name}
-                on={!!picked}
-                onToggle={() =>
-                  dispatch(picked ? { type: 'deleteSpell', id: picked.id } : { type: 'addFromBook', catalogId: entry.id })
-                }
-              />
-            )
-          })}
+          <PickList
+            label="Find one or add your own"
+            groups={[
+              {
+                rows: [
+                  ...own.map((s) => ({ id: s.id, name: s.name, on: true, onPick: () => dispatch({ type: 'deleteSpell', id: s.id }) })),
+                  ...SPELLS.map((entry) => {
+                    const picked = state.spells.find((s) => s.catalogId === entry.id)
+                    return {
+                      id: entry.id,
+                      name: entry.name,
+                      on: Boolean(picked),
+                      onPick: () =>
+                        dispatch(picked ? { type: 'deleteSpell', id: picked.id } : { type: 'addFromBook', catalogId: entry.id }),
+                    }
+                  }),
+                ],
+              },
+            ]}
+            create={{
+              label: (name) => `Add “${name}”`,
+              onCreate: (name) => dispatch({ type: 'addSpell', id: newId(), spell: { name } }),
+            }}
+          />
           <button
             className={`btn wide gap-top ${state.spells.length > 0 ? 'primary' : 'ghost'}`}
             onClick={() => setStep(state.spells.length > 0 ? 2 : 3)}
@@ -87,26 +94,38 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
                 : 'Everything you picked is a spell, saved in your spellbook. You have one slot, so prepare one to focus on today. Tomorrow you can choose a different one.'}
             </p>
           </div>
-          <div className="slot filled gap-top" data-tier="2">
-            {first ? <Orb state="ready" /> : <span className="orb is-locked" />}
-            <span className="slot-body">
-              <span className="slot-name">{first ? first.name : 'Empty slot'}</span>
-              {first ? <span className="slot-meta">Prepared</span> : null}
-            </span>
-          </div>
+          {first ? (
+            <div className="slot filled gap-top" data-tier="2">
+              <Orb state="ready" />
+              <span className="slot-body">
+                <span className="slot-name">{first.name}</span>
+                <span className="slot-meta">{['Prepared', first.target].filter(Boolean).join(' · ')}</span>
+              </span>
+            </div>
+          ) : (
+            <button className="slot empty gap-top" onClick={() => setPreparing(true)}>
+              <span className="orb is-empty" aria-hidden="true">+</span>
+              <span className="slot-body">
+                <span className="slot-name">Prepare a spell</span>
+                <span className="slot-meta">1 slot free</span>
+              </span>
+            </button>
+          )}
           {first && waiting > 0 ? (
             <p className="day-sub">
               {waiting === 1 ? 'The other one is' : `The other ${waiting} are`} in your spellbook. You can switch any day, and you
               won’t lose anything.
             </p>
           ) : null}
-          <button className={`btn wide gap-top ${first ? '' : 'primary'}`} onClick={() => setPreparing(true)}>
-            {first ? 'Change' : 'Prepare a spell'}
-          </button>
+          {first ? (
+            <button className="btn wide gap-top" onClick={() => setPreparing(true)}>
+              Change
+            </button>
+          ) : null}
           <button className={`btn wide gap-top ${first ? 'primary' : 'ghost'}`} onClick={() => setStep(3)}>
             {first ? 'Next' : 'Skip for now'}
           </button>
-          {preparing ? <PrepareSheet date={state.today} onClose={() => setPreparing(false)} /> : null}
+          {preparing ? <PrepareSheet date={state.today} ownOnly onClose={() => setPreparing(false)} /> : null}
         </>
       ) : null}
 

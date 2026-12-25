@@ -2,13 +2,23 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { LADDERS, MAX_TIERS } from '../game/config'
 import { daysInMonth, keyToDate } from '../game/date'
+import { freeSlots } from '../game/state'
 import type { Recurrence } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { DayPicker } from './SpellbookView'
+import { TierPicker } from './TierPicker'
 
 /** One entry per line, without blanks or repeats. */
 export const lines = (text: string) => [...new Set(text.split('\n').map((l) => l.trim()).filter(Boolean))]
+
+const KINDS: [Recurrence['kind'], string][] = [
+  ['none', 'Once'],
+  ['daily', 'Daily'],
+  ['weekly', 'Weekly'],
+  ['monthly', 'Monthly'],
+  ['yearly', 'Yearly'],
+]
 
 interface Props {
   /** The spell being edited, or null to create a new one. */
@@ -45,7 +55,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
   const customisable = !adds && !spell?.ladder && abilityOn(state, 'ladders')
   const tiers = spell?.ladder ? LADDERS[spell.ladder].targets : customisable ? lines(tierText) : []
 
-  const save = () => {
+  const save = (prepare = false) => {
     if (blocked) return
     const fields = { name: name.trim(), notes, due: due || null, recurrence, checklist: lines(checklist), cue, fallback, target: tiers.length > 0 ? Math.min(target, tiers.length) : target }
     // Tiers hidden by a switched-off ability are left as they are.
@@ -53,7 +63,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
     const finishedOn = spell?.goal?.finishedOn ?? null
     const whole = goals ? { ...all, goal: adds ? { ...numbers, unit: goal.unit.trim(), finishedOn } : null } : all
     if (spell) dispatch({ type: 'updateSpell', id: spell.id, patch: whole })
-    else dispatch({ type: 'addSpell', spell: whole })
+    else dispatch({ type: 'addSpell', spell: whole, prepare: prepare ? state.today : undefined })
     onClose()
   }
 
@@ -65,6 +75,12 @@ export function SpellEditor({ spellId, onClose }: Props) {
     else setRecurrence({ kind })
   }
 
+  // Decided once, so typing in it never folds it away.
+  const [extras] = useState(
+    () => spell !== null && Boolean(spell.notes || spell.cue || spell.fallback || spell.checklist.length || spell.goal || spell.tiers),
+  )
+  const room = !spell && freeSlots(state, state.today) > 0
+
   return (
     <Sheet
       title={spell ? 'Edit spell' : 'New spell'}
@@ -74,92 +90,30 @@ export function SpellEditor({ spellId, onClose }: Props) {
           <button className="btn ghost" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn primary grow" onClick={save} disabled={blocked || tiers.length > MAX_TIERS}>
-            {spell ? 'Save' : 'Add to spellbook'}
+          {room ? (
+            <button className="btn grow" onClick={() => save(true)} disabled={blocked || tiers.length > MAX_TIERS}>
+              Save for today
+            </button>
+          ) : null}
+          <button className="btn primary grow" onClick={() => save()} disabled={blocked || tiers.length > MAX_TIERS}>
+            Save
           </button>
         </div>
       }
     >
       <div className="field">
         <label htmlFor="spell-name">Name</label>
-        <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} />
+        <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Call the dentist" />
       </div>
-      {goals ? (
-        <label className="confirm">
-          <input type="checkbox" checked={adds} onChange={(e) => setAdds(e.target.checked)} />
-          Takes several days
-        </label>
-      ) : null}
-      {goals && adds ? (
-        <div className="goal-fields">
-          {(
-            [
-              ['total', 'In total', 'number'],
-              ['unit', 'Counted in', 'text'],
-              ['start', 'Done so far', 'number'],
-              ['session', 'Each session', 'number'],
-            ] as const
-          ).map(([key, label, type]) => (
-            <div className="field" key={key}>
-              <label htmlFor={`goal-${key}`}>{label}</label>
-              <input
-                id={`goal-${key}`}
-                type={type}
-                min={0}
-                value={goal[key]}
-                onChange={(e) => setGoal({ ...goal, [key]: e.target.value })}
-              />
-            </div>
+      <div className="field">
+        <span className="field-label">How often</span>
+        <div className="day-picker" role="group" aria-label="How often">
+          {KINDS.map(([kind, label]) => (
+            <button type="button" className="chip" key={kind} aria-pressed={recurrence.kind === kind} onClick={() => chooseKind(kind)}>
+              {label}
+            </button>
           ))}
         </div>
-      ) : null}
-      {customisable ? (
-        <div className="field">
-          <label htmlFor="spell-tiers">Tiers, easiest first</label>
-          <textarea
-            id="spell-tiers"
-            value={tierText}
-            onChange={(e) => setTierText(e.target.value)}
-            placeholder={'One per line, up to nine (optional)\n10 minutes\n20 minutes'}
-          />
-          {tiers.length > MAX_TIERS ? <p className="section-note block">Nine tiers at most. There are {tiers.length}.</p> : null}
-          {spell && spell.pastTiers.length > 0 ? (
-            <details className="log">
-              <summary>Earlier ladders</summary>
-              {spell.pastTiers.map((past, i) => (
-                <p className="section-note block" key={i}>Until {past.until}: {past.tiers.join(', ')}</p>
-              ))}
-            </details>
-          ) : null}
-        </div>
-      ) : null}
-      {!adds && tiers.length > 0 ? (
-        <div className="field">
-          <label htmlFor="spell-target">Usual target</label>
-          <select id="spell-target" value={Math.min(target, tiers.length)} onChange={(e) => setTarget(Number(e.target.value))}>
-            {tiers.map((t, i) => (
-              <option key={t} value={i + 1}>{t}</option>
-            ))}
-          </select>
-        </div>
-      ) : null}
-      <div className="field">
-        <label htmlFor="spell-notes">Notes</label>
-        <textarea id="spell-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What does done look like?" />
-      </div>
-      <div className="field">
-        <label htmlFor="spell-due">Due date</label>
-        <input id="spell-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
-      </div>
-      <div className="field">
-        <label htmlFor="spell-repeat">Repeats</label>
-        <select id="spell-repeat" value={recurrence.kind} onChange={(e) => chooseKind(e.target.value as Recurrence['kind'])}>
-          <option value="none">Never</option>
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="monthly">Monthly</option>
-          <option value="yearly">Yearly</option>
-        </select>
         {recurrence.kind === 'weekly' ? (
           <DayPicker days={recurrence.days} onChange={(days) => setRecurrence({ kind: 'weekly', days })} />
         ) : null}
@@ -202,25 +156,90 @@ export function SpellEditor({ spellId, onClose }: Props) {
           </div>
         ) : null}
       </div>
-      {['weekly', 'monthly', 'yearly'].includes(recurrence.kind) ? (
+      {recurrence.kind === 'none' || due ? (
         <div className="field">
-          <label htmlFor="spell-checklist">Things to get ready</label>
-          <textarea
-            id="spell-checklist"
-            value={checklist}
-            onChange={(e) => setChecklist(e.target.value)}
-            placeholder={'One per line (optional)'}
-          />
+          <label htmlFor="spell-due">Due date (optional)</label>
+          <input id="spell-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
         </div>
       ) : null}
-      <div className="field">
-        <label htmlFor="spell-cue">Time or cue</label>
-        <input id="spell-cue" type="text" value={cue} onChange={(e) => setCue(e.target.value)} placeholder="After dinner" />
-      </div>
-      <div className="field">
-        <label htmlFor="spell-fallback">Smaller version</label>
-        <input id="spell-fallback" type="text" value={fallback} onChange={(e) => setFallback(e.target.value)} />
-      </div>
+      {!adds && tiers.length > 0 ? (
+        <TierPicker label="How much each time" tiers={tiers} value={target} onChange={setTarget} />
+      ) : null}
+      <details className="more" open={extras}>
+        <summary>More options</summary>
+        <div className="field">
+          <label htmlFor="spell-notes">Notes</label>
+          <textarea id="spell-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What does done look like?" />
+        </div>
+        <div className="field">
+          <label htmlFor="spell-cue">When you usually do it</label>
+          <input id="spell-cue" type="text" value={cue} onChange={(e) => setCue(e.target.value)} placeholder="After dinner" />
+        </div>
+        <div className="field">
+          <label htmlFor="spell-fallback">Smaller version</label>
+          <input id="spell-fallback" type="text" value={fallback} onChange={(e) => setFallback(e.target.value)} placeholder="For days when the full thing is too much" />
+        </div>
+        {['weekly', 'monthly', 'yearly'].includes(recurrence.kind) ? (
+          <div className="field">
+            <label htmlFor="spell-checklist">Things to get ready first</label>
+            <textarea
+              id="spell-checklist"
+              value={checklist}
+              onChange={(e) => setChecklist(e.target.value)}
+              placeholder={'One per line (optional)'}
+            />
+          </div>
+        ) : null}
+        {goals ? (
+          <label className="confirm">
+            <input type="checkbox" checked={adds} onChange={(e) => setAdds(e.target.checked)} />
+            Takes several days
+          </label>
+        ) : null}
+        {goals && adds ? (
+          <div className="goal-fields">
+            {(
+              [
+                ['total', 'In total', 'number'],
+                ['unit', 'Counted in', 'text'],
+                ['start', 'Done so far', 'number'],
+                ['session', 'Each session', 'number'],
+              ] as const
+            ).map(([key, label, type]) => (
+              <div className="field" key={key}>
+                <label htmlFor={`goal-${key}`}>{label}</label>
+                <input
+                  id={`goal-${key}`}
+                  type={type}
+                  min={0}
+                  value={goal[key]}
+                  onChange={(e) => setGoal({ ...goal, [key]: e.target.value })}
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {customisable ? (
+          <div className="field">
+            <label htmlFor="spell-tiers">Tiers, easiest first</label>
+            <textarea
+              id="spell-tiers"
+              value={tierText}
+              onChange={(e) => setTierText(e.target.value)}
+              placeholder={'One per line, up to nine (optional)\n10 minutes\n20 minutes'}
+            />
+            {tiers.length > MAX_TIERS ? <p className="section-note block">Nine tiers at most. There are {tiers.length}.</p> : null}
+            {spell && spell.pastTiers.length > 0 ? (
+              <details className="log">
+                <summary>Earlier ladders</summary>
+                {spell.pastTiers.map((past, i) => (
+                  <p className="section-note block" key={i}>Until {past.until}: {past.tiers.join(', ')}</p>
+                ))}
+              </details>
+            ) : null}
+          </div>
+        ) : null}
+      </details>
 
       {spell ? (
         <div className="danger-zone">

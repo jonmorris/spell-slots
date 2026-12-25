@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import { addDays, formatDay } from '../game/date'
 import { getDay, isOpen, planLimit } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { SpellPicker } from './SpellPicker'
 
 /** Pencils spells in for the next seven days. Nothing is prepared until that day is. */
 export function WeekSheet({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useGame()
+  const [adding, setAdding] = useState<string | null>(null)
   const spells = state.spells.filter((s) => isOpen(s) && !s.doneOn)
 
   return (
@@ -50,17 +53,18 @@ export function WeekSheet({ onClose }: { onClose: () => void }) {
                 </button>
               </div>
             ))}
-            <select
-              className="cue"
-              aria-label={`Add a spell to ${label}`}
-              value=""
-              onChange={(e) => dispatch({ type: 'pencil', date, spellId: e.target.value, on: true })}
-            >
-              <option value="">Add a spell…</option>
-              {spells.filter((s) => !taken.has(s.id)).map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
+            <button className="btn small" aria-label={`Add a spell to ${label}`} onClick={() => setAdding(date)}>
+              Add a spell
+            </button>
+            {adding === date ? (
+              <SpellPicker
+                title={`Pencil in for ${label.replace(/^To/, 'to')}`}
+                spells={spells.filter((s) => !prepared.some((i) => i.spellId === s.id))}
+                picked={pencilled.map((s) => s.id)}
+                onPick={(id) => dispatch({ type: 'pencil', date, spellId: id, on: !taken.has(id) })}
+                onClose={() => setAdding(null)}
+              />
+            ) : null}
           </section>
         )
       })}

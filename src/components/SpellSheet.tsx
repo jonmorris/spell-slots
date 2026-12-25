@@ -1,0 +1,96 @@
+import { useState } from 'react'
+import { addDays } from '../game/date'
+import { freeSlots, getDay, isOpen, planLimit, spellNote, targetLabel } from '../game/state'
+import type { Spell } from '../game/types'
+import { useGame } from '../store'
+import { Sheet } from '../ui/Sheet'
+
+interface SpellSheetProps {
+  spell: Spell
+  progress?: string
+  onEdit: () => void
+  onClose: () => void
+}
+
+/** What you can do with a saved spell. Editing is one of the choices, not what a tap does. */
+export function SpellSheet({ spell, progress, onEdit, onClose }: SpellSheetProps) {
+  const { state } = useGame()
+  const about = [progress, targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · ')
+  const usable = isOpen(spell) && !spell.doneOn
+
+  return (
+    <Sheet title={spell.name} subtitle={about || undefined} onClose={onClose}>
+      {spell.notes ? <p className="block">{spell.notes}</p> : null}
+      {usable ? (
+        <>
+          <PrepareOn spell={spell} date={state.today} label="today" primary />
+          <PrepareOn spell={spell} date={addDays(state.today, 1)} label="tomorrow" />
+        </>
+      ) : (
+        <p className="section-note block">
+          {spell.learned ? 'This is a cantrip now, so it needs no slot.' : spell.archived ? 'This is archived. Edit it to restore it.' : 'This is done.'}
+        </p>
+      )}
+      <button className="btn ghost wide gap-top" onClick={onEdit}>
+        Edit spell
+      </button>
+    </Sheet>
+  )
+}
+
+function PrepareOn({ spell, date, label, primary }: { spell: Spell; date: string; label: string; primary?: boolean }) {
+  const { state, dispatch } = useGame()
+  const [swapping, setSwapping] = useState(false)
+  const day = getDay(state, date)
+  const item = day.items.find((i) => i.spellId === spell.id)
+  const pending = day.items.filter((i) => !i.done)
+
+  if (item)
+    return (
+      <div className="planned-row prepared-on">
+        <span>{item.done ? `Cast ${label}` : `Prepared for ${label}`}</span>
+        {item.done ? null : (
+          <button className="btn ghost small" onClick={() => dispatch({ type: 'unprepare', date, itemId: item.id })}>
+            Remove
+          </button>
+        )}
+      </div>
+    )
+
+  if (day.cantrips.some((c) => c.cantripId === spell.id || c.cantripId === spell.catalogId))
+    return <p className="section-note block">Already one of your cantrips for {label}.</p>
+
+  if (freeSlots(state, date) > 0)
+    return (
+      <button className={`btn wide gap-top${primary ? ' primary' : ''}`} onClick={() => dispatch({ type: 'prepare', date, spellId: spell.id })}>
+        Prepare for {label}
+      </button>
+    )
+
+  // Only an uncast spell can make room, and only when one swap is enough.
+  const canSwap = pending.length > 0 && day.items.length <= planLimit(state)
+  return (
+    <div className="gap-top">
+      <button className={`btn wide${primary ? ' primary' : ''}`} disabled={!canSwap} aria-expanded={swapping} onClick={() => setSwapping(!swapping)}>
+        {canSwap ? `Swap in for ${label}` : `No slots left ${label}`}
+      </button>
+      {swapping ? (
+        <div role="group" aria-label={`Swap in for ${label}`}>
+          <p className="section-note block">{label === 'today' ? 'Today' : 'Tomorrow'} is full. Which one should it replace?</p>
+          {pending.map((i) => (
+            <button
+              className="pick-row"
+              key={i.id}
+              onClick={() => {
+                dispatch({ type: 'swap', date, itemId: i.id, spellId: spell.id })
+                setSwapping(false)
+              }}
+            >
+              <span className="book-body">{i.name}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}

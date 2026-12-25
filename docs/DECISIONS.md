@@ -366,5 +366,25 @@ The proposal says what the app is before asking for anything, and explains slot,
 spell, prepare, cast and cantrip where each first appears. Picks go into the
 spellbook and none is planned. The first prepare opens the app's own prepare
 sheet, so onboarding can't drift from the real thing. The first focus is worded
-as a choice for today only, since the owner wants switching to cost nothing. The planning question
-goes, because nothing uses its answer; the setting stays on the Character screen.
+as a choice for today only, since the owner wants switching to cost nothing. The
+planning question goes, because nothing uses its answer; the setting stays on the
+Character screen.
+
+## Choosing, preparing and editing spells (2026-12-25)
+
+The owner found choosing spells unintuitive everywhere. A spell vanished from
+the list when it was picked, tapping one in the Spellbook opened its edit form,
+and planning tomorrow hid behind a button at the bottom of Today.
+
+- One list is used wherever spells are chosen. A row keeps its place and shows a
+  tick, and one box both finds and adds.
+- A tap in the Spellbook shows what can be done with the spell. Editing is one of
+  those things, and preparing is a button on the row.
+- The Spellbook is split into Prepared and Not prepared. The starter books are
+  under Ideas, because they are not the player's until added.
+- Today and Tomorrow are two sides of one screen, laid out the same way.
+- Swapping happens in one step, so backing out never leaves a slot empty.
+- Everything about spells is in the Spellbook, including mastery, records and
+  challenges. Character has the character, with settings and saves beside it.
+- The edit form shows the name, how often and how much. The rest is under More
+  options, which starts open when any of it is filled in.

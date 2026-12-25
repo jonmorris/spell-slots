@@ -6,6 +6,7 @@ import { abilityOn } from '../game/abilities'
 import type { Collection, Member } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { PickList } from './PickList'
 
 const WORDS = {
   combinations: { title: 'Combinations', add: 'New combination', edit: 'Edit combination', name: 'Morning routine' },
@@ -101,20 +102,24 @@ function CollectionEditor({ list, collection, onClose }: { list: 'combinations' 
         <label htmlFor="collection-name">Name</label>
         <input id="collection-name" type="text" value={name} placeholder={words.name} onChange={(e) => setName(e.target.value)} />
       </div>
-      <div className="checklist" role="group" aria-label="What goes in it">
-        {choices.length === 0 ? <p className="empty-note">Add a spell first.</p> : null}
-        {choices.map((c) => {
-          const place = members.findIndex((m) => m.id === c.id)
-          return (
-            <label key={c.id}>
-              <input type="checkbox" checked={place >= 0} onChange={() => toggle(c)} />
-              <span className="book-body">{c.name}</span>
-              <span className="section-note">
-                {[c.cantrip ? 'cantrip' : null, list === 'combinations' && place >= 0 ? place + 1 : null].filter(Boolean).join(' · ')}
-              </span>
-            </label>
-          )
-        })}
+      <div className="gap-top">
+        <PickList
+          label="Find a spell or cantrip"
+          groups={[
+            {
+              rows: choices.map((c) => {
+                const place = members.findIndex((m) => m.id === c.id)
+                return {
+                  id: c.id,
+                  name: c.name,
+                  note: [c.cantrip ? 'Cantrip' : null, list === 'combinations' && place >= 0 ? `Number ${place + 1}` : null].filter(Boolean).join(' · '),
+                  on: place >= 0,
+                  onPick: () => toggle(c),
+                }
+              }),
+            },
+          ]}
+        />
       </div>
       {saved ? (
         <button

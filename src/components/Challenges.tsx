@@ -5,10 +5,10 @@ import { INTERESTS, interestById } from '../game/interests'
 import { challengeName, challengeProgress } from '../game/longterm'
 import type { InterestId } from '../game/types'
 import { useGame } from '../store'
+import { SpellPicker } from './SpellPicker'
 
 export function Specialization() {
   const { state, dispatch } = useGame()
-  const interest = interestById(state.interest)
   return (
     <section className="section">
       <div className="section-head">
@@ -26,6 +26,20 @@ export function Specialization() {
             <option key={i.id} value={i.id}>{i.name}</option>
           ))}
         </select>
+      </div>
+    </section>
+  )
+}
+
+/** The spells that come with the chosen interest, listed with the other books. */
+export function ThemedSpells() {
+  const { state, dispatch } = useGame()
+  const interest = interestById(state.interest)
+  if (!interest) return null
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2 className="section-title">{interest.name} specialization</h2>
       </div>
       {interest?.variations.map((entry) => {
         const have = state.spells.some((s) => s.catalogId === entry.id && !s.archived)
@@ -88,28 +102,30 @@ export function Challenges() {
 
 function Offer({ challenge }: { challenge: Challenge }) {
   const { state, dispatch } = useGame()
-  const [spellId, setSpellId] = useState('')
+  const [choosing, setChoosing] = useState(false)
   const themed = challenge.interest !== undefined
   const taken = state.challenges.filter((r) => !r.doneOn && r.challengeId === challenge.id).map((r) => r.spellId)
-  const start = () => {
-    dispatch({ type: 'startChallenge', challengeId: challenge.id, spellId: themed ? undefined : spellId })
-    setSpellId('')
+  const start = (spellId?: string) => {
+    dispatch({ type: 'startChallenge', challengeId: challenge.id, spellId })
+    setChoosing(false)
   }
   return (
     <div className="entry">
       <span className="book-body">
         <span className="book-name">{challenge.name}</span>
         <span className="section-note">{challenge.about}</span>
-        {themed ? null : (
-          <select className="cue" aria-label={`Spell for ${challenge.name}`} value={spellId} onChange={(e) => setSpellId(e.target.value)}>
-            <option value="">Choose a spell</option>
-            {state.spells.filter((s) => !s.archived && !s.doneOn && !taken.includes(s.id)).map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
-        )}
       </span>
-      <button className="btn small" disabled={!themed && !spellId} onClick={start}>Start</button>
+      <button className="btn small" aria-label={`Start ${challenge.name}`} onClick={() => (themed ? start() : setChoosing(true))}>Start</button>
+      {choosing ? (
+        <SpellPicker
+          title={challenge.name}
+          subtitle="Pick the spell it counts."
+          spells={state.spells.filter((s) => !s.archived && !s.doneOn && !taken.includes(s.id))}
+          picked={[]}
+          onPick={start}
+          onClose={() => setChoosing(false)}
+        />
+      ) : null}
     </div>
   )
 }
