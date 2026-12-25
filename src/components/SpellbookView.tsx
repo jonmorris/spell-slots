@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { BOOKS, cantripById, type CatalogEntry } from '../game/catalog'
 import { addDays } from '../game/date'
+import { ownedBooks } from '../game/market'
 import { goalProgress, starterMastery } from '../game/longterm'
 import { masteryReviews } from '../game/mastery'
 import { cantripInfo, cantripLimit, freeSlots, getDay, isOpen, isRitual, knownCantrips, spellNote, waitingCantrips } from '../game/state'
@@ -11,6 +12,7 @@ import { CheckIcon } from '../ui/icons'
 import { Campaigns } from './Campaigns'
 import { Challenges, ThemedSpells } from './Challenges'
 import { Collections, MasteredCount } from './Collections'
+import { Market } from './Market'
 import { Mastery } from './Mastery'
 import { Records } from './Records'
 import { LibraryBook, ShelfBook } from './ShelfBook'
@@ -199,11 +201,12 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         <>
           <p className="day-sub">Open a book and add the spells you want to your own. Doing some of them earns a harder one.</p>
           {abilityOn(state, 'interest') ? <ThemedSpells /> : null}
-          {BOOKS.map((book) => (
+          {ownedBooks(state).map((book) => (
             <LibraryBook key={book.id} title={book.name} entries={book.spells} higher={book.higher}>
               {abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
             </LibraryBook>
           ))}
+          <Market />
         </>
       ) : null}
 

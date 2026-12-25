@@ -300,6 +300,33 @@ try {
     await context.close()
   }
 
+  /* ---------- gold buys a book ---------- */
+  {
+    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
+    const page = await context.newPage()
+    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    await setUp(page)
+    await page.waitForTimeout(300)
+    const saved = await read(page)
+    const items = Array.from({ length: 16 }, (_, n) => ({ id: `g${n}`, spellId: 'gone', name: 'Old spell', cue: '', target: null, tier: null, done: true, doneAt: null }))
+    saved.days['2026-01-05'] = { date: '2026-01-05', items, cantrips: [], extras: [] }
+    await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('tab', { name: 'Spellbook' }).click()
+    await page.getByRole('button', { name: 'Library' }).click()
+    check('spells already cast count as gold', await page.getByText('16 gold', { exact: true }).isVisible())
+    await page.getByText('Making', { exact: true }).click()
+    check('a book can need a level', await page.getByRole('button', { name: 'Opens at level 5' }).isDisabled())
+    await page.getByText('Endurance', { exact: true }).click()
+    await page.getByRole('button', { name: 'Buy for 15 gold' }).click()
+    check('buying spends the gold', await page.getByText('1 gold', { exact: true }).isVisible())
+    await page.getByText('Endurance', { exact: true }).click()
+    await page.getByRole('button', { name: 'Add Run for 20 minutes' }).click()
+    await page.waitForTimeout(300)
+    check('a bought book’s spells can be added', (await read(page)).spells.some((s) => s.catalogId === 'run'))
+    await context.close()
+  }
+
   /* ---------- it installs, and runs with the network off ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
