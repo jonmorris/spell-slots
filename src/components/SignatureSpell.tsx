@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import { formatDay } from '../game/date'
 import { isMastered } from '../game/mastery'
 import { practiceDates } from '../game/practice'
 import { useGame } from '../store'
 import { EMBLEMS, Emblem } from './Emblem'
+import { SpellPicker } from './SpellPicker'
 
 export function SignatureSpell() {
   const { state, dispatch } = useGame()
+  const [choosing, setChoosing] = useState(false)
   const chosen = state.signature
   const spell = state.spells.find((s) => s.id === chosen?.spellId)
   const mastered = state.spells.filter((s) => !s.archived && (s.id === spell?.id || isMastered(state, s.id)))
@@ -43,22 +46,22 @@ export function SignatureSpell() {
       {mastered.length === 0 ? (
         <p className="empty-note">Once you have mastered a spell, you can feature it here.</p>
       ) : (
-        <div className="field">
-          <label htmlFor="signature">Featured spell</label>
-          <select
-            id="signature"
-            value={spell?.id ?? ''}
-            onChange={(e) =>
-              dispatch({ type: 'setSignature', signature: e.target.value ? { spellId: e.target.value, art: chosen?.art ?? 0 } : null })
-            }
-          >
-            <option value="">None</option>
-            {mastered.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
-        </div>
+        <button className="btn small gap-top" onClick={() => setChoosing(true)}>
+          {spell ? 'Change signature spell' : 'Choose a signature spell'}
+        </button>
       )}
+      {choosing ? (
+        <SpellPicker
+          title="Signature spell"
+          subtitle="Pick one you have mastered."
+          spells={mastered}
+          picked={spell ? [spell.id] : []}
+          onPick={(id) =>
+            dispatch({ type: 'setSignature', signature: id === spell?.id ? null : { spellId: id, art: chosen?.art ?? 0 } })
+          }
+          onClose={() => setChoosing(false)}
+        />
+      ) : null}
     </section>
   )
 }

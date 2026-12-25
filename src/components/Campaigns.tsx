@@ -4,6 +4,7 @@ import { newId } from '../game/state'
 import type { Campaign, Milestone } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { SpellPicker } from './SpellPicker'
 import { InlineAdd } from './TodayView'
 
 export function Campaigns() {
@@ -104,6 +105,7 @@ interface MilestoneRowProps {
 
 function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneRowProps) {
   const { state, dispatch } = useGame()
+  const [adding, setAdding] = useState(false)
   const linked = m.spellIds.flatMap((id) => state.spells.find((s) => s.id === id) ?? [])
   const others = state.spells.filter((s) => !s.archived && !s.doneOn && !m.spellIds.includes(s.id))
   const link = (id: string) => {
@@ -148,21 +150,20 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
           )}
         </div>
       ))}
-      <InlineAdd
-        label="Add a new spell"
-        onAdd={(name) => {
-          const id = newId()
-          dispatch({ type: 'addSpell', id, spell: { name } })
-          link(id)
-        }}
-      />
-      {others.length > 0 ? (
-        <select className="cue" aria-label={`Add a spell you have to ${m.name}`} value="" onChange={(e) => link(e.target.value)}>
-          <option value="">Add a spell you have…</option>
-          {others.map((s) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
+      <button className="btn small" onClick={() => setAdding(true)}>Add a spell</button>
+      {adding ? (
+        <SpellPicker
+          title={`Spells for ${m.name}`}
+          spells={[...linked.filter((s) => !s.doneOn), ...others]}
+          picked={m.spellIds}
+          onPick={(id) => (m.spellIds.includes(id) ? onChange({ spellIds: m.spellIds.filter((x) => x !== id) }) : link(id))}
+          onCreate={(name) => {
+            const id = newId()
+            dispatch({ type: 'addSpell', id, spell: { name } })
+            link(id)
+          }}
+          onClose={() => setAdding(false)}
+        />
       ) : null}
       <div className="field">
         <label htmlFor={`needed-${m.id}`}>Casts needed</label>

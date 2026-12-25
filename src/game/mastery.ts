@@ -68,7 +68,7 @@ export function isMastered(state: GameState, id: string): boolean {
   return Boolean(spell?.learned || spell?.eligibleOn) || isPractised(state, id)
 }
 
-/** Spells waiting for a review, for the Character screen. */
+/** Spells waiting for a review, for the Spellbook. */
 export function masteryReviews(state: GameState): Spell[] {
   if (!abilityOn(state, 'mastery')) return []
   const full = state.cantrips.filter((e) => e.endsOn === null).length >= levelInfo(state.level).cantrips

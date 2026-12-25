@@ -362,3 +362,25 @@ describe('a save from when XP came once a day', () => {
     }
   })
 })
+
+describe('swapping', () => {
+  it('puts another spell in the same day\'s slot', () => {
+    const s = add(add(fresh(), 'Read'), 'Fix the bike', false)
+    const next = run(s, { type: 'swap', date: s.today, itemId: items(s)[0].id, spellId: s.spells[1].id })
+    expect(items(next).map((i) => i.name)).toEqual(['Fix the bike'])
+  })
+
+  it('changes nothing when the spell cannot go there, so nothing is lost', () => {
+    const s = add({ ...atLevel(2), preferredLimit: null }, 'Read')
+    const two = add(s, 'Walk')
+    const over = { ...two, preferredLimit: 1 }
+    const third = add(over, 'Fix the bike', false)
+    const swap: Action = { type: 'swap', date: s.today, itemId: items(third)[0].id, spellId: third.spells[2].id }
+    expect(run(third, swap)).toBe(third)
+  })
+
+  it('leaves a cast spell alone', () => {
+    const s = add(cast(add(fresh(), 'Read')), 'Fix the bike', false)
+    expect(run(s, { type: 'swap', date: s.today, itemId: items(s)[0].id, spellId: s.spells[1].id })).toBe(s)
+  })
+})
