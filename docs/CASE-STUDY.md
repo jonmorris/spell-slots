@@ -312,8 +312,8 @@ XP model as proposed for testing.
 Repeat schedules went the same day. The specification had daily, weekly, monthly
 and yearly repeats, and missed ones stayed on record. The owner found them work
 to set up and discouraging to miss, so now nothing repeats and only what was done
-is shown. Walking's nine built-in lengths went too: the length is simply part of
-the name, "Walk 10 minutes".
+is shown. The nine built-in targets for walking and reading went too: the amount
+is simply part of the name, "Walk 10 minutes".
 
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
@@ -336,4 +336,4 @@ the name, "Walk 10 minutes".
 | 2026-12-25 | 13 | Brought the purple back as flat colour |
 | 2026-12-25 | 13 | Replaced once-a-day XP with XP for everything completed |
 | 2026-12-25 | 13 | Repeat schedules and missed days removed |
-| 2026-12-25 | 13 | Walking lost its built-in difficulty targets |
+| 2026-12-25 | 13 | Walking and reading lost their built-in difficulty targets |

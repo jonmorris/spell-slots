@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, SPELLS } from './catalog'
-import { CONFIG_VERSION, LADDERS, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, weekday, formatDay } from './date'
@@ -24,7 +24,6 @@ export function makeSpell(partial: Partial<Spell> & { name: string }): Spell {
     checklist: [],
     cue: '',
     fallback: '',
-    ladder: null,
     tiers: null,
     pastTiers: [],
     target: 1,
@@ -102,10 +101,9 @@ export function cantripInfo(state: GameState, e: Enrollment): { name: string; fi
   return spell ? { name: spell.name, finish: spell.learned?.minimum ?? '' } : null
 }
 
-/** The tiers a spell can be prepared at, easiest first. A custom ladder needs its ability on. */
+/** The tiers a spell can be prepared at, easiest first. They need the custom ladders ability on. */
 export function tiersOf(state: GameState, spell: Spell): string[] {
   if (spell.goal) return []
-  if (spell.ladder) return LADDERS[spell.ladder].targets
   return abilityOn(state, 'ladders') ? (spell.tiers ?? []) : []
 }
 
@@ -161,7 +159,7 @@ export function suggestions(state: GameState, date: string): Suggestions {
 
 /** The next target to offer, once the current one has been met often enough. */
 export function suggestedTarget(state: GameState, spell: Spell): number | null {
-  if (state.level < SUGGEST_LEVEL || spell.target >= tiersOf(state, spell).length) return null
+  if (spell.target >= tiersOf(state, spell).length) return null
   const next = spell.target + 1
   if (spell.declinedTarget >= next) return null
   const label = targetLabel(state, spell)
@@ -471,7 +469,6 @@ function apply(state: GameState, action: Action): GameState {
         spell: {
           name: entry.name,
           notes: entry.finish,
-          ladder: entry.ladder ?? null,
           catalogId: entry.id,
         },
       })

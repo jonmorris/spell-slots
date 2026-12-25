@@ -1,5 +1,3 @@
-import type { LadderId } from './config'
-
 /** A measurable outcome reached over many sessions, such as finishing a book. */
 export interface Goal {
   total: number
@@ -21,7 +19,6 @@ export interface Spell {
   checklist: string[]
   cue: string
   fallback: string
-  ladder: LadderId | null
   /** The player's own ladder, easiest first. */
   tiers: string[] | null
   /** Ladders this one replaced, oldest first, each with the date it was replaced. */

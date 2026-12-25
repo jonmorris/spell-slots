@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { LADDERS, MAX_TIERS } from '../game/config'
+import { MAX_TIERS } from '../game/config'
 import { freeSlots } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -40,8 +40,8 @@ export function SpellEditor({ spellId, onClose }: Props) {
   const goalValid =
     numbers.total > 0 && numbers.session > 0 && numbers.start >= 0 && numbers.start < numbers.total && goal.unit.trim() !== ''
   const blocked = !name.trim() || (goals && adds && !goalValid)
-  const customisable = !adds && !spell?.ladder && abilityOn(state, 'ladders')
-  const tiers = spell?.ladder ? LADDERS[spell.ladder].targets : customisable ? lines(tierText) : []
+  const customisable = !adds && abilityOn(state, 'ladders')
+  const tiers = customisable ? lines(tierText) : []
 
   const save = (prepare = false) => {
     if (blocked) return
