@@ -225,3 +225,10 @@ Judgement calls made while building it:
 - Reminders are not built. They need a server or platform scheduling the app
   doesn't have, and the specification keeps unavailable features out of view.
 - Later-release abilities are not shown anywhere.
+
+## Answers while planning the rest of the specification (2026-12-25)
+
+- Accounts, backup and paid sync are still wanted, after the daily planner.
+- The owner will use it, and a few other people will try it without help.
+- There is no separate end-of-day review screen. Today and preparation cover it.
+- Difficulty steps are called tiers, as the specification calls them.

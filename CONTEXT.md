@@ -29,8 +29,9 @@ A small repeatable action from the catalog. No slot, no XP.
 **Spellbook**:
 Everything the player has saved. A **book** is a curated starter set.
 
-**Target**:
+**Tier**:
 The chosen difficulty on a ladder such as Reading. It is not a slot size.
+_Avoid_: Target (as the name for it)
 
 **Level**:
 Long-term progression, earned with XP. **Rank** is the name over a band of levels.
