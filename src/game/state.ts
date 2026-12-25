@@ -3,7 +3,7 @@ import { cantripById, SPELLS } from './catalog'
 import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
-import { addDays, dayKey, weekday, formatDay } from './date'
+import { addDays, dayKey, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import type { AbilityId, Day, Done, Enrollment, Goal, GameState, Item, MasteryAnswer, PlanWhen, Spell, Tick } from './types'
 
@@ -11,8 +11,6 @@ export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
-
-export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6]
 
 export const emptyDay = (date: string): Day => ({ date, items: [], cantrips: [], extras: [] })
 
@@ -197,12 +195,12 @@ export function timerElapsed(state: GameState, now: number): number {
 
 /* ---------------------------------------------------------------- rollover */
 
-/** Adds the cantrips scheduled on a date. Safe to run any number of times. */
+/** Adds the cantrips known on a date. Safe to run any number of times. */
 function materialize(state: GameState, date: string): Day {
   const day = getDay(state, date)
   const cantrips = [...day.cantrips]
   for (const e of state.cantrips) {
-    if (!enrolledOnDate(e, date) || !e.days.includes(weekday(date))) continue
+    if (!enrolledOnDate(e, date)) continue
     if (cantrips.some((c) => c.cantripId === e.cantripId)) continue
     const info = cantripInfo(state, e)
     if (!info) continue
@@ -218,7 +216,7 @@ const putDay = (state: GameState, day: Day): GameState => ({
 
 const refreshToday = (state: GameState) => putDay(state, materialize(state, state.today))
 
-/** Moves to the current date, recording the cantrips scheduled on any days missed. */
+/** Moves to the current date, recording the cantrips known on any days missed. */
 export function rollOver(state: GameState, now: number): GameState {
   const today = dayKey(now)
   if (today <= state.today) return refreshToday(state)
@@ -267,7 +265,6 @@ export type Action =
   | { type: 'saveMastery'; spellId: string }
   /** `replace` is a known cantrip to give up for it. */
   | { type: 'learnCantrip'; spellId: string; minimum: string; replace?: string }
-  | { type: 'schedule'; cantripId: string; days: number[] }
   | { type: 'concentrate'; itemId: string }
   | { type: 'stopConcentrating' }
   | { type: 'runTimer'; now: number }
@@ -385,7 +382,7 @@ function keepLadder(before: Spell, after: Spell, today: string): Spell {
 function enroll(
   state: GameState,
   cantripId: string,
-  { option = null, days = EVERY_DAY, notToday = false }: { option?: string | null; days?: number[]; notToday?: boolean },
+  { option = null, notToday = false }: { option?: string | null; notToday?: boolean },
 ): GameState {
   const tomorrow = addDays(state.today, 1)
   const current = state.cantrips.find((e) => e.cantripId === cantripId)
@@ -400,7 +397,7 @@ function enroll(
   const startsOn = notToday || occupied >= cantripLimit(state) ? tomorrow : state.today
   const cantrips = [
     ...state.cantrips.filter((e) => e.cantripId !== cantripId),
-    { cantripId, days, option, startsOn, endsOn: null },
+    { cantripId, option, startsOn, endsOn: null },
   ]
   return refreshToday({ ...state, cantrips })
 }
@@ -638,16 +635,6 @@ function apply(state: GameState, action: Action): GameState {
         s.id === action.cantripId && s.learned ? { ...s, learned: null, askAfter: addDays(state.today, ASK_AGAIN.keep) } : s,
       )
       return refreshToday(putDay({ ...state, spells, cantrips }, { ...day, cantrips: records }))
-    }
-
-    case 'schedule': {
-      const cantrips = state.cantrips.map((e) =>
-        e.cantripId === action.cantripId ? { ...e, days: action.days } : e,
-      )
-      const day = getDay(state, state.today)
-      const off = !action.days.includes(weekday(state.today))
-      const records = day.cantrips.filter((c) => !off || c.cantripId !== action.cantripId || c.done)
-      return refreshToday(putDay({ ...state, cantrips }, { ...day, cantrips: records }))
     }
 
     case 'concentrate': {

@@ -203,6 +203,16 @@ describe('cantrips', () => {
   })
 })
 
+describe('a save from when cantrips had weekdays', () => {
+  it('keeps the cantrip and shows it every day', () => {
+    const old = JSON.parse(JSON.stringify(run(fresh(), { type: 'enroll', cantripId: 'bed' })))
+    old.cantrips[0].days = [3]
+    const s = hydrate(old, at(1))
+    expect(s.cantrips[0]).not.toHaveProperty('days')
+    expect(cantrips(s).map((c) => c.cantripId)).toEqual(['bed'])
+  })
+})
+
 describe('concentration', () => {
   const focus = (s: GameState, i = 0) => run(s, { type: 'concentrate', itemId: items(s)[i].id })
 

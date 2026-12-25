@@ -1,8 +1,8 @@
 import { CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
-import { EVERY_DAY, emptyDay, initialState, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
-import type { Day, GameState, Spell } from './types'
+import { emptyDay, initialState, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
+import type { Day, Enrollment, GameState, Spell } from './types'
 
 export const STORAGE_KEY = 'spell-slots/v2'
 /** The first version's save. It is read once and never changed. */
@@ -112,7 +112,7 @@ export function migrate(old: OldSave, now = Date.now()): GameState {
       enrolledOn: first,
       spells,
       days,
-      cantrips: kept.map((c) => ({ cantripId: c.id, days: EVERY_DAY, option: c.options?.[0] ?? null, startsOn: today, endsOn: null })),
+      cantrips: kept.map((c) => ({ cantripId: c.id, option: c.options?.[0] ?? null, startsOn: today, endsOn: null })),
       xp,
       balance: 1,
       level,
@@ -148,6 +148,12 @@ const BUILT_IN: Record<string, { targets: string[]; finish: string; done: string
     finish: 'The chosen number of minutes walked',
     done: 'walked',
   },
+}
+
+/** Takes the chosen weekdays off a cantrip, so it is there every day. */
+function dropWeekdays(saved: Enrollment & { days?: unknown }): Enrollment {
+  const { days: _, ...cantrip } = saved
+  return cantrip
 }
 
 /** Moves the chosen target into the name of a spell that had a built-in ladder. What was done keeps its target. */
@@ -188,9 +194,10 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const fresh = initialState(now)
   // Fields added since a save was written start at their defaults.
   const spells = data.spells.map((s) => makeSpell(dropSchedule(s, data.today)))
+  const cantrips = data.cantrips.map(dropWeekdays)
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
-  return rebalance(rollOver(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, days, settings }), now))
+  return rebalance(rollOver(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings }), now))
 }
 
 export function load(now = Date.now()): GameState {
