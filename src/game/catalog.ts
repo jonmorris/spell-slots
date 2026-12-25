@@ -1,3 +1,5 @@
+import { TIER_DAYS } from './config'
+
 export interface CatalogEntry {
   id: string
   name: string
@@ -7,11 +9,24 @@ export interface CatalogEntry {
   options?: string[]
 }
 
+/** A spell that has to be earned. `needs` is the only place that says how. */
+export interface HigherEntry extends CatalogEntry {
+  needs: {
+    /** Catalog id of the spell a tier below. */
+    spell: string
+    /** Days it has to be done on. */
+    times: number
+  }
+}
+
 export interface Book {
   id: string
   name: string
   cantrips: CatalogEntry[]
+  /** Open to everyone from the start. */
   spells: CatalogEntry[]
+  /** The tiers above them, each earned by doing the one before it. */
+  higher: HigherEntry[]
 }
 
 /* The examples do the teaching. Each spell is something people already want to do,
@@ -32,6 +47,10 @@ export const BOOKS: Book[] = [
       { id: 'workout', name: 'Go to the gym', finish: 'One session finished' },
       { id: 'early-night', name: 'Go to bed on time', finish: 'In bed when you meant to be' },
     ],
+    higher: [
+      { id: 'walk-20', name: 'Walk 20 minutes', finish: '20 minutes walked', needs: { spell: 'walk', times: TIER_DAYS[2] } },
+      { id: 'walk-40', name: 'Walk 40 minutes', finish: '40 minutes walked', needs: { spell: 'walk-20', times: TIER_DAYS[3] } },
+    ],
   },
   {
     id: 'hearth',
@@ -48,6 +67,12 @@ export const BOOKS: Book[] = [
       { id: 'drawer', name: 'Clear out one drawer', finish: 'One drawer sorted' },
       { id: 'bill', name: 'Pay a bill you’ve been putting off', finish: 'One bill paid' },
     ],
+    higher: [
+      { id: 'dinner-new', name: 'Cook something you’ve never made', finish: 'One new dish cooked', needs: { spell: 'dinner', times: TIER_DAYS[2] } },
+      { id: 'dinner-friends', name: 'Cook dinner for friends', finish: 'One meal shared', needs: { spell: 'dinner-new', times: TIER_DAYS[3] } },
+      { id: 'closet', name: 'Clear out a closet', finish: 'One closet sorted', needs: { spell: 'drawer', times: TIER_DAYS[2] } },
+      { id: 'room', name: 'Clear out a whole room', finish: 'One room sorted', needs: { spell: 'closet', times: TIER_DAYS[3] } },
+    ],
   },
   {
     id: 'knowledge',
@@ -63,6 +88,15 @@ export const BOOKS: Book[] = [
       { id: 'journal', name: 'Write one page in a journal', finish: 'One page written' },
       { id: 'project', name: 'Spend an hour on a side project', finish: 'One hour spent' },
     ],
+    higher: [
+      { id: 'read-20', name: 'Read 20 pages', finish: '20 pages read', needs: { spell: 'read', times: TIER_DAYS[2] } },
+      { id: 'read-40', name: 'Read 40 pages', finish: '40 pages read', needs: { spell: 'read-20', times: TIER_DAYS[3] } },
+      { id: 'language-30', name: 'Practice a language for 30 minutes', finish: '30 minutes practiced', needs: { spell: 'language', times: TIER_DAYS[2] } },
+      { id: 'language-talk', name: 'Have a conversation in a language you’re learning', finish: 'One conversation had', needs: { spell: 'language-30', times: TIER_DAYS[3] } },
+      { id: 'piano-40', name: 'Practice an instrument for 40 minutes', finish: '40 minutes played', needs: { spell: 'piano', times: TIER_DAYS[2] } },
+      { id: 'piano-perform', name: 'Play a piece for someone', finish: 'One piece played', needs: { spell: 'piano-40', times: TIER_DAYS[3] } },
+      { id: 'project-2', name: 'Spend two hours on a side project', finish: 'Two hours spent', needs: { spell: 'project', times: TIER_DAYS[2] } },
+    ],
   },
   {
     id: 'kinship',
@@ -71,6 +105,9 @@ export const BOOKS: Book[] = [
     spells: [
       { id: 'call-family', name: 'Call someone in your family', finish: 'One call made' },
       { id: 'friend-plans', name: 'Make plans with a friend', finish: 'A day picked' },
+    ],
+    higher: [
+      { id: 'friend-over', name: 'Have a friend over', finish: 'One visit', needs: { spell: 'friend-plans', times: TIER_DAYS[2] } },
     ],
   },
 ]
@@ -84,5 +121,6 @@ export const RETIRED_CANTRIPS: CatalogEntry[] = [
 
 export const CANTRIPS = BOOKS.flatMap((b) => b.cantrips)
 export const SPELLS = BOOKS.flatMap((b) => b.spells)
+export const HIGHER = BOOKS.flatMap((b) => b.higher)
 
 export const cantripById = (id: string) => [...CANTRIPS, ...RETIRED_CANTRIPS].find((c) => c.id === id)

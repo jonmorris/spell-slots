@@ -319,6 +319,10 @@ The "Also done" field followed. It let you log anything after the fact, which ma
 preparing optional, and the owner saw that as a pitfall. Something unplanned is now
 prepared and cast like any other spell.
 
+Harder versions then came back in another shape. Instead of an amount to pick, the
+next step is a new spell you earn by doing the one before it: five days of "Walk 10
+minutes" earns "Walk 20 minutes". You keep both, and neither is worth more.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -343,3 +347,4 @@ prepared and cast like any other spell.
 | 2026-12-25 | 13 | Walking and reading lost their built-in difficulty targets |
 | 2026-12-25 | 13 | Weekly planning removed |
 | 2026-12-25 | 13 | Removed "Also done", so everything done is a prepared spell |
+| 2026-12-25 | 13 | Added tiers of the starter spells, earned by practice |

@@ -14,6 +14,7 @@ import { Emblem } from './Emblem'
 import { PrepareSheet } from './PrepareSheet'
 import { SessionSheet } from './SessionSheet'
 import { SpellEditor } from './SpellEditor'
+import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
 
 /** How much of a ritual's checklist is ready, such as "2/3 ready". */
@@ -135,6 +136,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
             ) : null}
 
             <EmptySlot free={free} onClick={() => setPreparing(true)} />
+            <TierOffer />
           </section>
 
           <section className="section" data-tier="0">

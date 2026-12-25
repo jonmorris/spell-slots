@@ -197,10 +197,10 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
       {shelf === 'library' ? (
         <>
-          <p className="day-sub">Open a book and add the spells you want to your own.</p>
+          <p className="day-sub">Open a book and add the spells you want to your own. Doing some of them earns a harder one.</p>
           {abilityOn(state, 'interest') ? <ThemedSpells /> : null}
           {BOOKS.map((book) => (
-            <LibraryBook key={book.id} title={book.name} entries={book.spells}>
+            <LibraryBook key={book.id} title={book.name} entries={book.spells} higher={book.higher}>
               {abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
             </LibraryBook>
           ))}

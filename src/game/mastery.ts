@@ -1,7 +1,7 @@
 import { abilityOn } from './abilities'
 import { levelInfo } from './config'
 import { daysBetween } from './date'
-import { practiceDates } from './practice'
+import { datesWithHigher } from './tiers'
 import type { GameState, MasteryAnswer, Spell } from './types'
 
 /** Both have to be met before a spell is put up for review. Only what was done counts, never what wasn't. */
@@ -13,12 +13,12 @@ export const ASK_AGAIN: Record<MasteryAnswer, number> = { keep: 90, adjust: 30, 
 export interface Progress {
   /** Days since it was first done. */
   historyDays: number
-  /** Dates it was done on. One date counts once. */
+  /** Dates it was done on, at its own tier or a higher one. One date counts once. */
   completed: number
 }
 
 export function masteryProgress(state: GameState, id: string): Progress {
-  const dates = practiceDates(state, id)
+  const dates = datesWithHigher(state, id)
   return { historyDays: dates.length > 0 ? daysBetween(dates[0], state.today) : 0, completed: dates.length }
 }
 

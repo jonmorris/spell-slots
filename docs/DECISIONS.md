@@ -468,3 +468,34 @@ Judgement calls made while building it:
   changes. That is why saves still have `extras` and `XP.extra` still exists.
 - With every slot filled there is no room for something unplanned, short of
   swapping a spell out. That was left as it is.
+
+## Starter spells have tiers you earn (2026-12-25)
+
+The owner asked for a fuller way to learn spells: doing one enough should give
+access to a harder version, as walking 10 minutes grows into walking 20. Not every
+spell has an obvious next step, and that is fine. The owner picked "Build tiers
+first" from a draft plan. Books to earn, and a market that might use gold, are
+still ideas and are not built.
+
+- A tier is a spell of its own with the amount in its name, so there is still
+  nothing to set or track on a spell.
+- Tier 2 takes 5 days of tier 1, and tier 3 takes 10 days of tier 2. The days don't
+  have to be in a row, and skipped ones cost nothing.
+- A higher tier counts as practice for the ones below it, so moving up never slows
+  mastery.
+- Every tier costs one slot and gives the same XP. More for harder ones would make
+  the easy version feel like the wrong choice on a tired day.
+- You keep both spells. An earned tier waits in the Library until it is added.
+- Anyone can still write a harder spell of their own without earning it.
+
+Judgement calls made while building it:
+
+- What it takes is one `needs` field on each catalog entry, read in one place in
+  `src/game/tiers.ts`, because the owner is thinking about other prerequisites.
+- The Library shows only the next tier of each spell. Its count appears after the
+  first day done, so nothing shows a zero.
+- Undoing the cast that earned a tier takes it back that day. After that it stays.
+- What was done before this counts. A walk already named "Walk 20 minutes" becomes
+  the tier 2 spell.
+- The offer is a card on Today and is made once.
+- Custom ladders at level 8 are unchanged.

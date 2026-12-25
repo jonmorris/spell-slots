@@ -3,6 +3,7 @@ import { abilityOn } from '../game/abilities'
 import { SPELLS } from '../game/catalog'
 import { formatDay } from '../game/date'
 import { freeSlots, getDay, newId, planLimit, spellNote, suggestedTarget, suggestions, targetLabel } from '../game/state'
+import { isAdded, tiersToAdd } from '../game/tiers'
 import type { Item, Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -29,7 +30,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   const limit = planLimit(state)
   const when = formatDay(date, state.today).toLowerCase()
   // Fixed while the sheet is open, so an idea doesn't jump to another group once it is ticked.
-  const [ideas] = useState(() => SPELLS.filter((e) => !state.spells.some((s) => s.catalogId === e.id && !s.archived)))
+  const [ideas] = useState(() => [...tiersToAdd(state), ...SPELLS.filter((e) => !isAdded(state, e.id))])
   const [adding, setAdding] = useState(false)
   const full = free === 0 && !replacing
 

@@ -43,4 +43,7 @@ export function rankFor(level: number): string {
 /** A harder tier is suggested after this many completions at one target. */
 export const SUGGEST_AFTER = 3
 
+/** Days a starter spell is done on before the tier above it is earned: this many for tier 2, then for tier 3. */
+export const TIER_DAYS = { 2: 5, 3: 10 }
+
 export const MAX_TIERS = 9
