@@ -208,6 +208,9 @@ export interface SideQuest {
 
 export type PlanWhen = 'evening' | 'morning' | 'any'
 
+/** What the character card is framed with. It only changes how the card looks. */
+export type FrameId = 'metal' | 'book' | 'astrolabe'
+
 export interface GameState {
   version: 2
   onboarded: boolean
@@ -241,5 +244,5 @@ export interface GameState {
   earned: Earned[]
   bought: Bought[]
   sideQuest: SideQuest | null
-  settings: { reduceMotion: boolean }
+  settings: { reduceMotion: boolean; frame: FrameId }
 }
