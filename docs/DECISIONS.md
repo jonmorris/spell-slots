@@ -232,3 +232,10 @@ Judgement calls made while building it:
 - The owner will use it, and a few other people will try it without help.
 - There is no separate end-of-day review screen. Today and preparation cover it.
 - Difficulty steps are called tiers, as the specification calls them.
+- Reminders are built with the accounts work.
+- The next release is specified in full. Each later ability gets one rough
+  ticket, detailed when it is closer.
+- A ritual is one repeating spell with a preparation checklist, not a group.
+- The concentration timer counts up.
+- The owner writes the book achievement requirements.
+- The paid classes ticket is closed. What is paid is decided with accounts.

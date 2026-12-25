@@ -26,6 +26,14 @@ A task you might set aside attention for.
 **Cantrip**:
 A small repeatable action from the catalog. No slot, no XP.
 
+**Ritual**:
+One weekly, monthly or yearly spell with its own preparation checklist.
+_Avoid_: Routine group, combination
+
+**Concentration**:
+Focusing on one prepared spell, with an optional timer that counts up.
+_Avoid_: Focus mode
+
 **Spellbook**:
 Everything the player has saved. A **book** is a curated starter set.
 
