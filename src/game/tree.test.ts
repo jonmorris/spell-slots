@@ -45,7 +45,7 @@ describe('the skill tree', () => {
     const book = MARKET.find((b) => b.id === 'endurance')!
     const s = initialState(NOW)
     expect(find(s, 'run')).toMatchObject({ status: 'locked', needs: null, tier: 2 })
-    const bought = { ...s, bought: [{ bookId: book.id, price: book.price, on: s.today }] }
+    const bought = { ...s, bought: [{ bookId: book.id, price: 0, points: book.points, on: s.today }] }
     expect(find(bought, 'run').status).toBe('open')
     expect(find(run(bought, { type: 'addFromBook', catalogId: 'run' }), 'run').status).toBe('added')
   })

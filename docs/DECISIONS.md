@@ -501,6 +501,8 @@ Judgement calls made while building it:
 
 ## Gold buys books (2026-12-25)
 
+Reversed the same day: skill points open books now. See "Skill points open books".
+
 The owner wanted the Library to be a kind of marketplace, where spells are bought
 with gold you've earned or simply opted into, some of them needing a level or
 progress in the spell before. Of three ways to do it, the owner chose "Gold buys
@@ -547,3 +549,24 @@ Judgement calls made while building it:
 - Which branch each book sits on is a draft, like the books themselves.
 - The player's own spells and cantrips are not on it. Specialization spells are
   listed under it, because they come from an interest and not from a branch.
+
+## Skill points open books (2026-12-25)
+
+Once the skill tree was chosen, the owner suggested skill points to use on it. Asked
+whether they should replace gold or sit beside it, the owner chose to replace it for
+now. Two currencies doing the same job would be more to follow.
+
+- Each level gained gives one point, and levels gained before this count.
+- Practice still opens the next tier for free. Points come slower than gold did, so
+  tiers that cost points would hold people back.
+- Books bought with gold stay open and cost no points.
+
+Judgement calls made while building it:
+
+- Every book costs 1 point. Making and Fellowship still need level 5, so all four can
+  be open by then. After that there is nothing to spend a point on until more books
+  exist, so points are hidden once every book is open.
+- Undoing a cast can take a level back. Points stop at zero and the book stays open.
+- Gold is off the screens. What it would take to bring it back is still in the save:
+  every cast, and the gold paid for each book.
+- Gold for colours and themes is an idea in `docs/ideas.md`. It is not built.

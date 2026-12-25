@@ -1,11 +1,12 @@
 import { BOOKS, type Book, type CatalogEntry } from './catalog'
 import type { GameState } from './types'
 
-/* Books bought with gold. Gold is worked out from the history, so undoing a cast
-   takes its gold back. Only what was bought is stored. */
+/* Books opened with skill points. Points are worked out from the level, so only what
+   was opened is stored. */
 
 export interface MarketBook extends Book {
-  price: number
+  /** Skill points it takes to open. */
+  points: number
   /** The starter book whose branch of the skill tree it is on. */
   branch: string
   /** The level it takes to buy it. */
@@ -14,15 +15,12 @@ export interface MarketBook extends Book {
   tier: number
 }
 
-/** What casting one spell gives. */
-export const GOLD_PER_SPELL = 1
-
 export const MARKET: MarketBook[] = [
   {
     id: 'endurance',
     name: 'Endurance',
     branch: 'vitality',
-    price: 15,
+    points: 1,
     level: 1,
     tier: 2,
     cantrips: [],
@@ -37,7 +35,7 @@ export const MARKET: MarketBook[] = [
     id: 'feasts',
     name: 'Feasts',
     branch: 'hearth',
-    price: 15,
+    points: 1,
     level: 1,
     tier: 2,
     cantrips: [],
@@ -52,7 +50,7 @@ export const MARKET: MarketBook[] = [
     id: 'making',
     name: 'Making',
     branch: 'knowledge',
-    price: 30,
+    points: 1,
     level: 5,
     tier: 2,
     cantrips: [],
@@ -67,7 +65,7 @@ export const MARKET: MarketBook[] = [
     id: 'fellowship',
     name: 'Fellowship',
     branch: 'kinship',
-    price: 30,
+    points: 1,
     level: 5,
     tier: 2,
     cantrips: [],
@@ -82,22 +80,23 @@ export const MARKET: MarketBook[] = [
 
 export const isBought = (state: GameState, bookId: string) => state.bought.some((b) => b.bookId === bookId)
 
-/** Gold left to spend. Below zero only when casts were undone after buying. */
-export function goldBalance(state: GameState): number {
-  const casts = Object.values(state.days).reduce((sum, day) => sum + day.items.filter((i) => i.done).length, 0)
-  return casts * GOLD_PER_SPELL - state.bought.reduce((sum, b) => sum + b.price, 0)
-}
+/** Skill points left to spend: one for each level gained. Never below zero, even if undoing a cast takes a level back. */
+export const skillPoints = (state: GameState): number =>
+  Math.max(0, state.level - 1 - state.bought.reduce((sum, b) => sum + (b.points ?? 0), 0))
+
+/** False once every book is open, when there is nothing to spend a point on. */
+export const booksLeft = (state: GameState): boolean => MARKET.some((b) => !isBought(state, b.id))
 
 export const canBuy = (state: GameState, book: MarketBook) =>
-  !isBought(state, book.id) && state.level >= book.level && goldBalance(state) >= book.price
+  !isBought(state, book.id) && state.level >= book.level && skillPoints(state) >= book.points
 
 export function buyBook(state: GameState, bookId: string): GameState {
   const book = MARKET.find((b) => b.id === bookId)
   if (!book || !canBuy(state, book)) return state
-  return { ...state, bought: [...state.bought, { bookId, price: book.price, on: state.today }] }
+  return { ...state, bought: [...state.bought, { bookId, price: 0, points: book.points, on: state.today }] }
 }
 
-/** The starter books and every one bought. */
+/** The starter books and every one opened. */
 export const ownedBooks = (state: GameState): Book[] => [...BOOKS, ...MARKET.filter((b) => isBought(state, b.id))]
 
 /** Spells that can be added without earning them first. */

@@ -302,7 +302,7 @@ try {
     await context.close()
   }
 
-  /* ---------- gold buys a book ---------- */
+  /* ---------- a skill point opens a book ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
     const page = await context.newPage()
@@ -310,25 +310,24 @@ try {
     await setUp(page)
     await page.waitForTimeout(300)
     const saved = await read(page)
-    const items = Array.from({ length: 16 }, (_, n) => ({ id: `g${n}`, spellId: 'gone', name: 'Old spell', cue: '', target: null, tier: null, done: true, doneAt: null }))
-    saved.days['2026-01-05'] = { date: '2026-01-05', items, cantrips: [], extras: [] }
+    Object.assign(saved, { xp: 90, level: 3, seenLevel: 3 })
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
     await page.getByRole('tab', { name: 'Spellbook' }).click()
     await page.getByRole('button', { name: 'Tree', exact: true }).click()
-    check('spells already cast count as gold', await page.getByText('16 gold', { exact: true }).isVisible())
+    check('levels already gained count as points', await page.getByText('2 skill points', { exact: true }).isVisible())
     await page.getByRole('button', { name: 'Knowledge', exact: true }).click()
     await page.getByRole('button', { name: /^Making, book/ }).click()
     check('a book can need a level', await page.getByRole('button', { name: 'Opens at level 5' }).isDisabled())
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Vitality', exact: true }).click()
     await page.getByRole('button', { name: /^Endurance, book/ }).click()
-    await page.getByRole('button', { name: 'Buy for 15 gold' }).click()
-    check('buying spends the gold', await page.getByText('1 gold', { exact: true }).isVisible())
+    await page.getByRole('button', { name: 'Open for 1 point' }).click()
+    check('opening it spends the point', await page.getByText('1 skill point', { exact: true }).isVisible())
     await page.getByRole('button', { name: /^Run for 20 minutes, tier 2, open/ }).click()
     await page.getByRole('button', { name: 'Add to Spellbook' }).click()
     await page.waitForTimeout(300)
-    check('a bought book’s spells can be added', (await read(page)).spells.some((s) => s.catalogId === 'run'))
+    check('an opened book’s spells can be added', (await read(page)).spells.some((s) => s.catalogId === 'run'))
     await context.close()
   }
 
