@@ -71,7 +71,7 @@ describe('multi-day spells', () => {
   const goal = { total: 320, start: 185, unit: 'pages', session: 20, finishedOn: null }
   const book = () => game(['goals'], { id: 'book', goal })
 
-  it('records a session for one slot and the usual day of XP', () => {
+  it('records a session for one slot and the usual XP', () => {
     const s = cast(book(), 'book', 20)
     expect(goalProgress(s, spellOf(s, 'book'))).toBe(205)
     expect(freeSlots(s, TODAY)).toBe(planLimit(s) - 1)
@@ -95,6 +95,7 @@ describe('multi-day spells', () => {
     expect(done.accomplishments.map((a) => a.name)).toEqual(['book'])
     // Undoing the cast the same day takes it back.
     expect(toggle(done, 'book').accomplishments).toEqual([])
+    expect(done.xp - toggle(done, 'book').xp).toBe(30)
     expect(run(done, tomorrow).accomplishments).toHaveLength(1)
   })
 })
@@ -136,6 +137,7 @@ describe('challenges', () => {
     expect(done.challenges[0].doneOn).toBe(TODAY)
     expect(done.accomplishments).toHaveLength(1)
     expect(toggle(done, 'a').accomplishments).toEqual([])
+    expect(done.xp - toggle(done, 'a').xp).toBe(30)
     const kept = run(done, tomorrow, { type: 'leaveChallenge', id: done.challenges[0].id })
     expect(kept.challenges).toHaveLength(1)
   })

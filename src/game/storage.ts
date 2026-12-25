@@ -1,7 +1,7 @@
 import { CANTRIPS } from './catalog'
-import { XP_PER_DAY, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
-import { EVERY_DAY, emptyDay, initialState, makeSpell, newId, rollOver } from './state'
+import { EVERY_DAY, emptyDay, initialState, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
 import type { Day, GameState } from './types'
 
 export const STORAGE_KEY = 'spell-slots/v2'
@@ -20,6 +20,27 @@ interface OldSave {
   history?: OldDay[]
   spells: { id?: string; name?: string; notes?: string; tier?: number; ritual?: boolean; archived?: boolean; createdAt?: number; timesCast?: number; lastCastOn?: string | null }[]
   settings?: { reduceMotion?: boolean }
+}
+
+/** Total XP for each level under the first balance, which paid 10 XP once a day. */
+const FIRST_BALANCE = [
+  0, 10, 50, 120, 210, 300, 420, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000, 3650, 4200, 4800, 5400,
+]
+
+/**
+ * Moves an earlier save to the current XP totals. It keeps the level and how far
+ * into it the player was. Today is paid under the new rules, so undoing any of it
+ * can't cost a level reached before.
+ */
+function rebalance(state: GameState): GameState {
+  if (state.balance === CONFIG_VERSION) return state
+  const floor = FIRST_BALANCE[state.level - 1]
+  const next = FIRST_BALANCE[state.level]
+  const base = levelInfo(state.level).xp
+  const into = Math.max(0, state.xp - floor)
+  const gap = levelInfo(state.level + 1).xp - base
+  const xp = next === undefined ? base + into : base + Math.min(gap - 1, Math.floor((into / (next - floor)) * gap))
+  return reachXp({ ...state, balance: CONFIG_VERSION }, xp + xpEarned(state, state.today))
 }
 
 const oldLevel = (xp: number) => {
@@ -43,12 +64,10 @@ export function migrate(old: OldSave, now = Date.now()): GameState {
   const oldDays = [...(old.history ?? []), old.today].filter((d) => typeof d?.date === 'string')
   const cantripFor = (name = '') => CANTRIPS.find((c) => c.name.toLowerCase() === name.trim().toLowerCase())
 
-  const awarded = oldDays
-    .filter((d) => d.prepared?.some((p) => p.done && p.tier !== 0))
-    .map((d) => d.date)
+  const daysCast = oldDays.filter((d) => d.prepared?.some((p) => p.done && p.tier !== 0)).length
   const earned = oldLevel((old.xpBanked ?? 0) + (old.today.xpEarned ?? 0))
-  const xp = Math.max(awarded.length * XP_PER_DAY, levelInfo(earned).xp)
-  const level = Math.max(earned, levelForXp(xp))
+  const xp = Math.max(daysCast * 10, FIRST_BALANCE[earned - 1])
+  const level = FIRST_BALANCE.filter((total) => xp >= total).length
 
   // Old free-typed cantrips become spells; ones in the catalog stay cantrips.
   const kept = old.spells
@@ -96,7 +115,7 @@ export function migrate(old: OldSave, now = Date.now()): GameState {
       days,
       cantrips: kept.map((c) => ({ cantripId: c.id, days: EVERY_DAY, option: c.options?.[0] ?? null, startsOn: today, endsOn: null })),
       xp,
-      awarded,
+      balance: 1,
       level,
       levelLog: [{ level, date: dayKey(now) }],
       seenLevel: level,
@@ -109,12 +128,13 @@ export function migrate(old: OldSave, now = Date.now()): GameState {
 /** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
   if (!looksLikeSave(raw)) return initialState(now)
-  if ((raw as { version?: number }).version !== 2) return migrate(raw as OldSave, now)
+  if ((raw as { version?: number }).version !== 2) return rebalance(migrate(raw as OldSave, now))
   const data = raw as GameState
   const fresh = initialState(now)
   // Fields added since a save was written start at their defaults.
   const spells = data.spells.map((s) => makeSpell(s))
-  return rollOver({ ...fresh, ...data, spells, settings: { ...fresh.settings, ...data.settings } }, now)
+  const settings = { ...fresh.settings, ...data.settings }
+  return rebalance(rollOver({ ...fresh, ...data, balance: data.balance ?? 1, spells, settings }, now))
 }
 
 export function load(now = Date.now()): GameState {

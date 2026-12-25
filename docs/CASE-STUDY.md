@@ -304,6 +304,11 @@ every screen competing with the slots. The chrome went neutral grey, which was
 clearer but lost character, so the purple came back as flat colour and only the
 cast orbs glow.
 
+The once-a-day XP rule did not survive its first day of use. One cast reached
+level 2 and every later one gave nothing, so the owner replaced it: everything
+completed gives XP, and undoing takes it back. The specification had marked its
+XP model as proposed for testing.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -323,3 +328,4 @@ cast orbs glow.
 | 2026-12-25 | 13 | Added the abilities for levels 11 to 20 |
 | 2026-12-25 | 13 | Restyled the app so only the slot orbs carry colour |
 | 2026-12-25 | 13 | Brought the purple back as flat colour |
+| 2026-12-25 | 13 | Replaced once-a-day XP with XP for everything completed |

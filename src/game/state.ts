@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, SPELLS } from './catalog'
-import { LADDERS, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP_PER_DAY, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, LADDERS, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, canBeCantrip, isEligible } from './mastery'
 import { addDays, dayKey, daysInMonth, keyToDate, weekday } from './date'
@@ -54,7 +54,7 @@ export function initialState(now = Date.now()): GameState {
     cantrips: [],
     days: { [today]: emptyDay(today) },
     xp: 0,
-    awarded: [],
+    balance: CONFIG_VERSION,
     level: 1,
     levelLog: [{ level: 1, date: today }],
     seenLevel: 1,
@@ -369,16 +369,30 @@ function syncSpell(state: GameState, spellId: string): GameState {
   return putDay({ ...state, spells }, { ...day, routines })
 }
 
-function award(state: GameState): GameState {
-  if (state.awarded.includes(state.today)) return state
-  return { ...reachXp(state, state.xp + XP_PER_DAY), awarded: [...state.awarded, state.today] }
+/** What everything completed on a date is worth. */
+export function xpEarned(state: GameState, date: string): number {
+  const day = getDay(state, date)
+  const finished = state.accomplishments.filter((a) => a.date === date && a.kind !== 'book')
+  return (
+    day.items.filter((i) => i.done).length * XP.spell +
+    day.cantrips.filter((c) => c.done).length * XP.cantrip +
+    day.extras.length * XP.extra +
+    finished.length * XP.finish
+  )
 }
 
-function reachXp(state: GameState, xp: number): GameState {
-  const level = Math.max(state.level, levelForXp(xp))
-  const levelLog = [...state.levelLog]
+/** Sets the XP, and the level that goes with it. */
+export function reachXp(state: GameState, xp: number): GameState {
+  const level = levelForXp(xp)
+  const levelLog = state.levelLog.filter((l) => l.level <= level)
   for (let l = state.level + 1; l <= level; l++) levelLog.push({ level: l, date: state.today })
-  return { ...state, xp, level, levelLog }
+  return { ...state, xp, level, levelLog, seenLevel: Math.min(state.seenLevel, level) }
+}
+
+/** Pays the difference an action made to today, so undoing takes back exactly what was given. */
+function pay(before: GameState, after: GameState): GameState {
+  const change = xpEarned(after, after.today) - xpEarned(before, after.today)
+  return change === 0 ? after : reachXp(after, after.xp + change)
 }
 
 /** A fresh checklist for one occurrence, keeping any ticks already made on it. */
@@ -477,7 +491,7 @@ function enroll(
 function learn(state: GameState, spellId: string, minimum: string, replace?: string): GameState {
   const spell = state.spells.find((s) => s.id === spellId)
   if (!abilityOn(state, 'mastery') || !spell || !minimum || !canBeCantrip(spell) || !isEligible(state, spell)) return state
-  const roomy = replace ? reducer(state, { type: 'unenroll', cantripId: replace }) : state
+  const roomy = replace ? apply(state, { type: 'unenroll', cantripId: replace }) : state
   if (knownCantrips(roomy).length >= cantripLimit(roomy)) return state
 
   // If today was already cast as a spell, today stays a spell and the cantrip starts tomorrow.
@@ -505,7 +519,8 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
 }
 
 export function reducer(state: GameState, action: Action): GameState {
-  const next = settle(apply(state, action))
+  const settled = settle(apply(state, action))
+  const next = action.type === 'replaceState' ? settled : pay(state, settled)
   // Casting, removing, moving or a new day all end concentration.
   return next.concentration && !concentratingOn(next) ? { ...next, concentration: null } : next
 }
@@ -534,7 +549,7 @@ function apply(state: GameState, action: Action): GameState {
       if (!entry) return state
       const existing = state.spells.find((s) => s.catalogId === entry.id && !s.archived)
       if (existing) return action.prepare ? prepare(state, action.prepare, existing.id) : state
-      return reducer(state, {
+      return apply(state, {
         type: 'addSpell',
         prepare: action.prepare,
         spell: {
@@ -555,7 +570,7 @@ function apply(state: GameState, action: Action): GameState {
       const spell = spells.find((s) => s.id === action.id)
       if (!spell) return state
       if (spell.learned && spell.archived) {
-        return reducer(reducer(state, { type: 'unenroll', cantripId: spell.id }), action)
+        return apply(apply(state, { type: 'unenroll', cantripId: spell.id }), action)
       }
       // Only today and later follow an edit. The past stays as it was.
       const days = { ...state.days }
@@ -581,7 +596,7 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'deleteSpell': {
       if (state.spells.some((s) => s.id === action.id && s.learned)) {
-        return reducer(reducer(state, { type: 'unenroll', cantripId: action.id }), action)
+        return apply(apply(state, { type: 'unenroll', cantripId: action.id }), action)
       }
       const days = { ...state.days }
       for (const day of Object.values(state.days)) {
@@ -642,13 +657,12 @@ function apply(state: GameState, action: Action): GameState {
       const done = !item.done
       const goal = state.spells.find((s) => s.id === item.spellId)?.goal
       const session = goal ? sessionOf(goal, done, action.amount) : {}
-      let next = mapItems(state, state.today, item.id, (i) => ({
+      const next = mapItems(state, state.today, item.id, (i) => ({
         ...i,
         ...session,
         ...stamp(done, action.now ?? Date.now()),
       }))
-      next = syncSpell(next, item.spellId)
-      return done ? award(next) : next
+      return syncSpell(next, item.spellId)
     }
 
     case 'toggleCantrip': {
