@@ -176,8 +176,5 @@ function CantripAdd() {
 function headline(complete: boolean, empty: number, readyToCast: number): string {
   if (complete) return 'Done for today.'
   if (empty > 0) return `${empty} slot${empty === 1 ? '' : 's'} still empty.`
-  if (readyToCast > 0) {
-    return `Everything is prepared. ${readyToCast} left to cast.`
-  }
-  return 'Your slots are laid out. Begin when you are ready.'
+  return `Everything is prepared. ${readyToCast} left to cast.`
 }
