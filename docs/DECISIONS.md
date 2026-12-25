@@ -73,17 +73,20 @@ just a coloured circle, and the whole visual language goes flat. A light theme
 is not a CSS variable swap here; it would be a redesign of the one thing that
 makes the app feel like what it is.
 
-## Only the orbs carry colour (2026-12-25)
+## Flat purple, and only the orbs give off light (2026-12-25)
 
 The first look had purple gradients, glows and washes on every screen, so the
-slots had to compete with the buttons around them. Surfaces are now a neutral
-dark grey, main buttons are off-white, and gold is the one accent, for progress
-and switches. The orb is a hollow ring that fills when its spell is cast. It
-keeps its colour and has no glow of its own, because the plain screen around it
-is what makes it read as light.
+slots had to compete with the buttons around them. A review took all of it out
+and left neutral grey, with colour only on the orbs. That was clearer, but it
+lost character.
+
+So the purple came back as flat colour: dark violet surfaces, violet main
+buttons, and a deep purple character card, level badge and cast spells. Gold is
+still for progress and switches. There are no gradients or washes behind
+content, and a cast orb is the only thing that glows.
 
 Spacing sits on a 4px grid, text comes in a short set of sizes with two weights,
-and labels are in sentence case. The faint text now passes 4.5 to 1 contrast.
+and labels are in sentence case. Text keeps at least 4.5 to 1 contrast.
 
 The review used [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky
 (CC BY 4.0).
