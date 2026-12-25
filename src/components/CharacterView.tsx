@@ -48,6 +48,7 @@ export function CharacterView() {
 
   return (
     <div className="view">
+      <h1 className="sr-only">Character</h1>
       <div className="segments" role="group" aria-label="Character">
         <button aria-pressed={!settings} onClick={() => setSettings(false)}>Character</button>
         <button aria-pressed={settings} onClick={() => setSettings(true)}>Settings</button>
@@ -116,7 +117,7 @@ export function CharacterView() {
                 ref={fileInput}
                 type="file"
                 accept="application/json,.json"
-                className="sr-only"
+                hidden
                 onChange={(e) => {
                   const file = e.target.files?.[0]
                   if (file) void onImport(file)

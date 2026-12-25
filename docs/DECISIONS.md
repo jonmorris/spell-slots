@@ -526,6 +526,24 @@ Judgement calls made while building it:
   still offers them free from level 12.
 - Gold is never sold for real money, like slots and XP.
 
+## Accessible, and at home on a phone (2026-12-25)
+
+The app is held to WCAG 2.2 level AA, with Apple's and Google's guidance on size,
+contrast and behaviour where it suits a web app on the home screen. It keeps its own
+look, and stays dark only.
+
+- Everything that opens over the page is the browser's own `<dialog>` (`src/ui/Modal.tsx`).
+  That is what lets Android's Back and Escape close the one on top, keeps focus out of
+  the page behind, and puts it back afterwards. A hand-made overlay did none of these.
+- Every bottom sheet has a Close button. A tap outside isn't something a screen reader
+  user can find.
+- The bar at the bottom is plain navigation, not a tab list. A tab list hides the page's
+  main area from screen readers and promises arrow keys.
+- The installed app turns with the phone. Someone whose phone is mounted sideways can't
+  turn it back.
+- `npm run verify` scans every screen with axe. A scan finds only some problems, so
+  trying the app with a screen reader on real phones is still to do before release.
+
 ## A skill tree replaces the Library (2026-12-25)
 
 The owner asked for a skill tree and progression. Tiers, books, gold and levels all
