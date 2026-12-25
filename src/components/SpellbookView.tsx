@@ -196,7 +196,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
       {shelf === 'tree' ? (
         <>
-          <p className="day-sub">Doing a spell enough opens the harder one beside it.</p>
+          <p className="day-sub">Practice a spell to unlock the next one.</p>
           <SkillTree onOpen={setOpened} />
           {abilityOn(state, 'interest') ? <ThemedSpells /> : null}
         </>
