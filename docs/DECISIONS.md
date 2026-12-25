@@ -316,7 +316,7 @@ Judgement calls made while building it:
 - A spell pencilled in for a date holds no slot there. It appears first when that
   day is prepared, and is dropped if the day passes.
 - A combination too big for the free slots preselects what fits, in order, and
-  the player changes it. Its cantrips stay on their own schedule.
+  the player changes it. Its cantrips are on Today anyway.
 - The challenges and their numbers (50 and 100 castings, 52 weeks, ten themed
   casts) and the themed spells are first guesses. The specification asks for them
   but doesn't list any.
@@ -415,10 +415,11 @@ Judgement calls made while building it:
 - Mastery needs 30 days since the first time and 20 completions, with no rate. A
   rate would count the days it wasn't done.
 - History shows what was done, without a "how many of how many" and without zeros.
-- Any spell except a multi-day one can become a cantrip. It starts on every day,
-  and its days can be changed.
-- Cantrips keep their weekdays and weekly planning stays, since the owner spoke
-  about neither.
+- Any spell except a multi-day one can become a cantrip. It is there every
+  day, like the others.
+- The owner then asked for cantrips to lose their weekday picker too. A cantrip
+  you know is on Today every day.
+- Weekly planning, the level 13 ability, stays. The owner hasn't spoken about it.
 - An earlier save keeps its spells and everything done. Its repeats and missed
   days are removed, and one-offs already finished are archived. A build from
   before this change can't open a save written after it, so going back needs a
