@@ -369,7 +369,7 @@ spellbook and none is planned. No text field shows until "Add your own" is tappe
 so the keyboard never covers the choices. The first prepare opens the app's own prepare
 sheet, so onboarding can't drift from the real thing. Cantrips
 work the same way, as the owner asked: pick any number, then choose the ones to
-start with, and the rest wait in the Spellbook under Saved for later. With no more
+start with, and the rest wait in the Spellbook under Not in use. With no more
 picks than places, the choosing step is skipped. The first focus is worded
 as a choice for today only, since the owner wants switching to cost nothing. The
 planning question goes, because nothing uses its answer; the setting stays on the

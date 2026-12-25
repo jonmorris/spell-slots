@@ -95,7 +95,7 @@ const enrolledOnDate = (e: Enrollment, date: string) =>
 /** Cantrips that are still known, counted against the limit. */
 export const knownCantrips = (state: GameState) => state.cantrips.filter((e) => e.endsOn === null)
 
-/** Cantrips kept for later: saved, but not known now. */
+/** Cantrips the player has added but isn't using. */
 export const waitingCantrips = (state: GameState) =>
   state.savedCantrips.filter((id) => !knownCantrips(state).some((e) => e.cantripId === id))
 
