@@ -191,6 +191,14 @@ default triage labels. The skills expect architecture decision records in
 `docs/adr/`; they are pointed at this file and the decision log instead, so
 there is one record of decisions rather than two.
 
+## Removed on 2026-12-25
+
+The owner had the app restored to how it was before PR #4. It added content and
+rules the owner had not asked for. The sections here on character creation,
+tomes and the header describe what was removed, and none of it is in the app.
+The plans for accounts and payment still stand. Anything rebuilt starts from the
+owner's own description.
+
 ## Going commercial
 
 On 2026-12-24 the owner set a new direction: a freemium product with accounts on

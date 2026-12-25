@@ -1,5 +1,3 @@
-import type { Character } from './creation'
-
 /** Slot tiers. 0 is the cantrip tier: free, unlimited, never consumes a slot. */
 export type Tier = 0 | 1 | 2 | 3 | 4
 
@@ -55,10 +53,6 @@ export interface Settings {
 
 export interface GameState {
   version: number
-  /** Null until someone makes one. Saves from before character creation have none. */
-  character: Character | null
-  /** True while the character creation screen should be showing. */
-  needsSetup: boolean
   /** XP from finished days. Today's XP is derived, so undo is always exact. */
   xpBanked: number
   /** Streak as of `lastCompleteDate`. Use `currentStreak()` for the live value. */

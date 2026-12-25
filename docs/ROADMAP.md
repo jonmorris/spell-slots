@@ -19,8 +19,8 @@ below that is marked *proposed* or *open* is not decided yet.
 Decided on 2026-12-24:
 
 - **Free:** three base classes (Wizard, Cleric and Druid, for now).
-- **Paid:** other classes, each with its own colour scheme. Built, locked, not
-  yet on sale.
+- **Paid:** other classes, each with its own colour scheme. Not built: the
+  first version was removed on 2026-12-25.
 - **Free account:** backs up your save, so a new phone restores it.
 - **Paid:** live sync across devices.
 - **How it is paid:** one subscription, monthly or yearly, covering sync, the

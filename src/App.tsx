@@ -1,13 +1,9 @@
-import { useEffect, useState } from 'react'
-import { CharacterCreation } from './components/CharacterCreation'
+import { useState } from 'react'
 import { CharacterView } from './components/CharacterView'
 import { LevelUpModal } from './components/LevelUpModal'
 import { SpellbookView } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
-import { classLook } from './game/creation'
-import { useGame } from './store'
-import { useTheme } from './theme'
 import { BookIcon, OrbIcon, StarIcon } from './ui/icons'
 
 type Tab = 'today' | 'spellbook' | 'character'
@@ -20,17 +16,6 @@ const TABS: { id: Tab; label: string; Icon: typeof OrbIcon }[] = [
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('today')
-  const { state } = useGame()
-
-  const creating = state.needsSetup
-  // Creation can leave the page scrolled; the app should open at the top.
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [creating])
-  // Creation previews its own colours, so only theme from the save outside it.
-  useTheme(!creating && state.character ? classLook(state.character).theme : undefined)
-
-  if (creating) return <CharacterCreation />
 
   return (
     <div className="app">

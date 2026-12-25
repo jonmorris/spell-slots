@@ -7,7 +7,6 @@ import {
   preparedInTier,
   slotsSpent,
   slotsTotal,
-  spellById,
 } from '../game/state'
 import type { Prepared, Tier } from '../game/types'
 import { formatDay } from '../game/date'
@@ -63,7 +62,6 @@ export function TodayView() {
               <SlotRow
                 key={prepared.id}
                 prepared={prepared}
-                note={spellById(state, prepared.spellId)?.notes}
                 onToggle={() => dispatch({ type: 'toggleDone', preparedId: prepared.id })}
                 onDrop={() => dispatch({ type: 'unprepare', preparedId: prepared.id })}
               />
@@ -104,10 +102,7 @@ export function TodayView() {
               aria-pressed={prepared.done}
             >
               <span className="cantrip-box">{prepared.done ? <CheckIcon /> : null}</span>
-              <span className="cantrip-name">
-                {prepared.name}
-                <span className="cantrip-note">{spellById(state, prepared.spellId)?.notes}</span>
-              </span>
+              <span className="cantrip-name">{prepared.name}</span>
             </button>
             <button
               className="slot-drop"
@@ -140,12 +135,10 @@ export function TodayView() {
 
 function SlotRow({
   prepared,
-  note,
   onToggle,
   onDrop,
 }: {
   prepared: Prepared
-  note?: string
   onToggle: () => void
   onDrop: () => void
 }) {
@@ -161,7 +154,6 @@ function SlotRow({
           <span className="slot-name">{prepared.name}</span>
           <span className="slot-meta">
             {prepared.done ? 'Cast' : 'Prepared'}
-            {note ? ` · ${note}` : null}
             {upcast ? <span className="tag upcast">upcast</span> : null}
           </span>
         </span>

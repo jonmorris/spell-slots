@@ -1,37 +1,20 @@
-import { classLook } from '../game/creation'
 import { titleForLevel } from '../game/rules'
 import { useGame } from '../store'
 
 export function TopBar() {
-  const { state, level, xp, streak, progress } = useGame()
-  const { character } = state
-  const look = character ? classLook(character) : null
+  const { level, xp, streak, progress } = useGame()
   const streakAlive = streak > 0
 
   return (
     <header className="topbar">
-      <div className="wordmark">
-        <span aria-hidden="true">✦ </span>Spell Slots
-      </div>
       <div className="topbar-row">
         <div className="level-badge">
-          {look ? (
-            <>
-              <b aria-hidden="true">{look.icon}</b>
-              <span>lvl {level}</span>
-            </>
-          ) : (
-            <>
-              <b>{level}</b>
-              <span>lvl</span>
-            </>
-          )}
+          <b>{level}</b>
+          <span>lvl</span>
         </div>
         <div className="topbar-main">
           <div className="topbar-title">
-            <span className="title-name">
-              {character && look ? `${character.name} · ${look.name}` : titleForLevel(level)}
-            </span>
+            <span className="title-name">{titleForLevel(level)}</span>
             <span
               className={streakAlive ? 'streak' : 'streak cold'}
               title={

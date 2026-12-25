@@ -44,8 +44,6 @@ const dayKeyIn = (page) =>
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
   })
 
-const skipSetup = (page) => page.getByRole('button', { name: /very serious person/ }).click()
-
 const read = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v1')))
 
@@ -61,7 +59,6 @@ try {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.goto(ORIGIN, { waitUntil: 'networkidle' })
-    await skipSetup(page)
 
     await page.getByRole('button', { name: /Empty 1st-tier slot/ }).first().click()
     await page.getByRole('button', { name: /The one thing that matters today/ }).click()
@@ -100,76 +97,6 @@ try {
     await context.close()
   }
 
-  /* ---------- a new player makes a character ---------- */
-  {
-    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
-    const page = await context.newPage()
-    const errors = []
-    page.on('pageerror', (e) => errors.push(e.message))
-    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
-    const click = (name) => page.getByRole('button', { name }).click()
-
-    await click('Create my character')
-    await page.getByLabel('Character name').fill('Crouton')
-    await click('Onward')
-    await click(/Houseplant Witch/)
-    check('a premium class is locked', await page.getByRole('button', { name: 'Onward' }).isDisabled())
-    await click(/Druid At one/)
-    await click('Onward')
-    await click(/^2am/)
-    await click('Onward')
-    await click(/Create Water/)
-    await click('Onward')
-    await click(/Haste/)
-    await page.getByLabel('Invent your own habit').fill('Practise the lute')
-    await click('Add')
-    check('abilities stop at the level 1 limit', await page.getByRole('button', { name: /Comprehend Books/ }).isDisabled())
-    await click('See my character')
-    await click('Begin the adventure')
-    await page.waitForTimeout(300)
-
-    const made = await read(page)
-    check('the character is saved', made.character?.name === 'Crouton' && !made.needsSetup)
-    check('chosen habits are prepared for today', made.today.prepared.length === 3)
-    check('the bedtime answer sets the day start', made.settings.dayStartHour === 2)
-    await page.reload({ waitUntil: 'networkidle' })
-    check('creation is not shown twice', (await page.locator('.day-line').textContent()) === '0 of 2 slots spent')
-    await page.getByRole('tab', { name: 'Spellbook' }).click()
-    await click(/Browse tomes/)
-    await page.getByText('Codex of Cleansing', { exact: true }).click()
-    await click('Add Codex of Cleansing')
-    check(
-      'a tome fills the spellbook',
-      (await read(page)).spells.some((s) => s.name === 'Greater Restoration'),
-    )
-    check('no page errors during creation', errors.length === 0)
-    await context.close()
-  }
-
-  /* ---------- the premium preview unlocks a custom class ---------- */
-  {
-    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
-    const page = await context.newPage()
-    await page.goto(`${ORIGIN}?preview=premium`, { waitUntil: 'networkidle' })
-    const click = (name) => page.getByRole('button', { name }).click()
-    await click('Create my character')
-    await page.getByLabel('Character name').fill('Wimble')
-    await click('Onward')
-    await click(/Custom/)
-    await page.getByLabel('Class name').fill('Spreadsheet Sorcerer')
-    await click('Colour scheme 3')
-    await click('Onward')
-    await click('Onward')
-    await click('No cantrips, thanks')
-    await click(/Haste/)
-    await click('See my character')
-    await click('Begin the adventure')
-    await page.waitForTimeout(300)
-    const brand = await page.evaluate(() => document.documentElement.style.getPropertyValue('--brand'))
-    check('a custom class recolours the app', brand === '#16a34a')
-    await context.close()
-  }
-
   /* ---------- it installs, and runs with the network off ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
@@ -192,7 +119,6 @@ try {
     )
     check('the manifest is named', manifest.name === 'Spell Slots')
     check('it is installable standalone', manifest.display === 'standalone')
-    await skipSetup(page)
     check('it ships a maskable icon', manifest.icons.some((i) => i.purpose === 'maskable'))
     check(
       'it ships 192 and 512 icons',
