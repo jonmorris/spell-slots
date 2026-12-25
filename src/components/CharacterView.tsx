@@ -8,7 +8,6 @@ import {
   titleForLevel,
   totalSlots,
 } from '../game/rules'
-import { classLook } from '../game/creation'
 import { initialState, slotsSpent, slotsTotal } from '../game/state'
 import { exportFile, importFile } from '../game/storage'
 import { useGame } from '../store'
@@ -20,7 +19,6 @@ export function CharacterView() {
   const [importError, setImportError] = useState<string | null>(null)
 
   const slots = state.today.slots
-  const { character } = state
   const next = level < MAX_LEVEL ? slotsForLevel(level + 1) : null
   const casts = state.spells.reduce((sum, s) => sum + s.timesCast, 0)
   const recent = [...state.history.slice(-29), state.today]
@@ -40,12 +38,6 @@ export function CharacterView() {
   return (
     <div className="view">
       <div className="hero">
-        {character ? (
-          <div className="hero-name">
-            <span aria-hidden="true">{classLook(character).icon}</span> {character.name},{' '}
-            {classLook(character).name}
-          </div>
-        ) : null}
         <div className="hero-level">{level}</div>
         <div className="hero-title">{titleForLevel(level)}</div>
         <div className="hero-xp">
@@ -53,16 +45,6 @@ export function CharacterView() {
           {progress.atMax ? ' — maximum level' : ` · ${progress.needed - progress.into} to level ${level + 1}`}
         </div>
       </div>
-
-      {character ? null : (
-        <button
-          className="btn wide"
-          style={{ marginTop: 10 }}
-          onClick={() => dispatch({ type: 'startSetup' })}
-        >
-          Create your character
-        </button>
-      )}
 
       <div className="stat-grid">
         <div className="stat">

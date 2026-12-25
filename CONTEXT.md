@@ -39,8 +39,7 @@ so the word is the same for all.
 _Avoid_: Task, to-do, skill, ability, technique
 
 **Cantrip**:
-A spell that costs no slot, small enough to take about two minutes or less and
-to do on a bad day.
+A spell that costs no slot.
 
 **Level**:
 A character's long-term progression, earned with experience.

@@ -1,5 +1,3 @@
-import { TOMES, type TomeSpell } from './tomes'
-import { NAME_LIMIT, STARTER_ABILITY_SLOTS, type Character, type StarterSpell } from './creation'
 import { dayKey, isYesterday } from './date'
 import {
   TIERS,
@@ -53,8 +51,6 @@ export function initialState(now = Date.now()): GameState {
   const spells = STARTER_SPELLS.map(makeSpell)
   const base: GameState = {
     version: STATE_VERSION,
-    character: null,
-    needsSetup: true,
     xpBanked: 0,
     streak: 0,
     bestStreak: 0,
@@ -125,14 +121,6 @@ export function isDayComplete(day: DayRecord): boolean {
 
 export function spellById(state: GameState, id: string): Spell | undefined {
   return state.spells.find((s) => s.id === id)
-}
-
-/** Whether the spellbook already covers a tome's entry, under either wording. */
-export function hasSpell(state: GameState, entry: TomeSpell): boolean {
-  const wanted = [entry.name, entry.notes].map((t) => t.toLowerCase())
-  return state.spells.some((s) =>
-    [s.name, s.notes].some((t) => t !== '' && wanted.includes(t.toLowerCase())),
-  )
 }
 
 /** Spells that can still be dropped into a slot of this tier (upcasting allowed). */
@@ -219,16 +207,6 @@ export type Action =
   | { type: 'toggleDone'; preparedId: string; now?: number }
   | { type: 'updateSettings'; patch: Partial<Settings> }
   | { type: 'replaceState'; state: GameState }
-  | { type: 'startSetup' }
-  | { type: 'addTome'; tomeId: string }
-  | { type: 'skipSetup' }
-  | {
-      type: 'createCharacter'
-      character: Character
-      spells: StarterSpell[]
-      dayStartHour: number
-      now: number
-    }
 
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
@@ -321,65 +299,9 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'replaceState':
       return recompute(action.state)
 
-    case 'addTome': {
-      const tome = TOMES.find((t) => t.id === action.tomeId)
-      const fresh = tome?.spells.filter((s) => !hasSpell(state, s)) ?? []
-      if (fresh.length === 0) return state
-      return { ...state, spells: [...state.spells, ...fresh.map((s) => makeSpell(s))] }
-    }
-
-    case 'startSetup':
-      return { ...state, needsSetup: true }
-
-    case 'skipSetup':
-      return { ...state, needsSetup: false }
-
-    case 'createCharacter':
-      return createCharacter(state, action)
-
     default:
       return state
   }
-}
-
-/** Whether anything has been done that replacing the spellbook would throw away. */
-export function hasProgress(state: GameState): boolean {
-  return (
-    state.xpBanked > 0 || state.history.length > 0 || state.today.prepared.some((p) => p.done)
-  )
-}
-
-/**
- * Names the character and turns the chosen habits into rituals. A fresh game
- * swaps the sample spells for them; a game already in play only gains them.
- */
-function createCharacter(
-  state: GameState,
-  action: Extract<Action, { type: 'createCharacter' }>,
-): GameState {
-  const name = action.character.name.trim().slice(0, NAME_LIMIT)
-  if (!state.needsSetup || !name) return state
-
-  const keep = hasProgress(state)
-  let abilities = 0
-  const chosen = action.spells
-    .filter((s) => s.name.trim() && (s.tier === 0 || abilities++ < STARTER_ABILITY_SLOTS))
-    .map((s) => makeSpell({ name: s.name.trim(), notes: s.notes, tier: s.tier, ritual: true }))
-  const settings = { ...state.settings, dayStartHour: action.dayStartHour }
-  const today = keep
-    ? state.today
-    : makeDay(dayKey(action.now, settings.dayStartHour), slotsForLevel(1), action.now)
-
-  return recompute(
-    prepareRituals({
-      ...state,
-      character: { ...action.character, name },
-      needsSetup: false,
-      spells: keep ? [...state.spells, ...chosen] : chosen,
-      settings,
-      today,
-    }),
-  )
 }
 
 /**

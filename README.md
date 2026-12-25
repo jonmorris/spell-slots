@@ -9,13 +9,7 @@ account, no server, and nothing to sign up for.
 
 Bug reports go in GitHub issues.
 
-It is becoming a freemium product with optional accounts; see
-`docs/ROADMAP.md`. None of that has shipped yet.
-
 ## The idea
-
-You start by making a character: a name, a questionable class of spellcaster, and the habits
-you want as your first spells.
 
 Most to-do apps let you write down twenty things and then feel bad about
 nineteen of them. This one won't let you. At level 1 you get **two slots**. That
