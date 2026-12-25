@@ -84,9 +84,7 @@ export function TodayView() {
         <div className="section-head">
           <h2 className="section-title">Cantrips</h2>
           <span className="section-note">
-            {list.length > 6
-              ? 'Free, but your attention is not'
-              : 'Free, they cost no slot'}
+            Free, they cost no slot
           </span>
         </div>
 
@@ -182,7 +180,7 @@ function CantripAdd() {
 }
 
 function headline(complete: boolean, empty: number, readyToCast: number): string {
-  if (complete) return 'Every slot well spent.'
+  if (complete) return 'Done for today.'
   if (empty > 0) return `${empty} slot${empty === 1 ? '' : 's'} still empty.`
   if (readyToCast > 0) {
     return `Everything is prepared. ${readyToCast} left to cast.`

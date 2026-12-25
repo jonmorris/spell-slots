@@ -67,14 +67,14 @@ export const TIER_INFO: Record<
     rune: 'III',
     tiny: 'deep',
     blurb: 'Deep work',
-    hint: 'Two hours or more, uninterrupted. Costly. Choose it on purpose.',
+    hint: '2+ hours',
   },
   4: {
     name: 'Fourth-tier spell',
     short: '4th',
     rune: 'IV',
     tiny: 'the one',
-    blurb: "The day's centrepiece",
+    blurb: 'Main task',
     hint: 'The one thing that would make today matter. Nothing else competes with it.',
   },
 }
