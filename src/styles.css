@@ -648,7 +648,7 @@ h1, h2, h3, b { font-weight: 500; }
  * Character sheet
  * ------------------------------------------------------------------ */
 .hero {
-  margin-top: 8px;
+  margin-top: 16px;
   padding: 24px 16px;
   border-radius: 20px;
   border: 1px solid var(--line);
