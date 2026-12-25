@@ -215,9 +215,15 @@ function dropBuiltIn(state: GameState): GameState {
     const target = had.targets[s.target - 1] ?? had.targets[0]
     const name = `${s.name} ${target}`
     renamed.set(s.id, name)
-    return { ...spell, name, notes: s.notes === had.finish ? '' : s.notes }
+    return { ...spell, notes: s.notes === had.finish ? '' : s.notes }
   })
-  if (renamed.size === 0) return { ...state, spells }
+  return renameSpells({ ...state, spells }, renamed)
+}
+
+/** Gives spells new names, by id, along with what is still to do. What was done keeps the name it had. */
+function renameSpells(state: GameState, renamed: Map<string, string>): GameState {
+  if (renamed.size === 0) return state
+  const spells = state.spells.map((s) => ({ ...s, name: renamed.get(s.id) ?? s.name }))
   const days = Object.fromEntries(
     Object.entries(state.days).map(([date, day]) => [
       date,
@@ -232,6 +238,24 @@ function dropBuiltIn(state: GameState): GameState {
   )
   return { ...state, spells, days }
 }
+
+/** Starter spells whose names changed. The key is the old name. */
+const NEW_NAMES: Record<string, { catalogId: string; name: string }> = {
+  'Do a 10-minute beginner workout': { catalogId: 'lift', name: 'Do a beginner workout' },
+  'Do a full-body workout with one lift a little heavier': { catalogId: 'lift-heavier', name: 'Do a lifting workout' },
+}
+
+/** Follows a starter spell's new name. One the player renamed keeps their name. */
+const followNames = (state: GameState): GameState =>
+  renameSpells(
+    state,
+    new Map(
+      state.spells.flatMap((s) => {
+        const now = NEW_NAMES[s.name]
+        return now && now.catalogId === s.catalogId ? [[s.id, now.name] as const] : []
+      }),
+    ),
+  )
 
 /** Takes off weekly planning: its switch, and spells pencilled in for days that were never prepared. */
 function dropWeek(saved: GameState & { tentative?: unknown }): GameState {
@@ -251,7 +275,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const cantrips = data.cantrips.map(dropWeekdays)
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
-  const current = dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings })
+  const current = followNames(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings }))
   return rebalance(rollOver({ ...current, spells: current.spells.map(matchTier) }, now))
 }
 

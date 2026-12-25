@@ -16,5 +16,5 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-25 | "I think maybe along these lines there could be a encounter type thing if you have an emergency thing you need to prioritize" |
 | 2026-12-25 | "We can pull from cleaning mama for some hearth ideas we should reword them" (probably the Clean Mama cleaning routines). For the skills exercise. |
 | 2026-12-25 | "Meditation could be somewhere." The Calm branch was suggested in reply, if it gets built. For the skills exercise. |
-| 2026-12-25 | "Yeah for strength we should have some basic progressions. Probably after a certain point we can't dictate whole workouts. It's like a 0 to 1 and after that we switch to do a lift workout. Don't know if a progression on time makes any sense." For the skills exercise. |
-| 2026-12-25 | "Like 30 minute lift is a little arbitrary." For the skills exercise. |
+| 2026-12-25 | "Yeah for strength we should have some basic progressions. Probably after a certain point we can't dictate whole workouts. It's like a 0 to 1 and after that we switch to do a lift workout. Don't know if a progression on time makes any sense." Done for Strength the same day. |
+| 2026-12-25 | "Like 30 minute lift is a little arbitrary." Done for Strength the same day. |
