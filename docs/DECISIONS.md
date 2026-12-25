@@ -632,6 +632,10 @@ on its own. Shown a draft of eight branches, the owner chose "Strength on its ow
 first. The other three are ideas in `docs/ideas.md`.
 
 - Lifting has clear steps, and adding them to Vitality would make that branch long.
+- The steps take someone from nothing to a first real workout: "Do a beginner workout",
+  then a full-body one with light weights, then "Do a lifting workout". After that the
+  app doesn't say what is in it. The owner's words were "a 0 to 1", and that a set time
+  such as 30 minutes is arbitrary, so nothing here progresses by minutes.
 - Each spell is one session, with no weight or reps in the name to keep track of. Lifts
   start with no weight or a light one, and most can be done at home.
 - Days towards a tier never have to be in a row, so rest days cost nothing.
@@ -641,6 +645,8 @@ first. The other three are ideas in `docs/ideas.md`.
 Judgement calls made while building it:
 
 - The spells and the book Iron are drafts.
+- Two spells were renamed for this. A saved copy follows the new name and keeps its
+  progress, unless the player had renamed it.
 - The branch buttons use two rows once there are more than four, so eight fit on a
   narrow phone.
 - The first-run list offers the beginner workout but not the single lifts, which would

@@ -109,3 +109,18 @@ describe('an older save', () => {
     expect(daysTowards(s, entry('walk-40'))).toBe(3)
   })
 })
+
+it('gives saved lifting spells their new names, but not ones the player renamed or already did', () => {
+  const old = 'Do a 10-minute beginner workout'
+  const s = run(initialState(NOW), { type: 'addFromBook', catalogId: 'lift' }, { type: 'addFromBook', catalogId: 'squats' })
+  const [lift, squats] = s.spells
+  const item = (id: string, done: boolean) => ({ id, spellId: lift.id, name: old, cue: '', target: null, tier: null, done, doneAt: null })
+  const saved = {
+    ...s,
+    spells: [{ ...lift, name: old }, { ...squats, name: 'My squats' }],
+    days: { ...s.days, [s.today]: { ...getDay(s, s.today), items: [item('a', true), item('b', false)] } },
+  }
+  const now = hydrate(JSON.parse(JSON.stringify(saved)), NOW)
+  expect(now.spells.map((x) => [x.catalogId, x.name])).toEqual([['lift', 'Do a beginner workout'], ['squats', 'My squats']])
+  expect(getDay(now, now.today).items.map((i) => i.name)).toEqual([old, 'Do a beginner workout'])
+})

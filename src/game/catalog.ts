@@ -56,7 +56,7 @@ export const BOOKS: Book[] = [
     name: 'Strength',
     cantrips: [],
     spells: [
-      { id: 'lift', name: 'Do a 10-minute beginner workout' },
+      { id: 'lift', name: 'Do a beginner workout' },
       { id: 'pushups', name: 'Do push-ups against a wall' },
       { id: 'squats', name: 'Practice squats with no weight' },
       { id: 'rows', name: 'Practice rows with a light weight' },
@@ -64,7 +64,7 @@ export const BOOKS: Book[] = [
     ],
     higher: [
       { id: 'lift-light', name: 'Do a full-body workout with light weights', needs: { spell: 'lift', times: TIER_DAYS[2] } },
-      { id: 'lift-heavier', name: 'Do a full-body workout with one lift a little heavier', needs: { spell: 'lift-light', times: TIER_DAYS[3] } },
+      { id: 'lift-heavier', name: 'Do a lifting workout', needs: { spell: 'lift-light', times: TIER_DAYS[3] } },
       { id: 'pushups-bench', name: 'Do push-ups on a bench or counter', needs: { spell: 'pushups', times: TIER_DAYS[2] } },
       { id: 'pushups-floor', name: 'Do push-ups on the floor', needs: { spell: 'pushups-bench', times: TIER_DAYS[3] } },
       { id: 'squats-light', name: 'Squat holding a light weight', needs: { spell: 'squats', times: TIER_DAYS[2] } },

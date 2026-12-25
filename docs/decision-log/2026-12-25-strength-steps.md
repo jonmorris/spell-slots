@@ -1,0 +1,1 @@
+| 2026-12-25 | Product | Strength steps go from nothing to a first real workout, then stop at "Do a lifting workout"; nothing in it progresses by minutes | DECISIONS.md → Weight lifting is its own branch |
