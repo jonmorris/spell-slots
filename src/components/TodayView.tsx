@@ -38,7 +38,7 @@ export function TodayView() {
       {day.complete ? (
         <div className="banner">
           <b>Every slot spent.</b>
-          <p>Rest well. Nothing more is asked of you today.</p>
+          <p>Nothing more is asked of you today.</p>
         </div>
       ) : null}
 
