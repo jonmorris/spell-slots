@@ -29,9 +29,9 @@ Bug reports go in GitHub issues.
   that counts up even while the app is closed. The time is not kept.
 - **Tiers.** Doing some starter spells enough earns a harder one: five days of
   "Walk 10 minutes" earns "Walk 20 minutes". It is a spell of its own, and you
-  keep both. The Library shows what each one takes.
+  keep both. The skill tree in the Spellbook shows what each one takes.
 - **Gold.** Each spell you cast gives 1 gold, your own spells included. Gold buys
-  books in the Library, whose spells start at tier 2. Some also need a level. A
+  books on the skill tree, whose spells start at tier 2. Some also need a level. A
   book you bought is yours for good.
 - **Cantrips.** Small repeatable actions picked from a set list, or learned from
   a spell you have mastered. They use no

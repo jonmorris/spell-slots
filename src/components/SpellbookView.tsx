@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { BOOKS, cantripById, type CatalogEntry } from '../game/catalog'
 import { addDays } from '../game/date'
-import { ownedBooks } from '../game/market'
-import { goalProgress, starterMastery } from '../game/longterm'
+import { goldBalance } from '../game/market'
+import { goalProgress } from '../game/longterm'
 import { masteryReviews } from '../game/mastery'
 import { cantripInfo, cantripLimit, freeSlots, getDay, isOpen, isRitual, knownCantrips, spellNote, waitingCantrips } from '../game/state'
 import type { Item, Spell } from '../game/types'
@@ -11,20 +11,20 @@ import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Campaigns } from './Campaigns'
 import { Challenges, ThemedSpells } from './Challenges'
-import { Collections, MasteredCount } from './Collections'
-import { Market } from './Market'
+import { Collections } from './Collections'
 import { Mastery } from './Mastery'
 import { Records } from './Records'
-import { LibraryBook, ShelfBook } from './ShelfBook'
+import { ShelfBook } from './ShelfBook'
+import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
 
-export type Shelf = 'spells' | 'cantrips' | 'library' | 'progress'
+export type Shelf = 'spells' | 'cantrips' | 'tree' | 'progress'
 
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],
   ['cantrips', 'Cantrips'],
-  ['library', 'Library'],
+  ['tree', 'Tree'],
   ['progress', 'Progress'],
 ]
 
@@ -85,8 +85,9 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
   return (
     <div className="view">
-      <div className="day-head">
+      <div className="day-head book-head">
         <h1 className="day-line">Spellbook</h1>
+        {shelf === 'tree' ? <span className="gold">{Math.max(0, goldBalance(state))} gold</span> : null}
       </div>
 
       <div className="segments" role="group" aria-label="Spellbook">
@@ -110,7 +111,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
             <input className="pick-search gap-top" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a spell" aria-label="Find a spell" />
           ) : null}
           {state.spells.length === 0 ? (
-            <p className="empty-note gap-top">No spells yet. Write your own, or add some from the Library.</p>
+            <p className="empty-note gap-top">No spells yet. Write your own, or add some from the Tree.</p>
           ) : (
             <>
               <section className="section">
@@ -197,16 +198,11 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         </>
       ) : null}
 
-      {shelf === 'library' ? (
+      {shelf === 'tree' ? (
         <>
-          <p className="day-sub">Open a book and add the spells you want to your own. Doing some of them earns a harder one.</p>
+          <p className="day-sub">Doing a spell enough opens the harder one beside it.</p>
+          <SkillTree onOpen={setOpened} />
           {abilityOn(state, 'interest') ? <ThemedSpells /> : null}
-          {ownedBooks(state).map((book) => (
-            <LibraryBook key={book.id} title={book.name} entries={book.spells} higher={book.higher}>
-              {abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
-            </LibraryBook>
-          ))}
-          <Market />
         </>
       ) : null}
 

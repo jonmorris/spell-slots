@@ -6,6 +6,8 @@ import type { GameState } from './types'
 
 export interface MarketBook extends Book {
   price: number
+  /** The starter book whose branch of the skill tree it is on. */
+  branch: string
   /** The level it takes to buy it. */
   level: number
   /** The tier its spells start at. */
@@ -19,6 +21,7 @@ export const MARKET: MarketBook[] = [
   {
     id: 'endurance',
     name: 'Endurance',
+    branch: 'vitality',
     price: 15,
     level: 1,
     tier: 2,
@@ -33,6 +36,7 @@ export const MARKET: MarketBook[] = [
   {
     id: 'feasts',
     name: 'Feasts',
+    branch: 'hearth',
     price: 15,
     level: 1,
     tier: 2,
@@ -47,6 +51,7 @@ export const MARKET: MarketBook[] = [
   {
     id: 'making',
     name: 'Making',
+    branch: 'knowledge',
     price: 30,
     level: 5,
     tier: 2,
@@ -61,6 +66,7 @@ export const MARKET: MarketBook[] = [
   {
     id: 'fellowship',
     name: 'Fellowship',
+    branch: 'kinship',
     price: 30,
     level: 5,
     tier: 2,

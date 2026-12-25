@@ -327,6 +327,10 @@ The Library then became a small market. Casting any spell gives a gold piece, an
 gold buys books of spells that start harder. Tiers stayed free, because paying to
 walk further after earning it would charge people for doing well.
 
+That left four systems and no picture of them. A skill tree took the Library's place:
+one branch for each starter book, each spell growing sideways into its harder tiers,
+and the books for sale as forks. It was drawn and approved before any of it was built.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -353,3 +357,4 @@ walk further after earning it would charge people for doing well.
 | 2026-12-25 | 13 | Removed "Also done", so everything done is a prepared spell |
 | 2026-12-25 | 13 | Added tiers of the starter spells, earned by practice |
 | 2026-12-25 | 13 | Added gold and books to buy |
+| 2026-12-25 | 13 | Added the skill tree in place of the Library |

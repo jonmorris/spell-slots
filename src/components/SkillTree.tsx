@@ -1,0 +1,200 @@
+import { useState } from 'react'
+import { abilityOn } from '../game/abilities'
+import { starterMastery } from '../game/longterm'
+import { canBuy, goldBalance, type MarketBook } from '../game/market'
+import { isEarned } from '../game/tiers'
+import { skillTree, type BookNode, type SpellNode } from '../game/tree'
+import { useGame } from '../store'
+import { Sheet } from '../ui/Sheet'
+import { BookIcon, CheckIcon, LockIcon, PlusIcon } from '../ui/icons'
+import { MasteredCount } from './Collections'
+
+type Picked = { kind: 'spell' | 'book'; id: string }
+
+/** The starter spells, what each one leads to, and the books that add more. One branch at a time. */
+export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
+  const { state } = useGame()
+  const [branchId, setBranch] = useState<string | null>(null)
+  const [picked, setPicked] = useState<Picked | null>(null)
+  const branches = skillTree(state)
+  const branch = branches.find((b) => b.book.id === branchId) ?? branches[0]
+  const nodes = [...branch.chains.flat(), ...branch.books.flatMap((b) => b.spells)]
+  const spell = picked?.kind === 'spell' ? nodes.find((n) => n.entry.id === picked.id) : undefined
+  const book = picked?.kind === 'book' ? branch.books.find((b) => b.book.id === picked.id) : undefined
+  const mine = (catalogId: string) => state.spells.find((s) => s.catalogId === catalogId && !s.archived)
+
+  const pick = (id: string) => {
+    const own = mine(id)
+    if (own) onOpen(own.id)
+    else setPicked({ kind: 'spell', id })
+  }
+  const spellNode = (n: SpellNode) => <SpellButton key={n.entry.id} node={n} name={mine(n.entry.id)?.name ?? n.entry.name} onPick={() => pick(n.entry.id)} />
+
+  return (
+    <>
+      <div className="segments branches" role="group" aria-label="Branches">
+        {branches.map((b) => (
+          <button key={b.book.id} aria-pressed={b === branch} onClick={() => setBranch(b.book.id)}>
+            {b.book.name}
+          </button>
+        ))}
+      </div>
+      {abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, branch.book.id)} /> : null}
+      <div className="tree-tiers" aria-hidden="true">
+        <span>Tier 1</span>
+        <span>Tier 2</span>
+        <span>Tier 3</span>
+      </div>
+      <ul className="tree" aria-label={branch.book.name}>
+        {branch.chains.map((chain) => (
+          <li className="tree-row" key={chain[0].entry.id}>{chain.map(spellNode)}</li>
+        ))}
+        {branch.books.map((b) => (
+          <li className="tree-row" key={b.book.id}>
+            <BookButton node={b} onPick={() => setPicked({ kind: 'book', id: b.book.id })} />
+            <div className="tree-fork">{b.spells.map(spellNode)}</div>
+          </li>
+        ))}
+      </ul>
+      {spell ? (
+        <NodeSheet
+          node={spell}
+          branch={branch.book.name}
+          from={branch.books.find((b) => b.spells.includes(spell))?.book}
+          onPick={pick}
+          onBook={(id) => setPicked({ kind: 'book', id })}
+          onClose={() => setPicked(null)}
+        />
+      ) : null}
+      {book ? <BookSheet node={book} branch={branch.book.name} onClose={() => setPicked(null)} /> : null}
+    </>
+  )
+}
+
+function SpellButton({ node, name, onPick }: { node: SpellNode; name: string; onPick: () => void }) {
+  const { state } = useGame()
+  const { status, needs, tier } = node
+  const part = needs !== null && needs.done > 0
+  const note = status === 'open' ? (isEarned(state, node.entry.id) ? 'Earned, add it' : 'Add') : needs && !part ? `After ${needs.times} days` : null
+  const said = status === 'added' ? 'in your Spellbook' : status === 'open' ? 'open to add' : part ? `${needs.done} of ${needs.times} days` : 'locked'
+  return (
+    <button className={`node is-${part ? 'part' : status}`} aria-label={`${name}, tier ${tier}, ${said}`} onClick={onPick}>
+      <span className="node-orb">
+        {part ? <Ring part={needs.done / needs.times} /> : null}
+        {status === 'added' ? <CheckIcon /> : status === 'open' ? <PlusIcon /> : part ? `${needs.done}/${needs.times}` : <LockIcon />}
+      </span>
+      <span className="node-name">{name}</span>
+      {note ? <span className="node-note">{note}</span> : null}
+    </button>
+  )
+}
+
+function Ring({ part }: { part: number }) {
+  return (
+    <svg className="node-ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="22.5" pathLength="100" strokeDasharray={`${Math.min(1, part) * 100} 100`} />
+    </svg>
+  )
+}
+
+const cost = (book: MarketBook, level: number) => `${book.price} gold${level < book.level ? ` · Level ${book.level}` : ''}`
+
+function BookButton({ node, onPick }: { node: BookNode; onPick: () => void }) {
+  const { state } = useGame()
+  const note = node.bought ? null : cost(node.book, state.level)
+  return (
+    <button className={`node is-book${node.bought ? ' is-bought' : ''}`} aria-label={`${node.book.name}, book, ${note ?? 'yours'}`} onClick={onPick}>
+      <span className="node-orb"><BookIcon /></span>
+      <span className="node-name">{node.book.name}</span>
+      {note ? <span className="node-note">{note}</span> : null}
+    </button>
+  )
+}
+
+interface NodeSheetProps {
+  node: SpellNode
+  branch: string
+  /** The book it comes from, if it takes one. */
+  from?: MarketBook
+  onPick: (catalogId: string) => void
+  onBook: (bookId: string) => void
+  onClose: () => void
+}
+
+/** What a spell is, and either adds it or says what opens it. */
+function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetProps) {
+  const { state, dispatch } = useGame()
+  const { entry, needs, status, tier } = node
+  const below = needs && state.spells.some((s) => s.catalogId === needs.spell && !s.archived)
+  return (
+    <Sheet title={entry.name} subtitle={`${from?.name ?? branch} · Tier ${tier}`} onClose={onClose}>
+      {status === 'open' ? (
+        <>
+          <p className="block">Done when: {entry.finish}</p>
+          <button
+            className="btn primary wide gap-top"
+            onClick={() => {
+              dispatch({ type: 'addFromBook', catalogId: entry.id })
+              onClose()
+            }}
+          >
+            Add to Spellbook
+          </button>
+        </>
+      ) : needs ? (
+        <>
+          {needs.done > 0 ? (
+            <div className="tree-bar" aria-hidden="true"><i style={{ width: `${(needs.done / needs.times) * 100}%` }} /></div>
+          ) : null}
+          <p>{needs.done > 0 ? `${needs.done} of ${needs.times} days of ${needs.name}` : `Opens after ${needs.times} days of ${needs.name}`}</p>
+          <p className="section-note">The days don’t have to be in a row, and you keep both spells.</p>
+          <button
+            className="btn primary wide gap-top"
+            onClick={() => {
+              onClose()
+              onPick(needs.spell)
+            }}
+          >
+            {below ? `Prepare ${needs.name}` : `See ${needs.name}`}
+          </button>
+        </>
+      ) : from ? (
+        <>
+          <p className="block">Comes with the book {from.name}.</p>
+          <button className="btn primary wide gap-top" onClick={() => onBook(from.id)}>See the book</button>
+        </>
+      ) : null}
+    </Sheet>
+  )
+}
+
+/** What is inside a book, before and after paying for it. */
+function BookSheet({ node, branch, onClose }: { node: BookNode; branch: string; onClose: () => void }) {
+  const { state, dispatch } = useGame()
+  const { book, bought } = node
+  const gold = Math.max(0, goldBalance(state))
+  const why = state.level < book.level ? `Opens at level ${book.level}` : gold < book.price ? `${book.price - gold} more gold to go` : null
+  return (
+    <Sheet title={book.name} subtitle={`${branch} · ${bought ? 'Yours' : cost(book, state.level)}`} onClose={onClose}>
+      {bought && abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
+      <ul className="tree-list">
+        {book.spells.map((s) => <li key={s.id}>{s.name}</li>)}
+      </ul>
+      {bought ? null : (
+        <>
+          <p className="section-note">You have {gold} gold. Each spell you cast gives 1.</p>
+          <button
+            className="btn primary wide gap-top"
+            disabled={!canBuy(state, book)}
+            onClick={() => {
+              dispatch({ type: 'buyBook', bookId: book.id })
+              onClose()
+            }}
+          >
+            {why ?? `Buy for ${book.price} gold`}
+          </button>
+        </>
+      )}
+    </Sheet>
+  )
+}
