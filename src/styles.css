@@ -902,3 +902,12 @@ details > summary { cursor: pointer; min-height: 34px; }
 .facts dd { margin: 0; text-align: right; }
 .log { font-size: 0.86rem; margin-top: 6px; }
 .gain { justify-content: center; }
+
+/* ------------------------------------------------------------------ *
+ * Concentration
+ * ------------------------------------------------------------------ */
+.focus { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 12px; text-align: center; }
+.focus > .btn:first-child { align-self: flex-start; }
+.focus-name { margin-top: 9vh; font-size: 1.6rem; overflow-wrap: anywhere; }
+.focus-clock { font-size: 3.2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.focus .btn.wide { margin-top: 5vh; }

@@ -245,3 +245,10 @@ Judgement calls made while building it:
 - "Longest sustained practice" is the longest run of weeks with at least one
   completion, so one missed day does not end it.
 - A mastery review waits on the Character screen. It never pops up after a cast.
+
+## Judgement calls while building the tickets (2026-12-25)
+
+- Concentration ends when the spell is cast, removed or moved, and at midnight,
+  because yesterday's plan can no longer be cast.
+- The timer is worked out from the clock when it is shown, so nothing has to
+  run while the app is closed.

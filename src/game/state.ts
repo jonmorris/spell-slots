@@ -48,6 +48,7 @@ export function initialState(now = Date.now()): GameState {
     levelLog: [{ level: 1, date: today }],
     seenLevel: 1,
     preferredLimit: null,
+    concentration: null,
     settings: { reduceMotion: false },
   }
 }
@@ -169,6 +170,19 @@ export function totals(state: GameState, since = '') {
   return { spells, cantrips, extras }
 }
 
+/** The spell being concentrated on, while it is prepared today and not yet cast. */
+export function concentratingOn(state: GameState): Item | null {
+  const id = state.concentration?.itemId
+  return getDay(state, state.today).items.find((i) => i.id === id && !i.done) ?? null
+}
+
+/** Milliseconds on the timer. Derived from the clock, so it counts while the app is closed. */
+export function timerElapsed(state: GameState, now: number): number {
+  const timer = state.concentration?.timer
+  if (!timer) return 0
+  return timer.elapsed + (timer.runningSince === null ? 0 : Math.max(0, now - timer.runningSince))
+}
+
 /* ---------------------------------------------------------------- rollover */
 
 /** Adds what is scheduled on a date. Safe to run any number of times. */
@@ -236,6 +250,10 @@ export type Action =
   | { type: 'enroll'; cantripId: string; option?: string | null }
   | { type: 'unenroll'; cantripId: string }
   | { type: 'schedule'; cantripId: string; days: number[] }
+  | { type: 'concentrate'; itemId: string }
+  | { type: 'stopConcentrating' }
+  | { type: 'runTimer'; now: number }
+  | { type: 'pauseTimer'; now: number }
   | { type: 'setLimit'; limit: number | null }
   | { type: 'setPlanWhen'; planWhen: PlanWhen }
   | { type: 'setReduceMotion'; value: boolean }
@@ -303,6 +321,12 @@ function mapItems(state: GameState, date: string, itemId: string, fn: (i: Item) 
 }
 
 export function reducer(state: GameState, action: Action): GameState {
+  const next = apply(state, action)
+  // Casting, removing, moving or a new day all end concentration.
+  return next.concentration && !concentratingOn(next) ? { ...next, concentration: null } : next
+}
+
+function apply(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'tick': {
       const next = rollOver(state, action.now)
@@ -480,6 +504,28 @@ export function reducer(state: GameState, action: Action): GameState {
       const off = !action.days.includes(weekday(state.today))
       const records = day.cantrips.filter((c) => !off || c.cantripId !== action.cantripId || c.done)
       return refreshToday(putDay({ ...state, cantrips }, { ...day, cantrips: records }))
+    }
+
+    case 'concentrate': {
+      if (state.concentration?.itemId === action.itemId) return state
+      return { ...state, concentration: { itemId: action.itemId, timer: null } }
+    }
+
+    case 'stopConcentrating':
+      return { ...state, concentration: null }
+
+    case 'runTimer': {
+      const current = state.concentration
+      if (!current || (current.timer && current.timer.runningSince !== null)) return state
+      const timer = { elapsed: current.timer?.elapsed ?? 0, runningSince: action.now }
+      return { ...state, concentration: { ...current, timer } }
+    }
+
+    case 'pauseTimer': {
+      const current = state.concentration
+      if (!current?.timer || current.timer.runningSince === null) return state
+      const timer = { elapsed: timerElapsed(state, action.now), runningSince: null }
+      return { ...state, concentration: { ...current, timer } }
     }
 
     case 'setLimit':

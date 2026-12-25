@@ -14,6 +14,8 @@ Bug reports go in GitHub issues.
   repeat, cue and a smaller fallback.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
   spends it; a pending one can be swapped, moved or removed.
+- **Concentration.** Pick one prepared spell to stay on, with an optional timer
+  that counts up even while the app is closed. The time is not kept.
 - **Cantrips.** Small repeatable actions picked from a set list. They use no
   slot, earn no XP and have their own count.
 - **XP.** 10 on the first spell you cast each day, and nothing else. No streaks,

@@ -78,6 +78,18 @@ export interface Enrollment {
   endsOn: string | null
 }
 
+/** The one prepared spell being focused on, with an optional timer. */
+export interface Concentration {
+  itemId: string
+  /** Null until the player asks for a timer. */
+  timer: {
+    /** Time counted before the current run. */
+    elapsed: number
+    /** When the current run began, or null while paused. */
+    runningSince: number | null
+  } | null
+}
+
 export type PlanWhen = 'evening' | 'morning' | 'any'
 
 export interface GameState {
@@ -98,5 +110,6 @@ export interface GameState {
   /** Highest level the player has been told about. */
   seenLevel: number
   preferredLimit: number | null
+  concentration: Concentration | null
   settings: { reduceMotion: boolean }
 }

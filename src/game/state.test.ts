@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
-import { capacity, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, summary, type Action } from './state'
+import {
+  capacity, concentratingOn, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, summary, timerElapsed,
+  type Action,
+} from './state'
 import { hydrate, looksLikeSave } from './storage'
 import type { GameState } from './types'
 
@@ -147,6 +150,45 @@ describe('difficulty', () => {
       s = cast(s)
     }
     expect(suggestedTarget(s, s.spells[0])).toBe(2)
+  })
+})
+
+describe('concentration', () => {
+  const focus = (s: GameState, i = 0) => run(s, { type: 'concentrate', itemId: items(s)[i].id })
+
+  it('holds one spell at a time and ends when it is cast', () => {
+    let s = add(add(atLevel(3), 'A'), 'B')
+    s = focus(focus(s), 1)
+    expect(concentratingOn(s)?.name).toBe('B')
+    s = cast(s, 0)
+    expect(concentratingOn(s)?.name).toBe('B')
+    s = cast(s, 1)
+    expect(s.concentration).toBeNull()
+  })
+
+  it('counts up through a pause and while the app is closed', () => {
+    let s = focus(add(fresh(), 'A'))
+    expect(s.concentration?.timer).toBeNull()
+    s = run(s, { type: 'runTimer', now: NOW })
+    s = hydrate(JSON.parse(JSON.stringify(s)), NOW + 60_000)
+    expect(timerElapsed(s, NOW + 60_000)).toBe(60_000)
+    s = run(s, { type: 'pauseTimer', now: NOW + 60_000 })
+    expect(timerElapsed(s, NOW + 90_000)).toBe(60_000)
+    s = run(s, { type: 'runTimer', now: NOW + 90_000 })
+    expect(timerElapsed(s, NOW + 100_000)).toBe(70_000)
+  })
+
+  it('leaves no time in history', () => {
+    const plain = cast(add(fresh(), 'A'))
+    const s = cast(run(focus(add(fresh(), 'A')), { type: 'runTimer', now: NOW }))
+    expect(Object.keys(items(s)[0])).toEqual(Object.keys(items(plain)[0]))
+    expect(s.concentration).toBeNull()
+  })
+
+  it('ends when the spell is removed or the day is over', () => {
+    const s = focus(add(fresh(), 'A'))
+    expect(run(s, { type: 'unprepare', date: s.today, itemId: items(s)[0].id }).concentration).toBeNull()
+    expect(run(s, { type: 'tick', now: at(1) }).concentration).toBeNull()
   })
 })
 

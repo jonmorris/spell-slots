@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { LADDERS } from '../game/config'
 import { addDays, formatLong } from '../game/date'
-import { cantripLimit, freeSlots, getDay, knownCantrips, planLimit } from '../game/state'
+import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, planLimit } from '../game/state'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
+import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
 import { PrepareSheet } from './PrepareSheet'
 
@@ -14,6 +15,7 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
   const day = getDay(state, state.today)
   const tomorrow = addDays(state.today, 1)
   const [preparing, setPreparing] = useState<string | null>(null)
+  const [focusing, setFocusing] = useState(false)
   const [managing, setManaging] = useState<string | null>(null)
 
   const total = day.items.length
@@ -22,6 +24,10 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
   const planned = getDay(state, tomorrow).items.length
   const managed = day.items.find((i) => i.id === managing)
   const cantripsDone = day.cantrips.filter((c) => c.done).length
+
+  const focus = concentratingOn(state)
+
+  if (focusing && focus) return <ConcentrationView item={focus} onBack={() => setFocusing(false)} />
 
   return (
     <div className="view">
@@ -44,7 +50,7 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
               <Orb state={item.done ? 'spent' : 'ready'} />
               <span className="slot-body">
                 <span className="slot-name">{item.name}</span>
-                <span className="slot-meta">{[item.done ? 'Cast' : 'Prepared', item.target, item.cue].filter(Boolean).join(' · ')}</span>
+                <span className="slot-meta">{[item.done ? 'Cast' : item === focus ? 'Concentrating' : 'Prepared', item.target, item.cue].filter(Boolean).join(' · ')}</span>
               </span>
             </button>
             {item.done ? null : (
@@ -54,6 +60,12 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
             )}
           </div>
         ))}
+
+        {focus ? (
+          <button className="btn wide gap-top" onClick={() => setFocusing(true)}>
+            Back to {focus.name}
+          </button>
+        ) : null}
 
         {total > planLimit(state) ? (
           <p className="section-note block">
@@ -116,12 +128,30 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
       </button>
 
       {preparing ? <PrepareSheet date={preparing} onClose={() => setPreparing(null)} /> : null}
-      {managed ? <ItemSheet item={managed} onClose={() => setManaging(null)} onSwap={() => setPreparing(state.today)} /> : null}
+      {managed ? (
+        <ItemSheet
+          item={managed}
+          onClose={() => setManaging(null)}
+          onSwap={() => setPreparing(state.today)}
+          onConcentrate={() => {
+            dispatch({ type: 'concentrate', itemId: managed.id })
+            setManaging(null)
+            setFocusing(true)
+          }}
+        />
+      ) : null}
     </div>
   )
 }
 
-function ItemSheet({ item, onClose, onSwap }: { item: Item; onClose: () => void; onSwap: () => void }) {
+interface ItemSheetProps {
+  item: Item
+  onClose: () => void
+  onSwap: () => void
+  onConcentrate: () => void
+}
+
+function ItemSheet({ item, onClose, onSwap, onConcentrate }: ItemSheetProps) {
   const { state, dispatch } = useGame()
   const spell = state.spells.find((s) => s.id === item.spellId)
   const [date, setDate] = useState(addDays(state.today, 1))
@@ -132,6 +162,9 @@ function ItemSheet({ item, onClose, onSwap }: { item: Item; onClose: () => void;
 
   return (
     <Sheet title={item.name} onClose={onClose}>
+      <button className="btn primary wide" onClick={onConcentrate}>
+        Concentrate on this
+      </button>
       {spell?.fallback ? <p className="section-note block">Smaller version: {spell.fallback}</p> : null}
       {spell?.ladder ? (
         <div className="field">
