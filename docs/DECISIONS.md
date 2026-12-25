@@ -352,3 +352,23 @@ Judgement calls made while building it:
   numbers the owner chose.
 - Extras have no daily limit, so they can be farmed. The only player affected is
   the one doing it.
+
+## Choosing, preparing and editing spells (2026-12-25)
+
+The owner found choosing spells unintuitive everywhere. A spell vanished from
+the list when it was picked, tapping one in the Spellbook opened its edit form,
+and planning tomorrow hid behind a button at the bottom of Today.
+
+- One list is used wherever spells are chosen. A row keeps its place and shows a
+  tick. Adding something new is a button beside Done, because a text box at the
+  top brought up the keyboard over half the screen.
+- A tap in the Spellbook shows what can be done with the spell. Editing is one of
+  those things, and preparing is a button on the row.
+- The Spellbook is split into Prepared and Not prepared. The starter books are
+  under Ideas, because they are not the player's until added.
+- Today and Tomorrow are two sides of one screen, laid out the same way.
+- Swapping happens in one step, so backing out never leaves a slot empty.
+- Everything about spells is in the Spellbook, including mastery, records and
+  challenges. Character has the character, with settings and saves beside it.
+- The edit form shows the name, how often and how much. The rest is under More
+  options, which starts open when any of it is filled in.

@@ -3,7 +3,7 @@ import { cantripById, SPELLS } from './catalog'
 import { CONFIG_VERSION, LADDERS, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, canBeCantrip, isEligible } from './mastery'
-import { addDays, dayKey, daysInMonth, keyToDate, weekday } from './date'
+import { addDays, dayKey, daysInMonth, keyToDate, weekday, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import type { AbilityId, Day, Done, Enrollment, Goal, GameState, Item, MasteryAnswer, PlanWhen, Recurrence, Spell, Tick } from './types'
 
@@ -151,6 +151,24 @@ export function targetLabel(state: GameState, spell: Spell, tier = spell.target)
   if (spell.goal) return `${spell.goal.session} ${spell.goal.unit}`
   return tiersOf(state, spell)[tier - 1] ?? null
 }
+
+const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+/** How often a spell comes back, in words. Empty for a one-off. */
+export function repeats(spell: Spell): string {
+  const r = spell.recurrence
+  if (r.kind === 'daily') return 'Every day'
+  if (r.kind === 'weekly') return r.days.length === 7 ? 'Every day' : `Every ${r.days.map((d) => WEEKDAY_NAMES[d]).join(', ')}`
+  if (r.kind === 'monthly') return `Monthly on day ${r.day}`
+  if (r.kind === 'yearly') return `Yearly on ${new Date(2000, r.month - 1, r.day).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
+  return ''
+}
+
+/** When a spell matters: its due date and how often it repeats. */
+export const spellNote = (spell: Spell, today: string) =>
+  [spell.due ? `${spell.due < today ? 'Was due' : 'Due'} ${formatDay(spell.due, today).replace(/^(Today|Tomorrow|Yesterday)$/, (d: string) => d.toLowerCase())}` : '', repeats(spell)]
+    .filter(Boolean)
+    .join(' · ')
 
 export interface Suggestions {
   /** Pencilled in for this date. */
@@ -317,6 +335,8 @@ export type Action =
   | { type: 'deleteSpell'; id: string }
   | { type: 'prepare'; date: string; spellId: string }
   | { type: 'unprepare'; date: string; itemId: string }
+  /** Puts a spell in a prepared one's place. Nothing changes if it can't go there. */
+  | { type: 'swap'; date: string; itemId: string; spellId: string }
   | { type: 'setCue'; date: string; itemId: string; cue: string }
   | { type: 'tickItem'; date: string; itemId: string; index: number }
   | { type: 'resize'; date: string; itemId: string; tier: number }
@@ -619,6 +639,13 @@ function apply(state: GameState, action: Action): GameState {
     case 'unprepare':
       if (action.date < state.today) return state
       return mapItems(state, action.date, action.itemId, (i) => (i.done ? i : null))
+
+    case 'swap': {
+      if (getDay(state, action.date).items.find((i) => i.id === action.itemId)?.done !== false) return state
+      const removed = mapItems(state, action.date, action.itemId, () => null)
+      const next = prepare(removed, action.date, action.spellId)
+      return next === removed ? state : next
+    }
 
     case 'setCue':
       return mapItems(state, action.date, action.itemId, (i) => ({ ...i, cue: action.cue }))

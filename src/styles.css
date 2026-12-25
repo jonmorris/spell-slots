@@ -648,7 +648,7 @@ h1, h2, h3, b { font-weight: 500; }
  * Character sheet
  * ------------------------------------------------------------------ */
 .hero {
-  margin-top: 8px;
+  margin-top: 16px;
   padding: 24px 16px;
   border-radius: 20px;
   border: 1px solid var(--line);
@@ -854,3 +854,59 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .slot.signature.spent .emblem circle { fill: var(--gold); }
 .slot.signature.spent .emblem path { stroke: var(--bg-deep); }
 .goal-fields input { height: 48px; }
+
+/* ------------------------------------------------------------------ *
+ * Choosing spells
+ * ------------------------------------------------------------------ */
+.sheet:focus { outline: none; }
+.segments { display: flex; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--line); }
+.segments button { flex: 1; min-height: 40px; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+.segments button[aria-pressed='true'] { background: var(--violet-deep); color: var(--text); }
+
+.slot.empty { border-style: dashed; border-color: var(--line-strong); background: none; }
+.slot.empty .slot-name { color: var(--muted); }
+.orb.is-empty { border: 2px dashed var(--line-strong); color: var(--muted); font-size: 1.125rem; line-height: 1; }
+.slot-more { color: var(--faint); font-size: 1.125rem; }
+
+.pips { display: flex; gap: 6px; margin-bottom: 16px; }
+.pip { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-3); transition: background 200ms; }
+.pip.on { background: var(--tier-2); }
+
+.pick-search { width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--control); border: 1px solid var(--line-strong); background: var(--surface-2); }
+.pick-search::placeholder { color: var(--muted); }
+.pick-search:focus { outline: none; border-color: var(--gold); }
+.pick-group { margin-top: 24px; }
+.pick-group .section-title { margin-bottom: 4px; }
+.pick-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; margin-top: 4px; text-align: left; border-radius: 12px; border: 1px solid transparent; }
+.pick-row:hover:not(:disabled, [aria-pressed='true']) { background: var(--surface-2); }
+.pick-row[aria-pressed='true'] { background: var(--violet-deep); border-color: var(--violet-line); }
+.pick-row:disabled { cursor: not-allowed; }
+.pick-row:disabled:not([aria-pressed='true']) { opacity: 0.45; }
+.pick-name { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.pick-row .section-note, .book-open .section-note { display: block; }
+.pick-row[aria-pressed='true'] .section-note { color: #b9aee0; }
+.pick-mark { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line-strong); color: var(--muted); }
+.pick-row[aria-pressed='true'] .pick-mark { border-color: var(--tier-2); background: var(--tier-2); color: var(--bg-deep); }
+.pick-mark svg { width: 14px; height: 14px; stroke-width: 3; }
+.pick-new { background: var(--surface-2); margin-top: 8px; }
+
+.book-row { display: flex; align-items: center; gap: 8px; padding-right: 12px; margin-top: 8px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.book-row:hover { border-color: var(--line-strong); }
+.book-open { flex: 1; min-width: 0; min-height: 60px; padding: 12px 0 12px 16px; text-align: left; }
+.book-row .btn { flex: none; }
+.on-today { display: flex; align-items: center; gap: 4px; flex: none; font-size: 0.8125rem; font-weight: 500; color: var(--tier-2); }
+.on-today svg { width: 16px; height: 16px; stroke-width: 2.5; }
+.prepared-on { min-height: 48px; margin-top: 16px; padding: 0 8px 0 16px; border-radius: var(--control); background: var(--violet-deep); border: 1px solid var(--violet-line); }
+
+.field-label { display: block; margin-bottom: 8px; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper b { flex: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.stepper .btn { width: 56px; font-size: 1.25rem; }
+.day-picker { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.day-picker .chip { min-width: 0; padding: 0; }
+/* Keeps the sheet still while a search shortens the list. */
+.sheet:has(.pick-list) { height: 88vh; }
+.more { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; }
+.more > summary { font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+.sheet-choices { display: flex; gap: 8px; margin-top: 24px; }
+.sheet-choices .btn { flex: 1; min-height: var(--tap); }
