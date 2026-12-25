@@ -36,7 +36,7 @@ export default function App() {
     <div className="app">
       <TopBar />
 
-      <main id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <main>
         {tab === 'today' ? <TodayView openCantrips={() => {
           setShelf('cantrips')
           setTab('spellbook')
@@ -45,15 +45,12 @@ export default function App() {
         {tab === 'character' ? <CharacterView /> : null}
       </main>
 
-      <nav className="tabs" role="tablist" aria-label="Sections">
+      <nav className="tabs" aria-label="Sections">
         {TABS.map(({ id, label, Icon }) => (
           <button
             className="tab"
             key={id}
-            id={`tab-${id}`}
-            role="tab"
-            aria-selected={tab === id}
-            aria-controls={`panel-${id}`}
+            aria-current={tab === id ? 'page' : undefined}
             onClick={() => setTab(id)}
           >
             <Icon />

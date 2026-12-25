@@ -3,6 +3,7 @@ import { Checklist } from './Checklist'
 import { timerElapsed } from '../game/state'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
+import { useBack } from '../ui/useBack'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -17,6 +18,7 @@ export function ConcentrationView({ item, onBack, onCast }: { item: Item; onBack
   const { state, dispatch } = useGame()
   const timer = state.concentration?.timer ?? null
   const running = timer !== null && timer.runningSince !== null
+  useBack(onBack)
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {

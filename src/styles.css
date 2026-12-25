@@ -499,13 +499,22 @@ h1, h2, h3, b { font-weight: 500; }
 .scrim {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
   background: rgba(0, 0, 0, 0.64);
   animation: fade 200ms var(--ease);
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
+
+.scrim:not([open]) { display: none; }
 
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -536,6 +545,28 @@ h1, h2, h3, b { font-weight: 500; }
   border-radius: 99px;
   background: var(--line-strong);
 }
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Reaches past the text beside it, so the header stays as tall as its title. */
+.sheet-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: -12px -12px -12px 0;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.sheet-close svg { width: 22px; height: 22px; }
 
 .sheet-title {
   font-size: 1.125rem;
@@ -756,7 +787,7 @@ h1, h2, h3, b { font-weight: 500; }
 
 .tab svg { width: 21px; height: 21px; }
 
-.tab[aria-selected='true'] {
+.tab[aria-current='page'] {
   color: var(--text);
   background: var(--violet-deep);
 }
@@ -866,7 +897,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 /* ------------------------------------------------------------------ *
  * Choosing spells
  * ------------------------------------------------------------------ */
-.sheet:focus { outline: none; }
+.scrim:focus { outline: none; }
 .segments { display: flex; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--line); }
 .segments button { flex: 1 1 auto; min-height: 40px; padding: 0 6px; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
 .segments button[aria-pressed='true'] { background: var(--violet-deep); color: var(--text); }

@@ -1,0 +1,205 @@
+// Accessibility checks on the built app: an axe scan of every screen and the
+// pop-ups on them, and how pop-ups behave from the keyboard. A scan can't find
+// everything, so it doesn't replace trying the app with a screen reader.
+// Run: npm run build && npm run verify:a11y
+import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { existsSync } from 'node:fs'
+import { chromium } from 'playwright'
+
+const PORT = 4181
+const BASE = process.env.BASE_PATH ?? '/'
+const ORIGIN = `http://localhost:${PORT}${BASE}`
+const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
+const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+
+const results = []
+const check = (name, ok, detail = '') => results.push([name, Boolean(ok), detail])
+
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+
+async function waitForServer(attempts = 40) {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      if ((await fetch(ORIGIN)).ok) return
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error('preview server never came up')
+}
+
+const ABILITIES = ['records', 'mastery', 'ladders', 'goals', 'interest', 'combinations', 'books', 'challenges', 'campaigns', 'signature']
+
+/** A player partway through, or with everything open. */
+function saveAt(level) {
+  const d = new Date()
+  const p = (n) => String(n).padStart(2, '0')
+  const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+  const spell = (id, name, catalogId = null) => ({ id, name, catalogId, notes: 'Done when it is done', createdAt: 0 })
+  const item = (id, spellId, name, done) => ({ id, spellId, name, cue: 'After dinner', target: null, tier: null, done, doneAt: null })
+  return {
+    version: 2, onboarded: true, today, enrolledOn: today, planWhen: 'evening',
+    spells: [spell('a', 'Read five pages'), spell('b', 'Call the dentist about the appointment'), spell('c', 'Walk 10 minutes', 'walk')],
+    cantrips: [{ cantripId: 'bed', option: null, startsOn: today, endsOn: null }],
+    days: { [today]: {
+      date: today, extras: [],
+      items: level > 1 ? [item('i', 'a', 'Read five pages', false), item('j', 'c', 'Walk 10 minutes', true)] : [item('i', 'a', 'Read five pages', false)],
+      cantrips: [{ cantripId: 'bed', name: 'Make the bed', done: false, doneAt: null }],
+    } },
+    xp: 0, level, seenLevel: level, levelLog: [{ level, date: today }], preferredLimit: null,
+    abilities: level === 20 ? Object.fromEntries(ABILITIES.map((id) => [id, 'on'])) : {},
+    settings: { reduceMotion: true },
+  }
+}
+
+let browser
+
+/** Opens the app on a small phone, with a save or as a new player. */
+async function open(save) {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' })
+  if (save)
+    await context.addInitScript((s) => {
+      if (!localStorage.getItem('spell-slots/v2')) localStorage.setItem('spell-slots/v2', s)
+    }, JSON.stringify(save))
+  const page = await context.newPage()
+  page.setDefaultTimeout(8000)
+  await page.goto(ORIGIN, { waitUntil: 'load' })
+  return page
+}
+
+const section = (page, name) => page.getByRole('navigation').getByRole('button', { name })
+const button = (page, name, exact = false) => page.getByRole('button', { name, exact })
+
+async function scan(page, name) {
+  await page.waitForTimeout(100)
+  if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: AXE })
+  const found = await page.evaluate(async () => {
+    // Rows partly under the bar at the bottom count as small until they are scrolled to.
+    const { violations } = await window.axe.run(document, { rules: { 'target-size': { enabled: false } } })
+    return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)
+  })
+  check(`${name} passes the scan`, found.length === 0, found.join('\n        '))
+}
+
+/** Every screen, and what opens from each. */
+async function screens(level) {
+  const page = await open(saveAt(level))
+  const at = (name) => `${name} at level ${level}`
+  await scan(page, at('Today'))
+  await button(page, 'Change Read five pages').click()
+  await scan(page, at('a prepared spell'))
+  await button(page, 'Edit spell').click()
+  await page.getByText('More options').click()
+  await scan(page, at('the spell editor'))
+  await page.keyboard.press('Escape')
+  await button(page, 'Tomorrow').click()
+  await scan(page, at('Tomorrow'))
+  await button(page, /^Prepare a spell/).click()
+  await scan(page, at('preparing'))
+  await page.keyboard.press('Escape')
+
+  await section(page, 'Spellbook').click()
+  for (const shelf of await page.locator('.segments').first().getByRole('button').allTextContents()) {
+    await page.locator('.segments').first().getByRole('button', { name: shelf, exact: true }).click()
+    await scan(page, at(`Spellbook, ${shelf},`))
+  }
+  await page.locator('.segments').first().getByRole('button', { name: 'Tree' }).click()
+  await button(page, /^Walk 20 minutes/).click()
+  await scan(page, at('a skill tree spell'))
+  await page.keyboard.press('Escape')
+  await button(page, /^Endurance/).click()
+  await scan(page, at('a skill tree book'))
+  await page.keyboard.press('Escape')
+
+  await section(page, 'Character').click()
+  await scan(page, at('Character'))
+  await button(page, 'Settings').click()
+  await scan(page, at('Settings'))
+  if (level < 20) {
+    await button(page, 'Level up', true).click()
+    await scan(page, at('the level up'))
+  }
+  await page.context().close()
+}
+
+async function setup() {
+  const page = await open()
+  await scan(page, 'setup, the opening,')
+  await button(page, 'Get started').click()
+  await scan(page, 'setup, spells,')
+  await button(page, 'Do one load of laundry').click()
+  await button(page, 'Next').click()
+  await scan(page, 'setup, today,')
+  await button(page, 'Skip for now').click()
+  await scan(page, 'setup, cantrips,')
+  await page.context().close()
+}
+
+const where = (page) => page.evaluate(() => (document.activeElement.closest('dialog') ? 'inside' : document.activeElement.getAttribute('aria-label') ?? document.activeElement.tagName))
+
+async function popups() {
+  const page = await open(saveAt(5))
+  const dialog = page.getByRole('dialog')
+  const opener = button(page, 'Change Read five pages')
+
+  await opener.click()
+  const seen = new Set()
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press('Tab')
+    seen.add(await where(page))
+  }
+  // Past the last control focus can go to the browser itself, which reads as the body.
+  check('focus never reaches the page behind a pop-up', [...seen].every((w) => w === 'inside' || w === 'BODY'), [...seen].join(', '))
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(100)
+  check('Escape closes a pop-up', (await dialog.count()) === 0)
+  check('focus returns to what opened it', (await where(page)) === 'Change Read five pages', await where(page))
+
+  await opener.click()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  check('the Close button closes it', (await dialog.count()) === 0)
+
+  await opener.click()
+  await page.mouse.click(180, 20)
+  check('a tap outside closes it', (await dialog.count()) === 0)
+
+  await opener.click()
+  await page.getByLabel('When').hover()
+  await page.mouse.down()
+  await page.mouse.move(180, 20)
+  await page.mouse.up()
+  check('dragging out of a text box does not', (await dialog.count()) === 1)
+
+  await button(page, 'Edit spell').click()
+  check('one pop-up can open another', await page.getByRole('dialog', { name: 'Edit spell' }).isVisible())
+  await page.keyboard.press('Escape')
+
+  await opener.click()
+  await button(page, 'Concentrate on this').click()
+  await page.keyboard.press('Escape')
+  check('Escape leaves concentrating for Today', await page.getByText('1 of 2 spells cast').isVisible())
+
+  await section(page, 'Character').click()
+  await button(page, 'Settings').click()
+  await button(page, 'Level up', true).click()
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(100)
+  check('Escape closes the level up', (await dialog.count()) === 0)
+  await page.context().close()
+}
+
+try {
+  await waitForServer()
+  browser = await chromium.launch({ executablePath: CHROMIUM })
+  await Promise.all([setup(), popups(), screens(5), screens(20)])
+} finally {
+  await browser?.close()
+  server.kill()
+}
+
+for (const [name, ok, detail] of results) console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : `\n        ${detail}`}`)
+const failed = results.filter(([, ok]) => !ok).length
+console.log(`\n${results.length - failed}/${results.length} passed`)
+process.exit(failed ? 1 : 0)

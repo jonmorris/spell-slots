@@ -337,6 +337,11 @@ way to pay for a book, and it gave levelling up something to choose.
 Weight lifting became the fifth branch. It suits a tree well: a push-up against a wall
 leads to one on a bench, then one on the floor.
 
+With the main screens in place, they were checked against WCAG and Apple's and Google's
+guidance. The text contrast had held up, but the pop-ups hadn't: Android's Back left the
+app instead of closing them. Moving them to the browser's own dialog fixed that, along
+with the keyboard and screen reader problems.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -366,3 +371,4 @@ leads to one on a bench, then one on the floor.
 | 2026-12-25 | 13 | Added the skill tree in place of the Library |
 | 2026-12-25 | 13 | Skill points replaced gold |
 | 2026-12-25 | 13 | Added a Strength branch to the skill tree |
+| 2026-12-25 | 13 | Added the accessibility and mobile rounds |

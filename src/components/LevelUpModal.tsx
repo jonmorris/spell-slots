@@ -3,6 +3,7 @@ import { levelInfo, rankFor } from '../game/config'
 import { booksLeft } from '../game/market'
 import { totals } from '../game/state'
 import { useGame } from '../store'
+import { Modal } from '../ui/Modal'
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -24,8 +25,8 @@ export function LevelUpModal() {
   const close = () => dispatch({ type: 'seeLevel' })
 
   return (
-    <div className="scrim centered">
-      <div className="levelup" role="dialog" aria-modal="true" aria-label={`Level ${level}`}>
+    <Modal className="centered" label={`Level ${level}`} onClose={close}>
+      <div className="levelup">
         <div className="levelup-kicker">Level up</div>
         <div className="levelup-level">{level}</div>
         <div className="levelup-title">{rankFor(level)}</div>
@@ -37,10 +38,10 @@ export function LevelUpModal() {
             Since level {seenLevel}: {count(recap.spells, 'spell')}, {count(recap.cantrips, 'cantrip')}.
           </p>
         </div>
-        <button className="btn primary wide" onClick={close} autoFocus>
+        <button className="btn primary wide" onClick={close}>
           Continue
         </button>
       </div>
-    </div>
+    </Modal>
   )
 }
