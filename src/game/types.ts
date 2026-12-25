@@ -46,8 +46,6 @@ export interface DayRecord {
 }
 
 export interface Settings {
-  /** Hour (0-23) at which a new day begins. Lets late nights count as the day before. */
-  dayStartHour: number
   reduceMotion: boolean
 }
 

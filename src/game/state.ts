@@ -1,4 +1,4 @@
-import { dayKey, isYesterday } from './date'
+import { DAY_START_HOUR, dayKey, isYesterday } from './date'
 import {
   TIERS,
   castXp,
@@ -19,7 +19,7 @@ export function newId(): string {
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-export const DEFAULT_SETTINGS: Settings = { dayStartHour: 4, reduceMotion: false }
+export const DEFAULT_SETTINGS: Settings = { reduceMotion: false }
 
 export function makeDay(date: string, slots: SlotTable, now = Date.now()): DayRecord {
   return { date, slots, prepared: [], complete: false, xpEarned: 0, startedAt: now }
@@ -57,7 +57,7 @@ export function initialState(now = Date.now()): GameState {
     lastCompleteDate: null,
     daysAdventured: 0,
     spells,
-    today: makeDay(dayKey(now, settings.dayStartHour), slotsForLevel(1), now),
+    today: makeDay(dayKey(now, DAY_START_HOUR), slotsForLevel(1), now),
     history: [],
     settings,
   }
@@ -309,7 +309,7 @@ export function reducer(state: GameState, action: Action): GameState {
  * slots for the level the character has actually reached.
  */
 export function rollOverIfNeeded(state: GameState, now: number): GameState {
-  const today = dayKey(now, state.settings.dayStartHour)
+  const today = dayKey(now, DAY_START_HOUR)
   if (today === state.today.date) return state
 
   const finished = recompute(state).today

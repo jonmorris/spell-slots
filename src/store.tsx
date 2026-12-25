@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { msUntilNextDay } from './game/date'
+import { DAY_START_HOUR, msUntilNextDay } from './game/date'
 import { levelProgress } from './game/rules'
 import { currentLevel, currentStreak, reducer, totalXp, type Action } from './game/state'
 import { load, save } from './game/storage'
@@ -50,12 +50,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   // Roll over to a new day on its own, and again whenever the app comes back
   // into view -- a phone that slept through midnight never fired the timer.
-  const dayStartHour = state.settings.dayStartHour
   const currentDate = state.today.date
   useEffect(() => {
     const tick = () => dispatch({ type: 'tick', now: Date.now() })
     tick()
-    const timer = window.setTimeout(tick, msUntilNextDay(Date.now(), dayStartHour) + 1000)
+    const timer = window.setTimeout(tick, msUntilNextDay(Date.now(), DAY_START_HOUR) + 1000)
     const onVisible = () => {
       if (document.visibilityState === 'visible') tick()
     }
@@ -66,7 +65,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onVisible)
     }
-  }, [dayStartHour, currentDate])
+  }, [currentDate])
 
   useEffect(() => {
     document.documentElement.classList.toggle('reduce-motion', state.settings.reduceMotion)
