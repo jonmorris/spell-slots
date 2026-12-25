@@ -45,15 +45,11 @@ export const SUGGEST_AFTER = 3
 
 export const MAX_TIERS = 9
 
-export type LadderId = 'reading' | 'walking'
+export type LadderId = 'reading'
 
 export const LADDERS: Record<LadderId, { name: string; targets: string[] }> = {
   reading: {
     name: 'Reading',
     targets: [2, 5, 10, 15, 20, 25, 30, 40, 50].map((n) => `${n} pages`),
-  },
-  walking: {
-    name: 'Walking',
-    targets: [10, 15, 20, 25, 30, 40, 50, 60, 75].map((n) => `${n} minutes`),
   },
 }

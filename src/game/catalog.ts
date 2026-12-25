@@ -53,7 +53,7 @@ export const BOOKS: Book[] = [
       { id: 'short-walk', name: 'Walk for five minutes', finish: 'Five minutes walked' },
     ],
     spells: [
-      { id: 'walk', name: 'Walk', finish: 'The chosen number of minutes walked', ladder: 'walking' },
+      { id: 'walk', name: 'Walk 10 minutes', finish: '10 minutes walked' },
       { id: 'workout', name: 'Complete a workout', finish: 'Workout finished' },
       { id: 'class', name: 'Attend a fitness class', finish: 'Class attended' },
     ],

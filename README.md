@@ -42,8 +42,8 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 | Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
-Reading and Walking have nine difficulty targets. From level 3 the next one is
-suggested after three completions at the current one.
+Reading has nine difficulty targets. From level 3 the next one is suggested after
+three completions at the current one.
 
 Some levels offer an optional ability on the Character screen. Nothing changes
 until you enable it, and turning one off keeps its data.

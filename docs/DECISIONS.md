@@ -300,8 +300,8 @@ Judgement calls made while building it:
   book spells as well as their own.
 - A learned cantrip is the same spell with a flag, not a copy. That is what keeps
   its ID and history, and what stops one date counting twice.
-- Custom ladders are for spells without a built-in one. Reading and Walking keep
-  their published tiers. Turning the ability off hides the tiers and keeps them.
+- Custom ladders are for spells without a built-in one. Reading keeps its
+  published tiers. (Walking had them too: see Walking is a plain spell.) Turning the ability off hides the tiers and keeps them.
 
 ### Levels 11 to 20
 
@@ -423,3 +423,17 @@ Judgement calls made while building it:
   days are removed, and one-offs already finished are archived. A build from
   before this change can't open a save written after it, so going back needs a
   conversion rather than a plain revert.
+
+## Walking is a plain spell (2026-12-25)
+
+The owner didn't want the "minutes walked" complication. Walk was built in with
+nine lengths, while a spell of your own has no plain way to set a duration. The
+length now goes in the name: the starter spell is "Walk 10 minutes".
+
+Judgement calls made while building it:
+
+- A Walk already in a save takes the minutes chosen for it into its name. What was
+  done keeps its target, so its records stay.
+- Walking no longer gets a harder target suggested, and new walks add no minutes
+  to Personal records. They still count as times done.
+- Reading keeps its page targets, since the owner spoke only about walking.
