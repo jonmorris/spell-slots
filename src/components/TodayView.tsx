@@ -37,7 +37,6 @@ export function TodayView() {
 
       {day.complete ? (
         <div className="banner">
-          <b>Every slot spent.</b>
           <p>Nothing more is asked of you today.</p>
         </div>
       ) : null}
@@ -183,7 +182,7 @@ function CantripAdd() {
 }
 
 function headline(complete: boolean, empty: number, readyToCast: number): string {
-  if (complete) return 'The day is complete. Anything more is a gift, not a duty.'
+  if (complete) return 'Every slot well spent.'
   if (empty > 0) return `${empty} slot${empty === 1 ? '' : 's'} still empty.`
   if (readyToCast > 0) {
     return `Everything is prepared. ${readyToCast} left to cast.`
