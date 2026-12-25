@@ -64,12 +64,12 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const holds = (list: Item[], s: Spell) => list.some((i) => i.spellId === s.id)
   const isPrepared = (s: Spell) => holds(today.items, s) || holds(next.items, s)
   const prepared = found.filter(isPrepared)
-  const waiting = found.filter((s) => !isPrepared(s) && !s.archived && !s.doneOn)
-  const away = found.filter((s) => !isPrepared(s) && (s.archived || s.doneOn))
+  const waiting = found.filter((s) => !isPrepared(s) && !s.archived)
+  const away = found.filter((s) => !isPrepared(s) && s.archived)
 
   const row = (s: Spell) => {
     const item = today.items.find((i) => i.spellId === s.id)
-    const note = [progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.learned ? 'Cantrip' : '', s.archived ? 'Archived' : s.doneOn ? 'Done' : ''].filter(Boolean).join(' · ')
+    const note = [progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.learned ? 'Cantrip' : '', s.archived ? 'Archived' : ''].filter(Boolean).join(' · ')
     return (
       <div className="book-row" key={s.id}>
         <button className="book-open" onClick={() => setOpened(s.id)}>
@@ -80,7 +80,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           <span className="on-today">{item.done ? 'Cast' : 'Today'} <CheckIcon /></span>
         ) : holds(next.items, s) ? (
           <span className="on-today">Tomorrow <CheckIcon /></span>
-        ) : !isOpen(s) || s.doneOn ? null : (
+        ) : !isOpen(s) ? null : (
           <button
             className="btn small"
             aria-label={`Prepare ${s.name} for today`}
@@ -147,7 +147,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           )}
           {away.length > 0 ? (
             <details className="section">
-              <summary className="section-title">Done and archived ({away.length})</summary>
+              <summary className="section-title">Archived ({away.length})</summary>
               {away.map(row)}
             </details>
           ) : null}
@@ -233,7 +233,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
               <div className="entry" key={entry.id}>
                 <span className="book-body">
                   <span className="book-name">{entry.name}</span>
-                  <span className="section-note">{entry.finish} · {entry.cadence}</span>
+                  <span className="section-note">{entry.finish}</span>
                 </span>
                 <button className="btn small" disabled={have} onClick={() => dispatch({ type: 'addFromBook', catalogId: entry.id })}>
                   {have ? 'Added' : 'Add'}

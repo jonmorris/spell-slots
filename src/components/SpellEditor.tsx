@@ -1,24 +1,13 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { LADDERS, MAX_TIERS } from '../game/config'
-import { daysInMonth, keyToDate } from '../game/date'
 import { freeSlots } from '../game/state'
-import type { Recurrence } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
-import { DayPicker } from './SpellbookView'
 import { TierPicker } from './TierPicker'
 
 /** One entry per line, without blanks or repeats. */
 export const lines = (text: string) => [...new Set(text.split('\n').map((l) => l.trim()).filter(Boolean))]
-
-const KINDS: [Recurrence['kind'], string][] = [
-  ['none', 'Once'],
-  ['daily', 'Daily'],
-  ['weekly', 'Weekly'],
-  ['monthly', 'Monthly'],
-  ['yearly', 'Yearly'],
-]
 
 interface Props {
   /** The spell being edited, or null to create a new one. */
@@ -32,7 +21,6 @@ export function SpellEditor({ spellId, onClose }: Props) {
   const [name, setName] = useState(spell?.name ?? '')
   const [notes, setNotes] = useState(spell?.notes ?? '')
   const [due, setDue] = useState(spell?.due ?? '')
-  const [recurrence, setRecurrence] = useState<Recurrence>(spell?.recurrence ?? { kind: 'none' })
   const [checklist, setChecklist] = useState((spell?.checklist ?? []).join('\n'))
   const [tierText, setTierText] = useState((spell?.tiers ?? []).join('\n'))
   const [cue, setCue] = useState(spell?.cue ?? '')
@@ -57,7 +45,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
 
   const save = (prepare = false) => {
     if (blocked) return
-    const fields = { name: name.trim(), notes, due: due || null, recurrence, checklist: lines(checklist), cue, fallback, target: tiers.length > 0 ? Math.min(target, tiers.length) : target }
+    const fields = { name: name.trim(), notes, due: due || null, checklist: lines(checklist), cue, fallback, target: tiers.length > 0 ? Math.min(target, tiers.length) : target }
     // Tiers hidden by a switched-off ability are left as they are.
     const all = customisable ? { ...fields, tiers: tiers.length > 0 ? tiers : null } : fields
     const finishedOn = spell?.goal?.finishedOn ?? null
@@ -65,14 +53,6 @@ export function SpellEditor({ spellId, onClose }: Props) {
     if (spell) dispatch({ type: 'updateSpell', id: spell.id, patch: whole })
     else dispatch({ type: 'addSpell', spell: whole, prepare: prepare ? state.today : undefined })
     onClose()
-  }
-
-  const chooseKind = (kind: Recurrence['kind']) => {
-    const today = keyToDate(state.today)
-    if (kind === 'weekly') setRecurrence({ kind, days: [today.getDay()] })
-    else if (kind === 'monthly') setRecurrence({ kind, day: today.getDate() })
-    else if (kind === 'yearly') setRecurrence({ kind, month: today.getMonth() + 1, day: today.getDate() })
-    else setRecurrence({ kind })
   }
 
   // Decided once, so typing in it never folds it away.
@@ -106,62 +86,9 @@ export function SpellEditor({ spellId, onClose }: Props) {
         <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Call the dentist" />
       </div>
       <div className="field">
-        <span className="field-label">How often</span>
-        <div className="day-picker" role="group" aria-label="How often">
-          {KINDS.map(([kind, label]) => (
-            <button type="button" className="chip" key={kind} aria-pressed={recurrence.kind === kind} onClick={() => chooseKind(kind)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {recurrence.kind === 'weekly' ? (
-          <DayPicker days={recurrence.days} onChange={(days) => setRecurrence({ kind: 'weekly', days })} />
-        ) : null}
-        {recurrence.kind === 'monthly' ? (
-          <input
-            type="number"
-            min={1}
-            max={31}
-            aria-label="Day of the month"
-            value={recurrence.day}
-            onChange={(e) => setRecurrence({ kind: 'monthly', day: Math.min(31, Math.max(1, Number(e.target.value) || 1)) })}
-          />
-        ) : null}
-        {recurrence.kind === 'yearly' ? (
-          <div className="inline-add">
-            <select
-              aria-label="Month"
-              value={recurrence.month}
-              onChange={(e) => {
-                const month = Number(e.target.value)
-                // 2000 was a leap year, so 29 February can be chosen.
-                setRecurrence({ ...recurrence, month, day: Math.min(recurrence.day, daysInMonth(2000, month)) })
-              }}
-            >
-              {Array.from({ length: 12 }, (_, i) => (
-                <option key={i} value={i + 1}>
-                  {new Date(2000, i, 1).toLocaleDateString(undefined, { month: 'long' })}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Day of the month"
-              value={recurrence.day}
-              onChange={(e) => setRecurrence({ ...recurrence, day: Number(e.target.value) })}
-            >
-              {Array.from({ length: daysInMonth(2000, recurrence.month) }, (_, i) => (
-                <option key={i} value={i + 1}>{i + 1}</option>
-              ))}
-            </select>
-          </div>
-        ) : null}
+        <label htmlFor="spell-due">Due date (optional)</label>
+        <input id="spell-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
       </div>
-      {recurrence.kind === 'none' || due ? (
-        <div className="field">
-          <label htmlFor="spell-due">Due date (optional)</label>
-          <input id="spell-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
-        </div>
-      ) : null}
       {!adds && tiers.length > 0 ? (
         <TierPicker label="How much each time" tiers={tiers} value={target} onChange={setTarget} />
       ) : null}
@@ -179,17 +106,15 @@ export function SpellEditor({ spellId, onClose }: Props) {
           <label htmlFor="spell-fallback">Smaller version</label>
           <input id="spell-fallback" type="text" value={fallback} onChange={(e) => setFallback(e.target.value)} placeholder="For days when the full thing is too much" />
         </div>
-        {['weekly', 'monthly', 'yearly'].includes(recurrence.kind) ? (
-          <div className="field">
-            <label htmlFor="spell-checklist">Things to get ready first</label>
-            <textarea
-              id="spell-checklist"
-              value={checklist}
-              onChange={(e) => setChecklist(e.target.value)}
-              placeholder={'One per line (optional)'}
-            />
-          </div>
-        ) : null}
+        <div className="field">
+          <label htmlFor="spell-checklist">Things to get ready first</label>
+          <textarea
+            id="spell-checklist"
+            value={checklist}
+            onChange={(e) => setChecklist(e.target.value)}
+            placeholder={'One per line (optional)'}
+          />
+        </div>
         {goals ? (
           <label className="confirm">
             <input type="checkbox" checked={adds} onChange={(e) => setAdds(e.target.checked)} />

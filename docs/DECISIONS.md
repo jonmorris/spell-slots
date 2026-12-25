@@ -247,7 +247,8 @@ Judgement calls made while building it:
   threshold, so the much lower thresholds don't jump anyone several levels.
 - Its typed cantrips become ordinary spells unless they match the catalog.
 - The first version's save is read and never changed.
-- Book spells repeat at their suggested cadence.
+- Book spells repeat at their suggested cadence. *Changed the same day: see
+  Nothing repeats.*
 - Reminders are not built. They need a server or platform scheduling the app
   doesn't have, and the specification keeps unavailable features out of view.
 - Later-release abilities are not shown anywhere.
@@ -278,7 +279,7 @@ Judgement calls made while building it:
   because yesterday's plan can no longer be cast.
 - The timer is worked out from the clock when it is shown, so nothing has to
   run while the app is closed.
-- A ritual stays suggested after its date until it is cast. Otherwise a yearly
+- *Changed the same day: see Nothing repeats.* A ritual stays suggested after its date until it is cast. Otherwise a yearly
   one with no free slot that day would be gone for a year. Weekly and monthly
   spells without a checklist are suggested only on their day, as before.
 - A checklist belongs to one prepared occurrence, so removing a ritual from the
@@ -293,7 +294,7 @@ Judgement calls made while building it:
   being stored, so undo and past records can never disagree with them.
 - After Keep the mastery question returns in 90 days, after Adjust in 30, after
   Later in 14. Turning a cantrip back into a spell counts as Keep.
-- Only daily and weekly spells can become cantrips, because a cantrip's schedule
+- *Changed the same day: see Nothing repeats.* Only daily and weekly spells can become cantrips, because a cantrip's schedule
   is a set of weekdays. The app can't judge whether an action is small and has a
   clear finish, so the player writes the least they will do and confirms it, for
   book spells as well as their own.
@@ -391,3 +392,34 @@ and planning tomorrow hid behind a button at the bottom of Today.
   challenges. Character has the character, with settings and saves beside it.
 - The edit form shows the name, how often and how much. The rest is under More
   options, which starts open when any of it is filled in.
+
+## Nothing repeats, and missed days don't count (2026-12-25)
+
+The owner dropped repeat schedules. Setting one up is work, nobody can
+anticipate their weeks, and not doing a repeating spell feels bad. You plan every
+day anyway, so you add what you want to do today or tomorrow. The goal is to
+accomplish what you want that day, "not fall off a daily thing and see a bunch of
+zeros". Not doing things shouldn't matter, and maybe not even be shown.
+
+This replaces the specification's recurrence, the ritual's schedule, and the 80%
+completion rate for mastery.
+
+Judgement calls made while building it:
+
+- Casting never retires a spell. Without repeats the app can't tell a habit from
+  a one-off, so a spell stays until the player archives it, from its own sheet.
+- The spells prepared most recently come first in the picker, so a habit is still
+  quick to choose again.
+- Casting meets a due date and clears it. Undoing the cast puts it back.
+- A ritual is now any spell with a checklist.
+- Mastery needs 30 days since the first time and 20 completions, with no rate. A
+  rate would count the days it wasn't done.
+- History shows what was done, without a "how many of how many" and without zeros.
+- Any spell except a multi-day one can become a cantrip. It starts on every day,
+  and its days can be changed.
+- Cantrips keep their weekdays and weekly planning stays, since the owner spoke
+  about neither.
+- An earlier save keeps its spells and everything done. Its repeats and missed
+  days are removed, and one-offs already finished are archived. A build from
+  before this change can't open a save written after it, so going back needs a
+  conversion rather than a plain revert.

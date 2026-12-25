@@ -1,13 +1,5 @@
 import type { LadderId } from './config'
 
-export type Recurrence =
-  | { kind: 'none' }
-  | { kind: 'daily' }
-  | { kind: 'weekly'; days: number[] }
-  | { kind: 'monthly'; day: number }
-  /** Month is 1 to 12. */
-  | { kind: 'yearly'; month: number; day: number }
-
 /** A measurable outcome reached over many sessions, such as finishing a book. */
 export interface Goal {
   total: number
@@ -19,14 +11,13 @@ export interface Goal {
   finishedOn: string | null
 }
 
-/** A thing saved in the Spellbook. Its dated occurrences live in days. */
+/** A thing saved in the Spellbook. Nothing repeats by itself: each date it is prepared for lives in days. */
 export interface Spell {
   id: string
   name: string
   notes: string
   due: string | null
-  recurrence: Recurrence
-  /** Things to get ready. With a weekly, monthly or yearly repeat, this makes it a ritual. */
+  /** Things to get ready. Having any makes it a ritual. */
   checklist: string[]
   cue: string
   fallback: string
@@ -40,8 +31,6 @@ export interface Spell {
   catalogId: string | null
   archived: boolean
   createdAt: number
-  /** Set while a one-off is completed, so it stops being suggested. */
-  doneOn: string | null
   /** Highest target whose suggestion was declined. */
   declinedTarget: number
   /** Set when mastery was earned but there was no room for the cantrip yet. */
@@ -75,14 +64,10 @@ export interface Item extends Done {
   tier: number | null
   /** The ritual's checklist for this occurrence. Absent on anything else. */
   checklist?: Tick[]
+  /** The due date this cast met. Undoing the cast puts it back on the spell. */
+  due?: string
   /** What a session of a multi-day spell added, in the goal's unit. */
   amount?: number
-}
-
-/** A scheduled recurrence of a spell, kept whether or not it was prepared. */
-export interface Occurrence extends Done {
-  spellId: string
-  name: string
 }
 
 export interface CantripRecord extends Done {
@@ -99,7 +84,6 @@ export interface Extra {
 export interface Day {
   date: string
   items: Item[]
-  routines: Occurrence[]
   cantrips: CantripRecord[]
   extras: Extra[]
 }

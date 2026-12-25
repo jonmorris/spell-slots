@@ -59,14 +59,16 @@ export function challengeProgress(state: GameState, run: ChallengeRun): number {
 export const milestoneProgress = (state: GameState, campaign: Campaign, milestone: Milestone) =>
   Math.min(milestone.needed, completions(state, milestone.spellIds, campaign.startedOn).length)
 
-/** The one spell each campaign suggests next: the first still open in its current milestone. */
+/** The one spell each campaign suggests next: the first not yet done in its current milestone. */
 export function nextSteps(state: GameState): string[] {
   if (!abilityOn(state, 'campaigns')) return []
   return state.campaigns.flatMap((campaign) => {
     const current = campaign.milestones.find((m) => !m.doneOn)
-    const next = current?.spellIds
-      .map((id) => state.spells.find((s) => s.id === id))
-      .find((s) => s && !s.archived && !s.learned && !s.doneOn && !s.goal?.finishedOn)
+    const open = (current?.spellIds ?? [])
+      .flatMap((id) => state.spells.find((s) => s.id === id) ?? [])
+      .filter((s) => !s.archived && !s.learned && !s.goal?.finishedOn)
+    // When every spell has had a turn and the milestone needs more, it starts over.
+    const next = open.find((s) => completions(state, [s.id], campaign.startedOn).length === 0) ?? open[0]
     return next ? [next.id] : []
   })
 }

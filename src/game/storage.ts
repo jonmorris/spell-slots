@@ -2,7 +2,7 @@ import { CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
 import { EVERY_DAY, emptyDay, initialState, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
-import type { Day, GameState } from './types'
+import type { Day, GameState, Spell } from './types'
 
 export const STORAGE_KEY = 'spell-slots/v2'
 /** The first version's save. It is read once and never changed. */
@@ -85,10 +85,9 @@ export function migrate(old: OldSave, now = Date.now()): GameState {
         id: s.id ?? newId(),
         name: String(s.name ?? 'Unnamed spell'),
         notes: s.notes ?? '',
-        recurrence: s.ritual ? { kind: 'daily' } : { kind: 'none' },
-        archived: Boolean(s.archived),
+        // Tasks already finished stay out of the way.
+        archived: Boolean(s.archived) || Boolean(!s.ritual && s.timesCast),
         createdAt: s.createdAt ?? now,
-        doneOn: !s.ritual && s.timesCast ? (s.lastCastOn ?? null) : null,
       }),
     )
 
@@ -125,6 +124,18 @@ export function migrate(old: OldSave, now = Date.now()): GameState {
   )
 }
 
+/** Takes the repeat off a spell from when they had one. One-offs finished before today are archived, as they were already put away. */
+function dropSchedule(saved: Spell & { recurrence?: unknown; doneOn?: string | null }, today: string): Spell {
+  const { recurrence: _, doneOn, ...spell } = saved
+  return doneOn ? { ...spell, due: null, archived: spell.archived || doneOn < today } : spell
+}
+
+/** Takes off the record of days a repeating spell was due. What was done is kept with the day's spells. */
+function dropRoutines(saved: Day & { routines?: unknown }): Day {
+  const { routines: _, ...day } = saved
+  return day
+}
+
 /** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
   if (!looksLikeSave(raw)) return initialState(now)
@@ -132,9 +143,10 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const data = raw as GameState
   const fresh = initialState(now)
   // Fields added since a save was written start at their defaults.
-  const spells = data.spells.map((s) => makeSpell(s))
+  const spells = data.spells.map((s) => makeSpell(dropSchedule(s, data.today)))
+  const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
-  return rebalance(rollOver({ ...fresh, ...data, balance: data.balance ?? 1, spells, settings }, now))
+  return rebalance(rollOver({ ...fresh, ...data, balance: data.balance ?? 1, spells, days, settings }, now))
 }
 
 export function load(now = Date.now()): GameState {

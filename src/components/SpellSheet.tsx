@@ -14,9 +14,9 @@ interface SpellSheetProps {
 
 /** What you can do with a saved spell. Editing is one of the choices, not what a tap does. */
 export function SpellSheet({ spell, progress, onEdit, onClose }: SpellSheetProps) {
-  const { state } = useGame()
+  const { state, dispatch } = useGame()
   const about = [progress, targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · ')
-  const usable = isOpen(spell) && !spell.doneOn
+  const usable = isOpen(spell)
 
   return (
     <Sheet title={spell.name} subtitle={about || undefined} onClose={onClose}>
@@ -28,12 +28,24 @@ export function SpellSheet({ spell, progress, onEdit, onClose }: SpellSheetProps
         </>
       ) : (
         <p className="section-note block">
-          {spell.learned ? 'This is a cantrip now, so it needs no slot.' : spell.archived ? 'This is archived. Edit it to restore it.' : 'This is done.'}
+          {spell.learned ? 'This is a cantrip now, so it needs no slot.' : spell.archived ? 'This is archived. Restore it to use it again.' : 'This is finished.'}
         </p>
       )}
       <button className="btn ghost wide gap-top" onClick={onEdit}>
         Edit spell
       </button>
+      {/* Casting never puts a spell away, so finishing with one for good is a choice of its own. */}
+      {spell.learned ? null : (
+        <button
+          className="btn ghost wide gap-top"
+          onClick={() => {
+            dispatch({ type: 'updateSpell', id: spell.id, patch: { archived: !spell.archived } })
+            onClose()
+          }}
+        >
+          {spell.archived ? 'Restore' : 'Archive'}
+        </button>
+      )}
     </Sheet>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { milestoneProgress, nextSteps } from '../game/longterm'
 import { newId } from '../game/state'
+import { practiceDates } from '../game/practice'
 import type { Campaign, Milestone } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -107,7 +108,8 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
   const { state, dispatch } = useGame()
   const [adding, setAdding] = useState(false)
   const linked = m.spellIds.flatMap((id) => state.spells.find((s) => s.id === id) ?? [])
-  const others = state.spells.filter((s) => !s.archived && !s.doneOn && !m.spellIds.includes(s.id))
+  const others = state.spells.filter((s) => !s.archived && !m.spellIds.includes(s.id))
+  const castIn = (id: string) => practiceDates(state, id).some((date) => date >= campaign.startedOn)
   const link = (id: string) => {
     const spellIds = [...m.spellIds, id]
     // One cast of each spell finishes it, unless the player asks for more.
@@ -137,7 +139,7 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
       {linked.map((s) => (
         <div className="planned-row" key={s.id}>
           <span>{s.name}</span>
-          {s.doneOn ? (
+          {castIn(s.id) ? (
             <span className="section-note">Done</span>
           ) : (
             <button
@@ -154,7 +156,7 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
       {adding ? (
         <SpellPicker
           title={`Spells for ${m.name}`}
-          spells={[...linked.filter((s) => !s.doneOn), ...others]}
+          spells={[...linked.filter((s) => !castIn(s.id)), ...others]}
           picked={m.spellIds}
           onPick={(id) => (m.spellIds.includes(id) ? onChange({ spellIds: m.spellIds.filter((x) => x !== id) }) : link(id))}
           onCreate={(name) => {

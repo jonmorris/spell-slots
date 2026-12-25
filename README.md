@@ -11,14 +11,18 @@ Bug reports go in GitHub issues.
 ## How it works
 
 - **Spellbook.** Save as many tasks as you like, with optional notes, due date,
-  repeat, cue and a smaller fallback. Tapping one shows what you can do with it,
+  cue and a smaller fallback. Tapping one shows what you can do with it,
   and Prepare puts it in a slot today. Everything about spells lives here;
   everything about you, and the settings, is under Character.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
   spends it; a pending one can be swapped, moved or removed at no cost. Today
   and tomorrow sit side by side on the Today screen.
-- **Rituals.** A weekly, monthly or yearly spell can carry a list of things to
-  get ready. It is suggested when due and can be cast with items unticked.
+- **Nothing repeats.** You add what you want to do today or tomorrow, each day.
+  Casting a spell leaves it in the Spellbook to prepare again; archive it when
+  you are finished with it. Days you don't do something are never counted or
+  shown.
+- **Rituals.** A spell can carry a list of things to get ready. It can be cast
+  with items unticked.
 - **Concentration.** Pick one prepared spell to stay on, with an optional timer
   that counts up even while the app is closed. The time is not kept.
 - **Cantrips.** Small repeatable actions picked from a set list, or learned from
@@ -47,7 +51,7 @@ until you enable it, and turning one off keeps its data.
 | Level | Ability |
 | ----- | ------- |
 | 6 | Personal records: longest run of weeks, highest target and total practice |
-| 7 | Mastery review: after 30 days, 20 completions and 80% lately, decide whether a spell can become a cantrip |
+| 7 | Mastery review: 30 days after first doing a spell, and after 20 completions, decide whether it can become a cantrip |
 | 8 | Custom ladders: up to nine tiers for a spell of your own |
 | 11 | Multi-day spells: track a larger goal, such as 320 pages, a session at a time |
 | 12 | Specialization: choose an interest for a colour, themed spells and a small challenge |

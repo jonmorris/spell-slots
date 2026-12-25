@@ -47,7 +47,7 @@ export function ThemedSpells() {
           <div className="entry" key={entry.id}>
             <span className="book-body">
               <span className="book-name">{entry.name}</span>
-              <span className="section-note">{entry.finish} · {entry.cadence}</span>
+              <span className="section-note">{entry.finish}</span>
             </span>
             <button className="btn small" disabled={have} onClick={() => dispatch({ type: 'addFromBook', catalogId: entry.id })}>
               {have ? 'Added' : 'Add'}
@@ -120,7 +120,7 @@ function Offer({ challenge }: { challenge: Challenge }) {
         <SpellPicker
           title={challenge.name}
           subtitle="Pick the spell it counts."
-          spells={state.spells.filter((s) => !s.archived && !s.doneOn && !taken.includes(s.id))}
+          spells={state.spells.filter((s) => !s.archived && !taken.includes(s.id))}
           picked={[]}
           onPick={start}
           onClose={() => setChoosing(false)}

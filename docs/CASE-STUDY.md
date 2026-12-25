@@ -309,6 +309,11 @@ level 2 and every later one gave nothing, so the owner replaced it: everything
 completed gives XP, and undoing takes it back. The specification had marked its
 XP model as proposed for testing.
 
+Repeat schedules went the same day. The specification had daily, weekly, monthly
+and yearly repeats, and missed ones stayed on record. The owner found them work
+to set up and discouraging to miss, so now nothing repeats and only what was done
+is shown.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -329,3 +334,4 @@ XP model as proposed for testing.
 | 2026-12-25 | 13 | Restyled the app so only the slot orbs carry colour |
 | 2026-12-25 | 13 | Brought the purple back as flat colour |
 | 2026-12-25 | 13 | Replaced once-a-day XP with XP for everything completed |
+| 2026-12-25 | 13 | Repeat schedules and missed days removed |

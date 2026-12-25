@@ -13,9 +13,9 @@ const ID = 'read'
 const run = (state: GameState, ...actions: Action[]) => actions.reduce(reducer, state)
 const tomorrow = { type: 'tick' as const, now: NOW + DAY }
 
-/** A daily spell due every day since `since` days ago, and cast on the days `cast` picks. */
+/** A spell cast on the days `cast` picks, going back `since` days. */
 function practised(since: number, cast: (ago: number) => boolean, extra: Partial<Spell> = {}): GameState {
-  const spell = makeSpell({ id: ID, name: 'Read', recurrence: { kind: 'daily' }, createdAt: 0, ...extra })
+  const spell = makeSpell({ id: ID, name: 'Read', createdAt: 0, ...extra })
   const base = initialState(NOW)
   const days = { ...base.days }
   for (let ago = since; ago > 0; ago--) {
@@ -23,7 +23,6 @@ function practised(since: number, cast: (ago: number) => boolean, extra: Partial
     const done = cast(ago)
     days[date] = {
       ...emptyDay(date),
-      routines: [{ spellId: ID, name: 'Read', done, doneAt: null }],
       items: done
         ? [{ id: `i${ago}`, spellId: ID, name: 'Read', cue: '', target: null, tier: null, done, doneAt: null }]
         : [],
@@ -47,39 +46,17 @@ describe('eligibility', () => {
     expect(eligible(practised(29, () => true))).toBe(false)
   })
 
-  it('needs 20 completed scheduled occurrences, and not 19', () => {
-    // A sparse schedule: one occurrence 40 days ago, then only the most recent n.
-    const thin = (n: number) => {
-      const s = practised(40, () => true)
-      const keep = Object.keys(s.days).filter((d) => d < TODAY).sort().slice(-n)
-      const first = addDays(TODAY, -40)
-      const days = Object.fromEntries(Object.entries(s.days).filter(([d]) => d === TODAY || keep.includes(d) || d === first))
-      return { ...s, days }
-    }
-    expect(masteryProgress(thin(19), ID).completed).toBe(20)
-    expect(eligible(thin(19))).toBe(true)
-    expect(eligible(thin(18))).toBe(false)
+  it('needs 20 completions, and not 19', () => {
+    expect(eligible(practised(40, (ago) => ago > 20))).toBe(true)
+    expect(eligible(practised(40, (ago) => ago > 21))).toBe(false)
   })
 
-  it('needs 80% of the last 30 days through yesterday, and not less', () => {
-    expect(eligible(practised(60, (ago) => ago > 30 || ago > 6))).toBe(true)
-    expect(eligible(practised(60, (ago) => ago > 30 || ago > 7))).toBe(false)
-  })
-
-  it('does not count today against the rate until it is over', () => {
-    expect(masteryProgress(practised(60, (ago) => ago > 6), ID).recent).toEqual({ done: 24, total: 30 })
-  })
-
-  it('needs something scheduled in the last 30 days', () => {
-    const s = ready()
-    const old = Object.fromEntries(Object.entries(s.days).map(([d, day]) => [d, d >= addDays(TODAY, -30) ? emptyDay(d) : day]))
-    expect(eligible({ ...s, days: old })).toBe(false)
-  })
-
-  it('counts scheduled practice only', () => {
-    const s = ready()
-    const days = Object.fromEntries(Object.entries(s.days).map(([d, day]) => [d, { ...day, routines: [] }]))
-    expect(eligible({ ...s, days })).toBe(false)
+  it('never counts days it was not done, prepared or not', () => {
+    const s = practised(60, (ago) => ago > 40)
+    const skipped = { id: 'x', spellId: ID, name: 'Read', cue: '', target: null, tier: null, done: false, doneAt: null }
+    const days = { ...s.days, [addDays(TODAY, -3)]: { ...emptyDay(addDays(TODAY, -3)), items: [skipped] } }
+    expect(masteryProgress({ ...s, days }, ID)).toEqual({ historyDays: 60, completed: 20 })
+    expect(eligible({ ...s, days })).toBe(true)
   })
 })
 
@@ -105,18 +82,16 @@ describe('the review', () => {
 })
 
 describe('learning a cantrip', () => {
-  it('needs eligibility, a stated minimum and a daily or weekly repeat', () => {
+  it('needs eligibility, and a stated minimum', () => {
     expect(knownCantrips(run(practised(29, () => true), learn))).toHaveLength(0)
     expect(knownCantrips(run(ready(), { ...learn, minimum: '  ' } as Action))).toHaveLength(0)
-    const monthly = run(ready(), { type: 'updateSpell', id: ID, patch: { recurrence: { kind: 'monthly', day: 1 } } })
-    expect(knownCantrips(run(monthly, learn))).toHaveLength(0)
     expect(knownCantrips(run(ready(), learn)).map((c) => c.cantripId)).toEqual([ID])
   })
 
   it('moves today from spells to cantrips, keeping the ID and history', () => {
     const before = run(ready(), { type: 'prepare', date: TODAY, spellId: ID })
     const s = run(before, learn)
-    expect(getDay(s, TODAY)).toMatchObject({ items: [], routines: [], cantrips: [{ cantripId: ID, done: false }] })
+    expect(getDay(s, TODAY)).toMatchObject({ items: [], cantrips: [{ cantripId: ID, done: false }] })
     expect(practiceDates(s, ID)).toEqual(practiceDates(before, ID))
     expect(Object.values(suggestions(s, TODAY)).flat()).toEqual([])
     expect(getDay(run(s, { type: 'prepare', date: TODAY, spellId: ID }), TODAY).items).toEqual([])
@@ -127,7 +102,7 @@ describe('learning a cantrip', () => {
     expect(getDay(s, TODAY).cantrips).toEqual([])
     expect(masteryProgress(s, ID).completed).toBe(41)
     s = run(s, tomorrow)
-    expect(getDay(s, s.today)).toMatchObject({ routines: [], cantrips: [{ cantripId: ID }] })
+    expect(getDay(s, s.today)).toMatchObject({ cantrips: [{ cantripId: ID }] })
   })
 
   it('turns back into the same spell, even after today was done as a cantrip', () => {
@@ -136,7 +111,7 @@ describe('learning a cantrip', () => {
     expect(masteryProgress(s, ID).completed).toBe(41)
     expect(getDay(run(s, { type: 'prepare', date: TODAY, spellId: ID }), TODAY).items).toEqual([])
     s = run(s, tomorrow)
-    expect(getDay(s, s.today)).toMatchObject({ routines: [{ spellId: ID }], cantrips: [] })
+    expect(getDay(s, s.today)).toMatchObject({ cantrips: [] })
     expect(practiceDates(s, ID)).toHaveLength(41)
     expect(masteryReviews(s)).toEqual([])
   })
@@ -149,7 +124,7 @@ describe('learning a cantrip', () => {
     expect(knownCantrips(swapped).map((c) => c.cantripId)).toEqual(['counters', 'stretch', ID])
   })
 
-  it('saves the eligibility until there is room, even if the rate drops', () => {
+  it('saves the eligibility until there is room, however long that takes', () => {
     let s = run(ready(), ...['bed', 'counters', 'stretch'].map((cantripId): Action => ({ type: 'enroll', cantripId })))
     s = run(s, { type: 'saveMastery', spellId: ID })
     expect(masteryReviews(s)).toEqual([])

@@ -2,10 +2,10 @@ import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, SPELLS } from './catalog'
 import { CONFIG_VERSION, LADDERS, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
-import { ASK_AGAIN, canBeCantrip, isEligible } from './mastery'
-import { addDays, dayKey, daysInMonth, keyToDate, weekday, formatDay } from './date'
+import { ASK_AGAIN, isEligible } from './mastery'
+import { addDays, dayKey, weekday, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
-import type { AbilityId, Day, Done, Enrollment, Goal, GameState, Item, MasteryAnswer, PlanWhen, Recurrence, Spell, Tick } from './types'
+import type { AbilityId, Day, Done, Enrollment, Goal, GameState, Item, MasteryAnswer, PlanWhen, Spell, Tick } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -14,14 +14,13 @@ export function newId(): string {
 
 export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6]
 
-export const emptyDay = (date: string): Day => ({ date, items: [], routines: [], cantrips: [], extras: [] })
+export const emptyDay = (date: string): Day => ({ date, items: [], cantrips: [], extras: [] })
 
 export function makeSpell(partial: Partial<Spell> & { name: string }): Spell {
   return {
     id: newId(),
     notes: '',
     due: null,
-    recurrence: { kind: 'none' },
     checklist: [],
     cue: '',
     fallback: '',
@@ -32,7 +31,6 @@ export function makeSpell(partial: Partial<Spell> & { name: string }): Spell {
     catalogId: null,
     archived: false,
     createdAt: Date.now(),
-    doneOn: null,
     declinedTarget: 0,
     eligibleOn: null,
     askAfter: null,
@@ -75,7 +73,7 @@ export function initialState(now = Date.now()): GameState {
 
 /* ---------------------------------------------------------------- selectors */
 
-/** Whether a spell can still be scheduled, suggested and prepared. */
+/** Whether a spell can still be suggested and prepared. */
 export const isOpen = (spell: Spell) => !spell.archived && !spell.learned && !spell.goal?.finishedOn
 
 export const getDay = (state: GameState, date: string): Day => state.days[date] ?? emptyDay(date)
@@ -88,43 +86,7 @@ export const planLimit = (state: GameState) =>
 export const freeSlots = (state: GameState, date: string) =>
   Math.max(0, planLimit(state) - getDay(state, date).items.length)
 
-export function isScheduled(recurrence: Recurrence, date: string): boolean {
-  switch (recurrence.kind) {
-    case 'daily':
-      return true
-    case 'weekly':
-      return recurrence.days.includes(weekday(date))
-    case 'monthly':
-    case 'yearly': {
-      const d = keyToDate(date)
-      const month = d.getMonth() + 1
-      if (recurrence.kind === 'yearly' && recurrence.month !== month) return false
-      // The 31st falls on the last day of a shorter month, and 29 February on the 28th.
-      return d.getDate() === Math.min(recurrence.day, daysInMonth(d.getFullYear(), month))
-    }
-    default:
-      return false
-  }
-}
-
-export const isRitual = (spell: Spell) =>
-  spell.checklist.length > 0 && ['weekly', 'monthly', 'yearly'].includes(spell.recurrence.kind)
-
-/** A ritual stays due from its date until it is cast, so a missed yearly one isn't lost for a year. */
-function ritualDue(state: GameState, spell: Spell, date: string): boolean {
-  if (!isRitual(spell)) return false
-  if (isScheduled(spell.recurrence, date)) return true
-  let scheduled = ''
-  let cast = ''
-  for (const day of Object.values(state.days)) {
-    if (day.date > date) continue
-    const routine = day.routines.find((r) => r.spellId === spell.id)
-    if (routine && day.date > scheduled) scheduled = day.date
-    const done = routine?.done || day.items.some((i) => i.spellId === spell.id && i.done)
-    if (done && day.date > cast) cast = day.date
-  }
-  return scheduled > cast
-}
+export const isRitual = (spell: Spell) => spell.checklist.length > 0
 
 const enrolledOnDate = (e: Enrollment, date: string) =>
   e.startsOn <= date && (e.endsOn === null || date < e.endsOn)
@@ -152,33 +114,20 @@ export function targetLabel(state: GameState, spell: Spell, tier = spell.target)
   return tiersOf(state, spell)[tier - 1] ?? null
 }
 
-const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
-/** How often a spell comes back, in words. Empty for a one-off. */
-export function repeats(spell: Spell): string {
-  const r = spell.recurrence
-  if (r.kind === 'daily') return 'Every day'
-  if (r.kind === 'weekly') return r.days.length === 7 ? 'Every day' : `Every ${r.days.map((d) => WEEKDAY_NAMES[d]).join(', ')}`
-  if (r.kind === 'monthly') return `Monthly on day ${r.day}`
-  if (r.kind === 'yearly') return `Yearly on ${new Date(2000, r.month - 1, r.day).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
-  return ''
-}
-
-/** When a spell matters: its due date and how often it repeats. */
+/** When a spell is due, in words. Empty without a due date. */
 export const spellNote = (spell: Spell, today: string) =>
-  [spell.due ? `${spell.due < today ? 'Was due' : 'Due'} ${formatDay(spell.due, today).replace(/^(Today|Tomorrow|Yesterday)$/, (d: string) => d.toLowerCase())}` : '', repeats(spell)]
-    .filter(Boolean)
-    .join(' · ')
+  spell.due
+    ? `${spell.due < today ? 'Was due' : 'Due'} ${formatDay(spell.due, today).replace(/^(Today|Tomorrow|Yesterday)$/, (d: string) => d.toLowerCase())}`
+    : ''
 
 export interface Suggestions {
   /** Pencilled in for this date. */
   tentative: Spell[]
   /** The next step of each campaign. */
   campaigns: Spell[]
-  rituals: Spell[]
   due: Spell[]
-  recurring: Spell[]
   unfinished: Spell[]
+  /** Everything else, what was prepared most recently first. */
   rest: Spell[]
 }
 
@@ -194,19 +143,19 @@ export function suggestions(state: GameState, date: string): Suggestions {
   )
   const pencilled = new Set(abilityOn(state, 'week') ? state.tentative[date] : [])
   const steps = new Set(nextSteps(state))
-  const out: Suggestions = { tentative: [], campaigns: [], rituals: [], due: [], recurring: [], unfinished: [], rest: [] }
+  const out: Suggestions = { tentative: [], campaigns: [], due: [], unfinished: [], rest: [] }
   for (const spell of state.spells) {
     if (!isOpen(spell) || planned.has(spell.id)) continue
-    const oneOff = spell.recurrence.kind === 'none'
-    if (oneOff && spell.doneOn) continue
     if (pencilled.has(spell.id)) out.tentative.push(spell)
     else if (steps.has(spell.id)) out.campaigns.push(spell)
-    else if (ritualDue(state, spell, date)) out.rituals.push(spell)
     else if (spell.due && spell.due <= date) out.due.push(spell)
-    else if (isScheduled(spell.recurrence, date)) out.recurring.push(spell)
     else if (carried.has(spell.id)) out.unfinished.push(spell)
     else out.rest.push(spell)
   }
+  const last = new Map<string, string>()
+  for (const d of Object.keys(state.days).filter((d) => d < date).sort())
+    for (const i of state.days[d].items) last.set(i.spellId, d)
+  out.rest.sort((a, b) => (last.get(b.id) ?? '').localeCompare(last.get(a.id) ?? ''))
   return out
 }
 
@@ -220,30 +169,6 @@ export function suggestedTarget(state: GameState, spell: Spell): number | null {
   for (const day of Object.values(state.days))
     count += day.items.filter((i) => i.spellId === spell.id && i.done && i.target === label).length
   return count >= SUGGEST_AFTER ? next : null
-}
-
-export interface Rate {
-  done: number
-  total: number
-}
-
-/** Prepared spells and routines over the last `days` days. Routines stop at yesterday. */
-export function summary(state: GameState, days: number): { spells: Rate; routines: Rate } {
-  const spells = { done: 0, total: 0 }
-  const routines = { done: 0, total: 0 }
-  for (let back = 0; back < days; back++) {
-    const date = addDays(state.today, -back)
-    if (date < state.enrolledOn) break
-    const day = state.days[date]
-    if (!day) continue
-    spells.total += day.items.length
-    spells.done += day.items.filter((i) => i.done).length
-    if (back === 0) continue
-    const all = [...day.routines, ...day.cantrips]
-    routines.total += all.length
-    routines.done += all.filter((r) => r.done).length
-  }
-  return { spells, routines }
 }
 
 export function totals(state: GameState, since = '') {
@@ -274,18 +199,9 @@ export function timerElapsed(state: GameState, now: number): number {
 
 /* ---------------------------------------------------------------- rollover */
 
-/** Adds what is scheduled on a date. Safe to run any number of times. */
+/** Adds the cantrips scheduled on a date. Safe to run any number of times. */
 function materialize(state: GameState, date: string): Day {
   const day = getDay(state, date)
-  const routines = [...day.routines]
-  for (const spell of state.spells) {
-    if (!isOpen(spell) || !isScheduled(spell.recurrence, date)) continue
-    // Already on record as a cantrip that day.
-    if (day.cantrips.some((c) => c.cantripId === spell.id)) continue
-    if (routines.some((r) => r.spellId === spell.id)) continue
-    const done = day.items.some((i) => i.spellId === spell.id && i.done)
-    routines.push({ spellId: spell.id, name: spell.name, done, doneAt: null })
-  }
   const cantrips = [...day.cantrips]
   for (const e of state.cantrips) {
     if (!enrolledOnDate(e, date) || !e.days.includes(weekday(date))) continue
@@ -294,7 +210,7 @@ function materialize(state: GameState, date: string): Day {
     if (!info) continue
     cantrips.push({ cantripId: e.cantripId, name: info.name, done: false, doneAt: null })
   }
-  return { ...day, routines, cantrips }
+  return { ...day, cantrips }
 }
 
 const putDay = (state: GameState, day: Day): GameState => ({
@@ -304,7 +220,7 @@ const putDay = (state: GameState, day: Day): GameState => ({
 
 const refreshToday = (state: GameState) => putDay(state, materialize(state, state.today))
 
-/** Moves to the current date, recording what was scheduled on any days missed. */
+/** Moves to the current date, recording the cantrips scheduled on any days missed. */
 export function rollOver(state: GameState, now: number): GameState {
   const today = dayKey(now)
   if (today <= state.today) return refreshToday(state)
@@ -372,22 +288,6 @@ const stamp = (done: boolean, now: number): Done => ({
   doneAt: done ? now : null,
   timeZone: done ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
 })
-
-/** Keeps the date-level record of a spell in step with its plan and extras. */
-function syncSpell(state: GameState, spellId: string): GameState {
-  const day = getDay(state, state.today)
-  const done =
-    day.items.some((i) => i.spellId === spellId && i.done) ||
-    day.extras.some((x) => x.spellId === spellId)
-  const routines = day.routines.map((r) => (r.spellId === spellId ? { ...r, done } : r))
-  const spells = state.spells.map((s) =>
-    // One session doesn't finish a multi-day spell.
-    s.id !== spellId || s.recurrence.kind !== 'none' || s.goal
-      ? s
-      : { ...s, doneOn: done ? state.today : s.doneOn === state.today ? null : s.doneOn },
-  )
-  return putDay({ ...state, spells }, { ...day, routines })
-}
 
 /** What everything completed on a date is worth. */
 export function xpEarned(state: GameState, date: string): number {
@@ -510,21 +410,20 @@ function enroll(
 /** Turns a mastered spell into a cantrip. The spell itself stays, so this can be undone. */
 function learn(state: GameState, spellId: string, minimum: string, replace?: string): GameState {
   const spell = state.spells.find((s) => s.id === spellId)
-  if (!abilityOn(state, 'mastery') || !spell || !minimum || !canBeCantrip(spell) || !isEligible(state, spell)) return state
+  if (!abilityOn(state, 'mastery') || !spell || !minimum || !isEligible(state, spell)) return state
   const roomy = replace ? apply(state, { type: 'unenroll', cantripId: replace }) : state
   if (knownCantrips(roomy).length >= cantripLimit(roomy)) return state
 
   // If today was already cast as a spell, today stays a spell and the cantrip starts tomorrow.
   const today = getDay(roomy, roomy.today)
   const castToday =
-    today.items.some((i) => i.spellId === spellId && i.done) || today.routines.some((r) => r.spellId === spellId && r.done)
+    today.items.some((i) => i.spellId === spellId && i.done) || today.extras.some((x) => x.spellId === spellId)
   const days = { ...roomy.days }
   for (const day of Object.values(roomy.days)) {
     if (day.date < roomy.today || (day.date === roomy.today && castToday)) continue
     days[day.date] = {
       ...day,
       items: day.items.filter((i) => i.spellId !== spellId),
-      routines: day.routines.filter((r) => r.spellId !== spellId),
     }
   }
   const next = patchSpell({ ...roomy, days }, spellId, {
@@ -532,10 +431,7 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
     eligibleOn: spell.eligibleOn ?? roomy.today,
     askAfter: null,
   })
-  return enroll(next, spellId, {
-    days: spell.recurrence.kind === 'weekly' ? spell.recurrence.days : EVERY_DAY,
-    notToday: castToday,
-  })
+  return enroll(next, spellId, { notToday: castToday })
 }
 
 export function reducer(state: GameState, action: Action): GameState {
@@ -577,8 +473,6 @@ function apply(state: GameState, action: Action): GameState {
           notes: entry.finish,
           ladder: entry.ladder ?? null,
           catalogId: entry.id,
-          // The book's suggested cadence, so finishing it once doesn't retire it.
-          recurrence: entry.cadence === 'weekly' ? { kind: 'weekly', days: [weekday(state.today)] } : { kind: 'daily' },
         },
       })
     }
@@ -605,9 +499,6 @@ function apply(state: GameState, action: Action): GameState {
                 ? { ...i, name: spell.name, checklist: checklistFor(spell, i.checklist).checklist }
                 : i,
             ),
-          routines: day.routines.filter(
-            (r) => r.spellId !== spell.id || r.done || (!spell.archived && isScheduled(spell.recurrence, day.date)),
-          ),
           cantrips: day.cantrips.map((c) => (c.cantripId === spell.id && !c.done ? { ...c, name: spell.name } : c)),
         }
       }
@@ -624,7 +515,6 @@ function apply(state: GameState, action: Action): GameState {
         days[day.date] = {
           ...day,
           items: day.items.filter((i) => i.spellId !== action.id || i.done),
-          routines: day.routines.filter((r) => r.spellId !== action.id || r.done),
         }
       }
       return { ...state, days, spells: state.spells.filter((s) => s.id !== action.id) }
@@ -682,14 +572,19 @@ function apply(state: GameState, action: Action): GameState {
       const item = getDay(state, state.today).items.find((i) => i.id === action.itemId)
       if (!item) return state
       const done = !item.done
-      const goal = state.spells.find((s) => s.id === item.spellId)?.goal
+      const spell = state.spells.find((s) => s.id === item.spellId)
+      const goal = spell?.goal
       const session = goal ? sessionOf(goal, done, action.amount) : {}
+      // Casting meets a due date. One session doesn't finish a multi-day spell, so its date stays.
+      const met = done && !goal ? (spell?.due ?? undefined) : undefined
       const next = mapItems(state, state.today, item.id, (i) => ({
         ...i,
         ...session,
+        due: met,
         ...stamp(done, action.now ?? Date.now()),
       }))
-      return syncSpell(next, item.spellId)
+      if (met) return patchSpell(next, item.spellId, { due: null })
+      return !done && item.due && !spell?.due ? patchSpell(next, item.spellId, { due: item.due }) : next
     }
 
     case 'toggleCantrip': {
@@ -705,15 +600,12 @@ function apply(state: GameState, action: Action): GameState {
       const day = getDay(state, state.today)
       const spellId = action.spellId ?? null
       if (!name || (spellId && day.extras.some((x) => x.spellId === spellId))) return state
-      const next = putDay(state, { ...day, extras: [...day.extras, { id: newId(), name, spellId }] })
-      return spellId ? syncSpell(next, spellId) : next
+      return putDay(state, { ...day, extras: [...day.extras, { id: newId(), name, spellId }] })
     }
 
     case 'removeExtra': {
       const day = getDay(state, state.today)
-      const extra = day.extras.find((x) => x.id === action.id)
-      const next = putDay(state, { ...day, extras: day.extras.filter((x) => x.id !== action.id) })
-      return extra?.spellId ? syncSpell(next, extra.spellId) : next
+      return putDay(state, { ...day, extras: day.extras.filter((x) => x.id !== action.id) })
     }
 
     case 'enroll': {
