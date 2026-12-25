@@ -239,3 +239,9 @@ Judgement calls made while building it:
 - The concentration timer counts up.
 - The owner writes the book achievement requirements.
 - The paid classes ticket is closed. What is paid is decided with accounts.
+- A ritual's checklist does not have to be finished for the ritual to count.
+- The concentration timer keeps counting while the app is closed. Its time is
+  not saved to history.
+- "Longest sustained practice" is the longest run of weeks with at least one
+  completion, so one missed day does not end it.
+- A mastery review waits on the Character screen. It never pops up after a cast.
