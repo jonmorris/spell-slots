@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CANTRIPS, SPELLS } from '../game/catalog'
+import { CANTRIPS, FIRST_SPELLS } from '../game/catalog'
 import { cantripLimit, getDay, knownCantrips, newId } from '../game/state'
 import { useGame } from '../store'
 import { Orb } from './Orb'
@@ -66,7 +66,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               {
                 rows: [
                   ...own.map((s) => ({ id: s.id, name: s.name, on: true, onPick: () => dispatch({ type: 'deleteSpell', id: s.id }) })),
-                  ...SPELLS.map((entry) => {
+                  ...FIRST_SPELLS.map((entry) => {
                     const picked = state.spells.find((s) => s.catalogId === entry.id)
                     return {
                       id: entry.id,
