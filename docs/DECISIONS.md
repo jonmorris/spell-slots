@@ -353,6 +353,25 @@ Judgement calls made while building it:
 - Extras have no daily limit, so they can be farmed. The only player affected is
   the one doing it.
 
+## A warmer opening
+
+`status: proposed` on 2026-12-25. It is on the preview site for the owner to
+judge, and has no log entry until they settle it.
+
+The owner said that opening on "What matters today?" felt cold, and that the
+small text made no sense. They then described the flow they want: pick a few
+things to try, then do a first prepare that works as it will later, choosing one
+of them as the focus.
+
+The proposal says what the app is before asking for anything, and explains slot,
+spell, prepare, cast and cantrip where each first appears. Picks go into the
+spellbook and none is planned. No text field shows until "Add your own" is tapped,
+so the keyboard never covers the choices. The first prepare opens the app's own prepare
+sheet, so onboarding can't drift from the real thing. The first focus is worded
+as a choice for today only, since the owner wants switching to cost nothing. The
+planning question goes, because nothing uses its answer; the setting stays on the
+Character screen.
+
 ## Choosing, preparing and editing spells (2026-12-25)
 
 The owner found choosing spells unintuitive everywhere. A spell vanished from

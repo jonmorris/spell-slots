@@ -46,14 +46,20 @@ const dayKeyIn = (page) =>
 const read = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
 
-/** Walks the first session: one priority, one cantrip, default planning time. */
+/** Walks the first session: two things to try, one prepared for today, one cantrip. */
 async function setUp(page) {
-  await page.getByLabel('Type one thing').fill('Read five pages')
-  await page.getByRole('button', { name: 'Add' }).click()
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Add your own' }).click()
+  await page.getByLabel('Name something you’d like to do').fill('Read five pages')
+  await page.getByRole('button', { name: 'Add “Read five pages”' }).click()
+  await page.getByRole('button', { name: 'Do a load of laundry' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: /^Prepare a spell/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^Read five pages/ }).click()
+  await page.getByRole('button', { name: 'Done' }).click()
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Make the bed' }).click()
-  await page.getByRole('button', { name: 'Next' }).click()
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Go to Today' }).click()
 }
 
 let browser
