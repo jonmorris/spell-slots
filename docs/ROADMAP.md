@@ -37,6 +37,10 @@ Still open:
   To be felt out, not decided.
 - Whether long-term stats are paid too (proposed).
 
+## Where it launches
+
+Decided on 2026-12-25: the web first, app stores later, once people are paying.
+
 ## Exploring: progression
 
 Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
