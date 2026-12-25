@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { targetLabel } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
@@ -17,15 +18,21 @@ interface SpellPickerProps {
 /** Chooses from saved spells, for anything that isn't preparing a day. */
 export function SpellPicker({ title, subtitle, spells, picked, onPick, onClose, onCreate }: SpellPickerProps) {
   const { state } = useGame()
+  const [adding, setAdding] = useState(false)
   return (
     <Sheet
       title={title}
       subtitle={subtitle}
       onClose={onClose}
-      footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
+      footer={
+        <div className="sheet-actions">
+          {onCreate ? <button className="btn" onClick={() => setAdding(!adding)}>{adding ? 'Back to list' : 'New spell'}</button> : null}
+          <button className="btn primary grow" onClick={onClose}>Done</button>
+        </div>
+      }
     >
       <PickList
-        label={onCreate ? 'Find or add a spell' : 'Find a spell'}
+        label={onCreate ? 'Name your new spell' : 'Find a spell'}
         groups={[
           {
             rows: spells.map((s) => ({
@@ -37,7 +44,14 @@ export function SpellPicker({ title, subtitle, spells, picked, onPick, onClose, 
             })),
           },
         ]}
-        create={onCreate ? { label: (name) => `Add “${name}”`, onCreate } : undefined}
+        create={onCreate ? {
+                open: adding,
+                label: (name) => `Add “${name}”`,
+                onCreate: (name) => {
+                  onCreate(name)
+                  setAdding(false)
+                },
+              } : undefined}
       />
     </Sheet>
   )
