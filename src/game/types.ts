@@ -72,6 +72,7 @@ export interface CantripRecord extends Done {
   name: string
 }
 
+/** Something logged without being prepared. No longer added; earlier ones stay in the history. */
 export interface Extra {
   id: string
   name: string
