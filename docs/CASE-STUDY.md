@@ -337,3 +337,4 @@ is simply part of the name, "Walk 10 minutes".
 | 2026-12-25 | 13 | Replaced once-a-day XP with XP for everything completed |
 | 2026-12-25 | 13 | Repeat schedules and missed days removed |
 | 2026-12-25 | 13 | Walking and reading lost their built-in difficulty targets |
+| 2026-12-25 | 13 | Weekly planning removed |

@@ -15,7 +15,6 @@ import { PrepareSheet } from './PrepareSheet'
 import { SessionSheet } from './SessionSheet'
 import { SpellEditor } from './SpellEditor'
 import { TierPicker } from './TierPicker'
-import { WeekSheet } from './WeekSheet'
 
 /** How much of a ritual's checklist is ready, such as "2/3 ready". */
 const ready = (item: Item) =>
@@ -29,7 +28,6 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
   const [preparing, setPreparing] = useState(false)
   const [swapping, setSwapping] = useState<Item | null>(null)
   const [casting, setCasting] = useState<string | null>(null)
-  const [planningWeek, setPlanningWeek] = useState(false)
   const [declined, setDeclined] = useState<string[]>([])
   const [focusing, setFocusing] = useState(false)
   const [managing, setManaging] = useState<string | null>(null)
@@ -185,13 +183,6 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
         </>
       )}
 
-      {abilityOn(state, 'week') ? (
-        <button className="btn ghost wide gap-top" onClick={() => setPlanningWeek(true)}>
-          Plan the week
-        </button>
-      ) : null}
-
-      {planningWeek ? <WeekSheet onClose={() => setPlanningWeek(false)} /> : null}
       {session ? <SessionSheet item={session} onClose={() => setCasting(null)} /> : null}
       {preparing || swapping ? (
         <PrepareSheet
