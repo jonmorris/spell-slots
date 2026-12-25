@@ -36,12 +36,12 @@ export function DayPicker({ days, onChange }: { days: number[]; onChange: (days:
   )
 }
 
-export type Shelf = 'spells' | 'cantrips' | 'ideas' | 'progress'
+export type Shelf = 'spells' | 'cantrips' | 'learn' | 'progress'
 
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],
   ['cantrips', 'Cantrips'],
-  ['ideas', 'Ideas'],
+  ['learn', 'Spells to learn'],
   ['progress', 'Progress'],
 ]
 
@@ -126,7 +126,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
             <input className="pick-search gap-top" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a spell" aria-label="Find a spell" />
           ) : null}
           {state.spells.length === 0 ? (
-            <p className="empty-note gap-top">No spells yet. Write your own, or add some from Ideas.</p>
+            <p className="empty-note gap-top">No spells yet. Write your own, or add some from Spells to learn.</p>
           ) : (
             <>
               <section className="section">
@@ -218,7 +218,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         </>
       ) : null}
 
-      {shelf === 'ideas' ? (
+      {shelf === 'learn' ? (
         <>
           <p className="day-sub">Suggestions, in case you want some. They aren't in your spellbook until you add them.</p>
 

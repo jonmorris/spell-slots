@@ -385,7 +385,7 @@ and planning tomorrow hid behind a button at the bottom of Today.
 - A tap in the Spellbook shows what can be done with the spell. Editing is one of
   those things, and preparing is a button on the row.
 - The Spellbook is split into Prepared and Not prepared. The starter books are
-  under Ideas, because they are not the player's until added.
+  under Spells to learn, because they are not the player's until added.
 - Today and Tomorrow are two sides of one screen, laid out the same way.
 - Swapping happens in one step, so backing out never leaves a slot empty.
 - Everything about spells is in the Spellbook, including mastery, records and
