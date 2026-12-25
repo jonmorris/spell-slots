@@ -60,7 +60,8 @@ npm run icons     # regenerate the app icons
 `npm run verify` builds nothing itself — run `npm run build` first. It starts a
 preview server and uses Playwright to check the things unit tests can't: that
 the service worker takes control, that the app renders with the network
-switched off, and that it moves to the next date and carries an older save over.
+switched off, that it moves to the next date, that older saves carry over, and
+that the concentration timer counts while the app is closed.
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Deploying

@@ -54,6 +54,8 @@ export function CharacterView() {
 
       <AbilityOffer />
 
+      {abilityOn(state, 'mastery') ? <Mastery /> : null}
+
       <section className="section">
         <div className="section-head">
           <h2 className="section-title">History</h2>
@@ -103,8 +105,6 @@ export function CharacterView() {
           </details>
         ))}
       </section>
-
-      {abilityOn(state, 'mastery') ? <Mastery /> : null}
 
       {abilityOn(state, 'records') ? <Records /> : null}
 

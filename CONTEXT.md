@@ -24,7 +24,8 @@ To do a prepared spell and mark it done.
 A task you might set aside attention for.
 
 **Cantrip**:
-A small repeatable action from the catalog. No slot, no XP.
+A small repeatable action from the catalog, or learned from a mastered spell. No
+slot, no XP.
 
 **Ritual**:
 One weekly, monthly or yearly spell with its own preparation checklist.
@@ -43,6 +44,16 @@ _Avoid_: Target (as the name for it)
 
 **Level**:
 Long-term progression, earned with XP. **Rank** is the name over a band of levels.
+
+**Ability**:
+Something optional a level offers, off until the player enables it.
+_Avoid_: Feature, unlock
+
+**Practice point**:
+One completed occurrence of an activity. Separate from XP.
+
+**Mastery**:
+Enough steady practice that a spell may no longer need a slot.
 
 ### Who you are
 
