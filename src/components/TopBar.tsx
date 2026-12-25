@@ -38,7 +38,7 @@ export function TopBar() {
           </div>
           <div className="xp-text">
             {progress.atMax
-              ? `${xp.toLocaleString()} XP — the weave holds no more`
+              ? `${xp.toLocaleString()} XP. The weave holds no more`
               : `${progress.into.toLocaleString()} / ${progress.needed.toLocaleString()} XP to level ${level + 1}`}
           </div>
         </div>

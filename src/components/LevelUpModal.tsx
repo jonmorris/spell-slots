@@ -32,8 +32,8 @@ export function LevelUpModal() {
               <span>
                 <b>
                   +{gained} {TIER_INFO[tier].short}-tier slot{gained === 1 ? '' : 's'}
-                </b>{' '}
-                — {TIER_INFO[tier].blurb.toLowerCase()}
+                </b>
+                : {TIER_INFO[tier].blurb.toLowerCase()}
               </span>
             </div>
           ))}

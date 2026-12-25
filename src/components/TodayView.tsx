@@ -87,7 +87,7 @@ export function TodayView() {
           <span className="section-note">
             {list.length > 6
               ? 'Free, but your attention is not'
-              : 'Free — they cost no slot'}
+              : 'Free, they cost no slot'}
           </span>
         </div>
 

@@ -42,7 +42,7 @@ export function CharacterView() {
         <div className="hero-title">{titleForLevel(level)}</div>
         <div className="hero-xp">
           {xp.toLocaleString()} XP
-          {progress.atMax ? ' — maximum level' : ` · ${progress.needed - progress.into} to level ${level + 1}`}
+          {progress.atMax ? ' · maximum level' : ` · ${progress.needed - progress.into} to level ${level + 1}`}
         </div>
       </div>
 
@@ -92,7 +92,7 @@ export function CharacterView() {
           })}
         </div>
         <p className="section-note" style={{ marginTop: 10, display: 'block' }}>
-          Cantrips stay free and unlimited at every level — they are never the
+          Cantrips stay free and unlimited at every level. They are never the
           thing that makes a day too full.
         </p>
       </section>
@@ -111,7 +111,7 @@ export function CharacterView() {
                 <div
                   className={day.complete ? 'history-day complete' : 'history-day'}
                   key={day.date}
-                  title={`${formatDay(day.date, state.today.date)} — ${slotsSpent(day)}/${total} slots`}
+                  title={`${formatDay(day.date, state.today.date)}: ${slotsSpent(day)}/${total} slots`}
                 >
                   <div className="history-bar">
                     <div className="history-fill" style={{ height: `${fraction * 100}%` }} />
