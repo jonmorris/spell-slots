@@ -92,7 +92,7 @@ No backend, no state library, no UI framework beyond React itself.
 src/game/      the rules engine — pure functions and a reducer, no React
   rules.ts     slot table, XP curve, levels, tiers
   state.ts     the reducer, selectors, and the long rest
-  date.ts      day keys, honouring a configurable day-start hour
+  date.ts      day keys; each day starts at 3am
   storage.ts   localStorage, with repair for partial or damaged saves
 src/components/ the views
 scripts/       icon generation and the browser verification run
@@ -105,7 +105,7 @@ days; today's is recomputed from scratch after every change. Unchecking the
 last spell of the day takes back the rest bonus exactly as cleanly as checking
 it granted it, with no drift.
 
-**A day is a key, not a timestamp.** `dayStartHour` (4am by default) means
+**A day is a key, not a timestamp.** A day starts at 3am, so
 finishing something at 1am still spends the previous day's slot, which is how
 people actually experience a late night.
 

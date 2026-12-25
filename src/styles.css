@@ -1041,19 +1041,6 @@ h1, h2, h3, p { margin: 0; }
   background: rgba(139, 92, 246, 0.16);
 }
 
-.creed {
-  margin-top: 30px;
-  padding: 16px 18px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.025);
-  font-size: 0.84rem;
-  line-height: 1.55;
-  color: var(--faint);
-}
-
-.creed b { color: var(--muted); font-weight: 600; }
-
 .sr-only {
   position: absolute;
   width: 1px;

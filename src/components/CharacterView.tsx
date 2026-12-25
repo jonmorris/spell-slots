@@ -128,30 +128,7 @@ export function CharacterView() {
         <div className="section-head">
           <h2 className="section-title">Settings</h2>
         </div>
-        <div className="field" style={{ marginTop: 0 }}>
-          <label htmlFor="day-start">A new day begins at</label>
-          <select
-            id="day-start"
-            value={state.settings.dayStartHour}
-            onChange={(e) =>
-              dispatch({
-                type: 'updateSettings',
-                patch: { dayStartHour: Number(e.target.value) },
-              })
-            }
-          >
-            {[0, 1, 2, 3, 4, 5, 6].map((hour) => (
-              <option value={hour} key={hour}>
-                {hour === 0 ? 'Midnight' : `${hour}:00 am`}
-              </option>
-            ))}
-          </select>
-          <p className="section-note" style={{ marginTop: 6, display: 'block' }}>
-            Set this past midnight and a late night still spends the day before's slots.
-          </p>
-        </div>
-
-        <div className="switch-row" style={{ marginTop: 14 }}>
+        <div className="switch-row" style={{ marginTop: 0 }}>
           <span className="switch-text">
             <b>Reduce motion</b>
             <span>Turn off the flourishes.</span>

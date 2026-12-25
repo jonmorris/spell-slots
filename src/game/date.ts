@@ -8,6 +8,9 @@ function toKey(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+/** Every day starts at 3am, so a late night still belongs to the day before. */
+export const DAY_START_HOUR = 3
+
 /**
  * The day a moment belongs to, honouring a custom day-start hour.
  * With dayStartHour = 4, anything before 4am counts as the previous day —

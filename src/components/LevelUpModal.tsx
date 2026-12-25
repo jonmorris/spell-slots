@@ -40,7 +40,7 @@ export function LevelUpModal() {
         </div>
 
         <p className="section-note" style={{ display: 'block', marginBottom: 14 }}>
-          You earned room for more. It arrives with tomorrow's rest.
+          You earned room for more.
         </p>
         <button className="btn primary wide" onClick={clearLevelUp}>
           Onward

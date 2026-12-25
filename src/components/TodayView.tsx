@@ -38,10 +38,7 @@ export function TodayView() {
       {day.complete ? (
         <div className="banner">
           <b>Every slot spent.</b>
-          <p>
-            Rest well. They refill at {formatHour(state.settings.dayStartHour)}, and nothing
-            more is asked of you today.
-          </p>
+          <p>Nothing more is asked of you today.</p>
         </div>
       ) : null}
 
@@ -116,15 +113,6 @@ export function TodayView() {
 
         <CantripAdd />
       </section>
-
-      {state.daysAdventured < 3 ? (
-        <p className="creed">
-          <b>Two slots is the whole point.</b> You cannot prepare more than you
-          have, and you earn more only by finishing the days you already have.
-          Cantrips stay free forever — spend them freely, they are not what
-          makes a day too full.
-        </p>
-      ) : null}
 
       {preparingTier !== null ? (
         <PrepareSheet tier={preparingTier} onClose={() => setPreparingTier(null)} />
@@ -205,11 +193,4 @@ function headline(complete: boolean, empty: number, readyToCast: number): string
     return `Everything is prepared. ${readyToCast} left to cast.`
   }
   return 'Your slots are laid out. Begin when you are ready.'
-}
-
-function formatHour(hour: number): string {
-  if (hour === 0) return 'midnight'
-  const suffix = hour < 12 ? 'am' : 'pm'
-  const twelve = hour % 12 === 0 ? 12 : hour % 12
-  return `${twelve}${suffix}`
 }

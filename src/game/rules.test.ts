@@ -335,6 +335,6 @@ describe('storage', () => {
     const repaired = hydrate(damaged, AT)
     expect(repaired.xpBanked).toBe(0)
     expect(repaired.history).toEqual([])
-    expect(repaired.settings.dayStartHour).toBe(4)
+    expect(repaired.settings.reduceMotion).toBe(false)
   })
 })

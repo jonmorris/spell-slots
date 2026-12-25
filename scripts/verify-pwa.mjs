@@ -39,7 +39,7 @@ async function waitForServer(attempts = 40) {
 const dayKeyIn = (page) =>
   page.evaluate(() => {
     const d = new Date()
-    d.setHours(d.getHours() - 4)
+    d.setHours(d.getHours() - 3)
     const p = (n) => String(n).padStart(2, '0')
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
   })
