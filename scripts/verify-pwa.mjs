@@ -95,6 +95,24 @@ try {
     await context.close()
   }
 
+  /* ---------- setup always ends on Today ---------- */
+  {
+    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
+    const page = await context.newPage()
+    const onToday = async () =>
+      (await page.getByRole('tab', { name: 'Today' }).getAttribute('aria-selected')) === 'true' &&
+      (await page.locator('#panel-today').isVisible())
+    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    await setUp(page)
+    check('first setup ends on Today', await onToday())
+    await page.getByRole('tab', { name: 'Character' }).click()
+    await page.getByRole('button', { name: 'Start over' }).click()
+    await page.getByRole('button', { name: 'Erase everything' }).click()
+    await setUp(page)
+    check('setup after starting over ends on Today', await onToday())
+    await context.close()
+  }
+
   /* ---------- a first-version save carries over ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
