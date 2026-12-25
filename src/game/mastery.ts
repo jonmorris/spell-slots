@@ -58,8 +58,15 @@ export const canBeCantrip = (spell: Spell) => ['daily', 'weekly'].includes(spell
 export const isEligible = (state: GameState, spell: Spell) =>
   !spell.archived &&
   !spell.learned &&
+  !spell.goal &&
   spell.recurrence.kind !== 'none' &&
   (spell.eligibleOn !== null || isPractised(state, spell.id))
+
+/** Whether an activity counts as mastered: the player's own judgment, or steady practice. */
+export function isMastered(state: GameState, id: string): boolean {
+  const spell = state.spells.find((s) => s.id === id)
+  return Boolean(spell?.learned || spell?.eligibleOn) || isPractised(state, id)
+}
 
 /** Spells waiting for a review, for the Character screen. */
 export function masteryReviews(state: GameState): Spell[] {

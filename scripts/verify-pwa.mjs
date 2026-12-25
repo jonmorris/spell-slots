@@ -172,6 +172,39 @@ try {
     await context.close()
   }
 
+  /* ---------- a multi-day spell, from the editor to finished ---------- */
+  {
+    const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
+    const page = await context.newPage()
+    await page.goto(ORIGIN, { waitUntil: 'networkidle' })
+    const today = await dayKeyIn(page)
+    const saved = {
+      version: 2, onboarded: true, today, enrolledOn: today, planWhen: 'evening', cantrips: [], spells: [], days: {},
+      xp: 99999, awarded: [], level: 20, levelLog: [{ level: 20, date: today }], seenLevel: 20, preferredLimit: null,
+      settings: { reduceMotion: true }, abilities: { goals: 'on' },
+    }
+    await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('tab', { name: 'Spellbook' }).click()
+    await page.getByRole('button', { name: 'New spell', exact: true }).click()
+    await page.getByLabel('Name', { exact: true }).fill('Read a novel')
+    await page.getByLabel('Takes several days').check()
+    await page.getByLabel('In total').fill('320')
+    await page.getByLabel('Done so far').fill('300')
+    await page.getByLabel('Each session').fill('20')
+    await page.locator('.sheet-actions .btn.primary').click()
+    await page.getByRole('tab', { name: 'Today' }).click()
+    await page.getByRole('button', { name: 'Prepare a spell' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: /Read a novel/ }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.locator('.slot.filled button').first().click()
+    await page.getByRole('button', { name: 'Cast', exact: true }).click()
+    check('reaching the total asks before finishing', (await read(page)).accomplishments.length === 0)
+    await page.getByRole('button', { name: 'Finished', exact: true }).click()
+    check('finishing is recorded once', (await read(page)).accomplishments.length === 1)
+    await context.close()
+  }
+
   /* ---------- it installs, and runs with the network off ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })

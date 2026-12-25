@@ -8,6 +8,17 @@ export type Recurrence =
   /** Month is 1 to 12. */
   | { kind: 'yearly'; month: number; day: number }
 
+/** A measurable outcome reached over many sessions, such as finishing a book. */
+export interface Goal {
+  total: number
+  /** Where it stood when the goal was set. */
+  start: number
+  unit: string
+  /** The usual amount for one session. */
+  session: number
+  finishedOn: string | null
+}
+
 /** A thing saved in the Spellbook. Its dated occurrences live in days. */
 export interface Spell {
   id: string
@@ -39,6 +50,7 @@ export interface Spell {
   askAfter: string | null
   /** Set while this is a cantrip instead. Its id, history and settings stay here. */
   learned: { minimum: string; on: string } | null
+  goal: Goal | null
 }
 
 export interface Done {
@@ -63,6 +75,8 @@ export interface Item extends Done {
   tier: number | null
   /** The ritual's checklist for this occurrence. Absent on anything else. */
   checklist?: Tick[]
+  /** What a session of a multi-day spell added, in the goal's unit. */
+  amount?: number
 }
 
 /** A scheduled recurrence of a spell, kept whether or not it was prepared. */
@@ -113,9 +127,79 @@ export interface Concentration {
 }
 
 /** Optional abilities a level can offer. */
-export type AbilityId = 'records' | 'mastery' | 'ladders'
+export type AbilityId =
+  | 'records'
+  | 'mastery'
+  | 'ladders'
+  | 'goals'
+  | 'interest'
+  | 'week'
+  | 'combinations'
+  | 'books'
+  | 'challenges'
+  | 'signature'
+  | 'campaigns'
+  | 'archmage'
 
 export type MasteryAnswer = 'keep' | 'adjust' | 'later'
+
+/** One of the player's activities. A learned cantrip is still listed as its spell. */
+export interface Member {
+  kind: 'spell' | 'cantrip'
+  id: string
+}
+
+/** A named list of activities: a combination, or a custom spellbook. */
+export interface Collection {
+  id: string
+  name: string
+  members: Member[]
+}
+
+export type InterestId = 'knowledge' | 'fitness' | 'creativity'
+
+export interface ChallengeRun {
+  id: string
+  challengeId: string
+  /** The activity it counts, or null for a themed one that counts a whole interest. */
+  spellId: string | null
+  startedOn: string
+  doneOn: string | null
+}
+
+export interface Milestone {
+  id: string
+  name: string
+  /** Completions of its spells that finish it. */
+  needed: number
+  spellIds: string[]
+  doneOn: string | null
+  /** Marked done by the player, whatever the count says. */
+  byHand: boolean
+}
+
+export interface Campaign {
+  id: string
+  name: string
+  startedOn: string
+  milestones: Milestone[]
+  doneOn: string | null
+}
+
+/** Something finished for good. Kept even when what earned it is deleted. */
+export interface Accomplishment {
+  id: string
+  kind: 'goal' | 'challenge' | 'campaign' | 'book'
+  sourceId: string
+  name: string
+  date: string
+}
+
+export interface Signature {
+  spellId: string
+  /** Which emblem it wears. */
+  art: number
+}
 
 export type PlanWhen = 'evening' | 'morning' | 'any'
 
@@ -140,5 +224,14 @@ export interface GameState {
   concentration: Concentration | null
   /** Answers to ability offers. An ability not listed hasn't been answered. */
   abilities: Partial<Record<AbilityId, 'on' | 'off'>>
+  interest: InterestId | null
+  /** Spell ids pencilled in for a date. They hold no slot until prepared. */
+  tentative: Record<string, string[]>
+  combinations: Collection[]
+  books: Collection[]
+  challenges: ChallengeRun[]
+  campaigns: Campaign[]
+  accomplishments: Accomplishment[]
+  signature: Signature | null
   settings: { reduceMotion: boolean }
 }

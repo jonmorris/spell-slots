@@ -45,6 +45,15 @@ until you enable it, and turning one off keeps its data.
 | 6 | Personal records: longest run of weeks, highest target and total practice |
 | 7 | Mastery review: after 30 days, 20 completions and 80% lately, decide whether a spell can become a cantrip |
 | 8 | Custom ladders: up to nine tiers for a spell of your own |
+| 11 | Multi-day spells: track a larger goal, such as 320 pages, a session at a time |
+| 12 | Specialization: choose an interest for a colour, themed spells and a small challenge |
+| 13 | Weekly planning: pencil spells in for the week, and confirm them each day |
+| 14 | Combinations: save a sequence, see its cost and prepare all or some of it |
+| 16 | Custom spellbooks: group spells and cantrips into your own collections |
+| 17 | Legendary challenges: long, with milestones and no deadline |
+| 18 | Signature spell: feature a mastered spell with its own emblem |
+| 19 | Campaigns: milestones with linked spells, and mastery across a book |
+| 20 | Archmage record: a look back over everything done |
 
 ## Running it
 
@@ -90,9 +99,12 @@ No backend, no state library, no UI framework beyond React itself.
 
 ```
 src/game/      the rules: pure functions and a reducer, no React
+  challenges.ts the challenges on offer
   config.ts    levels, XP and difficulty targets, versioned
   catalog.ts   the three starter books
   abilities.ts what each level offers
+  interests.ts what each specialization offers
+  longterm.ts  goals, challenges, campaigns and collections
   mastery.ts   when a spell can become a cantrip
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes

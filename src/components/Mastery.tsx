@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { canBeCantrip, masteryReviews } from '../game/mastery'
+import { MASTERY, canBeCantrip, masteryProgress, masteryReviews } from '../game/mastery'
 import { practiceDates } from '../game/practice'
 import { cantripInfo, cantripLimit, knownCantrips } from '../game/state'
 import type { Spell } from '../game/types'
@@ -31,6 +31,7 @@ export function Mastery() {
             <dt>{spell.name}</dt>
             <dd>
               {points} practice point{points === 1 ? '' : 's'}
+              {!spell.learned && !spell.eligibleOn && !spell.goal ? <Towards id={spell.id} /> : null}
               {spell.learned ? ' · cantrip' : spell.eligibleOn ? ' · can be a cantrip' : ''}
             </dd>
           </div>
@@ -39,6 +40,18 @@ export function Mastery() {
       {adjusting ? <SpellEditor spellId={adjusting} onClose={() => setAdjusting(null)} /> : null}
     </section>
   )
+}
+
+/** How far a spell is from being put up for review. */
+function Towards({ id }: { id: string }) {
+  const { state } = useGame()
+  const { historyDays, completed, recent } = masteryProgress(state, id)
+  const missing = [
+    historyDays < MASTERY.historyDays ? `day ${historyDays} of ${MASTERY.historyDays}` : null,
+    completed < MASTERY.completed ? `${completed} of ${MASTERY.completed} scheduled` : null,
+    recent.done < recent.total * MASTERY.rate ? `${recent.done} of ${recent.total} lately` : null,
+  ].filter(Boolean)
+  return missing.length > 0 ? <span className="section-note block-note">{missing.join(' · ')}</span> : null
 }
 
 function Review({ spell, onAdjust }: { spell: Spell; onAdjust: () => void }) {

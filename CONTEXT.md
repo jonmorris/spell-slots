@@ -55,6 +55,33 @@ One completed occurrence of an activity. Separate from XP.
 **Mastery**:
 Enough steady practice that a spell may no longer need a slot.
 
+### Longer work
+
+**Multi-day spell**:
+A spell with a total, such as 320 pages, worked through in **sessions**. Each
+session costs one slot.
+_Avoid_: Project
+
+**Pencil in**:
+To plan a spell for a date without holding a slot there.
+
+**Combination**:
+A saved sequence of spells and cantrips that can be prepared together. Each still
+costs what it costs alone.
+_Avoid_: Ritual
+
+**Challenge**:
+A voluntary count with milestones and no deadline.
+
+**Campaign**:
+A project split into **milestones**, each with spells linked to it.
+
+**Signature spell**:
+The one mastered spell featured on the character sheet.
+
+**Accomplishment**:
+The permanent record of something finished. No XP.
+
 ### Who you are
 
 **Character**:

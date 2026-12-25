@@ -1,12 +1,16 @@
+import { abilityOn } from '../game/abilities'
 import { formatDay, formatLong } from '../game/date'
 import { freeSlots, getDay, newId, planLimit, suggestedTarget, suggestions, targetLabel } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { Checklist } from './Checklist'
+import { CombinationOffer } from './CombinationOffer'
 import { InlineAdd } from './TodayView'
 
 const GROUPS = [
+  ['tentative', 'Planned for this day'],
+  ['campaigns', 'Next in your campaigns'],
   ['rituals', 'Rituals due'],
   ['due', 'Due'],
   ['recurring', 'Recurring'],
@@ -60,6 +64,10 @@ export function PrepareSheet({ date, onClose }: { date: string; onClose: () => v
         label="Add something new"
         onAdd={(name) => dispatch({ type: 'addSpell', id: newId(), spell: { name }, prepare: free > 0 ? date : undefined })}
       />
+
+      {abilityOn(state, 'combinations')
+        ? state.combinations.map((c) => <CombinationOffer key={c.id} combination={c} date={date} />)
+        : null}
 
       {GROUPS.map(([key, title]) =>
         offered[key].length === 0 ? null : (

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import { abilityOn } from './game/abilities'
 import { msUntilNextDay } from './game/date'
 import { reducer, type Action } from './game/state'
 import { load, save } from './game/storage'
@@ -43,6 +44,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle('reduce-motion', state.settings.reduceMotion)
   }, [state.settings.reduceMotion])
+
+  const interest = abilityOn(state, 'interest') ? state.interest : null
+  useEffect(() => {
+    if (interest) document.documentElement.dataset.interest = interest
+    else delete document.documentElement.dataset.interest
+  }, [interest])
 
   const value = useMemo(() => ({ state, dispatch }), [state])
 

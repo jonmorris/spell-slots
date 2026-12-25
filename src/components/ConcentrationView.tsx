@@ -13,7 +13,7 @@ function clock(ms: number): string {
   return hours > 0 ? `${hours}:${rest}` : rest
 }
 
-export function ConcentrationView({ item, onBack }: { item: Item; onBack: () => void }) {
+export function ConcentrationView({ item, onBack, onCast }: { item: Item; onBack: () => void; onCast: () => void }) {
   const { state, dispatch } = useGame()
   const timer = state.concentration?.timer ?? null
   const running = timer !== null && timer.runningSince !== null
@@ -48,7 +48,7 @@ export function ConcentrationView({ item, onBack }: { item: Item; onBack: () => 
         {running ? 'Pause timer' : timer ? 'Resume timer' : 'Start a timer'}
       </button>
 
-      <button className="btn primary wide" onClick={() => dispatch({ type: 'toggleItem', itemId: item.id })}>
+      <button className="btn primary wide" onClick={onCast}>
         Cast
       </button>
       <button className="btn ghost small" onClick={() => dispatch({ type: 'stopConcentrating' })}>

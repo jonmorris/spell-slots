@@ -315,3 +315,4 @@ rather than stored, so undoing a cast undoes everything that followed from it.
 | 2026-12-24 | 12 | Every class became a spellcaster, and spell books became tomes |
 | 2026-12-25 | 13 | Added the progression specification and rebuild |
 | 2026-12-25 | 13 | Added the abilities built from the specification's tickets |
+| 2026-12-25 | 13 | Added the abilities for levels 11 to 20 |

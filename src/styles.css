@@ -924,3 +924,30 @@ details > summary { cursor: pointer; min-height: 34px; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .tab { position: relative; }
 .tab-dot { position: absolute; top: 6px; left: calc(50% + 10px); width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+
+/* ------------------------------------------------------------------ *
+ * Later abilities
+ * ------------------------------------------------------------------ */
+[data-interest='knowledge'] { --tier-2: #60a5fa; }
+[data-interest='fitness'] { --tier-2: #4ade80; }
+[data-interest='creativity'] { --tier-2: #fb923c; }
+
+.goal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.block-note { display: block; }
+select.cue { width: 100%; min-height: var(--tap); margin-top: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-2); }
+.combination { margin-top: 8px; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--line); }
+.combination summary .section-note { margin-left: 8px; }
+progress { display: block; width: 100%; height: 8px; margin: 8px 0; accent-color: var(--tier-2); }
+
+.emblem { width: 34px; height: 34px; flex: none; }
+.emblem circle { fill: color-mix(in srgb, var(--gold) 14%, transparent); stroke: var(--gold); stroke-width: 1.5; }
+.emblem path { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.emblem.large { width: 84px; height: 84px; margin: 0 auto; }
+.emblem-choice { padding: 4px; border-radius: 50%; border: 2px solid transparent; }
+.emblem-choice[aria-pressed='true'] { border-color: var(--gold); }
+.signature-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.slot.signature { --accent: var(--gold); }
+.slot.signature.spent .emblem { animation: ignite 700ms var(--ease); filter: drop-shadow(0 0 10px var(--gold)); }
+.slot.signature.spent .emblem circle { fill: var(--gold); }
+.slot.signature.spent .emblem path { stroke: var(--bg-deep); }
+.goal-fields input { height: 48px; }

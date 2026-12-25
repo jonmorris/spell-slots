@@ -28,18 +28,32 @@ export function SpellEditor({ spellId, onClose }: Props) {
   const [cue, setCue] = useState(spell?.cue ?? '')
   const [fallback, setFallback] = useState(spell?.fallback ?? '')
   const [target, setTarget] = useState(spell?.target ?? 1)
+  const [adds, setAdds] = useState(spell?.goal != null)
+  const [goal, setGoal] = useState({
+    total: String(spell?.goal?.total ?? ''),
+    start: String(spell?.goal?.start ?? 0),
+    unit: spell?.goal?.unit ?? 'pages',
+    session: String(spell?.goal?.session ?? ''),
+  })
   const [confirming, setConfirming] = useState(false)
 
-  const customisable = !spell?.ladder && abilityOn(state, 'ladders')
+  const goals = abilityOn(state, 'goals')
+  const numbers = { total: Number(goal.total), start: Number(goal.start), session: Number(goal.session) }
+  const goalValid =
+    numbers.total > 0 && numbers.session > 0 && numbers.start >= 0 && numbers.start < numbers.total && goal.unit.trim() !== ''
+  const blocked = !name.trim() || (goals && adds && !goalValid)
+  const customisable = !adds && !spell?.ladder && abilityOn(state, 'ladders')
   const tiers = spell?.ladder ? LADDERS[spell.ladder].targets : customisable ? lines(tierText) : []
 
   const save = () => {
-    if (!name.trim()) return
+    if (blocked) return
     const fields = { name: name.trim(), notes, due: due || null, recurrence, checklist: lines(checklist), cue, fallback, target: tiers.length > 0 ? Math.min(target, tiers.length) : target }
     // Tiers hidden by a switched-off ability are left as they are.
     const all = customisable ? { ...fields, tiers: tiers.length > 0 ? tiers : null } : fields
-    if (spell) dispatch({ type: 'updateSpell', id: spell.id, patch: all })
-    else dispatch({ type: 'addSpell', spell: all })
+    const finishedOn = spell?.goal?.finishedOn ?? null
+    const whole = goals ? { ...all, goal: adds ? { ...numbers, unit: goal.unit.trim(), finishedOn } : null } : all
+    if (spell) dispatch({ type: 'updateSpell', id: spell.id, patch: whole })
+    else dispatch({ type: 'addSpell', spell: whole })
     onClose()
   }
 
@@ -60,7 +74,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
           <button className="btn ghost" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn primary grow" onClick={save} disabled={!name.trim() || tiers.length > MAX_TIERS}>
+          <button className="btn primary grow" onClick={save} disabled={blocked || tiers.length > MAX_TIERS}>
             {spell ? 'Save' : 'Add to spellbook'}
           </button>
         </div>
@@ -70,6 +84,35 @@ export function SpellEditor({ spellId, onClose }: Props) {
         <label htmlFor="spell-name">Name</label>
         <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
+      {goals ? (
+        <label className="confirm">
+          <input type="checkbox" checked={adds} onChange={(e) => setAdds(e.target.checked)} />
+          Takes several days
+        </label>
+      ) : null}
+      {goals && adds ? (
+        <div className="goal-fields">
+          {(
+            [
+              ['total', 'In total', 'number'],
+              ['unit', 'Counted in', 'text'],
+              ['start', 'Done so far', 'number'],
+              ['session', 'Each session', 'number'],
+            ] as const
+          ).map(([key, label, type]) => (
+            <div className="field" key={key}>
+              <label htmlFor={`goal-${key}`}>{label}</label>
+              <input
+                id={`goal-${key}`}
+                type={type}
+                min={0}
+                value={goal[key]}
+                onChange={(e) => setGoal({ ...goal, [key]: e.target.value })}
+              />
+            </div>
+          ))}
+        </div>
+      ) : null}
       {customisable ? (
         <div className="field">
           <label htmlFor="spell-tiers">Tiers, easiest first</label>
@@ -90,7 +133,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
           ) : null}
         </div>
       ) : null}
-      {tiers.length > 0 ? (
+      {!adds && tiers.length > 0 ? (
         <div className="field">
           <label htmlFor="spell-target">Usual target</label>
           <select id="spell-target" value={Math.min(target, tiers.length)} onChange={(e) => setTarget(Number(e.target.value))}>

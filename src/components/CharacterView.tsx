@@ -8,6 +8,9 @@ import type { PlanWhen } from '../game/types'
 import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
 import { AbilityOffer, AbilitySettings } from './Abilities'
+import { Accomplishments, Retrospective } from './Accomplishments'
+import { Challenges, Specialization } from './Challenges'
+import { SignatureSpell } from './SignatureSpell'
 import { Mastery } from './Mastery'
 import { Records } from './Records'
 
@@ -53,6 +56,7 @@ export function CharacterView() {
       </div>
 
       <AbilityOffer />
+      {abilityOn(state, 'signature') ? <SignatureSpell /> : null}
 
       {abilityOn(state, 'mastery') ? <Mastery /> : null}
 
@@ -107,6 +111,10 @@ export function CharacterView() {
       </section>
 
       {abilityOn(state, 'records') ? <Records /> : null}
+      {abilityOn(state, 'interest') ? <Specialization /> : null}
+      {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <Challenges /> : null}
+      <Accomplishments />
+      {abilityOn(state, 'archmage') ? <Retrospective /> : null}
 
       <section className="section">
         <div className="section-head">

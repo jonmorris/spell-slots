@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { abilityOn } from '../game/abilities'
+import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatLong } from '../game/date'
 import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, planLimit, tiersOf } from '../game/state'
 import type { Item } from '../game/types'
@@ -8,7 +10,10 @@ import { Sheet } from '../ui/Sheet'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
+import { Emblem } from './Emblem'
 import { PrepareSheet } from './PrepareSheet'
+import { SessionSheet } from './SessionSheet'
+import { WeekSheet } from './WeekSheet'
 
 /** How much of a ritual's checklist is ready, such as "2/3 ready". */
 const ready = (item: Item) =>
@@ -19,11 +24,14 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
   const day = getDay(state, state.today)
   const tomorrow = addDays(state.today, 1)
   const [preparing, setPreparing] = useState<string | null>(null)
+  const [casting, setCasting] = useState<string | null>(null)
+  const [planningWeek, setPlanningWeek] = useState(false)
+  const [declined, setDeclined] = useState<string[]>([])
   const [focusing, setFocusing] = useState(false)
   const [managing, setManaging] = useState<string | null>(null)
 
   const total = day.items.length
-  const cast = day.items.filter((i) => i.done).length
+  const castCount = day.items.filter((i) => i.done).length
   const free = freeSlots(state, state.today)
   const planned = getDay(state, tomorrow).items.length
   const managed = day.items.find((i) => i.id === managing)
@@ -31,30 +39,48 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
 
   const focus = concentratingOn(state)
 
-  if (focusing && focus) return <ConcentrationView item={focus} onBack={() => setFocusing(false)} />
+  const goals = abilityOn(state, 'goals')
+  const spellOf = (item: Item) => state.spells.find((s) => s.id === item.spellId)
+  const signature = abilityOn(state, 'signature') ? state.signature : null
+  const session = day.items.find((i) => i.id === casting && !i.done)
+  const reached = day.items
+    .filter((i) => i.done && !declined.includes(i.spellId))
+    .flatMap((i) => spellOf(i) ?? [])
+    .find((s) => goals && s.goal && !s.goal.finishedOn && goalReached(state, s))
+
+  /** A session of a multi-day spell asks how much was done first. */
+  const cast = (item: Item) => {
+    setFocusing(false)
+    if (!item.done && goals && spellOf(item)?.goal) setCasting(item.id)
+    else dispatch({ type: 'toggleItem', itemId: item.id })
+  }
+
+  if (focusing && focus) return <ConcentrationView item={focus} onBack={() => setFocusing(false)} onCast={() => cast(focus)} />
 
   return (
     <div className="view">
       <div className="day-head">
         <div className="day-date">{formatLong(state.today)}</div>
         <h1 className="day-line">
-          {total === 0 ? 'No spells prepared' : `${cast} of ${total} spell${total === 1 ? '' : 's'} cast`}
+          {total === 0 ? 'No spells prepared' : `${castCount} of ${total} spell${total === 1 ? '' : 's'} cast`}
         </h1>
-        {total > 0 && cast === total ? <p className="day-sub">Done for today.</p> : null}
+        {total > 0 && castCount === total ? <p className="day-sub">Done for today.</p> : null}
       </div>
 
       <section className="section" aria-label="Prepared spells">
         {day.items.map((item) => (
-          <div className={item.done ? 'slot filled spent' : 'slot filled'} data-tier="2" key={item.id}>
+          <div
+            className={`slot filled${item.done ? ' spent' : ''}${signature?.spellId === item.spellId ? ' signature' : ''}`}
+            data-tier="2" key={item.id}>
             <button
               className="slot-main"
               aria-pressed={item.done}
-              onClick={() => dispatch({ type: 'toggleItem', itemId: item.id })}
+              onClick={() => cast(item)}
             >
-              <Orb state={item.done ? 'spent' : 'ready'} />
+              {signature?.spellId === item.spellId ? <Emblem art={signature.art} /> : <Orb state={item.done ? 'spent' : 'ready'} />}
               <span className="slot-body">
                 <span className="slot-name">{item.name}</span>
-                <span className="slot-meta">{[item.done ? 'Cast' : item === focus ? 'Concentrating' : 'Prepared', item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+                <span className="slot-meta">{[item.done ? (signature?.spellId === item.spellId ? 'Signature cast' : 'Cast') : item === focus ? 'Concentrating' : 'Prepared', item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
               </span>
             </button>
             {item.done ? null : (
@@ -64,6 +90,23 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
             )}
           </div>
         ))}
+
+        {reached?.goal ? (
+          <div className="card" role="group" aria-label={`Finish ${reached.name}`}>
+            <h2 className="card-title">{reached.name}</h2>
+            <p className="day-sub">
+              {goalProgress(state, reached)} of {reached.goal.total} {reached.goal.unit}. Is it finished?
+            </p>
+            <div className="card-actions">
+              <button className="btn primary small" onClick={() => dispatch({ type: 'finishGoal', spellId: reached.id })}>
+                Finished
+              </button>
+              <button className="btn ghost small" onClick={() => setDeclined([...declined, reached.id])}>
+                Not yet
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         {focus ? (
           <button className="btn wide gap-top" onClick={() => setFocusing(true)}>
@@ -131,6 +174,14 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
         {planned > 0 ? `Tomorrow: ${planned} prepared` : 'Prepare tomorrow'}
       </button>
 
+      {abilityOn(state, 'week') ? (
+        <button className="btn ghost wide gap-top" onClick={() => setPlanningWeek(true)}>
+          Plan the week
+        </button>
+      ) : null}
+
+      {planningWeek ? <WeekSheet onClose={() => setPlanningWeek(false)} /> : null}
+      {session ? <SessionSheet item={session} onClose={() => setCasting(null)} /> : null}
       {preparing ? <PrepareSheet date={preparing} onClose={() => setPreparing(null)} /> : null}
       {managed ? (
         <ItemSheet
