@@ -252,3 +252,8 @@ Judgement calls made while building it:
   because yesterday's plan can no longer be cast.
 - The timer is worked out from the clock when it is shown, so nothing has to
   run while the app is closed.
+- A ritual stays suggested after its date until it is cast. Otherwise a yearly
+  one with no free slot that day would be gone for a year. Weekly and monthly
+  spells without a checklist are suggested only on their day, as before.
+- A checklist belongs to one prepared occurrence, so removing a ritual from the
+  plan drops its ticks.

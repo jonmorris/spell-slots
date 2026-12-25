@@ -1,7 +1,7 @@
 import { cantripById, SPELLS } from './catalog'
 import { LADDERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP_PER_DAY, levelForXp, levelInfo } from './config'
-import { addDays, dayKey, keyToDate, weekday } from './date'
-import type { Day, Done, Enrollment, GameState, Item, PlanWhen, Recurrence, Spell } from './types'
+import { addDays, dayKey, daysInMonth, keyToDate, weekday } from './date'
+import type { Day, Done, Enrollment, GameState, Item, PlanWhen, Recurrence, Spell, Tick } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -18,6 +18,7 @@ export function makeSpell(partial: Partial<Spell> & { name: string }): Spell {
     notes: '',
     due: null,
     recurrence: { kind: 'none' },
+    checklist: [],
     cue: '',
     fallback: '',
     ladder: null,
@@ -71,15 +72,36 @@ export function isScheduled(recurrence: Recurrence, date: string): boolean {
       return true
     case 'weekly':
       return recurrence.days.includes(weekday(date))
-    case 'monthly': {
-      // The 31st falls on the last day of a shorter month.
+    case 'monthly':
+    case 'yearly': {
       const d = keyToDate(date)
-      const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
-      return d.getDate() === Math.min(recurrence.day, last)
+      const month = d.getMonth() + 1
+      if (recurrence.kind === 'yearly' && recurrence.month !== month) return false
+      // The 31st falls on the last day of a shorter month, and 29 February on the 28th.
+      return d.getDate() === Math.min(recurrence.day, daysInMonth(d.getFullYear(), month))
     }
     default:
       return false
   }
+}
+
+export const isRitual = (spell: Spell) =>
+  spell.checklist.length > 0 && ['weekly', 'monthly', 'yearly'].includes(spell.recurrence.kind)
+
+/** A ritual stays due from its date until it is cast, so a missed yearly one isn't lost for a year. */
+function ritualDue(state: GameState, spell: Spell, date: string): boolean {
+  if (!isRitual(spell)) return false
+  if (isScheduled(spell.recurrence, date)) return true
+  let scheduled = ''
+  let cast = ''
+  for (const day of Object.values(state.days)) {
+    if (day.date > date) continue
+    const routine = day.routines.find((r) => r.spellId === spell.id)
+    if (routine && day.date > scheduled) scheduled = day.date
+    const done = routine?.done || day.items.some((i) => i.spellId === spell.id && i.done)
+    if (done && day.date > cast) cast = day.date
+  }
+  return scheduled > cast
 }
 
 const enrolledOnDate = (e: Enrollment, date: string) =>
@@ -93,6 +115,7 @@ export function targetLabel(spell: Spell, tier = spell.target): string | null {
 }
 
 export interface Suggestions {
+  rituals: Spell[]
   due: Spell[]
   recurring: Spell[]
   unfinished: Spell[]
@@ -109,12 +132,13 @@ export function suggestions(state: GameState, date: string): Suggestions {
   const carried = new Set(
     lastDate ? state.days[lastDate].items.filter((i) => !i.done).map((i) => i.spellId) : [],
   )
-  const out: Suggestions = { due: [], recurring: [], unfinished: [], rest: [] }
+  const out: Suggestions = { rituals: [], due: [], recurring: [], unfinished: [], rest: [] }
   for (const spell of state.spells) {
     if (spell.archived || planned.has(spell.id)) continue
     const oneOff = spell.recurrence.kind === 'none'
     if (oneOff && spell.doneOn) continue
-    if (spell.due && spell.due <= date) out.due.push(spell)
+    if (ritualDue(state, spell, date)) out.rituals.push(spell)
+    else if (spell.due && spell.due <= date) out.due.push(spell)
     else if (isScheduled(spell.recurrence, date)) out.recurring.push(spell)
     else if (carried.has(spell.id)) out.unfinished.push(spell)
     else out.rest.push(spell)
@@ -241,6 +265,7 @@ export type Action =
   | { type: 'prepare'; date: string; spellId: string }
   | { type: 'unprepare'; date: string; itemId: string }
   | { type: 'setCue'; date: string; itemId: string; cue: string }
+  | { type: 'tickItem'; date: string; itemId: string; index: number }
   | { type: 'resize'; date: string; itemId: string; tier: number }
   | { type: 'reschedule'; itemId: string; to: string }
   | { type: 'toggleItem'; itemId: string; now?: number }
@@ -290,6 +315,14 @@ function award(state: GameState): GameState {
   return { ...state, xp, level, levelLog, awarded: [...state.awarded, state.today] }
 }
 
+/** A fresh checklist for one occurrence, keeping any ticks already made on it. */
+function checklistFor(spell: Spell, before: Tick[] = []): { checklist?: Tick[] } {
+  if (!isRitual(spell)) return {}
+  return {
+    checklist: spell.checklist.map((text) => ({ text, done: before.some((t) => t.text === text && t.done) })),
+  }
+}
+
 function prepare(state: GameState, date: string, spellId: string): GameState {
   const spell = state.spells.find((s) => s.id === spellId)
   const day = getDay(state, date)
@@ -304,6 +337,7 @@ function prepare(state: GameState, date: string, spellId: string): GameState {
     cue: spell.cue,
     target: targetLabel(spell),
     tier: spell.ladder ? spell.target : null,
+    ...checklistFor(spell),
     done: false,
     doneAt: null,
   }
@@ -376,7 +410,11 @@ function apply(state: GameState, action: Action): GameState {
           ...day,
           items: day.items
             .filter((i) => i.spellId !== spell.id || i.done || !spell.archived)
-            .map((i) => (i.spellId === spell.id && !i.done ? { ...i, name: spell.name } : i)),
+            .map((i) =>
+              i.spellId === spell.id && !i.done
+                ? { ...i, name: spell.name, checklist: checklistFor(spell, i.checklist).checklist }
+                : i,
+            ),
           routines: day.routines.filter(
             (r) => r.spellId !== spell.id || r.done || (!spell.archived && isScheduled(spell.recurrence, day.date)),
           ),
@@ -407,6 +445,12 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'setCue':
       return mapItems(state, action.date, action.itemId, (i) => ({ ...i, cue: action.cue }))
+
+    case 'tickItem':
+      return mapItems(state, action.date, action.itemId, (i) => ({
+        ...i,
+        checklist: i.checklist?.map((t, n) => (n === action.index ? { ...t, done: !t.done } : t)),
+      }))
 
     case 'resize': {
       const item = getDay(state, action.date).items.find((i) => i.id === action.itemId)

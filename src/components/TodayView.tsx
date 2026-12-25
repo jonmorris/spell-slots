@@ -6,9 +6,14 @@ import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
+import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
 import { PrepareSheet } from './PrepareSheet'
+
+/** How much of a ritual's checklist is ready, such as "2/3 ready". */
+const ready = (item: Item) =>
+  item.checklist ? `${item.checklist.filter((t) => t.done).length}/${item.checklist.length} ready` : null
 
 export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
   const { state, dispatch } = useGame()
@@ -50,7 +55,7 @@ export function TodayView({ openSpellbook }: { openSpellbook: () => void }) {
               <Orb state={item.done ? 'spent' : 'ready'} />
               <span className="slot-body">
                 <span className="slot-name">{item.name}</span>
-                <span className="slot-meta">{[item.done ? 'Cast' : item === focus ? 'Concentrating' : 'Prepared', item.target, item.cue].filter(Boolean).join(' · ')}</span>
+                <span className="slot-meta">{[item.done ? 'Cast' : item === focus ? 'Concentrating' : 'Prepared', item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
               </span>
             </button>
             {item.done ? null : (
@@ -165,6 +170,7 @@ function ItemSheet({ item, onClose, onSwap, onConcentrate }: ItemSheetProps) {
       <button className="btn primary wide" onClick={onConcentrate}>
         Concentrate on this
       </button>
+      <Checklist item={item} date={state.today} />
       {spell?.fallback ? <p className="section-note block">Smaller version: {spell.fallback}</p> : null}
       {spell?.ladder ? (
         <div className="field">

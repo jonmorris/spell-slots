@@ -5,6 +5,8 @@ export type Recurrence =
   | { kind: 'daily' }
   | { kind: 'weekly'; days: number[] }
   | { kind: 'monthly'; day: number }
+  /** Month is 1 to 12. */
+  | { kind: 'yearly'; month: number; day: number }
 
 /** A thing saved in the Spellbook. Its dated occurrences live in days. */
 export interface Spell {
@@ -13,6 +15,8 @@ export interface Spell {
   notes: string
   due: string | null
   recurrence: Recurrence
+  /** Things to get ready. With a weekly, monthly or yearly repeat, this makes it a ritual. */
+  checklist: string[]
   cue: string
   fallback: string
   ladder: LadderId | null
@@ -33,6 +37,11 @@ export interface Done {
   timeZone?: string
 }
 
+export interface Tick {
+  text: string
+  done: boolean
+}
+
 /** A prepared priority. It holds one slot for its date. */
 export interface Item extends Done {
   id: string
@@ -42,6 +51,8 @@ export interface Item extends Done {
   /** Snapshot of the chosen target, such as "5 pages". */
   target: string | null
   tier: number | null
+  /** The ritual's checklist for this occurrence. Absent on anything else. */
+  checklist?: Tick[]
 }
 
 /** A scheduled recurrence of a spell, kept whether or not it was prepared. */

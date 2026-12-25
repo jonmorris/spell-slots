@@ -911,3 +911,7 @@ details > summary { cursor: pointer; min-height: 34px; }
 .focus-name { margin-top: 9vh; font-size: 1.6rem; overflow-wrap: anywhere; }
 .focus-clock { font-size: 3.2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .focus .btn.wide { margin-top: 5vh; }
+
+.checklist { width: 100%; margin: 10px 0; text-align: left; }
+.checklist label, .confirm { display: flex; align-items: center; gap: 10px; min-height: var(--tap); font-size: 0.92rem; }
+.checklist input, .confirm input { width: 20px; height: 20px; flex: none; accent-color: #8b5cf6; }

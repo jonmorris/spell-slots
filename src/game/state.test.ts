@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, summary, timerElapsed,
+  capacity, concentratingOn, freeSlots, getDay, initialState, isScheduled, reducer, suggestedTarget, suggestions, summary, timerElapsed,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -189,6 +189,53 @@ describe('concentration', () => {
     const s = focus(add(fresh(), 'A'))
     expect(run(s, { type: 'unprepare', date: s.today, itemId: items(s)[0].id }).concentration).toBeNull()
     expect(run(s, { type: 'tick', now: at(1) }).concentration).toBeNull()
+  })
+})
+
+describe('rituals', () => {
+  const trip = { recurrence: { kind: 'yearly' as const, month: 3, day: 1 }, checklist: ['Passport', 'Tickets'] }
+
+  it('repeats yearly, with 29 February falling on the 28th', () => {
+    const yearly = { kind: 'yearly' as const, month: 2, day: 29 }
+    expect(['2028-02-29', '2027-02-28', '2028-02-28', '2027-03-29'].map((d) => isScheduled(yearly, d))).toEqual([true, true, false, false])
+  })
+
+  it('is suggested when due, costs a slot and can be cast unticked', () => {
+    let s = add(fresh(), 'Renew passport', false, trip)
+    expect(suggestions(s, s.today).rituals.map((x) => x.name)).toEqual(['Renew passport'])
+    s = run(s, { type: 'prepare', date: s.today, spellId: s.spells[0].id })
+    expect(freeSlots(s, s.today)).toBe(0)
+    s = cast(s)
+    expect(items(s)[0]).toMatchObject({ done: true, checklist: [{ done: false }, { done: false }] })
+    expect(suggestions(run(s, { type: 'tick', now: at(1) }), '2026-03-02').rituals).toHaveLength(0)
+  })
+
+  it('stays due after its date until it is cast', () => {
+    const s = run(add(fresh(), 'Renew passport', false, trip), { type: 'tick', now: at(5) })
+    expect(suggestions(s, s.today).rituals).toHaveLength(1)
+  })
+
+  it('starts each occurrence unticked', () => {
+    let s = add(atLevel(3), 'Bins', true, { recurrence: { kind: 'weekly', days: [0] }, checklist: ['Bags'] })
+    s = run(s, { type: 'tickItem', date: s.today, itemId: items(s)[0].id, index: 0 })
+    expect(items(s)[0].checklist).toEqual([{ text: 'Bags', done: true }])
+    s = run(cast(s), { type: 'tick', now: at(7) }, { type: 'prepare', date: '2026-03-08', spellId: s.spells[0].id })
+    expect(items(s)[0].checklist).toEqual([{ text: 'Bags', done: false }])
+    expect(items(s, '2026-03-01')[0].checklist).toEqual([{ text: 'Bags', done: true }])
+  })
+
+  it('leaves daily spells as they were', () => {
+    const s = add(fresh(), 'Daily', true, { recurrence: { kind: 'daily' }, checklist: ['Ignored'] })
+    expect(items(s)[0].checklist).toBeUndefined()
+    expect(suggestions(s, addDays(s.today, 1)).recurring).toHaveLength(1)
+  })
+
+  it('opens a save from before checklists existed', () => {
+    const s = add(fresh(), 'Old', false)
+    const old = JSON.parse(JSON.stringify(s))
+    delete old.spells[0].checklist
+    delete old.concentration
+    expect(hydrate(old, NOW)).toEqual(s)
   })
 })
 

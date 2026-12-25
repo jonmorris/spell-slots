@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BOOKS, cantripById } from '../game/catalog'
-import { cantripLimit, knownCantrips } from '../game/state'
+import { cantripLimit, isRitual, knownCantrips } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { SpellEditor } from './SpellEditor'
@@ -30,6 +30,7 @@ function repeats(spell: Spell): string {
   if (r.kind === 'daily') return 'daily'
   if (r.kind === 'weekly') return r.days.map((d) => WEEKDAYS[d]).join(', ')
   if (r.kind === 'monthly') return `monthly on day ${r.day}`
+  if (r.kind === 'yearly') return `yearly on ${new Date(2000, r.month - 1, r.day).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
   return ''
 }
 
@@ -58,7 +59,7 @@ export function SpellbookView() {
               <span className="book-body">
                 <span className="book-name">{spell.name}</span>
                 <span className="book-meta section-note">
-                  {[repeats(spell), spell.due ? `due ${spell.due}` : '', spell.doneOn ? 'done' : '', spell.archived ? 'archived' : '']
+                  {[isRitual(spell) ? 'ritual' : '', repeats(spell), spell.due ? `due ${spell.due}` : '', spell.doneOn ? 'done' : '', spell.archived ? 'archived' : '']
                     .filter(Boolean)
                     .join(' · ')}
                 </span>

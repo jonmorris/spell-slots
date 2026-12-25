@@ -3,9 +3,11 @@ import { freeSlots, getDay, newId, planLimit, suggestedTarget, suggestions, targ
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { Checklist } from './Checklist'
 import { InlineAdd } from './TodayView'
 
 const GROUPS = [
+  ['rituals', 'Rituals due'],
   ['due', 'Due'],
   ['recurring', 'Recurring'],
   ['unfinished', 'Unfinished'],
@@ -50,6 +52,7 @@ export function PrepareSheet({ date, onClose }: { date: string; onClose: () => v
               onChange={(e) => dispatch({ type: 'setCue', date, itemId: item.id, cue: e.target.value })}
             />
           )}
+          {item.done ? null : <Checklist item={item} date={date} />}
         </div>
       ))}
 

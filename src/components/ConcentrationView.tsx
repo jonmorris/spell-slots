@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Checklist } from './Checklist'
 import { timerElapsed } from '../game/state'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
@@ -32,6 +33,8 @@ export function ConcentrationView({ item, onBack }: { item: Item; onBack: () => 
       </button>
       <h1 className="focus-name">{item.name}</h1>
       <p className="day-sub">{[item.target, item.cue].filter(Boolean).join(' · ')}</p>
+
+      <Checklist item={item} date={state.today} />
 
       {timer ? (
         <div className="focus-clock" role="timer" aria-label="Time concentrating">

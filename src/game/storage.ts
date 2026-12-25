@@ -109,7 +109,9 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   if ((raw as { version?: number }).version !== 2) return migrate(raw as OldSave, now)
   const data = raw as GameState
   const fresh = initialState(now)
-  return rollOver({ ...fresh, ...data, settings: { ...fresh.settings, ...data.settings } }, now)
+  // Fields added since a save was written start at their defaults.
+  const spells = data.spells.map((s) => makeSpell(s))
+  return rollOver({ ...fresh, ...data, spells, settings: { ...fresh.settings, ...data.settings } }, now)
 }
 
 export function load(now = Date.now()): GameState {
