@@ -314,7 +314,7 @@ Judgement calls made while building it:
   see *Everything gives XP*.
 - Something finished today is unfinished again if the cast behind it is undone.
   From the next day it is permanent, so later edits can't take it away.
-- A spell pencilled in for a date holds no slot there. It appears first when that
+- *Removed the same day: see Nothing repeats.* A spell pencilled in for a date holds no slot there. It appears first when that
   day is prepared, and is dropped if the day passes.
 - A combination too big for the free slots preselects what fits, in order, and
   the player changes it. Its cantrips are on Today anyway.
@@ -429,7 +429,9 @@ Judgement calls made while building it:
   day, like the others.
 - The owner then asked for cantrips to lose their weekday picker too. A cantrip
   you know is on Today every day.
-- Weekly planning, the level 13 ability, stays. The owner hasn't spoken about it.
+- The owner then had weekly planning removed. Level 13 offers no ability until the
+  owner chooses one. Spells pencilled in for later days are dropped from a save;
+  they stay in the Spellbook.
 - An earlier save keeps its spells and everything done. Its repeats and missed
   days are removed, and one-offs already finished are archived. A build from
   before this change can't open a save written after it, so going back needs a

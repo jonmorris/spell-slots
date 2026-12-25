@@ -187,11 +187,18 @@ function dropBuiltIn(state: GameState): GameState {
   return { ...state, spells, days }
 }
 
+/** Takes off weekly planning: its switch, and spells pencilled in for days that were never prepared. */
+function dropWeek(saved: GameState & { tentative?: unknown }): GameState {
+  const { tentative: _, ...state } = saved
+  const { week: __, ...abilities } = (state.abilities ?? {}) as GameState['abilities'] & { week?: unknown }
+  return { ...state, abilities }
+}
+
 /** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
   if (!looksLikeSave(raw)) return initialState(now)
   if ((raw as { version?: number }).version !== 2) return rebalance(migrate(raw as OldSave, now))
-  const data = raw as GameState
+  const data = dropWeek(raw as GameState)
   const fresh = initialState(now)
   // Fields added since a save was written start at their defaults.
   const spells = data.spells.map((s) => makeSpell(dropSchedule(s, data.today)))

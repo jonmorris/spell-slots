@@ -62,9 +62,6 @@ A spell with a total, such as 320 pages, worked through in **sessions**. Each
 session costs one slot.
 _Avoid_: Project
 
-**Pencil in**:
-To plan a spell for a date without holding a slot there.
-
 **Combination**:
 A saved sequence of spells and cantrips that can be prepared together. Each still
 costs what it costs alone.

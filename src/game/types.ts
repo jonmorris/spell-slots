@@ -114,7 +114,6 @@ export type AbilityId =
   | 'ladders'
   | 'goals'
   | 'interest'
-  | 'week'
   | 'combinations'
   | 'books'
   | 'challenges'
@@ -208,8 +207,6 @@ export interface GameState {
   /** Answers to ability offers. An ability not listed hasn't been answered. */
   abilities: Partial<Record<AbilityId, 'on' | 'off'>>
   interest: InterestId | null
-  /** Spell ids pencilled in for a date. They hold no slot until prepared. */
-  tentative: Record<string, string[]>
   combinations: Collection[]
   books: Collection[]
   challenges: ChallengeRun[]
