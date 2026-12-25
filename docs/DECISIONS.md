@@ -257,3 +257,9 @@ Judgement calls made while building it:
   spells without a checklist are suggested only on their day, as before.
 - A checklist belongs to one prepared occurrence, so removing a ritual from the
   plan drops its ticks.
+- A new ability is offered on the Character screen, marked by a dot on its tab,
+  one at a time. "Maybe later" moves it to a list of switches there and it is
+  not offered again, so an answer is never nagged.
+- A target's unit is read from its wording ("5 pages"). Amounts are only added
+  or compared within one unit, and a target with no number is ranked by tier.
+- Weeks start on Sunday, as the day picker does.

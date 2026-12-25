@@ -1,7 +1,8 @@
+import { ABILITIES } from './abilities'
 import { cantripById, SPELLS } from './catalog'
 import { LADDERS, SUGGEST_AFTER, SUGGEST_LEVEL, XP_PER_DAY, levelForXp, levelInfo } from './config'
 import { addDays, dayKey, daysInMonth, keyToDate, weekday } from './date'
-import type { Day, Done, Enrollment, GameState, Item, PlanWhen, Recurrence, Spell, Tick } from './types'
+import type { AbilityId, Day, Done, Enrollment, GameState, Item, PlanWhen, Recurrence, Spell, Tick } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -50,6 +51,7 @@ export function initialState(now = Date.now()): GameState {
     seenLevel: 1,
     preferredLimit: null,
     concentration: null,
+    abilities: {},
     settings: { reduceMotion: false },
   }
 }
@@ -279,6 +281,7 @@ export type Action =
   | { type: 'stopConcentrating' }
   | { type: 'runTimer'; now: number }
   | { type: 'pauseTimer'; now: number }
+  | { type: 'setAbility'; id: AbilityId; on: boolean }
   | { type: 'setLimit'; limit: number | null }
   | { type: 'setPlanWhen'; planWhen: PlanWhen }
   | { type: 'setReduceMotion'; value: boolean }
@@ -570,6 +573,12 @@ function apply(state: GameState, action: Action): GameState {
       if (!current?.timer || current.timer.runningSince === null) return state
       const timer = { elapsed: timerElapsed(state, action.now), runningSince: null }
       return { ...state, concentration: { ...current, timer } }
+    }
+
+    case 'setAbility': {
+      const ability = ABILITIES.find((a) => a.id === action.id)
+      if (!ability || ability.level > state.level) return state
+      return { ...state, abilities: { ...state.abilities, [action.id]: action.on ? 'on' : 'off' } }
     }
 
     case 'setLimit':

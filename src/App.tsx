@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { offeredAbility } from './game/abilities'
 import { CharacterView } from './components/CharacterView'
 import { LevelUpModal } from './components/LevelUpModal'
 import { Onboarding } from './components/Onboarding'
@@ -53,6 +54,7 @@ export default function App() {
           >
             <Icon />
             {label}
+            {id === 'character' && offeredAbility(state) ? <span className="tab-dot" role="img" aria-label="New ability" /> : null}
           </button>
         ))}
       </nav>

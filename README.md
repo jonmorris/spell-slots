@@ -36,6 +36,13 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 Reading and Walking have nine difficulty targets. From level 3 the next one is
 suggested after three completions at the current one.
 
+Some levels offer an optional ability on the Character screen. Nothing changes
+until you enable it, and turning one off keeps its data.
+
+| Level | Ability |
+| ----- | ------- |
+| 6 | Personal records: longest run of weeks, highest target and total practice |
+
 ## Running it
 
 ```sh
@@ -81,6 +88,8 @@ No backend, no state library, no UI framework beyond React itself.
 src/game/      the rules: pure functions and a reducer, no React
   config.ts    levels, XP and difficulty targets, versioned
   catalog.ts   the three starter books
+  abilities.ts what each level offers
+  practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
   storage.ts   localStorage, and carrying the first version's save over
 src/components/ the views

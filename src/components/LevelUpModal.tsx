@@ -1,3 +1,4 @@
+import { ABILITIES } from '../game/abilities'
 import { SUGGEST_LEVEL, levelInfo, rankFor } from '../game/config'
 import { totals } from '../game/state'
 import { useGame } from '../store'
@@ -17,6 +18,7 @@ export function LevelUpModal() {
     now.slots > before.slots ? `${now.slots} slots` : null,
     now.cantrips > before.cantrips ? `${now.cantrips} cantrips` : null,
     seenLevel < SUGGEST_LEVEL && level >= SUGGEST_LEVEL ? 'Reading and walking targets can now be suggested' : null,
+    ...ABILITIES.filter((a) => a.level > seenLevel && a.level <= level).map((a) => `${a.name}, offered on your Character screen`),
   ].filter(Boolean)
   const close = () => dispatch({ type: 'seeLevel' })
 

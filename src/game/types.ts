@@ -101,6 +101,9 @@ export interface Concentration {
   } | null
 }
 
+/** Optional abilities a level can offer. */
+export type AbilityId = 'records'
+
 export type PlanWhen = 'evening' | 'morning' | 'any'
 
 export interface GameState {
@@ -122,5 +125,7 @@ export interface GameState {
   seenLevel: number
   preferredLimit: number | null
   concentration: Concentration | null
+  /** Answers to ability offers. An ability not listed hasn't been answered. */
+  abilities: Partial<Record<AbilityId, 'on' | 'off'>>
   settings: { reduceMotion: boolean }
 }
