@@ -4,7 +4,7 @@ import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, waitingCantrips,
+  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, totals, waitingCantrips,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -40,7 +40,7 @@ describe('first session and XP', () => {
     expect(s.spells).toHaveLength(2)
   })
 
-  it('gives XP for every spell, cantrip and extra, and undo takes it back', () => {
+  it('gives XP for every spell and cantrip, and undo takes it back', () => {
     let s = add(add(atLevel(10), 'A'), 'B')
     s = run(s, { type: 'enroll', cantripId: 'bed' })
     const start = s.xp
@@ -48,11 +48,19 @@ describe('first session and XP', () => {
       (s = cast(s)),
       (s = cast(s, 1)),
       (s = run(s, { type: 'toggleCantrip', cantripId: 'bed' })),
-      (s = run(s, { type: 'addExtra', name: 'Fixed the gate' })),
     ].map((x) => x.xp - start)
-    expect(seen).toEqual([10, 20, 22, 24])
-    s = run(s, { type: 'removeExtra', id: getDay(s, s.today).extras[0].id }, { type: 'toggleCantrip', cantripId: 'bed' })
+    expect(seen).toEqual([10, 20, 22])
+    s = run(s, { type: 'toggleCantrip', cantripId: 'bed' })
     expect(cast(cast(s), 1).xp).toBe(start)
+  })
+
+  it('keeps things logged under Also done, with their XP', () => {
+    let s = add(fresh(), 'A')
+    const extras = [{ id: 'x', name: 'Fixed the gate', spellId: null }]
+    s = { ...s, xp: 2, days: { ...s.days, [s.today]: { ...getDay(s, s.today), extras } } }
+    s = cast(s)
+    expect([s.xp, totals(s).extras, getDay(s, s.today).extras]).toEqual([12, 1, extras])
+    expect(cast(s).xp).toBe(2)
   })
 
   it('does not reach level 2 in one day of everything', () => {

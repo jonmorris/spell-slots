@@ -164,24 +164,6 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
               </button>
             ) : null}
           </section>
-
-          <section className="section">
-            <div className="section-head">
-              <h2 className="section-title">Also done</h2>
-            </div>
-            {day.extras.map((x) => (
-              <div className="cantrip done" key={x.id}>
-                <span className="cantrip-main">
-                  <span className="cantrip-name">{x.name}</span>
-                </span>
-                <button className="slot-drop" aria-label={`Remove ${x.name}`} onClick={() => dispatch({ type: 'removeExtra', id: x.id })}>
-                  ×
-                </button>
-              </div>
-            ))}
-            <InlineAdd label="Log something else you did" onAdd={(name) => dispatch({ type: 'addExtra', name })} />
-          </section>
-
         </>
       )}
 
@@ -354,25 +336,5 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
         </button>
       </div>
     </Sheet>
-  )
-}
-
-export function InlineAdd({ label, onAdd, disabled }: { label: string; onAdd: (name: string) => void; disabled?: boolean }) {
-  const [text, setText] = useState('')
-  return (
-    <form
-      className="inline-add"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (!text.trim() || disabled) return
-        onAdd(text)
-        setText('')
-      }}
-    >
-      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`${label}…`} aria-label={label} enterKeyHint="done" />
-      <button className="btn small" type="submit" disabled={!text.trim() || disabled}>
-        Add
-      </button>
-    </form>
   )
 }

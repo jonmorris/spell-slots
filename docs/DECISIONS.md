@@ -335,8 +335,8 @@ The specification proposed 10 XP once a day, for testing. In use, the owner
 found it made no sense: one cast reached level 2, and everything after it gave
 nothing. The owner chose to try this instead:
 
-- A spell gives 10 XP, a cantrip 2, an unplanned extra 2, and finishing a goal,
-  challenge or campaign 20.
+- A spell gives 10 XP, a cantrip 2, and finishing a goal, challenge or
+  campaign 20. An unplanned extra gave 2 until "Also done" was removed.
 - Undoing something takes its XP back, including a level it caused.
 - Level totals rise to match. Level 2 takes about three days, and level 20 about
   a year of filling every slot and doing every cantrip, or 18 months at two
@@ -352,8 +352,6 @@ Judgement calls made while building it:
   was already completed that day is paid at the new rate.
 - Mastering a whole book is recorded but gives no XP, since it wasn't in the
   numbers the owner chose.
-- Extras have no daily limit, so they can be farmed. The only player affected is
-  the one doing it.
 
 ## A warmer opening
 
@@ -452,3 +450,18 @@ Judgement calls made while building it:
   harder tier is still suggested for custom ladders, which any spell can now have.
 - New walks and reading add no minutes or pages to Personal records. They still
   count as times done.
+
+## Nothing is logged without being prepared (2026-12-25)
+
+Today had an "Also done" field for logging something you hadn't prepared. The
+owner called it a pitfall in the process: "The point is spells not add anything".
+If anything can be logged after the fact, preparing can be skipped, and preparing
+is the point of the app. So the field is gone. Something unplanned is prepared for
+today and cast like any other spell.
+
+Judgement calls made while building it:
+
+- What was already logged stays in the history and keeps its XP, so no level
+  changes. That is why saves still have `extras` and `XP.extra` still exists.
+- With every slot filled there is no room for something unplanned, short of
+  swapping a spell out. That was left as it is.
