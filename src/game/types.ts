@@ -91,7 +91,6 @@ export interface Day {
 export interface Enrollment {
   /** A catalog id, or a spell's own id once it has been learned. */
   cantripId: string
-  days: number[]
   option: string | null
   startsOn: string
   /** First date it no longer applies. */
