@@ -17,7 +17,7 @@ export function LevelUpModal() {
   const gains = [
     now.slots > before.slots ? `${now.slots} slots` : null,
     now.cantrips > before.cantrips ? `${now.cantrips} cantrips` : null,
-    seenLevel < SUGGEST_LEVEL && level >= SUGGEST_LEVEL ? 'Reading and walking targets can now be suggested' : null,
+    seenLevel < SUGGEST_LEVEL && level >= SUGGEST_LEVEL ? 'Reading targets can now be suggested' : null,
     ...ABILITIES.filter((a) => a.level > seenLevel && a.level <= level).map((a) => `${a.name}, offered on your Character screen`),
   ].filter(Boolean)
   const close = () => dispatch({ type: 'seeLevel' })

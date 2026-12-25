@@ -26,7 +26,7 @@ export const ABILITIES: Ability[] = [
     id: 'ladders',
     level: 8,
     name: 'Custom ladders',
-    about: 'Give any spell of your own up to nine difficulty tiers, like Reading and Walking have. Set them when you edit a spell.',
+    about: 'Give any spell of your own up to nine difficulty tiers, like Reading has. Set them when you edit a spell.',
   },
   {
     id: 'goals',
