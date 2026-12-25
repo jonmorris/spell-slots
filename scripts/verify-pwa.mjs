@@ -49,7 +49,8 @@ const read = (page) =>
 /** Walks the first session: two things to try, one prepared for today, one cantrip. */
 async function setUp(page) {
   await page.getByRole('button', { name: 'Get started' }).click()
-  await page.getByLabel('Find one or add your own').fill('Read five pages')
+  await page.getByRole('button', { name: 'Add your own' }).click()
+  await page.getByLabel('Name something you’d like to do').fill('Read five pages')
   await page.getByRole('button', { name: 'Add “Read five pages”' }).click()
   await page.getByRole('button', { name: 'Do a load of laundry' }).click()
   await page.getByRole('button', { name: 'Next' }).click()

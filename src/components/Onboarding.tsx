@@ -10,6 +10,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const { state, dispatch } = useGame()
   const [first] = getDay(state, state.today).items
   const [step, setStep] = useState(0)
+  const [adding, setAdding] = useState(false)
   const [preparing, setPreparing] = useState(false)
   const known = knownCantrips(state)
   const own = state.spells.filter((s) => !s.catalogId)
@@ -52,7 +53,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             </p>
           </div>
           <PickList
-            label="Find one or add your own"
+            label="Name something you’d like to do"
             groups={[
               {
                 rows: [
@@ -71,16 +72,25 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               },
             ]}
             create={{
+              open: adding,
               label: (name) => `Add “${name}”`,
-              onCreate: (name) => dispatch({ type: 'addSpell', id: newId(), spell: { name } }),
+              onCreate: (name) => {
+                setAdding(false)
+                dispatch({ type: 'addSpell', id: newId(), spell: { name } })
+              },
             }}
           />
-          <button
-            className={`btn wide gap-top ${state.spells.length > 0 ? 'primary' : 'ghost'}`}
-            onClick={() => setStep(state.spells.length > 0 ? 2 : 3)}
-          >
-            {state.spells.length > 0 ? 'Next' : 'Skip for now'}
-          </button>
+          <div className="sheet-actions pinned">
+            <button className="btn" onClick={() => setAdding(!adding)}>
+              {adding ? 'Back to list' : 'Add your own'}
+            </button>
+            <button
+              className={`btn grow ${state.spells.length > 0 ? 'primary' : 'ghost'}`}
+              onClick={() => setStep(state.spells.length > 0 ? 2 : 3)}
+            >
+              {state.spells.length > 0 ? 'Next' : 'Skip for now'}
+            </button>
+          </div>
         </>
       ) : null}
 
@@ -138,18 +148,23 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               slot.
             </p>
           </div>
-          {CANTRIPS.map((c) => {
-            const on = known.some((e) => e.cantripId === c.id)
-            return (
-              <Choice
-                key={c.id}
-                name={c.name}
-                on={on}
-                disabled={!on && known.length >= cantripLimit(state)}
-                onToggle={() => dispatch(on ? { type: 'unenroll', cantripId: c.id } : { type: 'enroll', cantripId: c.id })}
-              />
-            )
-          })}
+          <PickList
+            label="Find a cantrip"
+            groups={[
+              {
+                rows: CANTRIPS.map((c) => {
+                  const on = known.some((e) => e.cantripId === c.id)
+                  return {
+                    id: c.id,
+                    name: c.name,
+                    on,
+                    disabled: !on && known.length >= cantripLimit(state),
+                    onPick: () => dispatch(on ? { type: 'unenroll', cantripId: c.id } : { type: 'enroll', cantripId: c.id }),
+                  }
+                }),
+              },
+            ]}
+          />
           <button
             className="btn primary wide gap-top"
             onClick={() => {
@@ -162,21 +177,5 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
         </>
       ) : null}
     </div>
-  )
-}
-
-interface ChoiceProps {
-  name: string
-  on: boolean
-  disabled?: boolean
-  onToggle: () => void
-}
-
-function Choice({ name, on, disabled, onToggle }: ChoiceProps) {
-  return (
-    <button className="book-entry" aria-pressed={on} disabled={disabled} onClick={onToggle}>
-      <span className="book-body">{name}</span>
-      {on ? <span aria-hidden="true">✓</span> : null}
-    </button>
   )
 }

@@ -880,6 +880,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .pip.on { background: var(--tier-2); }
 
 .day-head + .pick-list { margin-top: 16px; }
+.sheet-actions.pinned { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
 .pick-search { width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--control); border: 1px solid var(--line-strong); background: var(--surface-2); }
 .pick-search::placeholder { color: var(--muted); }
 .pick-search:focus { outline: none; border-color: var(--gold); }
