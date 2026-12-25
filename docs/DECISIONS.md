@@ -308,7 +308,8 @@ Judgement calls made while building it:
   counts for what it was, and the usual amount changes only if the player ticks
   the box. Reaching the total asks whether it is finished; it never closes itself.
 - Finishing a goal, challenge or campaign gives no XP, only an entry under
-  Accomplishments. Each session already earned its day.
+  Accomplishments. Each session already earned its day. Reversed the same day:
+  see *Everything gives XP*.
 - Something finished today is unfinished again if the cast behind it is undone.
   From the next day it is permanent, so later edits can't take it away.
 - A spell pencilled in for a date holds no slot there. It appears first when that
@@ -325,3 +326,29 @@ Judgement calls made while building it:
   book of one would count.
 - A campaign suggests one spell: the next in its first unfinished milestone.
 - The Archmage record is worked out from the history, so it goes on growing.
+
+## Everything gives XP (2026-12-25)
+
+The specification proposed 10 XP once a day, for testing. In use, the owner
+found it made no sense: one cast reached level 2, and everything after it gave
+nothing. The owner chose to try this instead:
+
+- A spell gives 10 XP, a cantrip 2, an unplanned extra 2, and finishing a goal,
+  challenge or campaign 20.
+- Undoing something takes its XP back, including a level it caused.
+- Level totals rise to match. Level 2 takes about three days, and level 20 about
+  a year of filling every slot and doing every cantrip, or 18 months at two
+  thirds of that. The specification's 18 months assumed one cast a day.
+
+The owner expects other things to give XP later. Each is one more term in
+`xpEarned` in `src/game/state.ts`.
+
+Judgement calls made while building it:
+
+- Only today can be undone, so a level reached on an earlier day is never lost.
+- An earlier save keeps its level and how far into it the player was. Whatever
+  was already completed that day is paid at the new rate.
+- Mastering a whole book is recorded but gives no XP, since it wasn't in the
+  numbers the owner chose.
+- Extras have no daily limit, so they can be farmed. The only player affected is
+  the one doing it.

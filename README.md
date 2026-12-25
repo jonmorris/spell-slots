@@ -20,9 +20,10 @@ Bug reports go in GitHub issues.
   that counts up even while the app is closed. The time is not kept.
 - **Cantrips.** Small repeatable actions picked from a set list, or learned from
   a spell you have mastered. They use no
-  slot, earn no XP and have their own count.
-- **XP.** 10 on the first spell you cast each day, and nothing else. No streaks,
-  penalties or lost levels.
+  slot and have their own count.
+- **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip or
+  an unplanned extra, 20 for finishing a goal, challenge or campaign. Undoing
+  something takes its XP back. No streaks, and nothing is lost for a missed day.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
 
@@ -30,7 +31,7 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 
 | Level | 1 | 2  | 3  | 4   | 5   | 10    | 15    | 20    |
 | ----- | - | -- | -- | --- | --- | ----- | ----- | ----- |
-| XP    | 0 | 10 | 50 | 120 | 210 | 1,200 | 2,700 | 5,400 |
+| XP    | 0 | 30 | 80 | 200 | 420 | 3,500 | 9,300 | 20,000 |
 | Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
@@ -123,8 +124,10 @@ scripts/       icon generation and the browser verification run
 **Days are records keyed by local date.** Each keeps its own plan and what was
 scheduled, so editing a spell or a schedule never rewrites the past.
 
-**XP is a ledger of dates.** A date is paid once, so undo and repeat casts can't
-pay twice.
+**XP follows the day's record.** After every action, what today's record is worth
+is compared with what it was worth before, and the difference is paid. Undo and
+repeat casts can't pay twice. Changing the numbers means raising the version in
+`config.ts` and carrying saves over in `storage.ts`.
 
 ## Your data
 

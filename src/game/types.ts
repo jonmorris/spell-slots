@@ -213,9 +213,9 @@ export interface GameState {
   cantrips: Enrollment[]
   days: Record<string, Day>
   xp: number
-  /** Dates that have had their one XP award. */
-  awarded: string[]
-  /** Highest level reached. Never lowered. */
+  /** Which balance `xp` was earned under. */
+  balance: number
+  /** Always the level `xp` reaches. Only undoing something from today can lower it. */
   level: number
   levelLog: { level: number; date: string }[]
   /** Highest level the player has been told about. */

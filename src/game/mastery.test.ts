@@ -100,7 +100,7 @@ describe('the review', () => {
     expect([points(s), points(done)]).toEqual([40, 41])
     const undone = run(done, { type: 'toggleItem', itemId: getDay(done, TODAY).items[0].id })
     expect(points(undone)).toBe(40)
-    expect(undone.xp).toBe(done.xp)
+    expect(undone.xp).toBe(s.xp)
   })
 })
 

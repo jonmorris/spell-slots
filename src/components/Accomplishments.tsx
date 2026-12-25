@@ -41,7 +41,7 @@ export function Retrospective() {
   const facts: [string, string | number][] = [
     ['Began', formatDay(state.enrolledOn, state.today)],
     ...(reached ? ([['Reached Archmage', formatDay(reached, state.today)]] as [string, string][]) : []),
-    ['Days with a spell cast', state.awarded.length],
+    ['Days with a spell cast', Object.values(state.days).filter((d) => d.items.some((i) => i.done)).length],
     ['Spells cast', all.spells],
     ['Cantrips done', all.cantrips],
     ['Other things done', all.extras],

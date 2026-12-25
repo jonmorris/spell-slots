@@ -27,7 +27,7 @@ describe('levels', () => {
       expect(levelForXp(row.xp)).toBe(row.level)
       expect(levelForXp(row.xp - 1)).toBe(row.level - 1)
     }
-    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([10, 50, 120, 210, 1200, 2700, 5400])
+    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([30, 80, 200, 420, 3500, 9300, 20000])
   })
 })
 
@@ -38,26 +38,40 @@ describe('first session and XP', () => {
     expect(s.spells).toHaveLength(2)
   })
 
-  it('awards 10 XP once a day, keeping it through undo and retries', () => {
-    let s = atLevel(10)
-    s = add(add(s, 'A'), 'B')
-    s = cast(cast(s), 1)
-    expect(s.xp).toBe(1210)
-    expect(freeSlots(s, s.today)).toBe(3)
-    s = cast(cast(s))
-    expect(s.xp).toBe(1210)
-    expect(items(s).filter((i) => i.done)).toHaveLength(2)
+  it('gives XP for every spell, cantrip and extra, and undo takes it back', () => {
+    let s = add(add(atLevel(10), 'A'), 'B')
+    s = run(s, { type: 'enroll', cantripId: 'bed' })
+    const start = s.xp
+    const seen = [
+      (s = cast(s)),
+      (s = cast(s, 1)),
+      (s = run(s, { type: 'toggleCantrip', cantripId: 'bed' })),
+      (s = run(s, { type: 'addExtra', name: 'Fixed the gate' })),
+    ].map((x) => x.xp - start)
+    expect(seen).toEqual([10, 20, 22, 24])
+    s = run(s, { type: 'removeExtra', id: getDay(s, s.today).extras[0].id }, { type: 'toggleCantrip', cantripId: 'bed' })
+    expect(cast(cast(s), 1).xp).toBe(start)
   })
 
-  it('reaches level 2 on the first cast and keeps the second slot free', () => {
-    const s = cast(add(fresh(), 'A'))
-    expect([s.xp, s.level, capacity(s), freeSlots(s, s.today)]).toEqual([10, 2, 2, 1])
+  it('does not reach level 2 in one day of everything', () => {
+    let s = run(cast(add(fresh(), 'A')), { type: 'enroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'counters' })
+    s = run(s, { type: 'toggleCantrip', cantripId: 'bed' }, { type: 'toggleCantrip', cantripId: 'counters' })
+    expect([s.xp, s.level]).toEqual([14, 1])
   })
 
-  it('gives no XP for cantrips or extras', () => {
-    let s = run(fresh(), { type: 'enroll', cantripId: 'bed' })
-    s = run(s, { type: 'toggleCantrip', cantripId: 'bed' }, { type: 'addExtra', name: 'Fixed the gate' })
-    expect(s.xp).toBe(0)
+  it('takes back a level that the undone cast caused, and gives it again', () => {
+    const ready = add({ ...fresh(), xp: 20 }, 'A')
+    const up = run(cast(ready), { type: 'seeLevel' })
+    expect([up.level, capacity(up), up.seenLevel, up.levelLog.length]).toEqual([2, 2, 2, 2])
+    const undone = cast(up)
+    expect([undone.xp, undone.level, undone.seenLevel, undone.levelLog.length]).toEqual([20, 1, 1, 1])
+    expect(cast(undone).level).toBe(2)
+  })
+
+  it('keeps XP from earlier days when the date changes or a spell is deleted', () => {
+    let s = cast(add(fresh(), 'A'))
+    s = run(s, { type: 'deleteSpell', id: s.spells[0].id }, { type: 'tick', now: at(1) }, { type: 'tick', now: at(2) })
+    expect(s.xp).toBe(10)
   })
 })
 
@@ -285,14 +299,14 @@ describe('custom ladders', () => {
 describe('the debug level up', () => {
   it('goes up one level at a time, then stops at the last', () => {
     let s = run(fresh(), { type: 'debugLevelUp' })
-    expect([s.level, s.xp, s.seenLevel, s.levelLog.length]).toEqual([2, 10, 1, 2])
+    expect([s.level, s.xp, s.seenLevel, s.levelLog.length]).toEqual([2, 30, 1, 2])
     for (let i = 0; i < 30; i++) s = run(s, { type: 'debugLevelUp' })
-    expect([s.level, s.xp, s.levelLog.length]).toEqual([20, 5400, 20])
+    expect([s.level, s.xp, s.levelLog.length]).toEqual([20, 20000, 20])
   })
 
   it('leaves today\'s XP still to earn', () => {
     const s = cast(add(run(fresh(), { type: 'debugLevelUp' }), 'A'))
-    expect(s.xp).toBe(20)
+    expect(s.xp).toBe(40)
   })
 })
 
@@ -318,7 +332,33 @@ describe('the first version\'s save', () => {
     expect(items(s)[0]).toMatchObject({ name: 'Move your body', done: true })
   })
 
+  it('can undo today without losing the earned level', () => {
+    const s = hydrate(old, NOW)
+    expect([s.xp, cast(s).xp, cast(s).level]).toEqual([90, 80, 3])
+  })
+
   it('refuses a file that is not a save', () => {
     expect(looksLikeSave({ hello: 1 })).toBe(false)
+  })
+})
+
+describe('a save from when XP came once a day', () => {
+  const earlier = (level: number, xp: number) => {
+    const { balance: _, ...rest } = cast(add(atLevel(level), 'A'))
+    return { ...rest, level, xp }
+  }
+
+  it('keeps the level and the progress into it, and pays today once', () => {
+    const s = hydrate(earlier(8, 750), NOW)
+    expect([s.level, s.xp]).toEqual([8, 1650 + 450 + 10])
+    expect(hydrate(JSON.parse(JSON.stringify(s)), NOW)).toEqual(s)
+    expect(cast(s).level).toBe(8)
+  })
+
+  it('keeps every level', () => {
+    for (const { level } of LEVELS) {
+      const s = hydrate(earlier(level, [0, 10, 50, 120, 210, 300, 420, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000, 3650, 4200, 4800, 5400][level - 1]), NOW)
+      expect(s.level).toBe(level)
+    }
   })
 })

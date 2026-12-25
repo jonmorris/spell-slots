@@ -72,7 +72,6 @@ try {
     check('a new player starts with one prepared spell', (await page.locator('.day-line').textContent()) === '0 of 1 spell cast')
 
     await page.getByRole('button', { name: /^Read five pages/ }).click()
-    await page.getByRole('button', { name: 'Continue' }).click()
     await page.getByRole('button', { name: 'Prepare tomorrow' }).click()
     await page.getByLabel('Add something new').fill('Call the dentist')
     await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
@@ -80,7 +79,12 @@ try {
     await page.waitForTimeout(300)
 
     const before = await read(page)
-    check('the first cast earns 10 XP and level 2', before.xp === 10 && before.level === 2)
+    check('the first cast earns 10 XP and stays at level 1', before.xp === 10 && before.level === 1)
+    await page.getByRole('button', { name: /^Read five pages/ }).click()
+    check('undoing the cast takes its XP back', (await page.locator('.xp-text').textContent()) === '0 / 30 XP to level 2')
+    await page.getByRole('button', { name: /^Read five pages/ }).click()
+    check('casting again gives it again', (await page.locator('.xp-text').textContent()) === '10 / 30 XP to level 2')
+    await page.waitForTimeout(300)
 
     // A day later.
     await page.clock.install({ time: Date.now() + 24 * 60 * 60 * 1000 })
@@ -154,7 +158,7 @@ try {
     const shown = await reopened.getByRole('timer').textContent()
     check(`the timer counted while closed (${shown})`, /^00:(0[2-9]|[1-5]\d)$/.test(shown))
     await reopened.getByRole('button', { name: 'Cast', exact: true }).click()
-    await reopened.getByRole('button', { name: 'Continue' }).click()
+    await reopened.waitForTimeout(300)
     check('casting ends concentration', (await read(reopened)).concentration === null)
     await context.close()
   }
@@ -181,7 +185,7 @@ try {
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
     const after = await read(page)
-    check('an earlier save keeps its plan, XP and level', JSON.stringify([after.days, after.xp, after.level]) === JSON.stringify([saved.days, 640, 8]))
+    check('an earlier save keeps its plan, level and progress', JSON.stringify([after.days, after.xp, after.level]) === JSON.stringify([saved.days, 1770, 8]))
     await page.getByRole('tab', { name: 'Character' }).click()
     check('a player past level 6 is offered records', await page.getByRole('region', { name: 'New ability: Personal records' }).isVisible())
     check('nothing is on before it is enabled', (await page.getByRole('heading', { name: 'Personal records' }).count()) === 1)
@@ -278,7 +282,6 @@ try {
 
     await setUp(page)
     await page.getByRole('button', { name: /^Read five pages/ }).click()
-    await page.getByRole('button', { name: 'Continue' }).click()
     await page.waitForTimeout(300)
     await context.setOffline(true)
     await page.reload({ waitUntil: 'load' })

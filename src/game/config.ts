@@ -1,7 +1,9 @@
-/** Balance values from the progression spec. Versioned so later tuning is visible. */
-export const CONFIG_VERSION = 1
+/** Balance values. Raise the version when XP or thresholds change, so saves are carried over. */
+export const CONFIG_VERSION = 2
 export const MAX_LEVEL = 20
-export const XP_PER_DAY = 10
+
+/** What completing one of each thing gives. */
+export const XP = { spell: 10, cantrip: 2, extra: 2, finish: 20 }
 
 export interface Level {
   level: number
@@ -12,10 +14,10 @@ export interface Level {
 
 // [level, slots, known cantrips, total XP]
 const ROWS: [number, number, number, number][] = [
-  [1, 1, 2, 0], [2, 2, 2, 10], [3, 3, 2, 50], [4, 3, 3, 120], [5, 4, 3, 210],
-  [6, 4, 3, 300], [7, 4, 3, 420], [8, 4, 3, 600], [9, 4, 3, 900], [10, 5, 4, 1200],
-  [11, 5, 4, 1500], [12, 5, 4, 1800], [13, 5, 4, 2100], [14, 5, 4, 2400], [15, 5, 5, 2700],
-  [16, 5, 5, 3000], [17, 5, 5, 3650], [18, 5, 5, 4200], [19, 5, 5, 4800], [20, 5, 5, 5400],
+  [1, 1, 2, 0], [2, 2, 2, 30], [3, 3, 2, 80], [4, 3, 3, 200], [5, 4, 3, 420],
+  [6, 4, 3, 700], [7, 4, 3, 1100], [8, 4, 3, 1650], [9, 4, 3, 2550], [10, 5, 4, 3500],
+  [11, 5, 4, 4650], [12, 5, 4, 5800], [13, 5, 4, 7000], [14, 5, 4, 8150], [15, 5, 5, 9300],
+  [16, 5, 5, 10500], [17, 5, 5, 13050], [18, 5, 5, 15250], [19, 5, 5, 17600], [20, 5, 5, 20000],
 ]
 
 export const LEVELS: Level[] = ROWS.map(([level, slots, cantrips, xp]) => ({ level, slots, cantrips, xp }))
