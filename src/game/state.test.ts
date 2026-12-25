@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { CANTRIPS, RETIRED_CANTRIPS, SPELLS } from './catalog'
+import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
@@ -429,5 +431,18 @@ describe('cantrips kept for later', () => {
     const s = hydrate(older, NOW)
     expect(s.savedCantrips).toEqual([])
     expect(s.cantrips).toHaveLength(1)
+  })
+})
+
+describe('starter suggestions', () => {
+  it('keeps a cantrip that is no longer suggested for a player who has it', () => {
+    const known = run(fresh(), { type: 'enroll', cantripId: 'flashcards' })
+    const s = hydrate(JSON.parse(JSON.stringify(known)), at(1))
+    expect(cantrips(s).map((c) => c.name)).toEqual(['Review flashcards (5 cards)'])
+  })
+
+  it('never uses an id twice', () => {
+    const ids = [...CANTRIPS, ...RETIRED_CANTRIPS, ...SPELLS, ...VARIATIONS].map((e) => e.id)
+    expect(new Set(ids).size).toBe(ids.length)
   })
 })

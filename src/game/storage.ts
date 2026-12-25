@@ -1,4 +1,4 @@
-import { CANTRIPS } from './catalog'
+import { CANTRIPS, RETIRED_CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
 import { EVERY_DAY, emptyDay, initialState, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
@@ -62,7 +62,8 @@ export function migrate(old: OldSave, now = Date.now()): GameState {
   const state = initialState(now)
   const today = old.today.date
   const oldDays = [...(old.history ?? []), old.today].filter((d) => typeof d?.date === 'string')
-  const cantripFor = (name = '') => CANTRIPS.find((c) => c.name.toLowerCase() === name.trim().toLowerCase())
+  const cantripFor = (name = '') =>
+    [...CANTRIPS, ...RETIRED_CANTRIPS].find((c) => c.name.toLowerCase() === name.trim().toLowerCase())
 
   const daysCast = oldDays.filter((d) => d.prepared?.some((p) => p.done && p.tier !== 0)).length
   const earned = oldLevel((old.xpBanked ?? 0) + (old.today.xpEarned ?? 0))

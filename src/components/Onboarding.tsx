@@ -57,7 +57,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <div className="day-head">
             <h1 className="day-line">What would you like to do?</h1>
             <p className="day-sub">
-              Pick a few things to try, or add your own. This is only a list to choose from. You won’t do them all today.
+              Pick a few to choose from, or add your own. A good one fits in a day and has a clear end, like one drawer instead of the whole house.
             </p>
           </div>
           <PickList

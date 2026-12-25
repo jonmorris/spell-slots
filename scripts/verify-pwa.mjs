@@ -52,7 +52,7 @@ async function setUp(page) {
   await page.getByRole('button', { name: 'Add your own' }).click()
   await page.getByLabel('Name something you’d like to do').fill('Read five pages')
   await page.getByRole('button', { name: 'Add “Read five pages”' }).click()
-  await page.getByRole('button', { name: 'Do a load of laundry' }).click()
+  await page.getByRole('button', { name: 'Do one load of laundry' }).click()
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: /^Prepare a spell/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: /^Read five pages/ }).click()

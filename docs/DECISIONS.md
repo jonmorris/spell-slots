@@ -376,6 +376,13 @@ as a choice for today only, since the owner wants switching to cost nothing. The
 planning question goes, because nothing uses its answer; the setting stays on the
 Character screen.
 
+The suggestions were rewritten the same day. The owner found some, such as
+"Complete one lesson", both vague and specific, and wants the list to show what
+the app is good for and how big a day's task should be. So each is something
+people already want to do, fits in one day and has a clear end, and the step says
+so in one line. Kinship is a fourth starter book, for people. Cantrips that are no
+longer suggested still work for anyone who picked them.
+
 ## Choosing, preparing and editing spells (2026-12-25)
 
 The owner found choosing spells unintuitive everywhere. A spell vanished from
