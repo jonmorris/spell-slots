@@ -179,8 +179,16 @@ h1, h2, h3, b { font-weight: 500; }
 /* Covers the whole row, so the bar and its text can be tapped. */
 .xp-open { position: absolute; inset: -4px 0; padding: 0; border-radius: var(--radius-sm); }
 
-.topbar-row {
+/* Wraps only for large text, where the button doesn't fit beside the bar. */
+.topbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* As tall as the row already is, so nothing under it moves when it comes and goes. */
+.level-ready { flex: none; margin-left: auto; margin-block: -4px; border-color: var(--gold); color: var(--gold); }
+
+.topbar-about {
   position: relative;
+  flex: 1 1 11rem;
+  min-width: 0;
   display: flex;
   align-items: center;
   /* Grows with the crest, which reaches into it. */
@@ -836,7 +844,7 @@ h1, h2, h3, b { font-weight: 500; }
   border: 1px solid var(--line-strong);
   background: var(--surface);
   max-height: calc(100% - 24px);
-  overflow-y: auto;
+  overflow: hidden auto;
   text-align: center;
   animation: pop 420ms var(--ease);
 }
@@ -851,8 +859,66 @@ h1, h2, h3, b { font-weight: 500; }
   color: var(--gold);
 }
 
-.levelup-level { margin-top: 8px; font-size: 3rem; font-weight: 500; line-height: 1; }
-.levelup-title { color: var(--gold); font-weight: 500; }
+.levelup-title { position: relative; font-size: 1.5rem; font-weight: 500; line-height: 1.2; }
+.levelup.new-rank .levelup-title { color: var(--gold); }
+
+/*
+ * The moment itself. Everything is written as it ends up, and the animations only lead
+ * there, so with reduced motion the new crest is simply in place.
+ */
+.moment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 11rem;
+  margin: -8px 0 8px;
+}
+.moment > * { grid-area: 1 / 1; }
+.moment-crest { position: relative; display: grid; place-items: center; width: 7rem; aspect-ratio: 1; animation: crest-in 700ms 500ms var(--ease) backwards; }
+.moment-crest b { position: relative; font-size: 2.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.moment-crest.old { opacity: 0; animation: crest-out 500ms ease-in; }
+/* Short enough to stop above the words. */
+.moment-rays { width: min(14rem, 100%); aspect-ratio: 1; margin-block: -1.5rem; fill: var(--violet-deep); animation: rays-in 1200ms 500ms var(--ease) backwards; }
+.moment-ring { width: 7rem; aspect-ratio: 1; border: 3px solid var(--gold); border-radius: 50%; opacity: 0; animation: ring 800ms 500ms var(--ease); }
+.moment-ring.second { animation-delay: 750ms; }
+.moment i { width: 8px; height: 8px; background: var(--gold); opacity: 0; animation: spark 1000ms 500ms var(--ease); }
+
+/* A new rank is rarer, so it is bigger. */
+.new-rank .moment { height: 16rem; }
+.new-rank .moment-crest { width: 8.5rem; }
+.new-rank .moment-crest b { font-size: 3rem; }
+.new-rank .moment-rays { width: min(16.5rem, 100%); margin-block: -0.25rem; fill: var(--violet-line); }
+
+@keyframes crest-out {
+  from { opacity: 1; transform: none; }
+  30% { transform: scale(0.9) rotate(-4deg); }
+  60% { transform: scale(0.86) rotate(4deg); }
+  99% { opacity: 1; }
+  to { opacity: 0; transform: scale(0.7); }
+}
+@keyframes crest-in {
+  from { opacity: 0; transform: scale(0.6); }
+  1% { opacity: 1; }
+  45% { transform: scale(1.18); }
+  to { transform: none; }
+}
+@keyframes rays-in { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes ring { from { opacity: 1; transform: scale(0.8); } to { opacity: 0; transform: scale(2.4); } }
+@keyframes spark {
+  from { opacity: 1; transform: rotate(var(--turn)) translateY(-2rem) rotate(45deg); }
+  60% { opacity: 1; }
+  to { opacity: 0; transform: rotate(var(--turn)) translateY(calc(-1 * var(--far))) rotate(45deg) scale(0.4); }
+}
+.levelup .levelup-title { animation: rise 400ms 800ms var(--ease) backwards; }
+.levelup .gain { animation: rise 400ms 1000ms var(--ease) backwards; }
+.levelup .gain:nth-child(2) { animation-delay: 1120ms; }
+.levelup .gain:nth-child(n + 3) { animation-delay: 1240ms; }
+
+/* The rule for all animations keeps their delays, which would hold these back. */
+.reduce-motion .levelup, .reduce-motion .levelup * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .levelup, .levelup * { animation: none !important; }
+}
 
 .levelup-gains {
   margin: 16px 0 20px;
@@ -870,7 +936,6 @@ h1, h2, h3, b { font-weight: 500; }
   border: 1px solid var(--line);
   background: var(--surface-2);
   font-size: 0.875rem;
-  text-align: left;
 }
 
 .gain .orb { width: 22px; height: 22px; }

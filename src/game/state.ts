@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, HIGHER } from './catalog'
-import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
@@ -354,8 +354,9 @@ export type Action =
   | { type: 'setLimit'; limit: number | null }
   | { type: 'setReduceMotion'; value: boolean }
   | { type: 'setFrame'; frame: FrameId }
-  | { type: 'seeLevel' }
-  /** For testing: jumps to the start of the next level. */
+  /** Takes the next level the XP has reached. Two waiting are claimed one at a time. */
+  | { type: 'claimLevel' }
+  /** For testing: gives enough XP for the next level, which then waits to be claimed. */
   | { type: 'debugLevelUp' }
   | { type: 'debugEarnTier' }
   /** For testing: moves to the next date and stays that far ahead of the real one. */
@@ -412,12 +413,24 @@ export function xpLog(state: GameState): { days: { date: string; xp: number; ent
   return { days, other }
 }
 
-/** Sets the XP, and the level that goes with it. */
-export function reachXp(state: GameState, xp: number): GameState {
-  const level = levelForXp(xp)
+/** Whether the XP has reached a level the player hasn't claimed yet. It waits as long as it takes. */
+export const levelReady = (state: GameState): boolean => levelForXp(state.xp) > state.level
+
+/** Moves to a level, noting the date for any that are new. */
+function setLevel(state: GameState, level: number): GameState {
+  if (level === state.level) return state
   const levelLog = state.levelLog.filter((l) => l.level <= level)
   for (let l = state.level + 1; l <= level; l++) levelLog.push({ level: l, date: state.today })
-  return { ...state, xp, level, levelLog, seenLevel: Math.min(state.seenLevel, level) }
+  return { ...state, level, levelLog, seenLevel: Math.max(state.seenLevel, level) }
+}
+
+/**
+ * Sets the XP. A new level waits to be claimed, but one that an undo took back returns by
+ * itself: it was already celebrated.
+ */
+export function reachXp(state: GameState, xp: number): GameState {
+  const reached = levelForXp(xp)
+  return setLevel({ ...state, xp }, Math.min(reached, Math.max(state.level, state.seenLevel)))
 }
 
 /**
@@ -928,12 +941,11 @@ function apply(state: GameState, action: Action): GameState {
     case 'setFrame':
       return { ...state, settings: { ...state.settings, frame: action.frame } }
 
-    case 'seeLevel':
-      return { ...state, seenLevel: state.level }
+    case 'claimLevel':
+      return levelReady(state) ? setLevel(state, state.level + 1) : state
 
     case 'debugLevelUp':
-      if (state.level >= MAX_LEVEL) return state
-      return reachXp(state, Math.max(state.xp, levelInfo(state.level + 1).xp))
+      return reachXp(state, Math.max(state.xp, levelInfo(levelForXp(state.xp) + 1).xp))
 
     case 'debugEarnTier':
       return earnNextTier(state)

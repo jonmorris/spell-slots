@@ -127,8 +127,8 @@ Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Testing levels and days
 
-**Character → Settings → Debug** has three buttons. **Level up** jumps to the start
-of the next level. **Next day** moves the whole app to the next date, and it stays
+**Character → Settings → Debug** has three buttons. **Fill the XP bar** gives
+enough XP for the next level, which then waits for the **Level up** button at the top. **Next day** moves the whole app to the next date, and it stays
 that many days ahead of the real one, even after a restart. **Earn a harder
 spell** fills in enough earlier days for Today to ask about moving up. The first
 press of any of them sets your real save aside on the device, and **Put my save back** returns
@@ -185,7 +185,8 @@ scheduled, so editing a spell or a schedule never rewrites the past.
 **XP follows the day's record.** After every action, what today's record is worth
 is compared with what it was worth before, and the difference is paid. Undoing
 something and doing it again can't pay twice. Level totals can come down freely: a save
-keeps its XP and moves up when it loads. Any other change to the numbers means raising
+keeps its XP, and the levels it now reaches wait to be claimed. Any other change to the
+numbers means raising
 the version in `config.ts` and carrying saves over in `storage.ts`.
 
 ## Your data

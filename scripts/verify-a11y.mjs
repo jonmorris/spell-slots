@@ -202,6 +202,8 @@ async function screens(level) {
   await button(page, 'Settings').click()
   await scan(page, at('Settings'))
   if (level < 20) {
+    await button(page, 'Fill the XP bar', true).click()
+    await scan(page, at('a level waiting'))
     await button(page, 'Level up', true).click()
     await scan(page, at('the level up'))
   }
@@ -300,6 +302,7 @@ async function popups() {
 
   await section(page, 'Character').click()
   await button(page, 'Settings').click()
+  await button(page, 'Fill the XP bar', true).click()
   await button(page, 'Level up', true).click()
   await page.keyboard.press('Escape')
   await page.waitForTimeout(100)

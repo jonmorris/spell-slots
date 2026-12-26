@@ -339,6 +339,11 @@ and the books for sale as forks. It was drawn and approved before any of it was 
 Gold lasted a few hours. With a tree on screen, a point for each level was the plainer
 way to pay for a book, and it gave levelling up something to choose.
 
+Levelling up used to open a pop-up over whatever was being ticked off. The owner asked
+for more fanfare and, at the same time, for less interruption. Both came from one change:
+a level now waits quietly beside the XP bar, and the celebration starts when the player
+presses **Level up**.
+
 Weight lifting became the fifth branch. It suits a tree well: a push-up against a wall
 leads to one on a bench, then one on the floor.
 
@@ -413,3 +418,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Redrew the crest as a star that gains points at each rank |
 | 2026-12-26 | 13 | Made a refresh keep your place and load the newest version |
 | 2026-12-26 | 13 | Shortened the levels and let cantrips repeat |
+| 2026-12-26 | 13 | Made levels wait for a button, with a small celebration |

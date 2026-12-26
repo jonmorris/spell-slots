@@ -389,6 +389,33 @@ the way to the next level, never a set amount of XP, so the bar looks the same a
 every level and still works if the level totals change. The amounts stay in the text
 under it.
 
+## You press a button to level up (2026-12-26)
+
+The owner said "We should have some fanfare around leveling up. It should happen and you
+should hit a button to initiate the level up", so that "it doesn't interrupt any actions.
+And it's not obnoxious", and so nobody misses it by looking away after a tap.
+
+Before this, a pop-up opened over whatever was being ticked off. Now:
+
+- **Waiting is quiet.** The XP bar stays full, its text says the level is ready, and a
+  **Level up** button sits beside it. Nothing pulses, counts or opens, and the bar keeps
+  its height, so nothing on the page moves.
+- **It never runs out.** XP keeps adding up while a level waits, and the extra counts
+  towards the next one.
+- **The level starts when it is claimed.** Slots, cantrips, skill points and abilities all
+  follow `level` in the save, which is the claimed level. What the XP has reached is worked
+  out from the XP, so nothing new is stored.
+- **The fanfare is about two seconds, and the result stays.** The old crest gives way to the
+  new one, then what the level gives is listed until the player closes it. Continue is
+  there from the start. A new rank gets a bigger one.
+- **Levels are claimed one at a time,** so each one says what it gives.
+- **Undoing takes back a waiting level, or a claimed one.** Reaching a claimed level again
+  gives it back without asking, since it was already celebrated.
+- **It is flat, like the rest.** Rays, a ring and sparks are plain shapes with no glow. With
+  reduced motion the new crest is simply there.
+
+The button is the owner's. How the rest works is `status: proposed`.
+
 ## Everything gives XP (2026-12-25)
 
 The specification proposed 10 XP once a day, for testing. In use, the owner
@@ -469,8 +496,7 @@ feels slow", and agreed to the pace below. The exact totals are `status: propose
   and the last ones a little over three. They took four weeks, and up to eight or nine.
 - Without repeating any cantrip, level 20 takes 230 days of everything else.
 - Every total is the same or lower, so XP is left alone and a level can only go up. The
-  level is worked out when a save loads, and the usual pop-up lists all the new levels
-  bring, with their skill points.
+  new levels wait for the **Level up** button, like any others.
 - `CONFIG_VERSION` stays the same. An older build still open in another tab would take a
   higher version for a save from the first balance and convert its XP wrongly.
 - Casting in such a tab works the level out by the old totals, so it shows lower there.

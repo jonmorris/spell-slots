@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { levelReady } from '../game/state'
 import { useGame } from '../store'
 
 /** How long the amount stays up. The animation in styles.css is as long. */
@@ -27,13 +28,16 @@ function placeBy(tapped: Element | null): { left: number; top: number } | null {
  * XP taken back by an undo shows nothing, only takes the amount away if it is still up.
  */
 export function XpGain() {
-  const { gained } = useGame()
+  const { state, gained } = useGame()
   const [shown, setShown] = useState<Shown | null>(null)
   const [spoken, setSpoken] = useState('')
   const tapped = useRef<Element | null>(null)
   const seen = useRef(gained.n)
   const toShow = useRef(0)
   const toRead = useRef(0)
+  // Said with the amount, so a level that waits is heard without a second interruption.
+  const ready = useRef('')
+  ready.current = levelReady(state) ? `. Level ${state.level + 1} is ready` : ''
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -76,7 +80,7 @@ export function XpGain() {
         timer = window.setTimeout(read, 150)
         return
       }
-      setSpoken(`+${toRead.current} XP`)
+      setSpoken(`+${toRead.current} XP${ready.current}`)
       toRead.current = 0
     }
     timer = window.setTimeout(read, READ_AFTER)

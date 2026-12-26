@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { offeredAbility } from './game/abilities'
 import { Beneath } from './components/Beneath'
 import { CharacterView } from './components/CharacterView'
-import { LevelUpModal } from './components/LevelUpModal'
 import { Onboarding } from './components/Onboarding'
 import { SpellbookView } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
@@ -76,7 +75,6 @@ export default function App() {
         ))}
       </nav>
 
-      <LevelUpModal />
       <XpGain />
     </div>
   )

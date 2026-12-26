@@ -238,10 +238,10 @@ export interface GameState {
   balance: number
   /** First date whose record was paid under this balance. The XP log can't itemize anything before it. */
   xpFrom: string
-  /** Always the level `xp` reaches. Only undoing something from today can lower it. */
+  /** The level the player has claimed, never above what `xp` reaches. Only undoing something from today can lower it. */
   level: number
   levelLog: { level: number; date: string }[]
-  /** Highest level the player has been told about. */
+  /** Highest level ever claimed. One an undo took back returns without being claimed again. */
   seenLevel: number
   preferredLimit: number | null
   concentration: Concentration | null

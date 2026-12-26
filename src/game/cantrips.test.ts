@@ -3,7 +3,7 @@ import { LEVELS, PAID_CASTS, XP, levelForXp, levelInfo } from './config'
 import { skillPoints } from './books'
 import { progressGrid } from './grid'
 import { activityRecords } from './practice'
-import { canRepeat, getDay, initialState, reducer, timesCast, totals, xpLog, type Action } from './state'
+import { canRepeat, getDay, initialState, levelReady, reducer, timesCast, totals, xpLog, type Action } from './state'
 import { hydrate } from './storage'
 import type { GameState } from './types'
 
@@ -98,15 +98,16 @@ describe('a save from when levels took longer', () => {
   it('never loses a level or any XP', () => {
     for (const { level } of LEVELS) {
       const s = reload(saved(level))
-      expect(s.level).toBeGreaterThanOrEqual(level)
-      expect([s.xp, s.level]).toEqual([BEFORE[level - 1], levelForXp(s.xp)])
+      expect([s.xp, s.level]).toEqual([BEFORE[level - 1], level])
     }
   })
 
-  it('moves level 10 up, with the skill points, and announces it', () => {
+  it('has the levels it reaches now waiting, with their skill points', () => {
     const before = saved(10, 4300)
-    const s = reload(before)
-    expect([s.level, s.xp, s.seenLevel]).toEqual([12, 4300, 10])
+    const waiting = reload(before)
+    expect([waiting.level, waiting.xp, levelReady(waiting)]).toEqual([10, 4300, true])
+    const s = run(waiting, { type: 'claimLevel' }, { type: 'claimLevel' }, { type: 'claimLevel' })
+    expect([s.level, s.xp, levelReady(s)]).toEqual([12, 4300, false])
     expect(skillPoints(s) - skillPoints(before)).toBe(2)
     expect(s.levelLog.map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
     expect(run(s, { type: 'setAbility', id: 'interest', on: true }).abilities.interest).toBe('on')

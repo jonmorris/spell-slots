@@ -267,6 +267,7 @@ try {
     await section(page, 'Character').click()
     await page.getByRole('button', { name: 'Settings' }).click()
     for (let i = 0; i < 6; i++) {
+      await page.getByRole('button', { name: 'Fill the XP bar' }).click()
       await page.getByRole('button', { name: 'Level up', exact: true }).click()
       await page.getByRole('button', { name: 'Continue' }).click()
     }

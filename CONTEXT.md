@@ -81,6 +81,7 @@ _Avoid_: Library
 
 **Level**:
 Long-term progression, earned with XP. **Rank** is the name over a band of levels.
+A level the XP has reached is **ready** until the player presses **Level up**, which claims it.
 
 **Ability**:
 Something optional a level offers, off until the player turns it on.
