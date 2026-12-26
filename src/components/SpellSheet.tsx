@@ -70,7 +70,7 @@ function PrepareOn({ spell, date, label, primary }: { spell: Spell; date: string
         <span>{item.done ? `${item.ward ? 'Held' : 'Cast'} ${label}` : `Prepared for ${label}`}</span>
         {item.done ? null : (
           <button className="btn ghost small" onClick={() => dispatch({ type: 'unprepare', date, itemId: item.id })}>
-            Unprepare
+            Put back
           </button>
         )}
       </div>

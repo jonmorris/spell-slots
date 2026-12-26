@@ -44,7 +44,7 @@ export function SignatureSpell() {
         </div>
       ) : null}
       {mastered.length === 0 ? (
-        <p className="empty-note">Once you have mastered a spell, you can feature it here.</p>
+        <p className="empty-note">Once you’ve mastered a spell, you can show it off here.</p>
       ) : (
         <button className="btn small gap-top" onClick={() => setChoosing(true)}>
           {spell ? 'Change signature spell' : 'Choose a signature spell'}
@@ -53,7 +53,7 @@ export function SignatureSpell() {
       {choosing ? (
         <SpellPicker
           title="Signature spell"
-          subtitle="Pick one you have mastered."
+          subtitle="Choose one you’ve mastered."
           spells={mastered}
           picked={spell ? [spell.id] : []}
           onPick={(id) =>

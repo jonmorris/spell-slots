@@ -31,6 +31,16 @@ const status = (item: Item, focused: boolean, signature: boolean) => {
   return focused ? 'Concentrating' : item.ward ? null : 'Prepared'
 }
 
+/** The heading: an open book, then a count, then permission to stop. */
+const dayLine = (items: Item[]) => {
+  const total = items.length
+  const done = items.filter((i) => i.done).length
+  if (total === 0) return 'Your spellbook is open'
+  // Kept short enough for one line, so the spells below don't move when the last is cast.
+  if (done === total) return 'Done. Take a long rest.'
+  return items.some((i) => i.ward) ? `${done} of ${total} done` : `${done} of ${total} spell${total === 1 ? '' : 's'} cast`
+}
+
 export function TodayView({ openCantrips }: { openCantrips: () => void }) {
   const { state, dispatch } = useGame()
   const day = getDay(state, state.today)
@@ -46,7 +56,6 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
   const [editing, setEditing] = useState<string | null>(null)
 
   const total = day.items.length
-  const castCount = day.items.filter((i) => i.done).length
   const free = freeSlots(state, state.today)
   const planned = getDay(state, tomorrow)
   const date = ahead ? tomorrow : state.today
@@ -90,7 +99,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
           <div className="day-head">
             <div className="day-date">{formatLong(state.today)}</div>
             <h1 className="day-line">
-              {total === 0 ? 'No spells prepared' : day.items.some((i) => i.ward) ? `${castCount} of ${total} done` : `${castCount} of ${total} spell${total === 1 ? '' : 's'} cast`}
+              {dayLine(day.items)}
             </h1>
           </div>
 
@@ -157,7 +166,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
 
             {total > planLimit(state) ? (
               <p className="section-note block">
-                More is prepared than your limit of {planLimit(state)}. Nothing is removed unless you remove it.
+                You’ve prepared more than your limit of {planLimit(state)}. They all stay unless you put one back.
               </p>
             ) : null}
 
@@ -304,7 +313,7 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
           {getDay(state, state.today).ahead ? <span className="xp-earned">+{XP.ahead} XP</span> : null}
         </div>
         <h1 className="day-line">
-          {items.length === 0 ? 'Nothing planned yet' : `${items.length} spell${items.length === 1 ? '' : 's'} ready`}
+          {items.length === 0 ? 'Tomorrow is wide open' : `${items.length} spell${items.length === 1 ? '' : 's'} ready`}
         </h1>
       </div>
       <section className="section" aria-label="Prepared for tomorrow">
@@ -406,7 +415,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
             onClose()
           }}
         >
-          Unprepare
+          {spell ? 'Put back in Spellbook' : 'Remove'}
         </button>
       </div>
     </Sheet>

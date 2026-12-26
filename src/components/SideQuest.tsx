@@ -15,7 +15,7 @@ export function SideQuest() {
     <section className="section" data-tier="0" aria-label="Side quest">
       <div className="section-head">
         <h2 className="section-title">Side quest</h2>
-        {quest ? null : <span className="section-note">Optional, no slot needed</span>}
+        {quest ? null : <span className="section-note">A small detour, no slot needed</span>}
       </div>
       {quest ? (
         <div className={quest.doneOn ? 'cantrip done' : 'cantrip'}>
@@ -57,7 +57,7 @@ function WriteSheet({ onClose }: { onClose: () => void }) {
     onClose()
   }
   return (
-    <Sheet title="Your side quest" subtitle="Something you want to do once. It stays here until you do it or remove it." onClose={onClose}>
+    <Sheet title="Your side quest" subtitle="Something you want to do once. It stays here until you do it or drop it." onClose={onClose}>
       <form onSubmit={add}>
         <div className="field">
           <label htmlFor="side-quest">What is it?</label>

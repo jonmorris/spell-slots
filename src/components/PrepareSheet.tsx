@@ -165,8 +165,8 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
         replacing
           ? 'Pick what takes its place.'
           : full
-            ? `${limit === 1 ? 'Your slot is' : `All ${limit} slots are`} full. Untick a spell to choose another.`
-            : `Tick what you want to do. ${free} of ${limit} slot${limit === 1 ? '' : 's'} free.`
+            ? `${limit === 1 ? 'Your slot is' : `All ${limit} slots are`} full. Tap a prepared spell to free its slot.`
+            : `Choose what you want to do. ${free} of ${limit} slot${limit === 1 ? '' : 's'} free.`
       }
       onClose={onClose}
       footer={

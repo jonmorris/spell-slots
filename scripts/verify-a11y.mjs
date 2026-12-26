@@ -146,7 +146,7 @@ async function screens(level) {
   if (level > 1) {
     await button(page, 'More for Walk 10 minutes').click()
     await scan(page, at('a cast spell'))
-    await button(page, 'Unprepare').click()
+    await button(page, 'Put back').click()
     await page.keyboard.press('Escape')
   }
   await button(page, 'Tomorrow').click()

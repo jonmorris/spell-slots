@@ -142,7 +142,7 @@ export function targetLabel(state: GameState, spell: Spell, tier = spell.target)
 /** When a spell is due, in words. Empty without a due date. */
 export const spellNote = (spell: Spell, today: string) =>
   spell.due
-    ? `${spell.due < today ? 'Was due' : 'Due'} ${formatDay(spell.due, today).replace(/^(Today|Tomorrow|Yesterday)$/, (d: string) => d.toLowerCase())}`
+    ? `Due ${formatDay(spell.due, today).replace(/^(Today|Tomorrow|Yesterday)$/, (d: string) => d.toLowerCase())}`
     : ''
 
 /** The next day after tomorrow a spell is prepared for, since only today and tomorrow have a screen. */

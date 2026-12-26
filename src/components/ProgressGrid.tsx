@@ -30,7 +30,7 @@ export function ProgressGrid() {
     width.current = box.scrollWidth
   }, [weeks.length])
 
-  if (groups.length === 0) return <p className="empty-note">What you do shows up here.</p>
+  if (groups.length === 0) return <p className="empty-note">Every spell you cast gets written here.</p>
 
   const days = weeks.flatMap((week) => Array.from({ length: 7 }, (_, i) => addDays(week, i)))
   return (

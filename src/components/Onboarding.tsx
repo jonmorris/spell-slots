@@ -60,9 +60,9 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
         <>
           <div className="day-head">
             <div className="day-date">Spell Slots</div>
-            <h1 className="day-line">You can only do so much in a day</h1>
+            <h1 className="day-line">Even wizards run out of spells</h1>
             <p className="day-sub">
-              This is a daily planner with a limit. Each day you get a few slots. Put one thing that matters in each, and
+              This is a daily planner with a limit. You get a few slots a day. Put one thing that matters in each, and
               leave the rest for another day.
             </p>
           </div>
@@ -125,7 +125,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             <p className="day-sub">
               {first
                 ? 'A spell in a slot is prepared. When you’ve done it, tap it on the Today screen to cast it.'
-                : 'Everything you picked is a spell, saved in your spellbook. You have one slot, so prepare one to focus on today. Tomorrow you can choose a different one.'}
+                : 'Everything you picked is now a spell in your spellbook. You have one slot, so prepare one for today. Tomorrow you can choose another.'}
             </p>
           </div>
           {first ? (

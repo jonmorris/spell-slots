@@ -39,10 +39,10 @@ approved copy, and the app may not use them yet.
 | --- | --- | --- | --- |
 | Welcome | You can only do so much in a day | Even wizards run out of spells | Even the mightiest mage must rest |
 | Today, empty | No spells prepared | Your spellbook is open | Your spellbook lies open, its pages bare |
-| Today, finished | 3 of 3 spells cast | All cast. Take a long rest. | Your magic is spent. The hearth awaits. |
+| Today, finished | 3 of 3 spells cast | Done. Take a long rest. | Your magic is spent. The hearth awaits. |
 | Level up | 4 slots | Your magic runs deeper: 4 slots a day | The arcane stirs within you: 4 slots a day |
 | Harder version | Ready for the next one? | Ready for a stronger spell? | Your power grows. Dare you attempt more? |
-| Side quest | Optional, no slot needed | A detour, if you fancy one. No slot needed. | A stranger beckons from the roadside. No slot needed. |
+| Side quest | Optional, no slot needed | A small detour, no slot needed | A stranger beckons from the roadside. No slot needed. |
 | Progress, empty | What you do shows up here. | Every spell you cast gets written here. | Your legend is yet unwritten. |
 | Multi-day spells | Give a spell something to add up to, such as 320 pages. | Some spells take weeks. Set a total, such as 320 pages, and use one slot each time you work on it. | Great works are not wrought in a day. |
 | Button | Unprepare | Put back in Spellbook | Return to the tome |

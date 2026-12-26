@@ -17,7 +17,7 @@ export function Records() {
       <div className="section-head">
         <h2 className="section-title">Personal records</h2>
       </div>
-      {records.length === 0 ? <p className="empty-note">Nothing completed yet.</p> : null}
+      {records.length === 0 ? <p className="empty-note">Your first record starts with the next spell you cast.</p> : null}
       {records.map((r) => {
         const mastery = towards(r.id)
         return (

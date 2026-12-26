@@ -12,7 +12,7 @@ export function TierOffer() {
   return (
     <div className="card" role="group" aria-label={`Ready for ${entry.name}?`}>
       <p className="section-note">{daysTowards(state, entry)} days of {below}</p>
-      <h2 className="card-title">Ready for the next one?</h2>
+      <h2 className="card-title">Ready for a stronger spell?</h2>
       <p className="tier-next">{entry.name}</p>
       <p className="section-note">
         {place === 'swap'
