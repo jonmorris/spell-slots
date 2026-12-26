@@ -6,8 +6,8 @@ import { Sheet } from '../ui/Sheet'
 
 const HOW = CONTACT
   ? 'Email opens your mail app with this filled in. Nothing is sent until you send it there.'
-  : 'This preview has no address to write to yet, so you can only copy it.'
-const COPIED = 'Copied. Paste it into a message.'
+  : 'This preview can’t email a report yet, but you can copy it.'
+const COPIED = CONTACT ? `Copied. Paste it into an email to ${CONTACT}.` : 'Copied. Paste it into a message.'
 const BLOCKED = 'This browser blocked copying. Select the text above and copy it.'
 
 /** Writing down a problem. The app sends nothing itself: the person emails it or copies it. */
@@ -37,11 +37,14 @@ export function ReportSheet({ error, onClose }: { error?: unknown; onClose: () =
     >
       <div className="field">
         <label htmlFor="report-said">What happened?</label>
-        <textarea id="report-said" value={said} onChange={(e) => { setSaid(e.target.value); setNote(HOW) }} placeholder="What you did, and what went wrong" />
+        <textarea id="report-said" rows={4} value={said} onChange={(e) => { setSaid(e.target.value); setNote(HOW) }} placeholder="What you did, and what went wrong" />
       </div>
       <div className="field">
-        <span className="field-label" id="report-details">Also included</span>
-        <pre className="report-details" aria-labelledby="report-details" role="group">{details}</pre>
+        <span className="field-label" id="report-details">{note === BLOCKED ? 'Your report' : 'Also included'}</span>
+        {/* All of it in one piece when it has to be selected by hand. */}
+        <div className="report-details" aria-labelledby="report-details" role="group">
+          {(note === BLOCKED ? reportText(said, details) : details).split('\n').map((line, i) => <div key={i}>{line || '\u00a0'}</div>)}
+        </div>
       </div>
     </Sheet>
   )

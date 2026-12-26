@@ -38,9 +38,12 @@ export const reportText = (said: string, details: string) => [said.trim(), detai
 
 /** Opens an email with the report written in it. Nothing goes until the person sends it. */
 export function mailLink(to: string, said: string, details: string): string {
-  const start = `mailto:${to}?subject=${encodeURIComponent('Spell Slots problem')}&body=`
-  // By character and not by encoded length, so a letter is never cut in half.
-  let body = [...reportText(said, details)]
-  while (start.length + encodeURIComponent(body.join('')).length > LONGEST_LINK) body = body.slice(0, -20)
-  return start + encodeURIComponent(body.join(''))
+  const link = (words: string) =>
+    `mailto:${to}?subject=${encodeURIComponent('Spell Slots problem')}&body=${encodeURIComponent(reportText(words, details))}`
+  if (link(said).length <= LONGEST_LINK) return link(said)
+  // Only the person's words are shortened, and the email says so. By character, so none is cut in half.
+  const cut = ' [shortened, please add the rest here]'
+  let words = [...said.trim()]
+  while (words.length > 0 && link(words.join('') + cut).length > LONGEST_LINK) words = words.slice(0, -10)
+  return link(words.join('') + cut)
 }

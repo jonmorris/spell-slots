@@ -30,8 +30,8 @@ type Page = Place['page']
 
 const TEST_HELP = 'It gives a short buzz, then a long one. If you only feel the long one, turn on touch feedback in your phone’s settings. If you feel neither, turn on vibration there.'
 
-const MAY_CLEAR = 'Some browsers also clear it by themselves if you stay away for a while.'
-const WONT_CLEAR = 'This browser has agreed not to clear it by itself.'
+const MAY_CLEAR = 'Some browsers erase saved characters on their own after a while away.'
+const WONT_CLEAR = 'This browser won’t erase your character on its own.'
 
 /** Only what was done. Nothing here counts what wasn't. */
 const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
@@ -185,9 +185,6 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
             </div>
             <p className="section-note block">
               Your character is saved in this browser, on this device, and nowhere else. Clearing the browser’s data erases it.
-            </p>
-            <p className="section-note block"><Room of={[MAY_CLEAR, WONT_CLEAR]}>{kept ? WONT_CLEAR : MAY_CLEAR}</Room></p>
-            <p className="section-note block">
               To keep a copy, or move to another device, export a backup.
             </p>
             <div className="danger-zone">
@@ -215,6 +212,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 <button className="btn ghost small" onClick={() => setResetting(true)}>Start over</button>
               )}
             </div>
+            <p className="section-note block"><Room of={[MAY_CLEAR, WONT_CLEAR]}>{kept ? WONT_CLEAR : MAY_CLEAR}</Room></p>
             {importError ? <p className="section-note block" role="alert">That file isn’t a Spell Slots backup, or it’s damaged. Choose another one.</p> : null}
             <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
           </section>

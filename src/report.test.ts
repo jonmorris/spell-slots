@@ -13,7 +13,7 @@ describe('a report', () => {
     expect(bodyOf(mailLink('a@example.com', typed, 'Version: 1'))).toBe('A & b? #1 100% ✨\n\nVersion: 1')
     const long = mailLink('a@example.com', '✨'.repeat(3000), 'Version: 1')
     expect(long.length).toBeLessThanOrEqual(1800)
-    expect(bodyOf(long)).toMatch(/^✨+$/)
+    expect(bodyOf(long)).toMatch(/^✨+ \[shortened, please add the rest here\]\n\nVersion: 1$/)
   })
 
   it('says what an error was and where, but not at length', () => {

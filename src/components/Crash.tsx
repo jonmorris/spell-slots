@@ -39,7 +39,7 @@ function Crash({ error }: { error: unknown }) {
   return (
     <main className="app page">
       <h1 className="day-line" ref={heading} tabIndex={-1}>Something went wrong</h1>
-      <p>The app hit a problem and can’t show this screen. Reloading usually fixes it.</p>
+      <p>The app can’t show this screen. Reload to try again.</p>
       {saved ? (
         <p>Your character is still saved on this device, but your last change may be missing. If this keeps happening, export a backup to keep a copy.</p>
       ) : null}

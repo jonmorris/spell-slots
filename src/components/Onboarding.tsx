@@ -104,7 +104,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             Get started
           </button>
           <p className="section-note gap-top">
-            There’s no account. Your character is saved in this browser, on this device, and you can back it up in Settings.
+            No account needed. What you add is saved in this browser, on this device, and you can back it up in Settings.
           </p>
           <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
         </>
