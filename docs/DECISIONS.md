@@ -1864,6 +1864,37 @@ as long as the rule holds:
 
 `npm run verify:still` checks this on every pull request, at two phone widths.
 
+## A fresh reader checks the copy (2026-12-26)
+
+The owner asked for "a subagent check to check copywriting choices" after "Level 5 is
+ready" reached the level bar: "That's not good copywriting." The writing guide existed
+and the line broke none of its ten rules, so more rules wouldn't have caught it.
+
+What was missing is a reader who doesn't already know what the line means. So text a
+player sees or hears is read before it merges by a subagent that didn't write it and isn't told
+why it is worded that way (`docs/agents/copy-review.md`). Its first question is whether
+anyone would say the line aloud. Tried on the whole app, it found over a hundred lines to
+reword. It put "Level 5 is ready" first in its part, but that proves little: the reviewer
+may have seen the owner's complaint in the background a session hands its subagents.
+
+- **It advises, and the author decides.** Taste calls, such as names and big moments, go
+  to the owner as before and after.
+- **The owner's ear is the baseline.** Lines they turn down go in a table in
+  `docs/WRITING.md`, which every review reads first.
+- **It isn't part of the automatic checks.** A script can't judge this, and it would need
+  a paid key in the public repository.
+
+### The same for how screens look
+
+`status: proposed`. The owner said "I shouldn't have to be telling you what to do", after
+the Level up button was drawn around the XP bar with the level left outside it. A design
+review built the same way is on trial (`docs/agents/design-review.md`): a subagent compares
+phone-size pictures from before and after, for two rounds at most.
+
+Tried on that button, it flagged the level left outside, though it had seen the same background, and two
+things nobody had mentioned: the button ends 6px from the screen's edge where everything
+else ends at 16px, and its padding is uneven.
+
 ## The simulated people run weekly (2026-12-26)
 
 The owner didn't want to be "overloaded with tests" and named the simulated people as

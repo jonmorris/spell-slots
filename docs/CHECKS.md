@@ -1,4 +1,4 @@
-# Accessibility, security and privacy checks
+# Checks before merging
 
 Do these before merging. Match the depth to the change: a wording fix needs the
 automatic checks and a glance at the lists, a new screen needs all of it.
@@ -23,7 +23,9 @@ the other because the second builds the app again.
 | `npm audit` | Packages with known serious security problems |
 | `balance` | XP that pays too well or too little, and rules that left something out |
 
-Copywriting is part of every change too: follow `docs/WRITING.md`.
+Two more are part of every change that needs them, but no script can judge them, so a fresh
+subagent does and the author runs it: wording (`docs/agents/copy-review.md`) and, on trial,
+looks (`docs/agents/design-review.md`).
 
 ### Now and then
 
@@ -78,6 +80,17 @@ GitHub also blocks pushes that contain passwords or keys it recognizes.
 - Is what the app says under **Your data** still true?
 - This repository is public. Are pictures, test data and examples made up, with no
   names, emails, health details or real tasks in them?
+
+**Copy**
+
+- Did the change add or reword text a player sees or hears? Then a fresh subagent reads
+  it before the merge: `docs/agents/copy-review.md`. One reworded line needs a quick pass,
+  a new screen a full one with a picture.
+
+**Design**
+
+- Did the change alter how a screen looks? Then a fresh subagent compares pictures from
+  before and after: `docs/agents/design-review.md`. This one is proposed, on trial.
 
 ## Before release
 
