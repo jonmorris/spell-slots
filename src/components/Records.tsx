@@ -36,7 +36,7 @@ export function Records() {
               ) : null}
               <div>
                 <dt>Total practice</dt>
-                <dd>{[count(r.times, 'time'), ...r.total].join(' · ')}</dd>
+                <dd>{[count(r.times, 'day'), ...r.total].join(' · ')}</dd>
               </div>
               {mastery ? (
                 <div>

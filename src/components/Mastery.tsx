@@ -24,22 +24,22 @@ export function Mastery() {
   const { state } = useGame()
   const practised = state.spells
     .filter((s) => !s.archived)
-    .map((s) => ({ spell: s, points: masteryProgress(state, s.id).completed }))
-    .filter((p) => p.points > 0)
-    .sort((a, b) => b.points - a.points)
+    .map((s) => ({ spell: s, days: masteryProgress(state, s.id).completed }))
+    .filter((p) => p.days > 0)
+    .sort((a, b) => b.days - a.days)
 
   return (
     <section className="section">
       <div className="section-head">
         <h2 className="section-title">Mastery</h2>
       </div>
-      {practised.length === 0 ? <p className="empty-note">Spells earn a practice point each time you do them.</p> : null}
+      {practised.length === 0 ? <p className="empty-note">Each day you do a spell counts towards mastering it.</p> : null}
       <dl className="facts">
-        {practised.map(({ spell, points }) => (
+        {practised.map(({ spell, days }) => (
           <div key={spell.id}>
             <dt>{spell.name}</dt>
             <dd>
-              {points} practice point{points === 1 ? '' : 's'}
+              {days} day{days === 1 ? '' : 's'}
               <span className="section-note block-note">{masteryNote(state, spell)}</span>
             </dd>
           </div>
@@ -56,8 +56,8 @@ export function masteryNote(state: GameState, spell: Spell): string {
   if (isEligible(state, spell)) return 'Can be a cantrip'
   const { historyDays, completed } = masteryProgress(state, spell.id)
   return [
-    historyDays < MASTERY.historyDays ? `Day ${historyDays} of ${MASTERY.historyDays}` : '',
-    completed < MASTERY.completed ? `${completed} of ${MASTERY.completed} times done` : '',
+    historyDays < MASTERY.historyDays ? `${historyDays} of ${MASTERY.historyDays} days since the first` : '',
+    completed < MASTERY.completed ? `${completed} of ${MASTERY.completed} days done` : '',
   ].filter(Boolean).join(' · ')
 }
 

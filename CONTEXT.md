@@ -48,8 +48,11 @@ Focusing on one prepared spell, with an optional timer that counts up.
 _Avoid_: Focus mode
 
 **Spellbook**:
-Everything the player has saved. A **custom spellbook** is a group of spells and cantrips
-the player makes in it.
+Everything the player has saved.
+
+**Collection**:
+A group of spells and cantrips the player makes in the Spellbook.
+_Avoid_: Custom spellbook
 
 **Archive**:
 To set a spell aside with its history kept. **Restore** brings it back.
@@ -83,8 +86,9 @@ Long-term progression, earned with XP. **Rank** is the name over a band of level
 Something optional a level offers, off until the player turns it on.
 _Avoid_: Feature, unlock
 
-**Practice point**:
-One date a spell was done on, at its own tier or a higher one. Separate from XP.
+**Practice day**:
+One date a spell was done on, at its own tier or a higher one. On screen it is just a day. Separate from XP.
+_Avoid_: Practice point, times
 
 **Mastery**:
 Enough practice that a spell may no longer need a slot.
