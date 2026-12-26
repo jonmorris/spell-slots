@@ -87,3 +87,9 @@ export const GOLD = { light: '#ffe4ae', main: 'var(--gold)', dark: '#a9762f' }
 
 /** Quieter, for the frames around the card, so the number stays the brightest thing on it. */
 export const SOFT_GOLD = { light: '#e6c88f', main: '#c99c54', dark: '#8a6432' }
+
+/** How far the crest's points reach from its middle. */
+export const CREST = 28
+
+/** The crest is a square on its point, and each rank lays another one over it. These are the turns, in degrees. */
+export const crestTurns = (rank: number) => Array.from({ length: rank + 1 }, (_, i) => (i * 90) / (rank + 1))

@@ -115,24 +115,38 @@ for now; selling some of them is only an idea.
   their points, because a mirrored drawing would mirror its light too.
 - **It adds gold and metals.** Those colours belong to the frame and mean the
   level, so they are not used for buttons.
-- **The level at the top is a crest that changes shape with each rank.** A thin
-  border with small details was tried first, and at that size the upgrades were
-  hard to see. Now metal goes from an iron plate to a shield, a winged shield and a
-  gold one; the book from a bookmark to a closed book, an open one and a gold one;
-  and the astrolabe from a moon to a compass, a star and the sun. It reaches into
-  the bar's own padding, so the bar is no taller.
+- **The crest is a star that gains points at each rank.** It starts as one square
+  on its point, and each rank lays another square over it. The owner picked this
+  over an XP ring and rank stripes. Earlier crests were a different object for each
+  rank, such as a shield or an open book. They looked like separate pictures instead
+  of one thing growing, and their wings and rays crowded the XP bar.
+- **Each style draws the same star its own way.** Metal is bevelled bars, the book
+  cover is fine gold lines, and the astrolabe is solid points around a ring.
+- **The crest stays the same between ranks.** At that size, small changes only make
+  it busy. The frame on the level card shows every level.
 - **It never moves the card.** Every frame takes the same space at every level, so
   switching or levelling up shifts nothing below it.
 - **It is drawn in code, not images,** so it fits any width and text size.
 
-## History is capped
+## History is kept in full
 
-`HISTORY_LIMIT` keeps the last 400 day records and drops the rest at the long
-rest. Every save is serialised to `localStorage` on every change, so unbounded
-history would mean an ever-growing write on every tap. 400 days is a bit over a
-year, which is far past the point where an individual day matters, and the
-aggregate stats (streaks, best, days adventured) are counters that survive the
-trim.
+It was first capped at 400 day records, because every change rewrites the whole
+save. The rebuild on 2026-12-25 dropped the cap, and it can't simply come back:
+practice days, mastery, personal records, the Progress grid and the XP log are all
+worked out from the history now, so trimming it would take progress away. If saves
+ever get too big, sum up old days before dropping them.
+
+## A save is never written over blindly
+
+Starting fresh is the only thing the app can do with a save it can't read, and the
+first change would then replace it. So the unreadable one is copied to
+`spell-slots/unreadable` first, where it can be rescued by hand. The first copy is
+kept, because later ones may already be the fresh game.
+
+The app can also be open twice, such as in a browser tab and from the home screen.
+Each copy holds the whole game in memory, so an old one would write over what was
+done in the other. A copy takes in the newer save when the other one writes it, and
+checks again when it comes back into view.
 
 ## Why a browser check as well as unit tests
 

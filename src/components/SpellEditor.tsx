@@ -53,7 +53,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
     const finishedOn = spell?.goal?.finishedOn ?? null
     const doing = goals ? { ...all, goal: adds ? { ...numbers, unit: goal.unit.trim(), finishedOn } : null } : all
     // What only makes sense for something you do is cleared from a ward.
-    const whole = ward ? { name: fields.name, notes, ward, due: null, checklist: [], cue: '', fallback: '' } : { ...doing, ward }
+    const whole = ward ? { name: fields.name, notes, ward, due: null, checklist: [], cue: '', fallback: '', tiers: null } : { ...doing, ward }
     if (spell) dispatch({ type: 'updateSpell', id: spell.id, patch: whole })
     else dispatch({ type: 'addSpell', spell: whole, prepare: prepare ? state.today : undefined })
     onClose()

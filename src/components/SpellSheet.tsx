@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
+import { goalReached } from '../game/longterm'
 import { canSwap, freeSlots, getDay, isOpen, preparedLater, spellNote, targetLabel } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
@@ -37,6 +39,18 @@ export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSh
           {spell.learned ? 'This is a cantrip now, so it needs no slot.' : spell.archived ? 'This is archived. Restore it to use it again.' : 'This is finished.'}
         </p>
       )}
+      {/* Today asks when a session reaches the total. This is for finishing it any time after. */}
+      {usable && abilityOn(state, 'goals') && goalReached(state, spell) ? (
+        <button
+          className="btn wide gap-top"
+          onClick={() => {
+            dispatch({ type: 'finishGoal', spellId: spell.id })
+            onClose()
+          }}
+        >
+          Mark finished
+        </button>
+      ) : null}
       <button className="btn ghost wide gap-top" onClick={onEdit}>
         {spell.ward ? 'Edit ward' : 'Edit spell'}
       </button>

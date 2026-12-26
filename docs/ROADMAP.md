@@ -73,8 +73,8 @@ Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
 
 - [ ] Merge rules for two devices editing offline. The save is one JSON blob
       today, so "last write wins" would silently lose a day.
-- [ ] Revisit the 400-day history cap (`docs/DECISIONS.md → History is capped`)
-      if long history is a paid feature
+- [ ] Decide whether long history is a paid feature. It is all kept now
+      (`docs/DECISIONS.md → History is kept in full`)
 - [ ] First sign-in adopts the data already on the device
 - [ ] Move off the GitHub Pages address without losing saves: browser storage
       does not follow to a new domain, so existing users need export/import or
