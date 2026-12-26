@@ -24,7 +24,6 @@ export interface HigherEntry extends CatalogEntry {
 export interface Book {
   id: string
   name: string
-  cantrips: CatalogEntry[]
   /** Open to everyone from the start. */
   spells: CatalogEntry[]
   /** The tiers above them, each earned by doing the one before it. */
@@ -39,13 +38,6 @@ export const BOOKS: Book[] = [
   {
     id: 'vitality',
     name: 'Vitality',
-    cantrips: [
-      { id: 'water', name: 'Drink a glass of water', limit: 8 },
-      { id: 'stretch', name: 'Stretch for five minutes', limit: 3 },
-      { id: 'short-walk', name: 'Walk for five minutes', limit: 3 },
-      { id: 'floss', name: 'Floss', limit: 2 },
-      { id: 'no-phone', name: 'Keep your phone out of bed', finish: 'Phone left out of reach for the night' },
-    ],
     spells: [
       { id: 'walk', name: 'Walk 10 minutes' },
       { id: 'early-night', name: 'Go to bed on time', finish: 'In bed when you meant to be' },
@@ -58,7 +50,6 @@ export const BOOKS: Book[] = [
   {
     id: 'strength',
     name: 'Strength',
-    cantrips: [],
     spells: [
       { id: 'lift', name: 'Do a beginner workout' },
       { id: 'pushups', name: 'Do push-ups against a wall' },
@@ -80,10 +71,6 @@ export const BOOKS: Book[] = [
   {
     id: 'hearth',
     name: 'Hearth',
-    cantrips: [
-      { id: 'bed', name: 'Make the bed' },
-      { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', limit: 3 },
-    ],
     spells: [
       { id: 'dinner', name: 'Cook dinner at home' },
       { id: 'laundry', name: 'Do one load of laundry', finish: 'One load washed and put away' },
@@ -102,10 +89,6 @@ export const BOOKS: Book[] = [
   {
     id: 'knowledge',
     name: 'Knowledge',
-    cantrips: [
-      { id: 'read-page', name: 'Read one page', limit: 5 },
-      { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written', limit: 3 },
-    ],
     spells: [
       { id: 'read', name: 'Read 10 pages' },
       { id: 'language', name: 'Practice a language for 15 minutes' },
@@ -126,7 +109,6 @@ export const BOOKS: Book[] = [
   {
     id: 'kinship',
     name: 'Kinship',
-    cantrips: [{ id: 'text-friend', name: 'Text a friend', limit: 3 }],
     spells: [
       { id: 'call-family', name: 'Call someone in your family' },
       { id: 'friend-plans', name: 'Make plans with a friend', finish: 'A day picked' },
@@ -140,7 +122,6 @@ export const BOOKS: Book[] = [
     id: 'ward',
     name: 'Wards',
     ward: true,
-    cantrips: [],
     spells: [
       { id: 'no-alcohol', name: 'No alcohol' },
       { id: 'no-sugar', name: 'No sugar' },
@@ -156,14 +137,37 @@ export const BOOKS: Book[] = [
   },
 ]
 
+/* One list, apart from the skill tree. Each is small enough for any day, and its limit is
+   a sensible most for one day, not a target. */
+export const CANTRIPS: CatalogEntry[] = [
+  { id: 'water', name: 'Drink a glass of water', limit: 8 },
+  { id: 'bed', name: 'Make the bed' },
+  { id: 'stretch', name: 'Stretch for five minutes', limit: 3 },
+  { id: 'short-walk', name: 'Walk for five minutes', limit: 3 },
+  { id: 'fresh-air', name: 'Step outside for some air', limit: 3 },
+  { id: 'fruit', name: 'Eat a fruit or vegetable', limit: 5 },
+  { id: 'floss', name: 'Floss', limit: 2 },
+  { id: 'wash-face', name: 'Wash your face', limit: 2 },
+  { id: 'sunscreen', name: 'Put on sunscreen', limit: 2 },
+  { id: 'breathe', name: 'Breathe slowly for one minute', limit: 3 },
+  { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', limit: 3 },
+  { id: 'counters', name: 'Wipe the kitchen counters', limit: 3 },
+  { id: 'tidy', name: 'Tidy up for five minutes', limit: 3 },
+  { id: 'plants', name: 'Water the plants' },
+  { id: 'read-page', name: 'Read one page', limit: 5 },
+  { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written', limit: 3 },
+  { id: 'text-friend', name: 'Text a friend', limit: 3 },
+  { id: 'thank', name: 'Thank someone', limit: 3 },
+  { id: 'clothes-ready', name: 'Lay out tomorrow’s clothes' },
+  { id: 'no-phone', name: 'Keep your phone out of bed', finish: 'Phone left out of reach for the night' },
+]
+
 /** No longer suggested, but still known to anyone who picked them. */
 export const RETIRED_CANTRIPS: CatalogEntry[] = [
   { id: 'flashcards', name: 'Review flashcards', finish: 'Every card in the set reviewed', options: ['5 cards', '10 cards'], limit: 3 },
-  { id: 'counters', name: 'Wipe the kitchen counters', limit: 3 },
   { id: 'dishwasher', name: 'Empty the dishwasher', finish: 'Everything put away', limit: 2 },
 ]
 
-export const CANTRIPS = BOOKS.flatMap((b) => b.cantrips)
 export const SPELLS = BOOKS.flatMap((b) => b.spells)
 
 /** Single lifts and wards are left out of the first-run list, which is for finding a first few things to do. */
@@ -171,4 +175,5 @@ const NOT_FIRST = ['pushups', 'squats', 'rows']
 export const FIRST_SPELLS = BOOKS.filter((b) => !b.ward).flatMap((b) => b.spells).filter((s) => !NOT_FIRST.includes(s.id))
 export const HIGHER = BOOKS.flatMap((b) => b.higher)
 
+/** One from the lists above. The player's own are in the save, so look those up with `findCantrip`. */
 export const cantripById = (id: string) => [...CANTRIPS, ...RETIRED_CANTRIPS].find((c) => c.id === id)

@@ -43,8 +43,8 @@ Bug reports go in GitHub issues.
 - **Skill points.** Each level you gain gives one. A point opens a book on the skill
   tree, whose spells start at tier 2. Some also need a level. A book you opened is
   yours for good.
-- **Cantrips.** Small repeatable actions picked from a set list, or learned from
-  a spell you have mastered. They use no
+- **Cantrips.** Small repeatable actions picked from a list of 20, written yourself, or
+  learned from a spell you have mastered. They use no
   slot and have their own count. Some, such as a glass of water, can be cast
   several times a day, each up to a limit that suits it: 8 for water, 2 for flossing. Today
   shows how many. Tap a cantrip in the Spellbook to change its limit. Save as many as interest you and swap them in

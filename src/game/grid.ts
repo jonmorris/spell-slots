@@ -29,6 +29,7 @@ export interface Grid {
 const GROUPS = [
   ...BOOKS.map((b) => ({ id: b.id, name: b.name })),
   { id: 'own', name: 'Other spells' },
+  { id: 'cantrips', name: 'Cantrips' },
   { id: 'quests', name: 'Extras' },
 ]
 
@@ -39,10 +40,9 @@ function done(state: GameState): { group: string; name: string; date: string }[]
     if (spell?.ward ?? ward) return { group: 'ward', name: spell?.name ?? name }
     return { group: branchOf(spell?.catalogId ?? null)?.id ?? 'own', name: spell?.name ?? name }
   }
-  const forCantrip = (id: string, name: string) => {
-    const book = BOOKS.find((b) => b.cantrips.some((c) => c.id === id))
-    return book ? { group: book.id, name } : forSpell(id, name)
-  }
+  // One learned from a spell stays in that spell's row.
+  const forCantrip = (id: string, name: string) =>
+    state.spells.some((s) => s.id === id) ? forSpell(id, name) : { group: 'cantrips', name: state.writtenCantrips.find((c) => c.id === id)?.name ?? name }
   return Object.values(state.days).flatMap(({ date, items, cantrips, extras }) => [
     ...items.filter((i) => i.done).map((i) => ({ ...forSpell(i.spellId, i.name, i.ward), date })),
     ...cantrips.filter((c) => c.done).map((c) => ({ ...forCantrip(c.cantripId, c.name), date })),
