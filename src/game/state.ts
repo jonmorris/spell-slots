@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, HIGHER, type CatalogEntry } from './catalog'
-import { CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierXp } from './config'
+import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierXp } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
@@ -74,7 +74,7 @@ export function initialState(now = Date.now()): GameState {
     earned: [],
     bought: [],
     sideQuest: null,
-    settings: { reduceMotion: false, vibrate: true, holdToCast: true, frame: 'metal' },
+    settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal' },
   }
 }
 
@@ -364,6 +364,7 @@ export type Action =
   | { type: 'setLimit'; limit: number | null }
   | { type: 'setReduceMotion'; value: boolean }
   | { type: 'setVibrate'; value: boolean }
+  | { type: 'setSound'; value: boolean }
   | { type: 'setHoldToCast'; value: boolean }
   | { type: 'setFrame'; frame: FrameId }
   /** Takes the next level the XP has reached. Two waiting are claimed one at a time. */
@@ -396,6 +397,19 @@ export function xpToCast(state: GameState, item: Item): number {
   return tierXp(Math.max(catalogId ? tierOf(catalogId) : 1, item.tier ?? 1))
 }
 
+/** Whether everything prepared for a day was done, going by what was prepared when it first was. */
+export const isFinished = (day: Day): boolean =>
+  Boolean(day.finishedWith?.length) && day.finishedWith!.every((id) => day.items.some((i) => i.id === id && i.done))
+
+/** Which finished day this is, counting from the first. Days in between that weren't finished, or had nothing, don't matter. */
+const finishedDaysUpTo = (state: GameState, date: string) => Object.values(state.days).filter((d) => d.date <= date && isFinished(d)).length
+
+function bonuses(state: GameState, date: string): XpEntry[] {
+  if (!isFinished(getDay(state, date))) return []
+  const day = { id: 'day', name: 'Did everything you prepared', xp: BONUS.day }
+  return finishedDaysUpTo(state, date) % 3 === 0 ? [day, { id: 'third', name: 'Three finished days', xp: BONUS.third }] : [day]
+}
+
 /** Everything completed on a date, with what each is worth. The XP paid and the XP log both come from this. */
 export function xpEntries(state: GameState, date: string): XpEntry[] {
   const day = getDay(state, date)
@@ -409,6 +423,7 @@ export function xpEntries(state: GameState, date: string): XpEntry[] {
     ...day.extras.map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
     ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: XP.finish })),
     ...(day.ahead ? [{ id: 'ahead', name: 'Prepared for tomorrow', xp: XP.ahead }] : []),
+    ...bonuses(state, date),
   ]
 }
 
@@ -469,9 +484,20 @@ function noteAhead(before: GameState, after: GameState): GameState {
   return ahead === Boolean(day.ahead) ? after : putDay(after, { ...day, ahead })
 }
 
-/** XP from wards marked the day after. Nothing else about a day that is over can pay. */
-const lateXp = (state: GameState, date: string) =>
-  getDay(state, date).items.reduce((total, i) => (i.done && i.late ? total + castXp(i) : total), 0)
+/** Notes the items that made a day finished, once everything prepared for it is done. */
+function noteFinishedDay(state: GameState, date: string): GameState {
+  const day = getDay(state, date)
+  if (isFinished(day) || day.items.length === 0 || !day.items.every((i) => i.done)) return state
+  return putDay(state, { ...day, finishedWith: day.items.map((i) => i.id) })
+}
+
+/** Today can become finished with any action. Yesterday only can by marking a ward late. */
+const noteFinished = (state: GameState, action: Action): GameState =>
+  noteFinishedDay(action.type === 'holdLate' ? noteFinishedDay(state, addDays(state.today, -1)) : state, state.today)
+
+/** XP from wards marked the day after, and from the finished day that can make. Nothing else about a day that is over can pay. */
+export const lateXp = (state: GameState, date: string) =>
+  getDay(state, date).items.reduce((total, i) => (i.done && i.late ? total + castXp(i) : total), 0) + sum(bonuses(state, date))
 
 /** The XP an action gave, or took back when it is below 0. */
 export function xpChange(before: GameState, after: GameState): number {
@@ -647,7 +673,7 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
 
 export function reducer(state: GameState, action: Action): GameState {
   const settled = settle(apply(state, action))
-  const next = action.type === 'replaceState' ? settled : pay(state, noteAhead(state, settled))
+  const next = action.type === 'replaceState' ? settled : pay(state, noteFinished(noteAhead(state, settled), action))
   // Casting, removing, moving or a new day all end concentration.
   return next.concentration && !concentratingOn(next) ? { ...next, concentration: null } : next
 }
@@ -997,6 +1023,8 @@ function apply(state: GameState, action: Action): GameState {
       return { ...state, settings: { ...state.settings, reduceMotion: action.value } }
     case 'setVibrate':
       return { ...state, settings: { ...state.settings, vibrate: action.value } }
+    case 'setSound':
+      return { ...state, settings: { ...state.settings, sound: action.value } }
     case 'setHoldToCast':
       return { ...state, settings: { ...state.settings, holdToCast: action.value } }
     case 'setFrame':

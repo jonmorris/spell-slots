@@ -2,7 +2,9 @@ import type { Moment } from '../game/moments'
 
 /** Milliseconds on, off, on and so on. */
 const PATTERNS: Record<Moment, number[]> = {
+  cantrip: [20],
   cast: [20],
+  ward: [20],
   dayDone: [20, 90, 35],
   levelUp: [30, 50, 30, 50, 120],
 }

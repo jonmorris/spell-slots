@@ -98,6 +98,8 @@ export interface Day {
   extras: Extra[]
   /** Set once something was prepared on this day for the next one, which gave XP. */
   ahead?: boolean
+  /** Ids of the items that made this a finished day. It stays one while they are all done, whatever is added later. */
+  finishedWith?: string[]
 }
 
 export interface Enrollment {
@@ -261,7 +263,7 @@ export interface GameState {
   earned: Earned[]
   bought: Bought[]
   sideQuest: SideQuest | null
-  settings: { reduceMotion: boolean; vibrate: boolean; holdToCast: boolean; frame: FrameId }
+  settings: { reduceMotion: boolean; vibrate: boolean; sound: boolean; holdToCast: boolean; frame: FrameId }
   /** For testing: how many days ahead of the real date the app is. Never on a real save. */
   debugDays?: number
 }

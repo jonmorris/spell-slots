@@ -370,12 +370,21 @@ down to reach level 20 in about six months, and nobody lost a level. Cantrips su
 glass of water became repeatable at the same time, with a count but no target. Soon after,
 cantrips left the skill tree they never appeared on: now 20 in one list, plus your own.
 
+The owner then asked for a reward for finishing everything prepared, so that a busy day is
+planned small. A streak was the obvious form, and the wrong one, because one bad day would
+cost the most. The bonus is a flat amount, however much was planned, and the larger one
+comes every third finished day, in a row or not.
+
 Things to avoid didn't fit "cast a spell when you've done it", because "No alcohol" isn't
 finished until the day is. The first idea kept them outside the slots, as costing no time.
 The owner's answer, that time isn't really what a slot stands for, made them wards:
 spells that use a slot and are held instead of cast, and can be marked the next morning.
 They were all hand-written at first. The owner pointed out that spells have a tree to grow
 on, so wards got a branch with the same rules.
+
+The owner asked for streaks people could share. The app had dropped streaks on purpose, so
+the picture counts days instead: a star for each one, evenly spaced, with no way to show a
+gap. It is drawn on the phone, and the name can be taken off before it goes anywhere.
 
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
@@ -421,6 +430,10 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Shortened the levels and let cantrips repeat |
 | 2026-12-26 | 13 | Made levels wait for a button, with a small celebration |
 | 2026-12-26 | 13 | Gave higher tiers more XP |
+| 2026-12-26 | 13 | Added pictures of a win to share |
+| 2026-12-26 | 13 | Added a balance check that plays the game as six kinds of player |
 | 2026-12-26 | 13 | Added a small buzz for casting, finishing the day and leveling up |
 | 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |
 | 2026-12-26 | 13 | Tried holding a spell to cast it, with a tap as a setting |
+| 2026-12-26 | 13 | Added optional sounds, off to start, on the same moments as the buzz |
+| 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |

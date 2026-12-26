@@ -4,6 +4,7 @@ import { HIGHEST_LIMIT, PAID_CASTS } from '../game/config'
 import { castLimit, cantripLimit, knownCantrips, newId, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { ShareDays } from './ShareWin'
 import { TierPicker } from './TierPicker'
 
 const TIMES = Array.from({ length: HIGHEST_LIMIT }, (_, i) => (i === 0 ? 'Once' : `${i + 1} times`))
@@ -116,6 +117,7 @@ export function CantripShelf() {
       ) : opened ? (
         <Sheet title={opened.name} subtitle={noteFor(opened) || undefined} onClose={() => setOpenId(null)}>
           <CantripActions cantrip={opened} onClose={() => setOpenId(null)} />
+          <ShareDays id={opened.id} name={opened.name} />
         </Sheet>
       ) : null}
 
@@ -198,6 +200,7 @@ function CantripEditor({ title, id, onClose, onSave, onDelete, ...before }: Cant
         <TierPicker label="Most you can cast it in a day" tiers={TIMES} value={limit} onChange={setLimit} />
         <p className="section-note block">The first {PAID_CASTS} each day give XP.</p>
       </form>
+      {id ? <ShareDays id={id} name={before.name} /> : null}
       {onDelete ? (
         <div className="danger-zone">
           <button className="btn ghost small" onClick={onDelete}>

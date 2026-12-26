@@ -1,0 +1,1 @@
+| 2026-12-26 | Process | A check plays the real rules and fails on clear breaks in balance; softer problems go in a report, because the skills are still a draft | docs/DECISIONS.md → Checking the balance |

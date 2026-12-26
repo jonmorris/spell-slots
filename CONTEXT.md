@@ -91,6 +91,11 @@ _Avoid_: Feature, unlock
 One date a spell was done on, at its own tier or a higher one. On screen it is just a day. Separate from XP.
 _Avoid_: Practice point, times
 
+**Finished day**:
+A day when everything prepared for it was done, wards included. Adding something after
+that doesn't undo it, and taking something off can bring it about.
+_Avoid_: Full day (a day with no free slots), perfect day, streak
+
 **Mastery**:
 Enough practice that a spell may no longer need a slot.
 
@@ -117,6 +122,11 @@ The one mastered spell featured on Profile, with an **emblem**.
 
 **Accomplishment**:
 The permanent record of something finished.
+
+**Win**:
+Something done that can be shared as a picture: the days a spell, ward or cantrip was done
+on, or a level.
+_Avoid_: Streak
 
 **Specialization**:
 The one **interest** the player chooses, with themed spells and a challenge of its own. An

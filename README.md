@@ -55,7 +55,9 @@ Bug reports go in GitHub issues.
 - **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest,
   2 each for the first three casts of a cantrip in a day,
   2 once a day for preparing at least one spell for tomorrow,
-  20 for finishing a multi-day spell, challenge or campaign. Undoing something takes its XP
+  20 for finishing a multi-day spell, challenge or campaign. Doing everything you prepared
+  for a day gives 5 more, however much or little that was, and every third day you do that
+  gives 10 more, whether or not they are in a row. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
   the XP log: what gives XP, and everything that gave it, by day. The amount also shows
   by what you tapped as you earn it.
@@ -64,8 +66,15 @@ Bug reports go in GitHub issues.
   background, and nothing counts them.
 - **Hold to cast.** Press and hold a prepared spell or ward to cast it. Cantrips take a tap.
   A switch in **Character → Settings** makes spells a tap too.
+- **Sharing a win.** After three days of a spell, ward or cantrip, its sheet offers a
+  picture with a star for each day. A new level has one too. You see it first, can change
+  or remove the name, and choose where it goes. The app sends nothing itself.
 - **Vibration.** On an Android phone, casting gives a short buzz, the last spell of the
   day a double one and a level up a longer one. The switch is in **Character → Settings**.
+- **Sounds.** Off until you turn them on in **Character → Settings**. Then casting, holding
+  a ward, finishing the day and leveling up each have a soft sound, and cantrips a very
+  quiet one. They play over music rather than stopping it. On an iPhone the silent switch
+  mutes them. On Android they follow the media volume, even with the ringer off.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
 
@@ -73,7 +82,7 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 
 | Level | 1 | 2  | 3  | 4   | 5   | 10    | 15    | 20    |
 | ----- | - | -- | -- | --- | --- | ----- | ----- | ----- |
-| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 7,650 | 15,650 |
+| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 8,100 | 17,100 |
 | Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
@@ -111,6 +120,7 @@ npm test          # the rules
 npm run build     # typecheck and build to dist/
 npm run verify    # drives the built app in a real browser (see below)
 npm run icons     # regenerate the app icons
+npm run balance   # how long levels take, what pays too well, what a rule left out
 ```
 
 `npm run verify` builds nothing itself — run `npm run build` first. It starts a
@@ -178,6 +188,7 @@ src/game/      the rules: pure functions and a reducer, no React
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
+  share.ts     what goes on a picture of a win
   sidequests.ts the day's suggestion and the one taken on
   storage.ts   localStorage, and carrying older saves over
   tree.ts      the skill tree, worked out from the catalog, tiers and books

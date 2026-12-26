@@ -124,7 +124,7 @@ async function newcomer(me) {
   await hold(/^Do one load of laundry/)
   check('the hint goes after the first cast', !(await page.getByText('hold it to cast it').count()))
   check('holding the spell casts it', (await line()) === 'Done. Take a long rest.')
-  check('casting shows the XP it gave', await gives('+10 XP'))
+  check('casting shows the XP it gave', await gives('+15 XP'))
   await shot('cast')
   await tap(/^Do one load of laundry/)
   check('undoing it only takes the XP off', await gain.waitFor({ state: 'detached', timeout: 700 }).then(() => true, () => false))
@@ -134,7 +134,7 @@ async function newcomer(me) {
   await tap('Floss')
   check('a cantrip shows its own', await gives('+2 XP'))
   await page.waitForFunction(() => document.querySelector('[role=status]').textContent !== '')
-  check('two in a row are read out as one amount', (await read.textContent()) === '+12 XP')
+  check('two in a row are read out as one amount', (await read.textContent()) === '+17 XP')
   await gain.waitFor({ state: 'detached' })
   await tap('XP log')
   check('the XP log says what gives XP', await page.getByRole('heading', { name: 'How you earn XP' }).isVisible())
@@ -517,6 +517,60 @@ async function keeper(me) {
   check('a damaged save is kept, not written over', (await page.evaluate(() => localStorage.getItem('spell-slots/unreadable'))) === '{"version":2,')
 }
 
+/** Shares three days of going to bed on time, first without a share menu and then with one. */
+async function sharer(me) {
+  const { page, button, check, tap, section, sees, shot } = me
+  const stored = () => page.evaluate(() => localStorage.getItem('spell-slots/v2'))
+  await tap('Get started')
+  await tap('Go to bed on time')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Make the bed')
+  await tap('Go to Today')
+  await section('Spellbook')
+  await tap('Go to bed on time')
+  check('nothing to share before anything is done', (await button(/^Share/).count()) === 0)
+  const save = JSON.parse(await stored())
+  const spellId = save.spells[0].id
+  // Far apart, because only the number of days counts.
+  for (const date of ['2025-01-02', '2025-03-04', '2025-06-07'])
+    save.days[date] = { date, cantrips: [], extras: [], items: [{ id: date, spellId, name: 'Go to bed on time', cue: '', target: null, tier: null, done: true, doneAt: null }] }
+  await page.evaluate((s) => localStorage.setItem('spell-slots/v2', s), JSON.stringify(save))
+
+  const openCard = async () => {
+    await section('Spellbook')
+    await tap('Go to bed on time')
+    await tap('Share your 3 days')
+  }
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true, writable: true }) })
+  await page.reload({ waitUntil: 'load' })
+  await openCard()
+  await shot('picture')
+  const before = await stored()
+  const [picture] = await Promise.all([page.waitForEvent('download'), tap('Save picture')])
+  check('without a share menu the picture can be saved', picture.suggestedFilename() === 'spell-slots-3-days.png' && (await button('Share').count()) === 0)
+
+  await page.evaluate(() => {
+    navigator.canShare = () => true
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async ({ files, text }) => {
+      window.shared = { text, type: files[0].type, count: files.length }
+      if (window.refuse) throw new DOMException('', window.refuse)
+    } })
+  })
+  await page.getByLabel('Name on the picture').fill('')
+  await tap('Share')
+  const shared = await page.evaluate(() => window.shared)
+  check('a cleared name isn’t shared', shared.count === 1 && shared.type === 'image/png' && shared.text === '3 days and counting', shared.text)
+  await page.evaluate(() => { window.refuse = 'AbortError' })
+  await tap('Share')
+  check('closing the share menu says nothing', !(await page.getByText('didn’t open').count()))
+  await page.evaluate(() => { window.refuse = 'NotAllowedError' })
+  await tap('Share')
+  await page.getByText('didn’t open').waitFor()
+  check('a share menu that fails says what to do', await sees('Save the picture instead.'))
+  check('sharing changes nothing in the save', (await stored()) === before)
+}
+
 /** Comes back at level 10 from when levels took longer, then drinks a lot of water. */
 async function sipper(me) {
   const { page, button, check, tap, hold, choose, section, top, sees, shot } = me
@@ -599,10 +653,11 @@ async function sipper(me) {
   await choose(/^Walk 40 minutes/)
   await tap('Done')
   await hold(/^Walk 40 minutes/)
-  check('a tier 3 spell shows what it gave', await page.locator('.xp-gain').filter({ hasText: '+15 XP' }).waitFor({ timeout: 1000 }).then(() => true, () => false))
+  check('a tier 3 spell shows what it gave, with the bonus for finishing the day', await page.locator('.xp-gain').filter({ hasText: '+20 XP' }).waitFor({ timeout: 1000 }).then(() => true, () => false))
   await shot('tier-3')
   await tap('XP log')
   check('the XP log lists what each tier gives', (await sees('At tier 2')) && (await sees('At tier 3 or higher')))
+  check('and has the bonus for doing everything', await sees('Did everything you prepared'))
   await shot('tier-log')
 }
 
@@ -666,6 +721,60 @@ async function buzzed(me) {
   await section('Today')
   await tap(/^Make the bed/)
   check('and everything still works', await page.getByRole('button', { name: /^Make the bed/, pressed: false }).isVisible())
+}
+
+/** Turns sounds on, and counts the notes each thing plays, since nothing here can hear them. */
+async function listener(me) {
+  const { page, check, tap, section, top, shot } = me
+  await page.addInitScript(() => {
+    window.notes = 0
+    const { start } = OscillatorNode.prototype
+    OscillatorNode.prototype.start = function (...when) {
+      window.notes += 1
+      return start.apply(this, when)
+    }
+  })
+  await page.reload({ waitUntil: 'load' })
+  // Each note is two strings. Waking the audio takes a moment, so this gives it one.
+  const heard = async () => {
+    await page.waitForTimeout(400)
+    return page.evaluate(() => { const n = window.notes / 2; window.notes = 0; return n })
+  }
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Make the bed')
+  await tap('Go to Today')
+  await tap(/^Make the bed/)
+  check('silent until turned on', (await heard()) === 0)
+  await tap(/^Make the bed/)
+
+  await section('Character')
+  await top('Settings')
+  const sounds = page.getByRole('switch', { name: 'Sounds' })
+  await sounds.scrollIntoViewIfNeeded()
+  check('the switch starts off', (await sounds.getAttribute('aria-checked')) === 'false')
+  await sounds.tap()
+  check('turning it on plays one', (await heard()) === 2)
+  await shot('switch')
+  await section('Today')
+  check('moving around is silent', (await heard()) === 0)
+  await tap(/^Make the bed/)
+  check('a cantrip is one note', (await heard()) === 1)
+  await tap(/^Make the bed/)
+  check('undoing is silent', (await heard()) === 0)
+  await me.debug('Fill the XP bar')
+  check('a level that waits is silent', (await heard()) === 0)
+  await tap('Level up')
+  check('claiming it is the big one', (await heard()) === 7)
+  await tap('Continue')
+  await section('Character')
+  await top('Settings')
+  await sounds.tap()
+  await section('Today')
+  await tap(/^Make the bed/)
+  check('turned off, it is silent', (await heard()) === 0)
 }
 
 /** Tries every way of not quite holding a spell, then asks for a tap instead. */
@@ -786,7 +895,9 @@ try {
     person('curious', curious, 'no-preference'),
     person('keeper', keeper),
     person('sipper', sipper),
+    person('sharer', sharer),
     person('buzzed', buzzed),
+    person('listener', listener),
     person('holder', holder, 'no-preference'),
     atDesk(),
   ])

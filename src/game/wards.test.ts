@@ -24,7 +24,7 @@ describe('wards', () => {
     const s = ward(start(1))
     expect(items(ward(s, 'No sugar'))).toHaveLength(1)
     const held = run(s, hold(s))
-    expect(held.xp).toBe(s.xp + 10)
+    expect(held.xp).toBe(s.xp + 15)
     expect(run(held, hold(held)).xp).toBe(s.xp)
   })
 
@@ -32,11 +32,11 @@ describe('wards', () => {
     const s = run(ward(start()), nextDay)
     expect(wardsToMark(s).map((i) => i.name)).toEqual(['No alcohol'])
     const held = run(s, late(s))
-    expect(held.xp).toBe(s.xp + 10)
+    expect(held.xp).toBe(s.xp + 15)
     // It stays where it is, so a slip of the thumb can be undone.
     expect(wardsToMark(held)).toHaveLength(1)
     expect(run(held, late(held))).toMatchObject({ xp: s.xp, level: s.level })
-    expect(xpLog(held).days).toMatchObject([{ date: addDays(s.today, -1), xp: 10 }])
+    expect(xpLog(held).days).toMatchObject([{ date: addDays(s.today, -1), xp: 15 }])
   })
 
   it('pays once, whether marked that night or the next morning', () => {
