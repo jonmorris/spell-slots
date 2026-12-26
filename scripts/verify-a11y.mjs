@@ -330,7 +330,7 @@ async function quests() {
   for (const row of await page.locator('dialog .cantrip-main[aria-pressed=false]').all()) await row.scrollIntoViewIfNeeded()
   while (await page.locator('dialog .cantrip-main[aria-pressed=false]').count()) await page.locator('dialog .cantrip-main[aria-pressed=false]').first().click()
   await button(page, 'Done', true).click()
-  await page.getByText('Quest complete').waitFor()
+  await page.locator('small', { hasText: 'Quest complete' }).waitFor()
   await scan(page, 'Focus with a finished quest')
   await section(page, 'Spellbook').click()
   await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
@@ -436,7 +436,7 @@ async function focusKept() {
   }
   const kept = async (name) => check(`focus stays near after ${name}`, !['BODY', 'HTML'].includes(await where(page)), await where(page))
 
-  await press(button(page, 'Accept quest'))
+  await press(button(page, 'Accept side quest'))
   await kept('taking a side quest')
   await press(button(page, 'Choose cantrips'))
   await kept('going to another section')

@@ -150,6 +150,13 @@ describe('quest XP', () => {
     expect(s.xp).toBe(2 * FINISH_DAYS * XP.extra + XP.finish)
   })
 
+  it('pays for two that overlap without sharing a day', () => {
+    let s = start(list('Q', ...days), list('R', ...days))
+    const turns = ['Q', 'Q', 'Q', 'R', 'R', 'R', 'R', 'Q', 'Q', 'R']
+    turns.forEach((id, day) => { s = run(toDay(s, day), tick(id, days[turns.slice(0, day).filter((t) => t === id).length])) })
+    expect(s.accomplishments.map((a) => a.xp)).toEqual([XP.finish, XP.finish])
+  })
+
   it('adds up in the XP log, also for a day with more things on it from before the limit', () => {
     const s = start(list('Q', 'a'))
     const extras = [1, 2, 3, 4, 5].map((n) => ({ id: `x${n}`, name: `Thing ${n}`, spellId: null }))

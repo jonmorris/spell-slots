@@ -27,7 +27,7 @@ export interface QuestTemplate {
   /** What it asks for, said before it is picked. */
   about: string
   /** Asked first. With `many`, each answer gets a group with all the tasks in it. */
-  ask?: { title: string; label: string; example: string; many: boolean }
+  ask?: { title: string; label: string; example?: string; many: boolean }
   /** What the quest is called, from the answer if there is one. */
   called: (answer: string) => string
   /** Heads the list of tasks to choose from. */
@@ -42,7 +42,7 @@ const off = (...names: string[]) => names.map((name) => ({ name, on: false }))
 export const TEMPLATES: QuestTemplate[] = [
   {
     id: 'gifts', name: 'Shop for gifts', about: 'Who is it for?',
-    ask: { title: 'Who are you shopping for?', label: 'Add a person', example: 'Grandma', many: true },
+    ask: { title: 'Who are you shopping for?', label: 'Add a person', many: true },
     called: () => 'Gift shopping',
     choose: 'What does each gift need?',
     tasks: [...on('Choose a gift', 'Buy it', 'Wrap it'), ...off('Mail it')],

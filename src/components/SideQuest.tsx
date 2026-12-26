@@ -22,7 +22,7 @@ export function SideQuest() {
           </span>
         </button>
         {quest.doneOn ? null : (
-          <button className="btn ghost small" aria-label={`Drop quest: ${quest.name}`} onClick={() => dispatch({ type: 'dropSideQuest' })}>
+          <button className="btn ghost small" aria-label={`Drop side quest: ${quest.name}`} onClick={() => dispatch({ type: 'dropSideQuest' })}>
             Drop
           </button>
         )}
@@ -37,12 +37,12 @@ export function SideQuest() {
           <span className="cantrip-name">{suggestion}</span>
           <small>Side quest, if you want one</small>
         </span>
-        <button className="btn small" aria-label={`Accept quest: ${suggestion}`} onClick={() => dispatch({ type: 'takeSideQuest', name: suggestion })}>
+        <button className="btn small" aria-label={`Accept side quest: ${suggestion}`} onClick={() => dispatch({ type: 'takeSideQuest', name: suggestion })}>
           Accept
         </button>
       </div>
       <button className="btn ghost small" onClick={() => setWriting(true)}>
-        Write my own
+        Write my own side quest
       </button>
       {writing ? <WriteSheet onClose={() => setWriting(false)} /> : null}
     </>

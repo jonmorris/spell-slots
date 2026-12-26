@@ -18,6 +18,8 @@ export function QuestShelf() {
   const finished = state.quests.filter((q) => q.doneOn).sort((a, b) => b.doneOn!.localeCompare(a.doneOn!))
   const opened = state.quests.find((q) => q.id === openId)
 
+  const changeable = (q: Quest) => !q.doneOn || q.doneOn === state.today
+
   const editable = (q: Quest) => (
     <div className="book-row" key={q.id}>
       <div className="book-open">
@@ -66,9 +68,10 @@ export function QuestShelf() {
         </section>
       ) : null}
       {starting ? <NewQuest onClose={() => setStarting(false)} /> : null}
-      {opened && !opened.doneOn ? <EditQuest quest={opened} onClose={() => setOpenId(null)} /> : null}
-      {opened?.doneOn ? (
-        <Sheet title={opened.name} subtitle={`Finished ${formatDay(opened.doneOn, state.today).replace(/^(Today|Yesterday)$/, (d) => d.toLowerCase())}`} onClose={() => setOpenId(null)}>
+      {/* One finished today can still change, in case the last task was taken out by mistake. */}
+      {opened && changeable(opened) ? <EditQuest quest={opened} onClose={() => setOpenId(null)} /> : null}
+      {opened?.doneOn && !changeable(opened) ? (
+        <Sheet title={opened.name} subtitle={`Finished ${formatDay(opened.doneOn, state.today).replace('Yesterday', 'yesterday')}`} onClose={() => setOpenId(null)}>
           <TaskList quest={opened} />
           <DeleteQuest quest={opened} onDelete={() => setOpenId(null)} />
         </Sheet>
@@ -89,17 +92,14 @@ function EditQuest({ quest, onClose }: { quest: Quest; onClose: () => void }) {
         onClose()
       }}
       onClose={onClose}
-      beside={(
-        <button
-          className="btn ghost"
-          onClick={() => {
-            dispatch({ type: 'setAside', questId: quest.id, aside: !quest.aside })
-            onClose()
-          }}
-        >
-          {quest.aside ? 'Bring back' : 'Set aside'}
-        </button>
-      )}
+      beside={quest.doneOn ? undefined : {
+        label: quest.aside ? 'Bring back' : 'Set aside',
+        onPress: (draft) => {
+          dispatch({ type: 'saveQuest', quest: draft })
+          dispatch({ type: 'setAside', questId: quest.id, aside: !quest.aside })
+          onClose()
+        },
+      }}
     >
       <DeleteQuest quest={quest} onDelete={onClose} />
     </QuestEditor>

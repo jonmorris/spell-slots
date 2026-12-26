@@ -19,16 +19,23 @@ export function NewQuest({ onClose }: { onClose: () => void }) {
   const [answers, setAnswers] = useState<string[]>([])
   const [tasks, setTasks] = useState<QuestTemplate['tasks']>([])
   const [draft, setDraft] = useState<QuestDraft>(blank)
+  /** The answers the draft came from. Going back and on again without changing one keeps what was edited. */
+  const [madeFrom, setMadeFrom] = useState('')
   const [missing, setMissing] = useState('')
 
   const go = (next: Step) => {
     setMissing('')
     setStep(next)
   }
+  const edit = (from: string, make: () => QuestDraft) => {
+    if (from !== madeFrom) setDraft(make())
+    setMadeFrom(from)
+    go('edit')
+  }
   const note = <p className="section-note" role="status">{missing}</p>
   const back = (to: Step) => <button className="btn ghost" onClick={() => go(to)}>Back</button>
 
-  if (step === 'pick' || !template && step !== 'edit')
+  if (step === 'pick' || (!template && step !== 'edit'))
     return (
       <Sheet
         key="pick"
@@ -40,8 +47,7 @@ export function NewQuest({ onClose }: { onClose: () => void }) {
             className="btn wide gap-top"
             onClick={() => {
               setTemplate(null)
-              setDraft(blank())
-              go('edit')
+              edit('scratch', blank)
             }}
           >
             Start from scratch
@@ -54,8 +60,10 @@ export function NewQuest({ onClose }: { onClose: () => void }) {
               className="book-open with-chevron"
               onClick={() => {
                 setTemplate(t)
-                setAnswers([])
-                setTasks(t.tasks)
+                if (t !== template) {
+                  setAnswers([])
+                  setTasks(t.tasks)
+                }
                 go(t.ask ? 'ask' : 'choose')
               }}
             >
@@ -142,8 +150,8 @@ export function NewQuest({ onClose }: { onClose: () => void }) {
                 onClick={() => {
                   const chosen = tasks.filter((t) => t.on).map((t) => t.name)
                   if (chosen.length === 0) return setMissing('Choose at least one task first.')
-                  setDraft(fromTemplate(template, answers.map((a) => a.trim()).filter(Boolean), chosen))
-                  go('edit')
+                  const given = answers.map((a) => a.trim()).filter(Boolean)
+                  edit(JSON.stringify([template.id, given, chosen]), () => fromTemplate(template, given, chosen))
                 }}
               >
                 Next
@@ -182,7 +190,13 @@ export function NewQuest({ onClose }: { onClose: () => void }) {
         onClose()
       }}
       onClose={onClose}
-      beside={back(template ? 'choose' : 'pick')}
+      beside={{
+        label: 'Back',
+        onPress: (edited) => {
+          setDraft(edited)
+          go(template ? 'choose' : 'pick')
+        },
+      }}
     />
   )
 }

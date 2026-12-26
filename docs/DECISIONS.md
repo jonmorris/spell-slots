@@ -743,12 +743,13 @@ Starting points to test, none of them chosen by the owner beyond trying them:
   last line of the same list instead of a section of its own.
 - **XP has a limit, because a list can be as long as someone likes.** 2 for a task, for the
   first three in a day with the side quest among them. Finishing gives 20 after work on 5
-  different days, and a day only counts towards one finish, the same as a campaign. That
+  different days, and a day only counts towards one finish, so several finished
+  together pay once. Two that overlap both pay if each had 5 days of its own. That
   averages 10 a day at most, as much as one spell. Doing everything now reaches level 20 in 165
   days instead of 178, and two days out of three in 247 instead of 266.
 - **Editing can't complete a task.** The editor's list has no boxes, and the rules ignore a
   finish date that comes from it. Removing the last open task does finish the quest, since
-  nothing is left to do.
+  nothing is left to do. It can still be edited that day, in case that was a slip.
 - **Set aside, not failed.** It leaves the first tab and waits, with no date on it.
 - **The templates are drafts**, in `src/game/quests.ts`. Each makes a list to change, and the
   wizard ends in the same editor used later.

@@ -26,7 +26,8 @@ export function InlineAdd({ label, onAdd, addOnLeave }: InlineAddProps) {
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
-        onBlur={addOnLeave ? add : undefined}
+        // Switching to another app also blurs it, but it keeps its place, so half a word isn't added.
+        onBlur={(e) => addOnLeave && document.activeElement !== e.currentTarget && add()}
         placeholder={`${label}…`}
         aria-label={label}
         autoComplete="off"

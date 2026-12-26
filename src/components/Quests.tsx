@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isQuestDone, nextTask, questsToday, taskLabel, tasksOf } from '../game/quests'
 import type { Quest, QuestTask } from '../game/types'
 import { useGame } from '../store'
@@ -13,7 +13,7 @@ const STAYS = 1600
 /** How far along a list of tasks is. One not begun says how much there is instead. */
 export function tally(tasks: QuestTask[]): string {
   const done = tasks.filter((t) => t.doneOn).length
-  return done === 0 ? `${count(tasks.length, 'thing')} to do` : `${done} of ${tasks.length} done`
+  return done === 0 ? `${count(tasks.length, 'task')} to do` : `${done} of ${tasks.length} done`
 }
 
 /** Everything on today that needs no slot and is only done once: a line for each open quest, then the side quest. */
@@ -39,22 +39,33 @@ export function Quests() {
 
 /** A quest's next task. The box completes it, and the rest of the line opens the whole list. */
 function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
-  const { state, dispatch } = useGame()
+  const { dispatch } = useGame()
+  /** Read out when the line moves on by itself. */
+  const [said, setSaid] = useState('')
   const [ticked, setTicked] = useState<string | null>(null)
+  const latest = useRef(quest)
+  latest.current = quest
   useEffect(() => {
     if (!ticked) return
-    const timer = window.setTimeout(() => setTicked(null), STAYS)
+    const timer = window.setTimeout(() => {
+      setTicked(null)
+      const next = nextTask(latest.current)
+      setSaid(next ? `Next: ${taskLabel(next.group, next.task)}` : 'Quest complete')
+    }, STAYS)
     return () => window.clearTimeout(timer)
   }, [ticked])
 
-  const group = quest.groups.find((g) => g.tasks.some((t) => t.id === ticked && t.doneOn === state.today))
+  const group = quest.groups.find((g) => g.tasks.some((t) => t.id === ticked && t.doneOn))
   const just = group ? { group, task: group.tasks.find((t) => t.id === ticked)! } : null
   const shown = just ?? nextTask(quest)
+
+  const announced = <span className="sr-only" aria-live="polite">{said}</span>
 
   if (!shown)
     return (
       <div className="cantrip quest-line done">
-        <button className="quest-open" onClick={onOpen}>
+        {announced}
+        <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
           <span className="cantrip-box"><CheckIcon /></span>
           <span className="quest-body">
             <span className="cantrip-name">{quest.name}</span>
@@ -69,18 +80,20 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
   const done = shown.task.doneOn !== null
   return (
     <div className={done ? 'cantrip quest-line done' : 'cantrip quest-line'}>
+      {announced}
       <button
         className="quest-tick"
         aria-pressed={done}
         aria-label={label}
         onClick={() => {
+          setSaid('')
           setTicked(done ? null : shown.task.id)
           dispatch({ type: 'toggleTask', questId: quest.id, taskId: shown.task.id })
         }}
       >
         <span className="cantrip-box">{done ? <CheckIcon /> : null}</span>
       </button>
-      <button className="quest-open" onClick={onOpen}>
+      <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
         <span className="quest-body">
           <span className="cantrip-name">{label}</span>
           <small>{quest.name} · {tally(tasksOf(quest))}</small>

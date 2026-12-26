@@ -382,6 +382,12 @@ spells that use a slot and are held instead of cast, and can be marked the next 
 They were all hand-written at first. The owner pointed out that spells have a tree to grow
 on, so wards got a branch with the same rules.
 
+Projects had no place yet, such as buying gifts for the whole family. The first drawing was
+a dungeon, with a room for each person. The owner turned it down: nobody's gift should be
+locked behind someone else's, and a project isn't something you repeat. It became a quest, a
+list in groups with nothing locked. A few questions fill it in, and only its next task shows
+beside the day's spells.
+
 A bonus for finishing a day only helps if small days feel allowed. So a day with one spell
 no longer shows its empty slots, and a whole day can be set aside for rest, marked on the
 Progress grid like anything else done.

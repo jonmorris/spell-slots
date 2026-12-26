@@ -14,8 +14,8 @@ interface QuestEditorProps {
   saveLabel: string
   onSave: (draft: QuestDraft) => void
   onClose: () => void
-  /** A button next to Save. */
-  beside: ReactNode
+  /** A button next to Save. It gets what is on the screen, so nothing typed is lost. */
+  beside?: { label: string; onPress: (draft: QuestDraft) => void }
   children?: ReactNode
 }
 
@@ -29,8 +29,10 @@ export function QuestEditor({ title, subtitle, start, saveLabel, onSave, onClose
   const done = new Set((start.groups as Quest['groups']).flatMap((g) => g.tasks.filter((t) => t.doneOn).map((t) => t.id)))
   const change = (id: string, tasks: Group['tasks']) => setGroups((all) => all.map((g) => (g.id === id ? { ...g, tasks } : g)))
 
+  const draft = { id: start.id, name, groups }
+  const ready = name.trim() !== '' && groups.some((g) => g.tasks.length > 0)
   const save = () => {
-    if (name.trim() && groups.some((g) => g.tasks.length > 0)) onSave({ id: start.id, name, groups })
+    if (ready) onSave(draft)
     else setMissing(true)
   }
 
@@ -42,9 +44,9 @@ export function QuestEditor({ title, subtitle, start, saveLabel, onSave, onClose
       footer={(
         <>
           {/* Always there, so what it says is read out when it arrives. */}
-          <p className="section-note" role="status">{missing ? 'Give it a name and at least one task first.' : ''}</p>
+          <p className="section-note" role="status">{missing && !ready ? 'Give it a name and at least one task first.' : ''}</p>
           <div className="sheet-actions">
-            {beside}
+            {beside ? <button className="btn ghost" onClick={() => beside.onPress(draft)}>{beside.label}</button> : null}
             <button className="btn primary grow" onClick={save}>{saveLabel}</button>
           </div>
         </>

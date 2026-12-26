@@ -99,8 +99,8 @@ export function starterMastery(state: GameState, bookId: string): BookMastery {
 
 /* ------------------------------------------------------------- finishing */
 
-/** Finishes that only give XP once enough days went into them. */
-const CHECKED: Accomplishment['kind'][] = ['goal', 'campaign', 'quest']
+/** What only gives XP for finishing once enough days went into it. */
+const NEEDS_DAYS: Accomplishment['kind'][] = ['goal', 'campaign', 'quest']
 
 const accomplish = (
   state: GameState,
@@ -109,7 +109,7 @@ const accomplish = (
   name: string,
 ): GameState => ({
   ...state,
-  accomplishments: [...state.accomplishments, { id: newId(), kind, sourceId, name, date: state.today, ...(CHECKED.includes(kind) ? { xp: 0 } : {}) }],
+  accomplishments: [...state.accomplishments, { id: newId(), kind, sourceId, name, date: state.today, ...(NEEDS_DAYS.includes(kind) ? { xp: 0 } : {}) }],
 })
 
 const withdraw = (state: GameState, kind: Accomplishment['kind'], sourceId: string): GameState => ({
@@ -129,8 +129,12 @@ function finishXp(state: GameState, a: Accomplishment): number {
     : completions(state, (campaign?.milestones ?? []).flatMap((m) => m.spellIds), campaign?.startedOn ?? state.today)
   const paid = state.accomplishments
     .filter((x) => x.id !== a.id && x.kind === a.kind && x.xp !== 0 && (a.kind !== 'goal' || x.sourceId === a.sourceId))
-    .map((x) => x.date)
-  return new Set(dates.filter((d) => paid.every((p) => d > p))).size >= FINISH_DAYS ? XP.finish : 0
+  // Quests often overlap, so only the days a paid one was worked on are used up, not every day before it.
+  if (a.kind === 'quest') {
+    const used = new Set(paid.flatMap((x) => questDates(state, x.sourceId)))
+    return dates.filter((d) => !used.has(d)).length >= FINISH_DAYS ? XP.finish : 0
+  }
+  return new Set(dates.filter((d) => paid.every((x) => d > x.date))).size >= FINISH_DAYS ? XP.finish : 0
 }
 
 /** Works out again what was finished today, since casting or undoing can still change it. */
