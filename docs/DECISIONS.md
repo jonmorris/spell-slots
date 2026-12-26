@@ -1348,18 +1348,27 @@ The owner asked "Can we add a haptic feedback?" Which moments get one, and how s
 ## Sounds, off until someone turns them on (2026-12-26)
 
 The owner asked "Should we also consider sound?", then "Also, we should do a setting for
-our sounds." The setting was asked for. The rest is `status: proposed`, including which set
-of sounds, with three made to compare.
+our sounds." After a first draft: "we need to do a pass at what the actual sounds are."
+The owner then listened to two or three made for each moment and picked one of each. The
+rest is `status: proposed`.
+
+| Moment | Picked | What it is | Not picked |
+| --- | --- | --- | --- |
+| Cast a spell | Orb | A glass orb filling up | Spark, Harp |
+| Holding to cast | Gather | Air being drawn in, with no note | Rise, silent |
+| Cast a cantrip | Glint | Light catching on glass, and very quiet | Drop, Tick, silent |
+| Hold a ward | Dome | A barrier closing, then holding | Shield, Gate |
+| Finish the day | Last light | One evening bell, with sparks drifting off it | Long rest, Full circle |
+| Level up | Surge | Power building, then breaking open | Fanfare, Ascent |
 
 - **Off to start.** A web app plays at the media volume, so on Android a chime could go off
   in a meeting with the ringer silenced. Vibration does the everyday job.
-- **The same moments as the buzz.** A spell or side quest gives two rising notes, and a ward
-  two lower, falling ones. The last spell of the day adds a third note, and a level gets a
-  short run. A cantrip is one very quiet note, because it can happen many times a day.
+- **The same moments as the buzz, plus the hold.** A side quest sounds like a spell. The
+  breath while holding fades as soon as the hold ends, so letting go early leaves nothing.
 - **Never for anything else.** Undoing, preparing, a waiting level and anything not done stay
   silent, and a sound is never the only sign of something.
-- **Made in the browser, not recorded.** Each is a few notes in `src/ui/sound.ts`, so there
-  are no files to download or license, and they work offline.
+- **Made in the browser, not recorded.** Each is a few layers in `src/ui/sound.ts`, all in D
+  so any two that overlap fit together. There are no files to download or license, and they work offline.
 - **It shouldn't interrupt music.** On an iPhone the page asks for the "ambient" kind of audio,
   which mixes with other apps and follows the silent switch. An iPhone without that request
   treats Web Audio the same way. Chrome's notes on audio focus list players and videos as what

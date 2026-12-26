@@ -451,3 +451,4 @@ days only count what was done, and wards never get a count.
 | 2026-12-26 | 13 | Gave each cantrip a small picture that arrives on a tap and stays as the count |
 | 2026-12-26 | 13 | Closed three ways to farm XP and rearranged what levels give |
 | 2026-12-26 | 13 | Tried an occasional kind word on a spell once it's cast |
+| 2026-12-26 | 13 | Replaced the first sounds with one the owner picked for each moment |
