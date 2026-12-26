@@ -181,7 +181,7 @@ async function hurried(me) {
   await section('Spellbook')
   check('and no second spell is made', (await page.locator('.book-row').count()) === 1)
 
-  await button('Tree').tap()
+  await button('Skill tree').tap()
   await toBottom()
   await section('Today')
   check('a section opens at its top', (await scrolled()) === 0)
@@ -266,7 +266,7 @@ async function regular(me) {
   await tap('Yes, tomorrow')
   check('the harder spell is waiting for tomorrow', await button('Tomorrow (1)').isVisible())
   await section('Spellbook')
-  await tap('Tree')
+  await tap('Skill tree')
   check('a locked spell says what it takes', await sees(/^10 days of tier 2$/))
   await tap(/^Endurance/)
   await tap(/^Open for/)
@@ -291,7 +291,7 @@ async function refresher(me) {
   ].join(' > ')
   for (const [name, pages] of [
     ['Today', ['Today', 'Tomorrow']],
-    ['Spellbook', ['Spells', 'Cantrips', 'Tree']],
+    ['Spellbook', ['Spells', 'Cantrips', 'Skill tree']],
     ['Character', ['Profile', 'Progress', 'Settings']],
   ]) {
     await section(name)
@@ -350,7 +350,7 @@ async function holdingOff(me) {
   check('it has its own group on the Progress grid', await page.getByRole('rowheader', { name: 'Wards' }).isVisible())
   await shot('progress')
   await section('Spellbook')
-  await tap('Tree')
+  await tap('Skill tree')
   await tap('Wards')
   check('the days held count towards a harder ward', await me.button(/^No alcohol on a night out.*1 of 5 days/).isVisible())
   await tap(/^No social media.*tier 1, open/)
