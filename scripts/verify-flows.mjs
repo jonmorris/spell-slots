@@ -104,11 +104,16 @@ async function newcomer(me) {
   const { page, check, tap, hold, choose, section, top, line, sees, shot } = me
   await shot('opening')
   await tap('Get started')
-  await tap('Next')
+  const pressed = (name) => page.getByRole('button', { name }).getAttribute('aria-pressed')
   await tap(/^Take one slow breath/)
-  check('setup says to hold when the practice spell is only tapped', (await sees('Hold to cast')) && !(await sees('That’s all it takes')))
+  check('setup says to hold when the practice spell is only tapped', (await sees('Hold to cast')) && (await pressed(/^Take one slow breath/)) === 'false')
   await hold(/^Take one slow breath/)
-  check('holding it casts it', await sees('That’s all it takes'))
+  await hold(/^No social media/)
+  check('holding casts the practice spell and ward', (await pressed(/^Take one slow breath/)) === 'true' && (await pressed(/^No social media/)) === 'true')
+  for (let i = 0; i < 3; i++) await tap(/^Drink a glass of water/)
+  check('a practice cantrip counts each tap', await sees('3 today'))
+  await tap('Undo one: Drink a glass of water')
+  check('and can be taken back', await sees('2 today'))
   await shot('practice')
   await tap('Next')
   for (const name of ['Walk 10 minutes', 'Do one load of laundry', 'Call someone in your family']) await tap(name)
@@ -139,7 +144,7 @@ async function newcomer(me) {
   const read = page.getByRole('status')
   // It is drawn just after the tap that gave it.
   const gives = (text) => gain.filter({ hasText: text }).waitFor({ timeout: 1000 }).then(() => true, () => false)
-  check('Today says how to cast', await sees('When you’ve done a spell, press and hold it to cast it.'))
+  check('Today says how to cast', await sees('Finished one? Press and hold to cast it.'))
   await hold(/^Do one load of laundry/)
   check('the hint goes after the first cast', !(await page.getByText('hold it to cast it').count()))
   check('holding the spell casts it', (await line()) === 'Done. Take a long rest.')
@@ -188,7 +193,6 @@ async function newcomer(me) {
 async function hurried(me) {
   const { page, button, check, tap, section, line, sees, toBottom, scrolled, shot } = me
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await toBottom()
   await tap('Skip for now')
@@ -226,7 +230,6 @@ async function hurried(me) {
 async function ownThing(me) {
   const { page, check, tap, choose, line, sees } = me
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Add your own')
   await page.getByLabel('Name something you’d like to do').fill('Clean the garage')
@@ -245,7 +248,6 @@ async function ownThing(me) {
 async function returning(me) {
   const { page, check, tap, choose, section, line, sees, debug, shot } = me
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Read 10 pages')
@@ -287,7 +289,6 @@ async function returning(me) {
 async function regular(me) {
   const { page, button, check, tap, section, sees, debug, levelUp, shot } = me
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
@@ -329,7 +330,6 @@ async function regular(me) {
 async function refresher(me) {
   const { page, check, tap, section, top, toBottom, scrolled } = me
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   for (const label of ['Next', 'Skip for now', 'Skip for now', 'Next', 'Go to Focus']) await tap(label)
@@ -372,7 +372,6 @@ async function holdingOff(me) {
   const { page, check, tap, hold, line, sees, debug, section, top, shot } = me
   const xp = () => page.locator('.xp-text').textContent()
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Skip for now')
@@ -417,7 +416,6 @@ async function holdingOff(me) {
 async function curious(me) {
   const { page, check, tap, shot } = me
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Skip for now')
@@ -504,7 +502,6 @@ async function keeper(me) {
     await page.reload({ waitUntil: 'load' })
   }
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
@@ -584,7 +581,6 @@ async function sharer(me) {
   const { page, button, check, tap, section, sees, shot } = me
   const stored = () => page.evaluate(() => localStorage.getItem('spell-slots/v2'))
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Go to bed on time')
   await tap('Next')
@@ -643,7 +639,6 @@ async function sipper(me) {
   const { page, button, check, tap, hold, choose, section, top, sees, shot } = me
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
@@ -740,7 +735,6 @@ async function sipper(me) {
 async function daily(me) {
   const { page, check, tap, choose, top, line, sees, shot, button } = me
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
@@ -789,7 +783,6 @@ async function buzzed(me) {
   await page.reload({ waitUntil: 'load' })
   const felt = async () => (await page.evaluate(() => window.buzzes.splice(0))).join(' ')
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
@@ -884,7 +877,6 @@ async function listener(me) {
     return page.evaluate(() => { const n = window.notes; window.notes = 0; return n })
   }
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
@@ -953,7 +945,6 @@ async function listener(me) {
 async function holder(me) {
   const { page, button, check, tap, hold, choose, section, top, line, sees, shot } = me
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
@@ -1049,7 +1040,6 @@ async function resting(me) {
   // It moves there just after the tap.
   const atHeading = () => page.waitForFunction(() => scrollY === 0 && document.activeElement.className === 'day-line', null, { timeout: 1000 }).then(() => true, () => false)
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Read 10 pages')
@@ -1111,7 +1101,6 @@ async function quester(me) {
   const { page, button, check, tap, choose, section, top, sees, debug, shot } = me
   const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
@@ -1199,7 +1188,6 @@ async function atDesk() {
   const page = await context.newPage()
   await page.goto(ORIGIN, { waitUntil: 'load' })
   await page.getByRole('button', { name: 'Get started' }).click()
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
   await page.getByRole('button', { name: 'Skip for now' }).click()
   await page.getByRole('button', { name: 'Walk 10 minutes' }).click()
   await page.getByRole('button', { name: 'Next', exact: true }).click()
