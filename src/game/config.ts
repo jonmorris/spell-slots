@@ -16,6 +16,12 @@ export const TIER_XP = [XP.spell, 12, 15]
 
 export const tierXp = (tier: number): number => TIER_XP[Math.min(Math.max(tier, 1), TIER_XP.length) - 1]
 
+/**
+ * Bonuses for a finished day, when everything prepared for it is done, and for every third one.
+ * `day` has to stay below a spell, so it is never worth more than doing one more.
+ */
+export const BONUS = { day: 5, third: 10 }
+
 /** How many casts of one cantrip give XP in a day. Later ones only count, so a cantrip can't out-earn a spell. */
 export const PAID_CASTS = 3
 
@@ -30,14 +36,14 @@ export interface Level {
 }
 
 /* Filling every slot, half of them with spells that move up a tier when they can, casting
-   every cantrip as often as it pays, a side quest and preparing for tomorrow reaches level
-   20 in 180 days. cantrips.test.ts holds these totals to that. */
+   every cantrip as often as it pays, a side quest, preparing for tomorrow and finishing every
+   day reaches level 20 in about 180 days. cantrips.test.ts holds these totals to that. */
 // [level, slots, known cantrips, total XP]
 const ROWS: [number, number, number, number][] = [
   [1, 1, 2, 0], [2, 2, 2, 30], [3, 3, 2, 80], [4, 3, 3, 200], [5, 4, 3, 420],
   [6, 4, 3, 700], [7, 4, 3, 1050], [8, 4, 3, 1500], [9, 4, 3, 2050], [10, 5, 4, 2650],
-  [11, 5, 4, 3400], [12, 5, 4, 4200], [13, 5, 4, 5200], [14, 5, 4, 6350], [15, 5, 5, 7650],
-  [16, 5, 5, 9100], [17, 5, 5, 10700], [18, 5, 5, 12350], [19, 5, 5, 14000], [20, 5, 5, 15650],
+  [11, 5, 4, 3400], [12, 5, 4, 4200], [13, 5, 4, 5300], [14, 5, 4, 6600], [15, 5, 5, 8100],
+  [16, 5, 5, 9750], [17, 5, 5, 11550], [18, 5, 5, 13400], [19, 5, 5, 15250], [20, 5, 5, 17100],
 ]
 
 export const LEVELS: Level[] = ROWS.map(([level, slots, cantrips, xp]) => ({ level, slots, cantrips, xp }))

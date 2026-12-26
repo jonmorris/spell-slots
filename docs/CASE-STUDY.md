@@ -370,6 +370,11 @@ down to reach level 20 in about six months, and nobody lost a level. Cantrips su
 glass of water became repeatable at the same time, with a count but no target. Soon after,
 cantrips left the skill tree they never appeared on: now 20 in one list, plus your own.
 
+The owner then asked for a reward for finishing everything prepared, so that a busy day is
+planned small. A streak was the obvious form, and the wrong one, because one bad day would
+cost the most. The bonus is a flat amount, however much was planned, and the larger one
+comes every third finished day, in a row or not.
+
 Things to avoid didn't fit "cast a spell when you've done it", because "No alcohol" isn't
 finished until the day is. The first idea kept them outside the slots, as costing no time.
 The owner's answer, that time isn't really what a slot stands for, made them wards:
@@ -425,3 +430,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Added a small buzz for casting, finishing the day and leveling up |
 | 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |
 | 2026-12-26 | 13 | Added optional sounds, off to start, on the same moments as the buzz |
+| 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |
