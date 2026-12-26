@@ -43,7 +43,7 @@ const SAVE: Partial<Record<keyof GameState, Shape>> = {
   days: {
     byKey: {
       date: 'date',
-      items: { list: { id: 'text', spellId: 'text', name: 'text', cue: 'text?', target: 'text?', tier: 'number?', due: 'date?', amount: 'number?', ...done } },
+      items: { list: { id: 'text', spellId: 'text', name: 'text', cue: 'text?', target: 'text?', tier: 'number?', xp: 'number?', due: 'date?', amount: 'number?', ...done } },
       cantrips: { list: { cantripId: 'text', name: 'text', times: 'number?', ...done } },
       extras: { list: { id: 'text', name: 'text', spellId: 'text?' } },
     },
@@ -96,6 +96,11 @@ function fits(value: unknown, shape: Shape): boolean {
 
 const fitsMaybe = (value: Record<string, unknown>, shapes: Record<string, Shape>) =>
   Object.entries(shapes).every(([field, shape]) => value[field] === undefined || value[field] === null || fits(value[field], shape))
+
+/** Whether a backup's own XP and level can be read. Loading would replace broken ones with a guess, and lose what was earned. */
+export function hasProgress(raw: unknown): boolean {
+  return isRecord(raw) && (raw.version !== 2 || fits(raw, { xp: 'number', level: 'number' }))
+}
 
 /** Checks a save once it has been brought up to date, so older backups are judged by what they become. */
 export function isWhole(state: unknown): boolean {

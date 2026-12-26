@@ -183,7 +183,7 @@ async function hurried(me) {
   await section('Spellbook')
   check('and no second spell is made', (await page.locator('.book-row').count()) === 1)
 
-  await button('Tree').tap()
+  await button('Skill tree').tap()
   await toBottom()
   await section('Today')
   check('a section opens at its top', (await scrolled()) === 0)
@@ -268,7 +268,7 @@ async function regular(me) {
   await tap('Yes, tomorrow')
   check('the harder spell is waiting for tomorrow', await button('Tomorrow (1)').isVisible())
   await section('Spellbook')
-  await tap('Tree')
+  await tap('Skill tree')
   check('a locked spell says what it takes', await sees(/^10 days of tier 2$/))
   await tap(/^Endurance/)
   await tap(/^Open for/)
@@ -293,7 +293,7 @@ async function refresher(me) {
   ].join(' > ')
   for (const [name, pages] of [
     ['Today', ['Today', 'Tomorrow']],
-    ['Spellbook', ['Spells', 'Cantrips', 'Tree']],
+    ['Spellbook', ['Spells', 'Cantrips', 'Skill tree']],
     ['Character', ['Profile', 'Progress', 'Settings']],
   ]) {
     await section(name)
@@ -352,7 +352,7 @@ async function holdingOff(me) {
   check('it has its own group on the Progress grid', await page.getByRole('rowheader', { name: 'Wards' }).isVisible())
   await shot('progress')
   await section('Spellbook')
-  await tap('Tree')
+  await tap('Skill tree')
   await tap('Wards')
   check('the days held count towards a harder ward', await me.button(/^No alcohol on a night out.*1 of 5 days/).isVisible())
   await tap(/^No social media.*tier 1, open/)
@@ -510,7 +510,7 @@ async function keeper(me) {
 
 /** Comes back at level 10 from when levels took longer, then drinks a lot of water. */
 async function sipper(me) {
-  const { page, button, check, tap, section, top, sees, shot } = me
+  const { page, button, check, tap, choose, section, top, sees, shot } = me
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
   await tap('Get started')
   await tap('Walk 10 minutes')
@@ -521,7 +521,7 @@ async function sipper(me) {
   await tap('Go to Today')
   const save = await stored()
   const levelLog = Array.from({ length: 10 }, (_, i) => ({ level: i + 1, date: save.today }))
-  await page.evaluate((s) => localStorage.setItem('spell-slots/v2', s), JSON.stringify({ ...save, level: 10, seenLevel: 10, xp: 4300, levelLog }))
+  await page.evaluate((s) => localStorage.setItem('spell-slots/v2', s), JSON.stringify({ ...save, spells: [{ ...save.spells[0], name: 'Walk 40 minutes', catalogId: 'walk-40' }], level: 10, seenLevel: 10, xp: 4300, levelLog }))
   await page.reload({ waitUntil: 'load' })
   check('new levels wait to be claimed', (await stored()).level === 10)
   for (let i = 0; i < 2; i++) {
@@ -562,6 +562,16 @@ async function sipper(me) {
   await button(/^Make the bed/).tap()
   await button(/^Make the bed/).tap()
   check("any cantrip's limit can be changed", (await page.getByText('2 today').count()) === 2)
+
+  await tap(/^Prepare a spell/)
+  await choose(/^Walk 40 minutes/)
+  await tap('Done')
+  await tap(/^Walk 40 minutes/)
+  check('a tier 3 spell shows what it gave', await page.locator('.xp-gain').filter({ hasText: '+15 XP' }).waitFor({ timeout: 1000 }).then(() => true, () => false))
+  await shot('tier-3')
+  await tap('XP log')
+  check('the XP log lists what each tier gives', (await sees('At tier 2')) && (await sees('At tier 3 or higher')))
+  await shot('tier-log')
 }
 
 try {

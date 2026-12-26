@@ -43,6 +43,8 @@ describe('bringing in a backup', () => {
     const broken: unknown[] = [
       null,
       { ...s, xp: 'lots' },
+      { ...s, level: null },
+      { ...s, days: { [s.today]: { ...day, items: [{ ...day.items[0], xp: '10' }] } } },
       { ...s, today: 'tomorrow' },
       { ...s, spells: [null] },
       { ...s, spells: [{ ...s.spells[0], name: { a: 1 } }] },

@@ -492,10 +492,30 @@ as they happen, in setup, as hints or in the UI. `status: proposed`:
   once the player has that ability. Both take their amounts from `XP` in the config.
 - Setup stays without the numbers, to keep it short.
 
+### XP by tier (2026-12-26)
+
+The owner said "I think we definitely have to vary XP by tier. You get more for
+accomplishing higher tier things". The numbers are `status: proposed`:
+
+- A spell or ward gives 10 XP at tier 1, 12 at tier 2 and 15 at tier 3. Anything the
+  player wrote gives 10.
+- Custom tiers count the same way and stay at 15 above the third, so writing nine of them
+  doesn't pay more.
+- The steps are small so that the easy version is still a good choice on a tired day,
+  which is why every tier gave the same before. Nothing compares the two: the prompt to
+  move up doesn't mention XP, and the XP log lists 10 first, with more for higher tiers.
+- Each cast keeps what it gave, in `xp` on the day's record. A cast from before this has
+  none and gave 10, so past days, the log and undo stay right.
+- The totals from level 13 on went up a little, or moving everything up would reach level
+  20 in under 5 months. It now takes 160 days if every spell moves up as soon as it can,
+  180 if half do and 206 if none do. At two thirds, with half moving up, it takes 269.
+- A save already at a level keeps it, topped up to that level's new total if it is short.
+
 ### Faster levels (2026-12-26)
 
 The owner said "I feel like a year might be too long. Progression even at level 10 I'm at
-feels slow", and agreed to the pace below. The exact totals are `status: proposed`:
+feels slow", and agreed to the pace below. The exact totals are `status: proposed`.
+*Changed the same day: see XP by tier for the totals from level 13 on.*
 
 - Level 20 takes 180 days of filling every slot, casting every cantrip three times, a side
   quest and preparing for tomorrow. Two thirds of that takes 269. It was 335 and 503.
@@ -727,7 +747,7 @@ still ideas and are not built.
   have to be in a row, and skipped ones cost nothing.
 - A higher tier counts as practice for the ones below it, so moving up never slows
   mastery.
-- Every tier costs one slot and gives the same XP. More for harder ones would make
+- *Changed on 2026-12-26: see XP by tier.* Every tier costs one slot and gives the same XP. More for harder ones would make
   the easy version feel like the wrong choice on a tired day.
 - You keep both spells. An earned tier waits on the skill tree until it is added.
 - Anyone can still write a harder spell of their own without earning it.
@@ -806,6 +826,8 @@ The owner asked for a skill tree and progression. Tiers, books, gold and levels 
 worked, but nothing showed them together. The owner was shown a drawing and a plan
 and chose "Build it, stop at tier 3".
 
+- The page in Spellbook was called "Tree". The owner said that is "not a good enough label
+  for that tab", so it is "Skill tree", the name the owner already used for it.
 - The four branches are the four starter books, shown one at a time so the tree fits
   a phone. Each spell grows left to right into its harder tiers. One with no harder
   version stands alone.
@@ -940,7 +962,7 @@ look different, which "helps visually represent that they're nots".
 `status: proposed` for the rest, which are judgement calls made while building it:
 
 - A ward is an ordinary spell with a flag, so slots, swapping, carrying over and the
-  Spellbook all treat it the same. It gives 10 XP, like any spell.
+  Spellbook all treat it the same. It gives the same XP as a spell.
 - The shield sets it apart, not a color.
 - It holds all day, so it can also be marked the next day. Today shows yesterday's
   unmarked wards above the day's spells, for that one day only. The close button puts

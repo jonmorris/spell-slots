@@ -19,7 +19,7 @@ Bug reports go in GitHub issues.
   spends it; tap ⋯ on a pending one to swap it, move it or put it back at no cost. Today
   and tomorrow sit side by side on the Today screen.
 - **Wards.** Something to hold off from, like "No alcohol". It takes a slot and gives
-  the same XP as any spell, with a shield instead of an orb. Mark it held that night or
+  the same XP as a spell, with a shield instead of an orb. Mark it held that night or
   the next morning. If you don't, nothing is shown or counted.
   They have their own branch on the skill tree, with harder ones to earn, and you can
   write your own.
@@ -52,7 +52,7 @@ Bug reports go in GitHub issues.
 - **Side quests.** On trial. Today offers one small optional thing, or you can write
   your own. It uses no slot, and there is one at a time and at most one done a day.
   Yours waits until you do it or drop it. Ignoring the suggestion costs nothing.
-- **XP.** Everything you complete gives some: 10 for a spell or ward, 2 for a side quest,
+- **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest,
   2 each for the first three casts of a cantrip in a day,
   2 once a day for preparing at least one spell for tomorrow,
   20 for finishing a multi-day spell, challenge or campaign. Undoing something takes its XP
@@ -69,12 +69,12 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 
 | Level | 1 | 2  | 3  | 4   | 5   | 10    | 15    | 20    |
 | ----- | - | -- | -- | --- | --- | ----- | ----- | ----- |
-| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 7,200 | 13,500 |
+| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 7,650 | 15,650 |
 | Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
 Level 20 takes about 6 months of doing everything, or 9 months of doing two thirds of it.
-From level 10, a level takes about 2 to 3 weeks at that pace.
+From level 10, a level takes about 2 to 4 weeks at that pace.
 
 The frame around your level grows more ornate at every level, most of all at a
 new rank. Pick metal, a book cover or an astrolabe under the card on Character.
@@ -191,10 +191,9 @@ editing a spell never rewrites the past.
 
 **XP follows the day's record.** After every action, what today's record is worth
 is compared with what it was worth before, and the difference is paid. Undoing
-something and doing it again can't pay twice. Level totals can come down freely: a save
-keeps its XP, and the levels it now reaches wait to be claimed. Any other change to the
-numbers means raising
-the version in `config.ts` and carrying saves over in `storage.ts`.
+something and doing it again can't pay twice. Each cast keeps what it
+gave. Level totals can change freely: a save never loses a level or XP, and any new levels
+it reaches wait to be claimed. Any other change to the numbers means raising the version in `config.ts` and carrying saves over in `storage.ts`.
 
 ## Your data
 

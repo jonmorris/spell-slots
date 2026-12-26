@@ -1,15 +1,20 @@
 /**
  * Balance values. Raise the version only when XP already earned has to be converted. It must
- * not be raised for lower level totals: a save's level is worked out again on loading, and an
+ * not be raised for other level totals: a level already claimed is kept on loading, and an
  * older build still open in another tab converts any save whose version isn't its own.
  */
 export const CONFIG_VERSION = 2
 export const MAX_LEVEL = 20
 
-/** What completing one of each thing gives. */
+/** What completing one of each thing gives. `spell` is for tier 1, and for a spell or ward without tiers. */
 /** `ahead` is once a day, for preparing for tomorrow, however many spells that is. */
 /** `extra` pays for a side quest, and for things logged before "Also done" was removed. */
 export const XP = { spell: 10, cantrip: 2, extra: 2, finish: 20, ahead: 2 }
+
+/** What a spell or ward gives at tiers 1, 2 and 3. Above that it stays at the last. */
+export const TIER_XP = [XP.spell, 12, 15]
+
+export const tierXp = (tier: number): number => TIER_XP[Math.min(Math.max(tier, 1), TIER_XP.length) - 1]
 
 /** How many casts of one cantrip give XP in a day. Later ones only count, so a cantrip can't out-earn a spell. */
 export const PAID_CASTS = 3
@@ -24,14 +29,15 @@ export interface Level {
   xp: number
 }
 
-/* Filling every slot, casting every cantrip as often as it pays, a side quest and preparing
-   for tomorrow reaches level 20 in 180 days. cantrips.test.ts holds these totals to that. */
+/* Filling every slot, half of them with spells that move up a tier when they can, casting
+   every cantrip as often as it pays, a side quest and preparing for tomorrow reaches level
+   20 in 180 days. cantrips.test.ts holds these totals to that. */
 // [level, slots, known cantrips, total XP]
 const ROWS: [number, number, number, number][] = [
   [1, 1, 2, 0], [2, 2, 2, 30], [3, 3, 2, 80], [4, 3, 3, 200], [5, 4, 3, 420],
   [6, 4, 3, 700], [7, 4, 3, 1050], [8, 4, 3, 1500], [9, 4, 3, 2050], [10, 5, 4, 2650],
-  [11, 5, 4, 3400], [12, 5, 4, 4200], [13, 5, 4, 5100], [14, 5, 4, 6100], [15, 5, 5, 7200],
-  [16, 5, 5, 8400], [17, 5, 5, 9600], [18, 5, 5, 10900], [19, 5, 5, 12200], [20, 5, 5, 13500],
+  [11, 5, 4, 3400], [12, 5, 4, 4200], [13, 5, 4, 5200], [14, 5, 4, 6350], [15, 5, 5, 7650],
+  [16, 5, 5, 9100], [17, 5, 5, 10700], [18, 5, 5, 12350], [19, 5, 5, 14000], [20, 5, 5, 15650],
 ]
 
 export const LEVELS: Level[] = ROWS.map(([level, slots, cantrips, xp]) => ({ level, slots, cantrips, xp }))

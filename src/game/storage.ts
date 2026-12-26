@@ -1,4 +1,4 @@
-import { isWhole } from './backup'
+import { hasProgress, isWhole } from './backup'
 import { cantripById, CANTRIPS, RETIRED_CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
@@ -50,6 +50,15 @@ function rebalance(state: GameState): GameState {
   const gap = levelInfo(state.level + 1).xp - base
   const xp = next === undefined ? base + into : base + Math.min(gap - 1, Math.floor((into / (next - floor)) * gap))
   return reachXp({ ...state, balance: CONFIG_VERSION, xpFrom: state.today }, xp + xpEarned(state, state.today))
+}
+
+/**
+ * Tops the XP up to the level a save already has, for when the totals have gone up. What
+ * today gave is added on top, so undoing it can't cost the level.
+ */
+function keepLevel(state: GameState): GameState {
+  const least = levelInfo(state.level).xp
+  return state.xp >= least ? state : { ...state, xp: least + xpEarned(state, state.today) }
 }
 
 const oldLevel = (xp: number) => {
@@ -307,7 +316,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
   const current = followNames(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, xpFrom: data.xpFrom ?? BALANCE_BEGAN, spells, cantrips, days, settings }))
-  return listCantrips(rebalance(rollOver({ ...current, spells: matchWards(current.spells.map(matchTier)) }, now)))
+  return listCantrips(keepLevel(rebalance(rollOver({ ...current, spells: matchWards(current.spells.map(matchTier)) }, now))))
 }
 
 /** The save as this tab last read or wrote it. */
@@ -423,6 +432,6 @@ export async function importFile(file: File): Promise<GameState> {
   const parsed = JSON.parse(await file.text())
   if (!looksLikeSave(parsed)) throw new Error('Not a Spell Slots backup')
   const state = hydrate(parsed)
-  if (!isWhole(state)) throw new Error('A damaged Spell Slots backup')
+  if (!hasProgress(parsed) || !isWhole(state)) throw new Error('A damaged Spell Slots backup')
   return state
 }
