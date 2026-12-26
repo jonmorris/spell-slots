@@ -364,6 +364,8 @@ Things to avoid didn't fit "cast a spell when you've done it", because "No alcoh
 finished until the day is. The first idea kept them outside the slots, as costing no time.
 The owner's answer, that time isn't really what a slot stands for, made them wards:
 spells that use a slot and are held instead of cast, and can be marked the next morning.
+They were all hand-written at first. The owner pointed out that spells have a tree to grow
+on, so wards got a branch with the same rules.
 
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
@@ -401,4 +403,6 @@ spells that use a slot and are held instead of cast, and can be marked the next 
 | 2026-12-26 | 13 | Added simulated user runs |
 | 2026-12-26 | 13 | Made the level frames thinner and quieter |
 | 2026-12-26 | 13 | Added wards, for things to hold off from |
+| 2026-12-26 | 13 | Gave every section the same sub-tabs |
 | 2026-12-26 | 13 | Showed XP as it is earned, and what gives it |
+| 2026-12-26 | 13 | Gave wards their own branch on the skill tree |

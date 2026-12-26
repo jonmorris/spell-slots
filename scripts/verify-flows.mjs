@@ -290,6 +290,14 @@ async function holdingOff(me) {
   await top('Progress')
   check('it has its own group on the Progress grid', await page.getByRole('rowheader', { name: 'Wards' }).isVisible())
   await shot('progress')
+  await section('Spellbook')
+  await tap('Tree')
+  await tap('Wards')
+  check('the days held count towards a harder ward', await me.button(/^No alcohol on a night out.*1 of 5 days/).isVisible())
+  await tap(/^No social media.*tier 1, open/)
+  await tap('Add to Spellbook')
+  check('a ward is added from the tree', await me.button(/^No social media.*tier 1, in your Spellbook/).isVisible())
+  await shot('ward-tree')
 }
 
 try {

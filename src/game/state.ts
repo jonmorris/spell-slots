@@ -8,6 +8,7 @@ import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction }
 import { buyBook, openSpells } from './market'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
+import { isWard, matchWards } from './tree'
 import type { AbilityId, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
 
 export function newId(): string {
@@ -598,7 +599,7 @@ function earnNextTier(state: GameState): GameState {
   for (let back = 1; daysTowards(s, next) < next.needs.times; back++) {
     const day = getDay(s, addDays(s.today, -back))
     if (day.items.some((i) => i.spellId === spell.id)) continue
-    const item: Item = { id: newId(), spellId: spell.id, name: spell.name, cue: '', target: null, tier: null, done: true, doneAt: null }
+    const item: Item = { id: newId(), spellId: spell.id, name: spell.name, cue: '', target: null, tier: null, ward: spell.ward || undefined, done: true, doneAt: null }
     s = putDay(s, { ...day, items: [...day.items, item] })
   }
   return s
@@ -618,7 +619,7 @@ function apply(state: GameState, action: Action): GameState {
       const name = action.spell.name.trim()
       if (!name) return state
       const spell = makeSpell({ ...action.spell, name, ...(action.id ? { id: action.id } : {}) })
-      let next = refreshToday({ ...state, spells: [...state.spells, spell] })
+      let next = refreshToday({ ...state, spells: matchWards([...state.spells, spell]) })
       if (action.prepare) next = prepare(next, action.prepare, spell.id)
       return next
     }
@@ -645,6 +646,7 @@ function apply(state: GameState, action: Action): GameState {
           name: entry.name,
           notes: entry.finish ?? '',
           catalogId: entry.id,
+          ward: isWard(entry.id),
         },
       })
     }
@@ -659,8 +661,8 @@ function apply(state: GameState, action: Action): GameState {
       return buyBook(state, action.bookId)
 
     case 'updateSpell': {
-      const spells = state.spells.map((s) => 
-        s.id === action.id ? keepLadder(s, { ...s, ...action.patch, id: s.id }, state.today) : s,
+      const spells = matchWards(
+        state.spells.map((s) => (s.id === action.id ? keepLadder(s, { ...s, ...action.patch, id: s.id }, state.today) : s)),
       )
       const spell = spells.find((s) => s.id === action.id)
       if (!spell) return state

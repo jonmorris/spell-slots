@@ -999,6 +999,9 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .segments { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--line); }
 .segments button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
 .segments button[aria-pressed='true'] { background: var(--violet-deep); color: var(--text); }
+/* The same room under the sub-tabs on every page. The level card keeps its own, for its frame. */
+.subtabs { margin-bottom: 20px; }
+.subtabs + :not(.hero) { margin-top: 0; padding-top: 0; }
 
 .slot.empty { border-style: dashed; border-color: var(--edge); background: none; }
 .slot.empty .slot-name { color: var(--muted); }
@@ -1061,7 +1064,6 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .shelf-book .pick-name, .pick-fold .pick-name { flex: 1; }
 .points { color: var(--gold); font-weight: 500; }
 
-.book-head { display: flex; flex-wrap: wrap; column-gap: 12px; align-items: baseline; justify-content: space-between; }
 
 /* What was done each day. It reaches the edges of the screen, to fit more days. */
 .grid tbody { --mark: var(--tier-2); }
@@ -1113,7 +1115,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .tree-fork .node:last-child::after { bottom: auto; height: calc(var(--orb) / 2 + 1px); }
 .tree-fork .node + .node::before { left: 0; width: calc(50% - var(--orb) / 2); }
 .node-orb { position: relative; display: grid; place-items: center; width: var(--orb, 48px); height: var(--orb, 48px); border-radius: 50%; border: 3px solid var(--edge); font-size: 0.8125rem; font-weight: 500; }
-.node-orb > svg:not(.node-ring) { width: 20px; height: 20px; stroke-width: 1.8; }
+.node-orb > svg:not(.node-ring, .node-shield) { width: 20px; height: 20px; stroke-width: 1.8; }
 .node-ring { position: absolute; inset: -3px; transform: rotate(-90deg); }
 .node-ring circle { fill: none; stroke: var(--tier-2); stroke-width: 3; }
 /* Large text stops growing where a word would no longer fit its column. */
@@ -1124,6 +1126,14 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .node.is-open .node-orb { border-color: var(--tier-2); color: var(--tier-2); }
 .node.is-open .node-note { color: var(--tier-2); }
 .node.is-locked :is(.node-orb, .node-name) { color: var(--muted); }
+.node.is-ward .node-orb { border-color: transparent; background: none; }
+.node-orb > .node-shield { position: absolute; inset: -5px; z-index: -1; overflow: visible; }
+.node.is-ward .node-orb { z-index: 0; }
+.node-shield path { fill: var(--bg); stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }
+.node:is(.is-added, .is-open) .node-shield path { stroke: var(--tier-2); }
+.node.is-added .node-shield path { fill: var(--tier-2); }
+.node.is-part .node-shield path { stroke: var(--surface-3); }
+.node.is-part .node-shield .node-days { fill: none; stroke: var(--tier-2); }
 .node.is-book .node-orb { border-color: var(--gold); color: var(--gold); }
 .node.is-book .node-note { color: var(--gold); }
 .node.is-bought .node-orb { background: var(--gold); color: var(--bg-deep); }

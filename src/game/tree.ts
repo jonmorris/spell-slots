@@ -1,7 +1,7 @@
 import { BOOKS, HIGHER, type Book, type CatalogEntry, type HigherEntry } from './catalog'
 import { isBought, MARKET, type MarketBook } from './market'
 import { daysTowards, isAdded, isEarned, nameBelow, putAway, tiersAbove, tierOf } from './tiers'
-import type { GameState } from './types'
+import type { GameState, Spell } from './types'
 
 /* The skill tree: which spells lead to which, and what is open. It only arranges
    what the catalog, tiers and market already say, so nothing about it is stored. */
@@ -48,6 +48,23 @@ export function branchOf(catalogId: string | null): Book | null {
   const root = HIGHER.reduceRight((id, e) => (e.id === id ? e.needs.spell : id), catalogId)
   const market = MARKET.find((m) => m.spells.some((s) => s.id === root))
   return BOOKS.find((b) => b.id === market?.branch || b.spells.some((s) => s.id === root)) ?? null
+}
+
+export const isWard = (catalogId: string | null) => Boolean(branchOf(catalogId)?.ward)
+
+/** Joins wards the player wrote to the ones on the tree with the same name, so their days count there. Each joins once. */
+export function matchWards(spells: Spell[]): Spell[] {
+  const used = new Set(spells.map((s) => s.catalogId))
+  const wards = BOOKS.filter((b) => b.ward).flatMap((b) => b.spells)
+  const join = (s: Spell): Spell => {
+    const entry = s.ward && !s.catalogId ? wards.find((e) => e.name.toLowerCase() === s.name.trim().toLowerCase()) : undefined
+    if (!entry || used.has(entry.id)) return s
+    used.add(entry.id)
+    return { ...s, catalogId: entry.id }
+  }
+  // One still in use goes first, so an archived copy never takes its place.
+  const joined = new Map([...spells].sort((a, b) => Number(a.archived) - Number(b.archived)).map((s) => [s.id, join(s)]))
+  return spells.map((s) => joined.get(s.id) ?? s)
 }
 
 export const skillTree = (state: GameState): Branch[] =>

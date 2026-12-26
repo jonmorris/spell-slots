@@ -17,6 +17,7 @@ import { SessionSheet } from './SessionSheet'
 import { SideQuest } from './SideQuest'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
+import { SubTabs } from './SubTabs'
 import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
 import { WardsToMark } from './WardsToMark'
@@ -85,12 +86,12 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
 
   return (
     <div className="view">
-      <div className="segments" role="group" aria-label="Day">
-        <button aria-pressed={!ahead} onClick={() => setAhead(false)}>Today</button>
-        <button aria-pressed={ahead} onClick={() => setAhead(true)}>
-          Tomorrow{planned.items.length > 0 ? ` (${planned.items.length})` : ''}
-        </button>
-      </div>
+      <SubTabs
+        section="Today"
+        pages={[['today', 'Today'], ['tomorrow', 'Tomorrow', planned.items.length]]}
+        value={ahead ? 'tomorrow' : 'today'}
+        onChange={(id) => setAhead(id === 'tomorrow')}
+      />
 
       {ahead ? (
         <Tomorrow date={tomorrow} onPrepare={() => setPreparing(true)} onManage={setManaging} />
@@ -98,9 +99,9 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
         <>
           <div className="day-head">
             <div className="day-date">{formatLong(state.today)}</div>
-            <h1 className="day-line">
+            <h2 className="day-line">
               {dayLine(day.items)}
-            </h1>
+            </h2>
           </div>
 
           <WardsToMark />
@@ -312,9 +313,9 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
           {formatLong(date)}
           {getDay(state, state.today).ahead ? <span className="xp-earned">+{XP.ahead} XP</span> : null}
         </div>
-        <h1 className="day-line">
+        <h2 className="day-line">
           {items.length === 0 ? 'Tomorrow is wide open' : `${items.length} spell${items.length === 1 ? '' : 's'} ready`}
-        </h1>
+        </h2>
       </div>
       <section className="section" aria-label="Prepared for tomorrow">
         {items.map((item) => (

@@ -25,7 +25,7 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-25 | "The character boxwith the level in the character tab could visually advance and like get more ornate an ornate like border like what happens in wow when you level up" Done the same day, with three frames to pick from: "Oo I take it back implement all of them for now" |
 | 2026-12-25 | "Maybe something along those lines for the top of the app where it shows level" Done the same day. |
 | 2026-12-25 | "Metal for now could be a good purchase to get different variations later" Other frames as something to buy, which fits the idea of gold for cosmetic things. All three are free for now. |
-| 2026-12-26 | "Ok we probably should have some more prominent progress", then "Like I mean tracking consistency the data part". On trial as a grid on the Progress page. |
+| 2026-12-26 | "Ok we probably should have some more prominent progress", then "Like I mean tracking consistency the data part". Done as a grid on the Progress page. |
 | 2026-12-26 | "We should have a log of what you got xp for." Done the same day. |
 | 2026-12-26 | "Should we allow not spells. Like no alcohol and no sugar and such" Built as wards the same day: "I think they should be in the spell slot system. And maybe we differentiate them. As wards." |
 | 2026-12-26 | "And I might take back the multi color skill trees everywhere it's a little busy" Done the same day. |

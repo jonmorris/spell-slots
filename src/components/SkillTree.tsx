@@ -8,6 +8,7 @@ import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { BookIcon, LockIcon, OpenBookIcon, PlusIcon } from '../ui/icons'
 import { MasteredCount } from './Collections'
+import { SHIELD } from './Orb'
 
 type Picked = { kind: 'spell' | 'book'; id: string }
 
@@ -28,7 +29,7 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
     if (own) onOpen(own.id)
     else setPicked({ kind: 'spell', id })
   }
-  const spellNode = (n: SpellNode) => <SpellButton key={n.entry.id} node={n} name={mine(n.entry.id)?.name ?? n.entry.name} onPick={() => pick(n.entry.id)} />
+  const spellNode = (n: SpellNode) => <SpellButton key={n.entry.id} node={n} name={mine(n.entry.id)?.name ?? n.entry.name} ward={branch.book.ward} onPick={() => pick(n.entry.id)} />
 
   return (
     <>
@@ -77,16 +78,16 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
   )
 }
 
-function SpellButton({ node, name, onPick }: { node: SpellNode; name: string; onPick: () => void }) {
+function SpellButton({ node, name, ward, onPick }: { node: SpellNode; name: string; ward?: boolean; onPick: () => void }) {
   const { state } = useGame()
   const { status, needs, tier } = node
   const part = needs !== null && needs.done > 0
   const note = status === 'open' ? (isEarned(state, node.entry.id) ? 'Earned, add it' : 'Add') : needs && !part ? `${needs.times} days of tier ${tier - 1}` : null
   const said = status === 'added' ? 'in your Spellbook' : status === 'open' ? 'open to add' : part ? `${needs.done} of ${needs.times} days` : 'locked'
   return (
-    <button className={`node is-${part ? 'part' : status}`} onClick={onPick}>
+    <button className={`node is-${part ? 'part' : status}${ward ? ' is-ward' : ''}`} onClick={onPick}>
       <span className="node-orb" aria-hidden="true">
-        {part ? <Ring part={needs.done / needs.times} /> : null}
+        {ward ? <Shield part={part ? needs.done / needs.times : 0} /> : part ? <Ring part={needs.done / needs.times} /> : null}
         {status === 'added' ? <OpenBookIcon /> : status === 'open' ? <PlusIcon /> : part ? `${needs.done}/${needs.times}` : <LockIcon />}
       </span>
       <span className="node-name">{name}</span>
@@ -100,6 +101,16 @@ function Ring({ part }: { part: number }) {
   return (
     <svg className="node-ring" viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="24" cy="24" r="22.5" pathLength="100" strokeDasharray={`${Math.min(1, part) * 100} 100`} />
+    </svg>
+  )
+}
+
+/** A ward's outline on the tree, filling along its edge as the days add up. */
+function Shield({ part }: { part: number }) {
+  return (
+    <svg className="node-shield" viewBox="0 0 34 34" aria-hidden="true">
+      <path d={SHIELD} />
+      {part > 0 ? <path className="node-days" d={SHIELD} pathLength="100" strokeDasharray={`${Math.min(1, part) * 100} 100`} /> : null}
     </svg>
   )
 }
@@ -156,7 +167,7 @@ function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetPro
             <div className="tree-bar" aria-hidden="true"><i style={{ width: `${(needs.done / needs.times) * 100}%` }} /></div>
           ) : null}
           <p>{needs.done > 0 ? `${needs.done} of ${needs.times} days of ${needs.name}` : `Opens after ${needs.times} days of ${needs.name}`}</p>
-          <p className="section-note">The days don’t have to be in a row, and you keep both spells.</p>
+          <p className="section-note">The days don’t have to be in a row, and you keep both.</p>
           <button
             className="btn primary wide gap-top"
             onClick={() => {

@@ -27,6 +27,8 @@ export interface Book {
   spells: CatalogEntry[]
   /** The tiers above them, each earned by doing the one before it. */
   higher: HigherEntry[]
+  /** Its spells are wards: held all day instead of cast. */
+  ward?: boolean
 }
 
 /* The examples do the teaching. Each spell is something people already want to do,
@@ -131,6 +133,25 @@ export const BOOKS: Book[] = [
       { id: 'friend-over', name: 'Have a friend over', needs: { spell: 'friend-plans', times: TIER_DAYS[2] } },
     ],
   },
+  {
+    // Drafts. A harder ward rules out more, never for longer, and none limits how much someone eats.
+    id: 'ward',
+    name: 'Wards',
+    ward: true,
+    cantrips: [],
+    spells: [
+      { id: 'no-alcohol', name: 'No alcohol' },
+      { id: 'no-sugar', name: 'No sugar' },
+      { id: 'no-social', name: 'No social media' },
+      { id: 'no-shopping', name: 'No online shopping' },
+    ],
+    higher: [
+      { id: 'no-alcohol-out', name: 'No alcohol on a night out', needs: { spell: 'no-alcohol', times: TIER_DAYS[2] } },
+      { id: 'no-social-video', name: 'No social media or videos', needs: { spell: 'no-social', times: TIER_DAYS[2] } },
+      { id: 'no-screens', name: 'No screens for fun', needs: { spell: 'no-social-video', times: TIER_DAYS[3] } },
+      { id: 'no-extras', name: 'No buying anything but essentials', needs: { spell: 'no-shopping', times: TIER_DAYS[2] } },
+    ],
+  },
 ]
 
 /** No longer suggested, but still known to anyone who picked them. */
@@ -143,9 +164,9 @@ export const RETIRED_CANTRIPS: CatalogEntry[] = [
 export const CANTRIPS = BOOKS.flatMap((b) => b.cantrips)
 export const SPELLS = BOOKS.flatMap((b) => b.spells)
 
-/** Single lifts are left out of the first-run list, which is for finding a first few things to do. */
+/** Single lifts and wards are left out of the first-run list, which is for finding a first few things to do. */
 const NOT_FIRST = ['pushups', 'squats', 'rows']
-export const FIRST_SPELLS = SPELLS.filter((s) => !NOT_FIRST.includes(s.id))
+export const FIRST_SPELLS = BOOKS.filter((b) => !b.ward).flatMap((b) => b.spells).filter((s) => !NOT_FIRST.includes(s.id))
 export const HIGHER = BOOKS.flatMap((b) => b.higher)
 
 export const cantripById = (id: string) => [...CANTRIPS, ...RETIRED_CANTRIPS].find((c) => c.id === id)

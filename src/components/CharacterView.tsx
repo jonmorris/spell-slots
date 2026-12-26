@@ -16,14 +16,9 @@ import { Mastery, MasteryReviews } from './Mastery'
 import { ProgressGrid } from './ProgressGrid'
 import { Records } from './Records'
 import { SignatureSpell } from './SignatureSpell'
+import { SubTabs } from './SubTabs'
 
-type Page = 'character' | 'progress' | 'settings'
-
-const PAGES: [Page, string][] = [
-  ['character', 'Character'],
-  ['progress', 'Progress'],
-  ['settings', 'Settings'],
-]
+type Page = 'profile' | 'progress' | 'settings'
 
 /** Only what was done. Nothing here counts what wasn't. */
 const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
@@ -36,7 +31,7 @@ const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
 export function CharacterView() {
   const { state, dispatch } = useGame()
   const fileInput = useRef<HTMLInputElement>(null)
-  const [page, setPage] = useState<Page>('character')
+  const [page, setPage] = useState<Page>('profile')
   const [resetting, setResetting] = useState(false)
   const [importError, setImportError] = useState(false)
 
@@ -60,14 +55,12 @@ export function CharacterView() {
 
   return (
     <div className="view">
-      <h1 className="sr-only">Character</h1>
-      <div className="segments" role="group" aria-label="Character">
-        {PAGES.map(([id, label]) => (
-          <button key={id} aria-pressed={page === id} onClick={() => setPage(id)}>
-            {label}{id === 'progress' && reviews > 0 ? ` (${reviews})` : ''}
-          </button>
-        ))}
-      </div>
+      <SubTabs
+        section="Character"
+        pages={[['profile', 'Profile'], ['progress', 'Progress', reviews], ['settings', 'Settings']]}
+        value={page}
+        onChange={setPage}
+      />
 
       {page === 'progress' ? (
         <>
@@ -182,7 +175,7 @@ export function CharacterView() {
         </>
       ) : null}
 
-      {page === 'character' ? (
+      {page === 'profile' ? (
         <>
           <div className="hero" data-frame={frame}>
             <LevelFrame frame={frame} level={level} />

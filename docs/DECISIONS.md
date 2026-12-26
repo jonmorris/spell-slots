@@ -808,10 +808,11 @@ Judgement calls made while building it:
 
 ## A grid of what was done (2026-12-26)
 
-`status: proposed`. The owner wanted progress to be more prominent, meaning "tracking
+The owner wanted progress to be more prominent, meaning "tracking
 consistency the data part". Shown a calendar, totals and a strip for Today, the owner
-sent a picture of a tracker instead and said "Try something like this for progress". So
-it is on trial, on Character's Progress page, in place of the History list.
+sent a picture of a tracker instead and said "Try something like this for progress". It
+is on Character's Progress page, in place of the History list. After using it, the owner
+said it looks good.
 
 It has a row for each thing done, a column for each day, and a square where they meet.
 
@@ -858,9 +859,44 @@ look different, which "helps visually represent that they're nots".
 - It can't be concentrated on and has no due date, checklist or tiers. Those are for
   something you do. Changing a spell into a ward clears them.
 - Wards don't become cantrips yet. The days held are kept, so they could later.
-- The ones to start from are drafts, in `src/game/wards.ts`. None limits how much
-  someone eats.
 - Setup doesn't mention wards, to keep the first screens about one idea.
+
+### Wards are on the skill tree (2026-12-26)
+
+The first version only had wards the player wrote. The owner said "Wards should work like
+spells. Either in a tree or they should have their own tree."
+
+`status: proposed` for the rest, which are judgement calls made while building it:
+
+- They have a branch of their own beside the others. Most wards don't belong to one of
+  the other branches, and this keeps the "nots" together.
+- The rules are the same as for spells: 5 days held earns tier 2, 10 days of that earns
+  tier 3, and a skill point opens the book Quiet. The days never have to be in a row.
+- A harder ward rules out more, or holds in a harder place. It never lasts longer, which
+  would be a streak. "No sugar" has no harder version, and none limits how much someone eats.
+- The branch and the book are drafts, in `src/game/catalog.ts` and `market.ts`, kept small
+  because the details of skills and progression are deferred.
+- A ward the player wrote joins the one on the tree with the same name, so its days count
+  there. Everything else they wrote stays as it is.
+- On the tree wards are shields, the same as on Today.
+
+## Every section starts with its sub-tabs (2026-12-26)
+
+The owner pointed out that the three sections work a little
+differently: Today and Character had sub-tabs with no title, Spellbook had a title above
+its sub-tabs, and Character's first sub-tab was also called Character.
+Shown pictures of tabs first and title first, the owner chose tabs first.
+
+- The sub-tabs come first in every section, in the same place, from one component,
+  `SubTabs`. There is no visible title, because the bottom bar already names the section.
+  The other way round, a title above the sub-tabs everywhere, costs 60 pixels on Today
+  and Character.
+- The space under the sub-tabs is the same on every page, except above the level card,
+  which needs room for its frame.
+- Character's first sub-tab is Profile.
+- A section always opens on its first sub-tab. Spellbook used to remember the last one
+  and the others didn't.
+- The skill points moved from beside the Spellbook title to the Tree's first line.
 
 ## Four confusing spots (2026-12-26)
 
