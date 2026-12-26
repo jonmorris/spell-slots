@@ -875,6 +875,24 @@ spells. Either in a tree or they should have their own tree."
   there. Everything else they wrote stays as it is.
 - On the tree wards are shields, the same as on Today.
 
+## Every section starts with its sub-tabs (2026-12-26)
+
+The owner pointed out that the three sections work a little
+differently: Today and Character had sub-tabs with no title, Spellbook had a title above
+its sub-tabs, and Character's first sub-tab was also called Character.
+Shown pictures of tabs first and title first, the owner chose tabs first.
+
+- The sub-tabs come first in every section, in the same place, from one component,
+  `SubTabs`. There is no visible title, because the bottom bar already names the section.
+  The other way round, a title above the sub-tabs everywhere, costs 60 pixels on Today
+  and Character.
+- The space under the sub-tabs is the same on every page, except above the level card,
+  which needs room for its frame.
+- Character's first sub-tab is Profile.
+- A section always opens on its first sub-tab. Spellbook used to remember the last one
+  and the others didn't.
+- The skill points moved from beside the Spellbook title to the Tree's first line.
+
 ## Four confusing spots (2026-12-26)
 
 Simulated users stumbled on these. Asked whether to fix all four or some, the owner said yes.

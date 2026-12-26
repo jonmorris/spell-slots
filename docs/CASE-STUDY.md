@@ -403,5 +403,6 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Added simulated user runs |
 | 2026-12-26 | 13 | Made the level frames thinner and quieter |
 | 2026-12-26 | 13 | Added wards, for things to hold off from |
+| 2026-12-26 | 13 | Gave every section the same sub-tabs |
 | 2026-12-26 | 13 | Showed XP as it is earned, and what gives it |
 | 2026-12-26 | 13 | Gave wards their own branch on the skill tree |

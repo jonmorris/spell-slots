@@ -223,7 +223,7 @@ try {
       await page.getByRole('button', { name: 'Continue' }).click()
     }
     check('six debug level ups reach level 7', (await read(page)).level === 7)
-    await page.locator('.segments').getByRole('button', { name: 'Character', exact: true }).click()
+    await page.locator('.segments').getByRole('button', { name: 'Profile', exact: true }).click()
     check('its ability is offered', await page.getByRole('region', { name: /^New ability/ }).isVisible())
     await page.getByRole('button', { name: 'Settings' }).click()
     for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next day', exact: true }).click()
