@@ -913,6 +913,10 @@ Shown pictures of tabs first and title first, the owner chose tabs first.
 - A section always opens on its first sub-tab. Spellbook used to remember the last one
   and the others didn't.
 - The skill points moved from beside the Spellbook title to the Tree's first line.
+- `status: proposed`: the sub-tabs are equal widths, not sized by their text. The owner asked
+  which is best practice. For two or three short labels, equal widths give each the same
+  size to tap, and nothing shifts when a count appears. The Kind and Frame buttons match.
+  Very large text can still make one wider, or move one to a second row, so no word is cut off.
 
 ## Four confusing spots (2026-12-26)
 
