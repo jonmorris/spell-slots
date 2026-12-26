@@ -483,3 +483,9 @@ describe('the level frame', () => {
     expect(s.settings).toEqual({ reduceMotion: true, frame: 'book' })
   })
 })
+
+it('drops the planning time from a save that has one, and keeps the rest', () => {
+  const s = add(fresh(), 'Read')
+  expect(hydrate({ ...s, planWhen: 'morning' }, NOW)).toEqual(hydrate(s, NOW))
+  expect(hydrate({ ...s, planWhen: 'morning' }, NOW)).not.toHaveProperty('planWhen')
+})

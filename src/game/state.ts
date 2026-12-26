@@ -8,7 +8,7 @@ import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction }
 import { buyBook, openSpells } from './market'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, isAdded, isEarned, putAway } from './tiers'
-import type { AbilityId, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, PlanWhen, Spell, Tick } from './types'
+import type { AbilityId, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -47,7 +47,6 @@ export function initialState(now = Date.now()): GameState {
     onboarded: false,
     today,
     enrolledOn: today,
-    planWhen: 'evening',
     spells: [],
     cantrips: [],
     savedCantrips: [],
@@ -245,7 +244,7 @@ export type Action =
   /** Prepares several in order, as far as the slots go. */
   | { type: 'prepareAll'; date: string; spellIds: string[] }
   | { type: 'tick'; now: number }
-  | { type: 'finishSetup'; planWhen: PlanWhen }
+  | { type: 'finishSetup' }
   | { type: 'addSpell'; spell: SpellDraft; prepare?: string; id?: string }
   | { type: 'addFromBook'; catalogId: string; prepare?: string }
   /** Leaves an earned tier on the skill tree for later. */
@@ -279,7 +278,6 @@ export type Action =
   | { type: 'pauseTimer'; now: number }
   | { type: 'setAbility'; id: AbilityId; on: boolean }
   | { type: 'setLimit'; limit: number | null }
-  | { type: 'setPlanWhen'; planWhen: PlanWhen }
   | { type: 'setReduceMotion'; value: boolean }
   | { type: 'setFrame'; frame: FrameId }
   | { type: 'seeLevel' }
@@ -449,7 +447,7 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'finishSetup':
-      return { ...state, onboarded: true, planWhen: action.planWhen }
+      return { ...state, onboarded: true }
 
     case 'addSpell': {
       const name = action.spell.name.trim()
@@ -676,9 +674,6 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'setLimit':
       return { ...state, preferredLimit: action.limit }
-
-    case 'setPlanWhen':
-      return { ...state, planWhen: action.planWhen }
 
     case 'setReduceMotion':
       return { ...state, settings: { ...state.settings, reduceMotion: action.value } }

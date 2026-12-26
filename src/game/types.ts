@@ -206,8 +206,6 @@ export interface SideQuest {
   doneOn: string | null
 }
 
-export type PlanWhen = 'evening' | 'morning' | 'any'
-
 /** What the character card is framed with. It only changes how the card looks. */
 export type FrameId = 'metal' | 'book' | 'astrolabe'
 
@@ -216,7 +214,6 @@ export interface GameState {
   onboarded: boolean
   today: string
   enrolledOn: string
-  planWhen: PlanWhen
   spells: Spell[]
   cantrips: Enrollment[]
   /** Catalog ids the player is interested in, whether or not they are known now. */

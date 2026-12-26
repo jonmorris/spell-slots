@@ -20,7 +20,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const waiting = state.spells.filter((s) => s.id !== first?.spellId).length
 
   const finish = () => {
-    dispatch({ type: 'finishSetup', planWhen: state.planWhen })
+    dispatch({ type: 'finishSetup' })
     onFinish()
   }
 

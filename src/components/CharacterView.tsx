@@ -5,7 +5,6 @@ import { addDays, formatDay } from '../game/date'
 import { masteryReviews } from '../game/mastery'
 import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
 import { exportFile, importFile } from '../game/storage'
-import type { PlanWhen } from '../game/types'
 import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
 import { AbilityOffer, AbilitySettings } from './Abilities'
@@ -141,14 +140,6 @@ export function CharacterView() {
           <section className="section">
             <div className="section-head">
               <h2 className="section-title">Settings</h2>
-            </div>
-            <div className="field">
-              <label htmlFor="plan-when">When you like to plan</label>
-              <select id="plan-when" value={state.planWhen} onChange={(e) => dispatch({ type: 'setPlanWhen', planWhen: e.target.value as PlanWhen })}>
-                <option value="evening">The evening before</option>
-                <option value="morning">In the morning</option>
-                <option value="any">Whenever</option>
-              </select>
             </div>
             {max > 1 ? (
               <div className="field">

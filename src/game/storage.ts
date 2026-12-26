@@ -264,11 +264,17 @@ function dropWeek(saved: GameState & { tentative?: unknown }): GameState {
   return { ...state, abilities }
 }
 
+/** Takes off the answer to when the player likes to plan. Nothing ever used it. */
+function dropPlanWhen(saved: GameState & { planWhen?: unknown }): GameState {
+  const { planWhen: _, ...state } = saved
+  return state
+}
+
 /** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
   if (!looksLikeSave(raw)) return initialState(now)
   if ((raw as { version?: number }).version !== 2) return rebalance(migrate(raw as OldSave, now))
-  const data = dropWeek(raw as GameState)
+  const data = dropPlanWhen(dropWeek(raw as GameState))
   const fresh = initialState(now)
   // Fields added since a save was written start at their defaults.
   const spells = data.spells.map((s) => dropRepeatedNote(makeSpell(dropSchedule(s, data.today))))
