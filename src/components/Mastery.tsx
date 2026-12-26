@@ -98,7 +98,7 @@ function Learn({ spell, onCancel }: { spell: Spell; onCancel: () => void }) {
   const [confirmed, setConfirmed] = useState(false)
   const [replace, setReplace] = useState('')
   const known = knownCantrips(state)
-  const full = known.length >= cantripLimit(state)
+  const full = known.length >= cantripLimit(state, true)
   const ready = minimum.trim() !== '' && confirmed && (!full || replace !== '')
 
   return (
