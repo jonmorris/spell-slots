@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { formatDay } from '../game/date'
+import { addDays, formatDay } from '../game/date'
 import { openSpells } from '../game/market'
-import { freeSlots, getDay, newId, planLimit, spellNote, suggestedTarget, suggestions, targetLabel } from '../game/state'
+import { nextSteps } from '../game/longterm'
+import { freeSlots, getDay, lastSpells, newId, planLimit, spellNote, suggestedTarget, suggestions, targetLabel } from '../game/state'
 import { isAdded, tiersToAdd } from '../game/tiers'
 import type { Item, Spell } from '../game/types'
 import { useGame } from '../store'
@@ -18,6 +19,10 @@ interface PrepareSheetProps {
   ownOnly?: boolean
   onClose: () => void
 }
+
+/** A day to bring spells from. One further back isn't named, so a gap is never pointed out. */
+export const dayName = (from: string, today: string) =>
+  from === today ? 'today' : from === addDays(today, -1) ? 'yesterday' : 'last time'
 
 /** With this few spells, sorting them into groups only gets in the way. */
 const FEW = 6
@@ -37,26 +42,24 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   // Worked out as if nothing were prepared yet, so what is ticked keeps its place.
   const offered = suggestions({ ...state, days: { ...state.days, [date]: { ...getDay(state, date), items: [] } } }, date)
   const ideaOf = (spell: Spell) => ideas.some((e) => e.id === spell.catalogId)
-  const reasons: [Spell[], string | null][] = [
-    [offered.campaigns, 'Next in a campaign'],
-    [offered.due, null],
-    [offered.unfinished, null],
-  ]
+  const steps = nextSteps(state)
+  const from = lastSpells(state, date)?.from
 
   const place = (spellId: string) => {
     if (replacing) {
       dispatch({ type: 'swap', date, itemId: replacing.id, spellId })
       onClose()
-    } else dispatch({ type: 'prepare', date, spellId })
+    } else if (offered.last.some((s) => s.id === spellId)) dispatch({ type: 'carryOver', date, spellIds: [spellId] })
+    else dispatch({ type: 'prepare', date, spellId })
   }
 
-  const row = (spell: Spell, reason: string | null = null): PickRow => {
+  const row = (spell: Spell): PickRow => {
     const item = items.find((i) => i.spellId === spell.id)
     const next = suggestedTarget(state, spell)
     return {
       id: spell.id,
       name: spell.name,
-      note: [item?.done ? 'Cast' : null, reason, item?.target ?? targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · '),
+      note: [item?.done ? 'Cast' : null, steps.includes(spell.id) ? 'Next in a campaign' : null, item?.target ?? targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · '),
       on: Boolean(item),
       disabled: item ? item.done : full,
       onPick: () => (item ? dispatch({ type: 'unprepare', date, itemId: item.id }) : place(spell.id)),
@@ -77,10 +80,12 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
 
   // While swapping, only what could take the place is worth showing.
   const listable = (s: Spell) => !ideaOf(s) && !(replacing && items.some((i) => i.spellId === s.id))
-  const suggested = reasons.flatMap(([spells, reason]) => spells.filter(listable).map((s) => row(s, reason)))
-  const rest = offered.rest.filter(listable).map((s) => row(s))
+  const rows = (spells: Spell[]) => spells.filter(listable).map(row)
+  const last = rows(offered.last)
+  const suggested = rows([...offered.campaigns, ...offered.due])
+  const rest = rows(offered.rest)
   // An archived or deleted spell is no longer offered, but it still holds its slot.
-  const listed = new Set([...suggested, ...rest].map((r) => r.id))
+  const listed = new Set([...last, ...suggested, ...rest].map((r) => r.id))
   const others = items
     .filter((i) => !replacing && !listed.has(i.spellId) && !state.spells.some((s) => s.id === i.spellId && ideaOf(s)))
     .map((i): PickRow => ({
@@ -92,7 +97,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
       onPick: () => dispatch({ type: 'unprepare', date, itemId: i.id }),
     }))
 
-  const few = others.length + suggested.length + rest.length <= FEW
+  const few = others.length + last.length + suggested.length + rest.length <= FEW
 
   const books = ideas.map((entry): PickRow => {
     const spell = state.spells.find((s) => s.catalogId === entry.id && !s.archived)
@@ -107,8 +112,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
         // Unticking an idea takes it back out of the spellbook too.
         if (spell && item) dispatch({ type: 'deleteSpell', id: spell.id })
         else {
-          if (replacing) dispatch({ type: 'unprepare', date, itemId: replacing.id })
-          dispatch({ type: 'addFromBook', catalogId: entry.id, prepare: date })
+          dispatch({ type: 'addFromBook', catalogId: entry.id, prepare: date, replace: replacing?.id })
           if (replacing) onClose()
         }
       },
@@ -143,8 +147,9 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
       <PickList
         label="Name your new spell"
         groups={[
+          { title: from ? `From ${dayName(from, state.today)}` : undefined, rows: last },
           ...(few
-            ? [{ title: 'Your spells', rows: [...others, ...suggested, ...rest] }]
+            ? [{ title: last.length > 0 ? 'The rest of your spellbook' : 'Your spells', rows: [...others, ...suggested, ...rest] }]
             : [
                 { title: `Suggested for ${when}`, rows: [...others, ...suggested] },
                 { title: 'The rest of your spellbook', rows: rest },
@@ -156,9 +161,9 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
           label: (name) => (full ? `Save “${name}” for later` : `Add “${name}”`),
           onCreate: (name) => {
             setAdding(false)
-            if (replacing) dispatch({ type: 'unprepare', date, itemId: replacing.id })
-            dispatch({ type: 'addSpell', id: newId(), spell: { name }, prepare: full ? undefined : date })
-            if (replacing) onClose()
+            const id = newId()
+            dispatch({ type: 'addSpell', id, spell: { name }, prepare: full || replacing ? undefined : date })
+            if (replacing) place(id)
           },
         }}
       />
