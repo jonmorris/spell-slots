@@ -825,6 +825,7 @@ async function resting(me) {
   await tap('Read 10 pages')
   await tap('Next')
   await tap('Skip for now')
+  await tap(/^Home/)
   await tap('Make the bed')
   await tap('Go to Today')
   await levelUp(3)
