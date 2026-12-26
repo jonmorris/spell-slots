@@ -394,3 +394,4 @@ They stand in for clumsy fingers, not for real people's opinions.
 | 2026-12-25 | 13 | Added a level frame that grows more ornate |
 | 2026-12-26 | 13 | Added the Progress grid and the XP log |
 | 2026-12-26 | 13 | Added simulated user runs |
+| 2026-12-26 | 13 | Made the level frames thinner and quieter |

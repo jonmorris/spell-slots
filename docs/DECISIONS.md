@@ -105,6 +105,14 @@ for now; selling some of them is only an idea.
   screen readers skip the frame.
 - **It stays flat.** Lit and shaded sides are two flat colours, so there are no
   gradients and nothing glows.
+- **It stays behind the number.** The first frames were thick, bright and outlined
+  in black, and the owner found them a little too prominent. Now the lines are
+  thin, the gold on the card is duller than the gold in the text, and the parts lie
+  close to the edge. The step from one rank to the next is still a new metal or a
+  new shape.
+- **The metal frame is lit from one side.** Every piece is bevelled, and its faces
+  take their shade from a light at the top left. Pieces are turned over by moving
+  their points, because a mirrored drawing would mirror its light too.
 - **It adds gold and metals.** Those colours belong to the frame and mean the
   level, so they are not used for buttons.
 - **The level at the top is a crest that changes shape with each rank.** A thin

@@ -1,10 +1,10 @@
 import { rankIndex } from '../../game/config'
-import { At, Corners, Line, Sides, both, flipped, outline, type Point } from './parts'
+import { At, Line, both, outline, type Point } from './parts'
 
 /** The lit side, the shaded side and the edge of a metal. */
 type Metal = { light: string; shade: string; edge: string }
 
-/** One metal per rank: iron, bronze, silver, gold. */
+/** One metal per rank, for the crest at the top of the app: iron, bronze, silver, gold. */
 const METALS: Metal[] = [
   { light: '#a79fc6', shade: '#746b96', edge: '#453d61' },
   { light: '#e9b184', shade: '#b9774a', edge: '#74432a' },
@@ -55,150 +55,177 @@ function Gem({ x = 0, y = 0, width, height, metal }: { x?: number; y?: number; w
   )
 }
 
-function cornerPlate(level: number): Point[] | null {
-  if (level >= 17) return [[-17, -17], [-5, -12], [14, -11], [22, -16], [30, -9], [50, -6], [60, 0], [44, 5], [24, 6], [16, 12], [10, 10]]
-  if (level >= 11) return [[-13, -13], [-3, -9], [12, -9], [19, -13], [26, -7], [42, -4], [48, 0], [34, 5], [18, 6], [8, 8]]
-  if (level >= 7) return [[-9, -9], [8, -7], [14, -9], [34, -4], [38, 0], [20, 5], [5, 5]]
-  if (level >= 5) return [[-9, -9], [8, -7], [14, -9], [26, -4], [30, 0], [20, 5], [5, 5]]
-  if (level >= 4) return [[-6, -6], [16, -5], [22, 0], [16, 4], [4, 4]]
-  if (level >= 2) return [[-4, -4], [12, -4], [12, 3], [3, 3]]
-  return null
-}
+/** What the card's frame is made of, from the side facing the light to the side facing away. */
+const TONES = [
+  ['#aba5c2', '#867f9f', '#625b7b', '#454060'],
+  ['#dba47d', '#b87d56', '#8b593c', '#61392a'],
+  ['#e0dfee', '#b6b4cb', '#8785a2', '#5c5a78'],
+  ['#f1d294', '#d6a757', '#a87a38', '#745225'],
+]
 
-/** Drawn for the top left. The others are the same corner turned over. */
-function Corner({ level, metal }: { level: number; metal: Metal }) {
-  const plate = cornerPlate(level)
-  const long = level >= 19 ? 48 : 38
-  const thorn = level >= 17 ? 24 : 18
-  const rivets: [number, number, number][] =
-    level >= 12 ? [] : level >= 6 ? [[22, -1, 1.7], [-1, 22, 1.7], [0, 0, 2.4]] : level === 3 || level === 4 ? [[1, 1, 1.8]] : []
+type Place = { x?: number; y?: number; flipX?: boolean; flipY?: boolean }
+
+/** A face of a bevelled piece. Its first two points are the outside edge, which decides how much light it gets. */
+type Face = Point[]
+
+/**
+ * A bevelled piece. The light always comes from the top left, so a piece is turned over
+ * by moving its points, never with a transform, which would turn its light over too.
+ */
+function Bevel({ faces, tones, x = 0, y = 0, flipX, flipY }: { faces: Face[]; tones: string[] } & Place) {
   return (
     <>
-      {level >= 17 ? (
-        <>
-          <Blade x={6} y={-4} length={long} angle={-7} width={8} metal={metal} />
-          <Blade x={-4} y={6} length={long} angle={97} width={-8} metal={metal} />
-        </>
-      ) : null}
-      {level >= 13 ? (
-        <>
-          <Blade x={-3} y={-3} length={thorn} angle={-112} width={6} metal={metal} />
-          <Blade x={-3} y={-3} length={thorn} angle={202} width={-6} metal={metal} />
-        </>
-      ) : null}
-      {plate ? <Mirrored half={plate} across="corner" metal={metal} /> : null}
-      {rivets.map(([x, y, r]) => <circle key={`${x} ${y}`} cx={x} cy={y} r={r} fill={metal.edge} />)}
-      {level >= 17 ? <Gem x={1} y={1} width={7} height={8} metal={metal} /> : level >= 12 ? <Gem width={5} height={6} metal={metal} /> : null}
+      {faces.map((face, i) => {
+        const points = face.map(([px, py]): Point => [x + (flipX ? -px : px), y + (flipY ? -py : py)])
+        const [[ax, ay], [bx, by]] = points
+        const length = Math.hypot(bx - ax, by - ay) || 1
+        let out: Point = [(by - ay) / length, (ax - bx) / length]
+        const inside = points[points.length - 1]
+        if (out[0] * (inside[0] - ax) + out[1] * (inside[1] - ay) > 0) out = [-out[0], -out[1]]
+        const light = -0.45 * out[0] - 0.89 * out[1]
+        const fill = tones[light > 0.6 ? 0 : light > 0 ? 1 : light > -0.6 ? 2 : 3]
+        // The hairline in the same colour closes the seam between two faces.
+        return <path key={i} d={outline(points)} fill={fill} stroke={fill} strokeWidth={0.3} strokeLinejoin="round" />
+      })}
     </>
   )
 }
 
-/** How many feathers each wing has, and how long the longest is. */
-function wings(level: number): [number, number] {
-  if (level >= 20) return [6, 92]
-  if (level >= 19) return [5, 78]
-  if (level >= 18) return [4, 70]
-  if (level >= 17) return [3, 60]
-  if (level >= 16) return [3, 56]
-  if (level >= 14) return [3, 44]
-  return [0, 0]
+/** A four-sided stud, longer one way than the other. */
+const stud = (w: number, h: number): Face[] => [
+  [[0, -h], [w, 0], [0, 0]], [[w, 0], [0, h], [0, 0]], [[0, h], [-w, 0], [0, 0]], [[-w, 0], [0, -h], [0, 0]],
+]
+
+/** A feather with a ridge down its middle, pointing along `angle`. */
+function feather(length: number, angle: number, width: number, from: Point = [0, 0]): Face[] {
+  const turn = (angle * Math.PI) / 180
+  const at = (along: number, across: number): Point => [
+    from[0] + along * Math.cos(turn) - across * Math.sin(turn),
+    from[1] + along * Math.sin(turn) + across * Math.cos(turn),
+  ]
+  const [root, tip] = [at(0, 0), at(length, 0)]
+  const side = (w: number): Face => [at(length * 0.25, w), at(length * 0.6, w * 0.85), tip, root]
+  return [side(-width / 2), side(width / 2)]
+}
+
+const JEWEL = ['#b79bff', '#8f68ea', '#6b40cc', '#4a2a94']
+
+function Jewel({ size, tones, ...place }: { size: number; tones: string[] } & Place) {
+  return (
+    <>
+      <Bevel faces={stud(size * 1.55, size * 1.9)} tones={tones} {...place} />
+      <Bevel faces={stud(size * 0.85, size * 1.1)} tones={JEWEL} {...place} />
+    </>
+  )
+}
+
+/** A bracket along both edges, `arm` long. Drawn for the top left. */
+function bracket(arm: number): Face[] {
+  const half: Face[] = [
+    [[-3.5, -3.5], [9, -2.5], [10, 0], [1, 1]],
+    [[9, -2.5], [arm, 0], [10, 0]],
+    [[9, 3], [arm, 0], [10, 0]],
+    [[5, 5], [9, 3], [10, 0], [1, 1]],
+  ]
+  return [...half, ...half.map((face) => face.map(([x, y]): Point => [y, x]))]
+}
+
+function Corner({ level, tones, ...flip }: { level: number; tones: string[] } & Place) {
+  if (level < 2) return null
+  const arm = level >= 17 ? 46 : level >= 11 ? 38 : level >= 7 ? 32 : level >= 5 ? 26 : level >= 3 ? 20 : 14
+  const leaves = [
+    ...(level >= 12 ? [...feather(15, 24, 4.5, [9, 3]), ...feather(15, 66, 4.5, [3, 9])] : []),
+    ...(level >= 18 || level < 12 ? feather(level >= 18 ? 20 : 12, 45, 4.5, [4, 4]) : []),
+  ]
+  return (
+    <>
+      {level >= 7 ? <Bevel faces={leaves} tones={tones} {...flip} /> : null}
+      <Bevel faces={bracket(arm)} tones={tones} {...flip} />
+      {level >= 17 ? <Jewel size={3} tones={tones} {...flip} x={1} y={1} /> : null}
+    </>
+  )
 }
 
 /** The middle of the top edge. */
-function Crest({ level, metal }: { level: number; metal: Metal }) {
-  const [feathers, length] = wings(level)
-  const wing = Array.from({ length: feathers }, (_, i) => (
-    <Blade key={i} x={6 + i * 2} y={-3 + i * 1.5} length={length * (1 - i * 0.14)} angle={-34 + i * 13} width={9} metal={metal} />
-  ))
+function Crest({ level, tones }: { level: number; tones: string[] }) {
+  if (level < 6) return null
+  const feathers = level >= 19 ? 4 : level >= 17 ? 3 : level >= 13 ? 2 : level >= 11 ? 1 : 0
+  const longest = level >= 17 ? 38 : 28
+  const wing = Array.from({ length: feathers }, (_, i) => feather(longest - i * 6, -9 - i * 14, 5.5, [4, -1 - i])).flat()
   return (
     <>
-      {wing}
-      {flipped(wing)}
-      {level >= 17 ? (
-        <>
-          <Mirrored half={[[0, -34], [6, -20], [15, -22], [20, -8], [30, -4], [18, 6], [8, 9], [0, 20]]} across="middle" metal={metal} />
-          <Gem y={-5} width={8} height={11} metal={metal} />
-        </>
-      ) : level >= 11 ? (
-        <>
-          <Mirrored half={[[0, -24], [7, -12], [15, -14], [20, -4], [32, 0], [17, 6], [7, 8], [0, 15]]} across="middle" metal={metal} />
-          <Gem y={-2} width={6} height={8} metal={metal} />
-        </>
-      ) : level >= 8 ? (
-        <>
-          <Mirrored half={[[0, -15], [7, -8], [14, -9], [26, 0], [13, 5], [0, 11]]} across="middle" metal={metal} />
-          <Gem y={-1} width={4.5} height={6} metal={metal} />
-        </>
-      ) : level >= 6 ? (
-        <Mirrored half={[[0, -9], [9, -6], [18, 0], [9, 5], [0, 8]]} across="middle" metal={metal} />
-      ) : null}
+      <Bevel faces={wing} tones={tones} />
+      <Bevel faces={wing} tones={tones} flipX />
+      <Bevel faces={stud(level >= 17 ? 44 : level >= 11 ? 34 : level >= 8 ? 24 : 12, 3.5)} tones={tones} />
       {level >= 20 ? (
         <>
-          <Mirrored half={[[0, -56], [5, -34], [12, -44], [13, -26], [24, -30], [18, -14], [9, -16], [0, -22]]} across="middle" metal={metal} />
-          <Gem y={-30} width={3.5} height={5} metal={metal} />
+          <Bevel faces={feather(17, -68, 5, [3, -7])} tones={tones} />
+          <Bevel faces={feather(17, -68, 5, [3, -7])} tones={tones} flipX />
+          <Bevel faces={feather(24, -90, 6, [0, -6])} tones={tones} />
         </>
       ) : null}
+      {level >= 11 ? <Jewel size={level >= 17 ? 5.5 : 4.5} tones={tones} y={-1} /> : <Bevel faces={stud(5, 6)} tones={tones} />}
     </>
   )
 }
 
 /** The middle of the bottom edge. */
-function Pendant({ level, metal }: { level: number; metal: Metal }) {
+function Pendant({ level, tones }: { level: number; tones: string[] }) {
   if (level < 10) return null
-  const wing = (
-    <>
-      {level >= 16 ? <Blade x={8} y={2} length={level >= 17 ? 46 : 34} angle={12} width={-7} metal={metal} /> : null}
-      {level >= 18 ? <Blade x={8} y={4} length={32} angle={30} width={-7} metal={metal} /> : null}
-    </>
-  )
+  const wing = feather(level >= 17 ? 28 : 22, 12, 5, [4, 1])
   return (
     <>
-      {wing}
-      {flipped(wing)}
-      <Mirrored
-        half={level >= 17 ? [[0, -14], [10, -7], [22, -5], [30, 0], [16, 8], [7, 9], [0, 24]] : [[0, -9], [10, -5], [22, 0], [10, 6], [0, 14]]}
-        across="middle"
-        metal={metal}
-      />
-      {level >= 15 ? <Gem y={2} width={5} height={7} metal={metal} /> : null}
+      {level >= 16 ? <><Bevel faces={wing} tones={tones} /><Bevel faces={wing} tones={tones} flipX /></> : null}
+      <Bevel faces={stud(level >= 17 ? 34 : 24, 3.5)} tones={tones} />
+      {level >= 15 ? <Jewel size={3.5} tones={tones} y={1} /> : <Bevel faces={stud(4.5, 5.5)} tones={tones} />}
     </>
   )
 }
 
-/** The middle of the left edge. */
-function Side({ level, metal }: { level: number; metal: Metal }) {
+/** The middle of a side edge. */
+function Side({ level, tones }: { level: number; tones: string[] }) {
   if (level < 9) return null
   return (
     <>
-      <Mirrored half={level >= 15 ? [[-3, -26], [6, -12], [6, 0], [-13, 0], [-7, -10]] : [[0, -16], [5, 0], [-6, 0]]} across="side" metal={metal} />
-      {level >= 19 ? <Gem x={-2} width={4.5} height={7} metal={metal} /> : null}
+      <Bevel faces={stud(3.5, level >= 14 ? 26 : 15)} tones={tones} />
+      {level >= 19 ? <Jewel size={3} tones={tones} /> : level >= 14 ? <Bevel faces={stud(4.5, 6)} tones={tones} /> : null}
     </>
   )
 }
 
-/** A frame around the card. Each rank is a new metal, and every level adds or grows a part. */
+/** The moulding round the card: a ridge, so each side has a lit face and one in shade. */
+function Moulding({ width, radius, tones }: { width: number; radius: number; tones: string[] }) {
+  const [light, mid, shade, dark] = tones
+  return (
+    <>
+      <div style={{ border: `${width}px solid`, borderColor: `${light} ${shade} ${dark} ${mid}`, borderRadius: radius }} />
+      <div style={{ inset: width, border: `${width}px solid`, borderColor: `${dark} ${mid} ${light} ${shade}`, borderRadius: radius - width }} />
+    </>
+  )
+}
+
+/** A bevelled frame around the card. Each rank is a new metal, and every level adds or grows a part. */
 export function MetalFrame({ level }: { level: number }) {
   const rank = rankIndex(level)
-  const metal = METALS[rank]
-  const band = [2.5, 5, 6.5, 8][rank] + (level === 4 ? 1 : 0)
-  const radius = rank ? 10 : 14
-
+  const tones = TONES[rank]
+  const width = [1, 1.5, 1.5, 2][rank]
+  // The other parts sit on the ridge, which is one face's width in.
+  const size = `calc(100% - ${2 * width}px)`
   return (
-    <svg className="frame-edge">
-      <Line inset={0} radius={radius} stroke={metal.edge} width={band + (rank ? 3 : 1)} />
-      <Line inset={0} radius={radius} stroke={metal.shade} width={band} />
-      {rank ? (
-        <>
-          <Line inset={1 - band / 2} radius={11} stroke={metal.light} width={1.25} />
-          <Line inset={band / 2 + 1.2} radius={6} stroke={metal.edge} width={1} />
-        </>
-      ) : null}
-      {level >= 9 ? <Line inset={band / 2 + 5} radius={5} stroke={metal.shade} width={1} /> : null}
-      <Sides><Side level={level} metal={metal} /></Sides>
-      <Corners><Corner level={level} metal={metal} /></Corners>
-      <At x="50%" y="100%"><Pendant level={level} metal={metal} /></At>
-      <At x="50%" y="0"><g transform="scale(0.68)"><Crest level={level} metal={metal} /></g></At>
-    </svg>
+    <>
+      <Moulding width={width} radius={12} tones={tones} />
+      <svg className="frame-edge" style={{ inset: width, width: size, height: size }}>
+        {level >= 4 ? <Line inset={6} radius={5} stroke={tones[2]} width={0.75} /> : null}
+        <At x="0" y="50%"><Side level={level} tones={tones} /></At>
+        <At x="100%" y="50%"><Side level={level} tones={tones} /></At>
+        <At x="0" y="0"><Corner level={level} tones={tones} /></At>
+        <At x="100%" y="0"><Corner level={level} tones={tones} flipX /></At>
+        <At x="0" y="100%"><Corner level={level} tones={tones} flipY /></At>
+        <At x="100%" y="100%"><Corner level={level} tones={tones} flipX flipY /></At>
+        <At x="50%" y="100%"><Pendant level={level} tones={tones} /></At>
+        <At x="50%" y="0"><Crest level={level} tones={tones} /></At>
+      </svg>
+    </>
   )
 }
 
