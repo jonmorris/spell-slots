@@ -42,6 +42,20 @@ The first one learned from a spell has a **place** of its own beside the ones th
 One small optional thing, suggested on Focus or written by the player. No slot, and one
 at a time. The player **accepts** it, then does it or **drops** it.
 
+**Quest** (on trial):
+Something done once that takes more than one task, such as gifts for several people. No slot,
+and nothing in it is locked. It can be **set aside** and brought back.
+_Avoid_: Project, dungeon, campaign
+
+**Task** (on trial):
+One thing to do in a quest. Ticking one off is not casting.
+
+**Group** (on trial):
+Some of a quest's tasks that belong together, such as those for one person.
+
+**Quest template** (on trial):
+A kind of quest the app can start for you. It asks a question or two and makes a list to change.
+
 **Activity**:
 A spell or a cantrip, when something counts both.
 
@@ -177,7 +191,7 @@ cast. Its sub-tabs are Today and Tomorrow.
 _Avoid_: Nav bar, menu
 
 **Sub-tabs**:
-The pages of a tab, in a row under the level bar, such as Spells, Cantrips and Skill tree.
+The pages of a tab, in a row under the level bar, such as Spells, Cantrips, Quests and Skill tree.
 
 **Hint**:
 A line of small text that says what to do on a screen.
@@ -209,6 +223,10 @@ What a ward has in place of an orb.
 
 **Dots button**:
 The three dots at the end of a slot, which open its sheet.
+
+**Quest list** (on trial):
+The quests between the slots and the cantrips. Each **quest line** has the quest's next task and
+opens its whole list. The side quest is the last line.
 
 **Cantrip list**:
 The cantrips under the slots. Each has a checkbox or, if its daily limit is more than one, a plus and a count, then a check at the limit.
