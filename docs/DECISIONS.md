@@ -381,6 +381,14 @@ Judgement calls made while building it:
 - A campaign suggests one spell: the next in its first unfinished milestone.
 - The Archmage record is worked out from the history, so it goes on growing.
 
+## The XP bar has ten steps (2026-12-26)
+
+The owner asked for increments, so there is something nearer to aim for than the next
+level. Small gaps split the XP bar into ten even steps. A step is always a tenth of
+the way to the next level, never a set amount of XP, so the bar looks the same at
+every level and still works if the level totals change. The amounts stay in the text
+under it.
+
 ## Everything gives XP (2026-12-25)
 
 The specification proposed 10 XP once a day, for testing. In use, the owner
