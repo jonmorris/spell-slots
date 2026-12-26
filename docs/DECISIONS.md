@@ -1279,3 +1279,27 @@ of sounds, with three made to compare.
   which mixes with other apps and follows the silent switch. An iPhone without that request
   treats Web Audio the same way. Chrome's notes on audio focus list players and videos as what
   can pause other apps, not Web Audio. Neither has been tried on a real phone yet.
+
+## A kind word, now and then (2026-12-26)
+
+The owner said a card "could have an occasional message" after a cast: that you're "being
+consistent with this one", or just "a random like good job". Then: "it's going to have to be
+like a pretty short message". It is on trial, and the rest is `status: proposed`.
+
+- **Most casts say nothing.** Plain praise comes after about one cast in five, at most one
+  card a day has a line, and the same line rests for two weeks. A round number of days (10,
+  25, 50, then every 50) is always marked, because it doesn't come back.
+- **Three words at most.** The line takes the place of the card's details, which keep their
+  room, so nothing moves.
+- **Only good, true things.** It can say a spell was done 3 or 5 times this week, or that its
+  next tier is two days away. It never mentions a gap or a streak to lose.
+- **Fine on a bad day.** Players write their own spells, so the same line can land on a chore
+  or on something sad. No jokes, and nothing that guesses how it felt.
+- **Wards get plain lines only.** A count of days without alcohol would make one slip cost more.
+- **It stays put.** The line is saved with the cast, so a refresh doesn't change it. Undo
+  removes it, and casting again brings back the same one, so there is nothing to fish for.
+- **Heard once.** A screen reader gets it together with the XP.
+
+The lines and rules are in `src/game/cheers.ts`. To take it out, delete that file, its test,
+`cheer` on `Item` and in `backup.ts`, and whatever then fails to build. Lines already in saves
+are ignored.

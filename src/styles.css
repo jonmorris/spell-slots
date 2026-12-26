@@ -449,6 +449,10 @@ h1, h2, h3, b { font-weight: 500; }
   color: var(--faint);
 }
 
+.cheered { display: grid; }
+.cheered > * { grid-area: 1 / 1; }
+.cheered-room { visibility: hidden; }
+
 .slot-drop {
   flex: none;
   width: var(--tap);

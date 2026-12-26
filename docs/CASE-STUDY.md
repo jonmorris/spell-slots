@@ -386,6 +386,10 @@ The owner asked for streaks people could share. The app had dropped streaks on p
 the picture counts days instead: a star for each one, evenly spaced, with no way to show a
 gap. It is drawn on the phone, and the name can be taken off before it goes anywhere.
 
+The owner also wanted a cast to sometimes say "good job", or that you're being consistent.
+On trial, about one cast in five leaves two or three words on its card. The lines that count
+days only count what was done, and wards never get a count.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -438,3 +442,4 @@ gap. It is drawn on the phone, and the name can be taken off before it goes anyw
 | 2026-12-26 | 13 | Added optional sounds, off to start, on the same moments as the buzz |
 | 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |
 | 2026-12-26 | 13 | Tried a small option to repeat a spell, inside its menu |
+| 2026-12-26 | 13 | Tried an occasional kind word on a spell once it's cast |

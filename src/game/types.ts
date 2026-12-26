@@ -79,6 +79,8 @@ export interface Item extends Done {
   closed?: boolean
   /** Put here by a repeat, not by the player. */
   repeat?: boolean
+  /** The kind word it was cast with, kept so it doesn't change. On trial: see game/cheers.ts. */
+  cheer?: string
 }
 
 export interface CantripRecord extends Done {

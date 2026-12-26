@@ -35,7 +35,7 @@ const SPELL: Record<keyof Spell, Shape> = {
 const ITEM: Record<keyof Item, Shape> = {
   id: 'text', spellId: 'text', name: 'text', cue: 'text?', target: 'text?', tier: 'number?',
   checklist: { maybe: { list: { text: 'text', done: 'flag' } } },
-  xp: 'number?', due: 'date?', amount: 'number?', ward: 'flag?', late: 'flag?', closed: 'flag?', repeat: 'flag?',
+  xp: 'number?', due: 'date?', amount: 'number?', ward: 'flag?', late: 'flag?', closed: 'flag?', repeat: 'flag?', cheer: 'text?',
   ...done,
 }
 
