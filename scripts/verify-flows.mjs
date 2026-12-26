@@ -569,7 +569,7 @@ async function keeper(me) {
   check('a goal is not finished from the Spellbook', (await page.getByRole('button', { name: 'Mark finished' }).count()) === 0 && (await sees('To finish it, prepare it for today')))
   await tap('Prepare for today')
   await page.keyboard.press('Escape')
-  await section('Today')
+  await section('Focus')
   await tap('Change Read it')
   await tap('Mark finished')
   check('a goal can be finished on a later day, for its XP', (await stored()).xp === 3420 && !(await sees('Read it')))

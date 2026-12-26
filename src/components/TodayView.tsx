@@ -248,7 +248,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
       {castSpell ? (
         <SpellSheet
           spell={castSpell}
-          onToday
+          onFocus
           onEdit={() => {
             setAgain(null)
             setEditing(castSpell.id)
