@@ -21,7 +21,7 @@ const results = []
 const check = (name, ok) => results.push([name, Boolean(ok)])
 
 // Not through npx, which would leave the server running when it is stopped.
-const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT)], {
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], {
   stdio: 'ignore',
   detached: false,
 })

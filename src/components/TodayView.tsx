@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
-import { addDays, formatLong } from '../game/date'
-import { canRepeat, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf, timesCast } from '../game/state'
+import { addDays, formatDay, formatLong } from '../game/date'
+import { canRepeat, canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf, timesCast } from '../game/state'
 import { XP } from '../game/config'
 import type { CantripRecord, Item } from '../game/types'
 import type { Place } from '../place'
@@ -19,6 +19,7 @@ import { SideQuest } from './SideQuest'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
 import { SubTabs } from './SubTabs'
+import { SwapChoice } from './SwapChoice'
 import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
 import { WardsToMark } from './WardsToMark'
@@ -388,10 +389,15 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
   const isToday = date === state.today
   const tomorrow = addDays(state.today, 1)
   const [other, setOther] = useState('')
-  const move = (to: string) => {
-    dispatch({ type: 'reschedule', itemId: item.id, to })
+  /** A full day this was asked to move to. */
+  const [fullDay, setFullDay] = useState<string | null>(null)
+  const move = (to: string, replace?: string) => {
+    const there = getDay(state, to).items.some((i) => i.spellId === item.spellId)
+    if (!replace && !there && freeSlots(state, to) === 0) return setFullDay(to)
+    dispatch({ type: 'reschedule', itemId: item.id, to, replace })
     onClose()
   }
+  const fullName = fullDay ? formatDay(fullDay, state.today).replace('Tomorrow', 'tomorrow') : ''
 
   return (
     <Sheet title={item.name} subtitle={spell?.notes || undefined} onClose={onClose}>
@@ -441,6 +447,11 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
             />
             {other > state.today ? <button className="btn small" onClick={() => move(other)}>Move</button> : null}
           </div>
+          {!fullDay ? null : canSwap(state, fullDay) ? (
+            <SwapChoice date={fullDay} label={fullName} onPick={(itemId) => move(fullDay, itemId)} />
+          ) : (
+            <p className="section-note block" role="status">There’s no room {fullDay === tomorrow ? fullName : `on ${fullName}`}, so it stays on today.</p>
+          )}
         </div>
       ) : null}
       <div className="sheet-choices">

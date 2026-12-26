@@ -324,7 +324,8 @@ export type Action =
   | { type: 'setCue'; date: string; itemId: string; cue: string }
   | { type: 'tickItem'; date: string; itemId: string; index: number }
   | { type: 'resize'; date: string; itemId: string; tier: number }
-  | { type: 'reschedule'; itemId: string; to: string }
+  /** Moves one of today's to a later date. On a full one, `replace` is the item that gives up its slot. */
+  | { type: 'reschedule'; itemId: string; to: string; replace?: string }
   /** `amount` is what a multi-day session came to, if not the usual. */
   | { type: 'toggleItem'; itemId: string; now?: number; amount?: number }
   /** Marks one of yesterday's wards held, or takes that back. */
@@ -814,8 +815,9 @@ function apply(state: GameState, action: Action): GameState {
       const day = getDay(removed, action.to)
       if (day.items.some((i) => i.spellId === item.spellId)) return removed
       if (freeSlots(removed, action.to) > 0) return putDay(removed, { ...day, items: [...day.items, item] })
-      // No room on that date, so it comes back as due then.
-      return { ...removed, spells: removed.spells.map((s) => (s.id === item.spellId ? { ...s, due: action.to } : s)) }
+      // With no room there, it stays on today unless something makes way for it.
+      if (!canSwap(state, action.to) || !day.items.some((i) => i.id === action.replace && !i.done)) return state
+      return mapItems(removed, action.to, action.replace!, () => item)
     }
 
     case 'toggleItem': {
