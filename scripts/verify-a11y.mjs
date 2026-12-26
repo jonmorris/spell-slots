@@ -105,8 +105,8 @@ async function scan(page, name) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     const wide = [...document.querySelectorAll('body *')].filter((el) => {
       const box = el.getBoundingClientRect()
-      // The Close button's tap area, an orb's ring and the level's frame hang over the edge on purpose.
-      return box.width > 1 && !el.closest('.sr-only, .level-frame, .badge-frame') && !el.matches('.sheet-head, .node-orb') && (box.right > innerWidth + 1 || box.left < -1 || (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline' && !el.matches('input, select, .switch, svg, svg *')))
+      // The Progress grid scrolls sideways. The Close button's tap area, an orb's ring and the level's frame hang over the edge on purpose.
+      return box.width > 1 && !el.closest('.sr-only, .level-frame, .badge-frame, .grid-scroll') && !el.matches('.sheet-head, .node-orb, :has(> .grid-scroll)') && (box.right > innerWidth + 1 || box.left < -1 || (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline' && !el.matches('input, select, .switch, svg, svg *')))
     })
     const names = [...new Set(wide.map((el) => `${el.tagName}.${el.getAttribute('class') ?? ''} "${el.textContent.slice(0, 20)}"`))]
     root.style.fontSize = ''
@@ -120,6 +120,9 @@ async function screens(level) {
   const page = await open(saveAt(level))
   const at = (name) => `${name} at level ${level}`
   await scan(page, at('Today'))
+  await button(page, 'XP log').click()
+  await scan(page, at('the XP log'))
+  await page.keyboard.press('Escape')
   await button(page, 'Write my own').click()
   await scan(page, at('writing a side quest'))
   await page.getByLabel('What is it?').fill('Return the package to the shop')
@@ -180,6 +183,16 @@ async function screens(level) {
   check(at('changing the frame moves nothing'), places.size === 1, [...places].join(' | '))
   await button(page, /^Progress/).click()
   await scan(page, at('Progress'))
+  // At level 1 nothing has been done yet.
+  if (level > 1) {
+    const grid = await page.evaluate(() => {
+      const box = document.querySelector('.grid-scroll').getBoundingClientRect()
+      const now = document.querySelector('.grid .now').getBoundingClientRect()
+      return { today: Math.abs(now.right - box.right) <= 1, page: document.documentElement.scrollWidth <= innerWidth }
+    })
+    check(`${at('the Progress grid')} opens on today`, grid.today)
+    check(`${at('the Progress grid')} scrolls without moving the page`, grid.page)
+  }
   if (level === 20) {
     check('a waiting review is marked on the Character tab', await page.getByRole('img', { name: 'Spell to review' }).isVisible())
     check('and counted on Progress', await button(page, 'Progress (1)').isVisible())

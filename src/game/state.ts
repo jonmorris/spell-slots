@@ -53,6 +53,7 @@ export function initialState(now = Date.now()): GameState {
     days: { [today]: emptyDay(today) },
     xp: 0,
     balance: CONFIG_VERSION,
+    xpFrom: today,
     level: 1,
     levelLog: [{ level: 1, date: today }],
     seenLevel: 1,
@@ -323,17 +324,45 @@ const stamp = (done: boolean, now: number): Done => ({
   timeZone: done ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
 })
 
-/** What everything completed on a date is worth. */
-export function xpEarned(state: GameState, date: string): number {
+export interface XpEntry {
+  id: string
+  name: string
+  xp: number
+}
+
+/** Everything completed on a date, with what each is worth. The XP paid and the XP log both come from this. */
+export function xpEntries(state: GameState, date: string): XpEntry[] {
   const day = getDay(state, date)
   const finished = state.accomplishments.filter((a) => a.date === date && a.kind !== 'book')
-  return (
-    day.items.filter((i) => i.done).length * XP.spell +
-    day.cantrips.filter((c) => c.done).length * XP.cantrip +
-    day.extras.length * XP.extra +
-    finished.length * XP.finish +
-    (day.ahead ? XP.ahead : 0)
-  )
+  return [
+    ...day.items.filter((i) => i.done).map((i) => ({ id: i.id, name: [i.name, i.target].filter(Boolean).join(' · '), xp: XP.spell })),
+    ...day.cantrips.filter((c) => c.done).map((c) => ({ id: c.cantripId, name: c.name, xp: XP.cantrip })),
+    ...day.extras.map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
+    ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: XP.finish })),
+    ...(day.ahead ? [{ id: 'ahead', name: 'Prepared for tomorrow', xp: XP.ahead }] : []),
+  ]
+}
+
+const sum = (entries: XpEntry[]) => entries.reduce((total, e) => total + e.xp, 0)
+
+/** What everything completed on a date is worth. */
+export const xpEarned = (state: GameState, date: string): number => sum(xpEntries(state, date))
+
+/**
+ * What gave XP, newest day first. It always adds up to the player's XP. `other` is what
+ * can't be itemized: XP from under the first balance, or from the debug buttons.
+ */
+export function xpLog(state: GameState): { days: { date: string; xp: number; entries: XpEntry[] }[]; other: number } {
+  const days = Object.keys(state.days)
+    .filter((date) => date >= state.xpFrom && date <= state.today)
+    .sort()
+    .reverse()
+    .map((date) => ({ date, xp: xpEarned(state, date), entries: xpEntries(state, date) }))
+    .filter((day) => day.xp > 0)
+  let other = state.xp - days.reduce((total, day) => total + day.xp, 0)
+  // More than was paid means the oldest days here are from before the balance changed.
+  while (other < 0 && days.length > 0) other += days.pop()!.xp
+  return { days, other }
 }
 
 /** Sets the XP, and the level that goes with it. */
@@ -523,6 +552,8 @@ function earnNextTier(state: GameState): GameState {
   let s = apply(state, { type: 'addFromBook', catalogId: next.needs.spell })
   const spell = s.spells.find((x) => x.catalogId === next.needs.spell && !x.archived)
   if (!spell) return state
+  // The days it fills in were never paid for, so the XP log starts after them.
+  s = { ...s, xpFrom: s.today }
   for (let back = 1; daysTowards(s, next) < next.needs.times; back++) {
     const day = getDay(s, addDays(s.today, -back))
     if (day.items.some((i) => i.spellId === spell.id)) continue

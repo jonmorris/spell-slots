@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
-import { addDays, formatDay } from '../game/date'
+import { formatDay } from '../game/date'
 import { masteryReviews } from '../game/mastery'
 import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
 import { exportFile, importFile } from '../game/storage'
@@ -13,6 +13,7 @@ import { Debug } from './Debug'
 import { Challenges, Specialization } from './Challenges'
 import { FramePicker, LevelFrame, knownFrame } from './LevelFrame'
 import { Mastery, MasteryReviews } from './Mastery'
+import { ProgressGrid } from './ProgressGrid'
 import { Records } from './Records'
 import { SignatureSpell } from './SignatureSpell'
 
@@ -47,10 +48,6 @@ export function CharacterView() {
   const records = abilityOn(state, 'records')
   const reviews = masteryReviews(state).length
   const pending = today.items.filter((i) => !i.done)
-  const completed = Object.values(state.days)
-    .filter((d) => [d.items, d.cantrips].some((list) => list.some((x) => x.done)) || d.extras.length > 0)
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 14)
 
   const onImport = async (file: File) => {
     try {
@@ -80,40 +77,10 @@ export function CharacterView() {
 
           <section className="section">
             <div className="section-head">
-              <h2 className="section-title">History</h2>
+              <h2 className="section-title">What you’ve done</h2>
+              <span className="section-note">{done(totals(state))}</span>
             </div>
-            <dl className="facts">
-              {[
-                { label: 'Today', since: state.today },
-                { label: 'Last 7 days', since: addDays(state.today, -6) },
-                { label: 'Last 30 days', since: addDays(state.today, -29) },
-              ].filter(({ since }) => done(totals(state, since))).map(({ label, since }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{done(totals(state, since))}</dd>
-                </div>
-              ))}
-              <div>
-                <dt>Lifetime</dt>
-                <dd>{done(totals(state)) || 'Nothing yet'}</dd>
-              </div>
-            </dl>
-            {completed.map((day) => (
-              <details className="log" key={day.date}>
-                <summary>{formatDay(day.date, state.today)}</summary>
-                <ul>
-                  {day.items.filter((i) => i.done).map((i) => (
-                    <li key={i.id}>{[i.name, i.target].filter(Boolean).join(' · ')}</li>
-                  ))}
-                  {day.cantrips.filter((c) => c.done).map((c) => (
-                    <li key={c.cantripId}>{c.name}</li>
-                  ))}
-                  {day.extras.map((x) => (
-                    <li key={x.id}>{x.name}</li>
-                  ))}
-                </ul>
-              </details>
-            ))}
+            <ProgressGrid />
           </section>
 
           {records ? <Records /> : mastery ? <Mastery /> : null}

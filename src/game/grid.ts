@@ -1,0 +1,74 @@
+import { BOOKS } from './catalog'
+import { addDays, weekday } from './date'
+import { branchOf } from './tree'
+import type { GameState } from './types'
+
+/* The Progress grid: what was done on which day. It is worked out from the history,
+   and holds only what was done, so a day or activity with nothing says nothing. */
+
+export interface GridRow {
+  name: string
+  /** Dates it was done on. */
+  dates: Set<string>
+}
+
+export interface GridGroup {
+  id: string
+  name: string
+  rows: GridRow[]
+}
+
+export interface Grid {
+  /** The Sunday each week starts on, oldest first. The last is this week. */
+  weeks: string[]
+  groups: GridGroup[]
+  /** Whether anything was done before the first week here. */
+  earlier: boolean
+}
+
+const GROUPS = [
+  ...BOOKS.map((b) => ({ id: b.id, name: b.name })),
+  { id: 'own', name: 'Other spells' },
+  { id: 'quests', name: 'Extras' },
+]
+
+/** Everything done, once for each time, with the group and row it belongs in. */
+function done(state: GameState): { group: string; name: string; date: string }[] {
+  const forSpell = (id: string, name: string) => {
+    const spell = state.spells.find((s) => s.id === id)
+    return { group: branchOf(spell?.catalogId ?? null)?.id ?? 'own', name: spell?.name ?? name }
+  }
+  const forCantrip = (id: string, name: string) => {
+    const book = BOOKS.find((b) => b.cantrips.some((c) => c.id === id))
+    return book ? { group: book.id, name } : forSpell(id, name)
+  }
+  return Object.values(state.days).flatMap(({ date, items, cantrips, extras }) => [
+    ...items.filter((i) => i.done).map((i) => ({ ...forSpell(i.spellId, i.name), date })),
+    ...cantrips.filter((c) => c.done).map((c) => ({ ...forCantrip(c.cantripId, c.name), date })),
+    // Each side quest is done once, so they share a row.
+    ...extras.map((x) => ({ ...(x.spellId ? forSpell(x.spellId, x.name) : { group: 'quests', name: 'Side quests' }), date })),
+  ])
+}
+
+/** The last weeks up to today, as many as asked for. Weeks before the first thing done are left out. */
+export function progressGrid(state: GameState, most: number): Grid {
+  const all = done(state).sort((a, b) => a.date.localeCompare(b.date))
+  const thisWeek = addDays(state.today, -weekday(state.today))
+  const oldest = addDays(thisWeek, -7 * (most - 1))
+  const first = all[0]?.date ?? state.today
+  const weeks: string[] = []
+  for (let week = thisWeek; week >= oldest && addDays(week, 6) >= first; week = addDays(week, -7)) weeks.unshift(week)
+
+  const shown = all.filter((d) => d.date >= oldest)
+  const groups = GROUPS.map(({ id, name }) => {
+    const rows = new Map<string, GridRow>()
+    for (const d of shown) {
+      if (d.group !== id) continue
+      const row = rows.get(d.name) ?? { name: d.name, dates: new Set<string>() }
+      row.dates.add(d.date)
+      rows.set(d.name, row)
+    }
+    return { id, name, rows: [...rows.values()].sort((a, b) => b.dates.size - a.dates.size || a.name.localeCompare(b.name)) }
+  }).filter((g) => g.rows.length > 0)
+  return { weeks, groups, earlier: first < oldest }
+}

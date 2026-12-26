@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { useGame } from '../store'
 import { BadgeFrame, knownFrame } from './LevelFrame'
+import { XpLog } from './XpLog'
 
 export function TopBar() {
   const { state } = useGame()
+  const [open, setOpen] = useState(false)
   const { level, xp } = state
   const frame = knownFrame(state.settings.frame)
   const atMax = level >= MAX_LEVEL
@@ -37,7 +40,9 @@ export function TopBar() {
             {atMax ? `${xp.toLocaleString()} XP. Max level` : `${into} / ${need} XP to level ${level + 1}`}
           </div>
         </div>
+        <button className="xp-open" aria-label="XP log" onClick={() => setOpen(true)} />
       </div>
+      {open ? <XpLog onClose={() => setOpen(false)} /> : null}
     </header>
   )
 }

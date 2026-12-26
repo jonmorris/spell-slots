@@ -351,6 +351,10 @@ Progress had ended up in two places: records and mastery in the Spellbook, histo
 accomplishments on Character. The owner noticed while using it. Putting them on one page
 showed how much was said twice, and the duplicates went.
 
+The next question was how to show consistency without showing failure. The answer on trial
+is a grid with a colored square for each day something was done, where an empty day is
+only background. An XP log came with it, so a level can be traced to what earned it.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -383,3 +387,4 @@ showed how much was said twice, and the duplicates went.
 | 2026-12-25 | 13 | Added the accessibility and mobile rounds |
 | 2026-12-25 | 13 | Moved all progress to Character |
 | 2026-12-25 | 13 | Added a level frame that grows more ornate |
+| 2026-12-26 | 13 | Added the Progress grid and the XP log |

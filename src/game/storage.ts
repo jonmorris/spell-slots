@@ -28,6 +28,9 @@ const FIRST_BALANCE = [
   0, 10, 50, 120, 210, 300, 420, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000, 3650, 4200, 4800, 5400,
 ]
 
+/** The day the current balance began. A save that doesn't say when it moved can't have before this. */
+const BALANCE_BEGAN = '2026-12-25'
+
 /**
  * Moves an earlier save to the current XP totals. It keeps the level and how far
  * into it the player was. Today is paid under the new rules, so undoing any of it
@@ -41,7 +44,7 @@ function rebalance(state: GameState): GameState {
   const into = Math.max(0, state.xp - floor)
   const gap = levelInfo(state.level + 1).xp - base
   const xp = next === undefined ? base + into : base + Math.min(gap - 1, Math.floor((into / (next - floor)) * gap))
-  return reachXp({ ...state, balance: CONFIG_VERSION }, xp + xpEarned(state, state.today))
+  return reachXp({ ...state, balance: CONFIG_VERSION, xpFrom: state.today }, xp + xpEarned(state, state.today))
 }
 
 const oldLevel = (xp: number) => {
@@ -287,7 +290,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const cantrips = data.cantrips.map(dropWeekdays)
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
-  const current = followNames(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings }))
+  const current = followNames(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, xpFrom: data.xpFrom ?? BALANCE_BEGAN, spells, cantrips, days, settings }))
   return listCantrips(rebalance(rollOver({ ...current, spells: current.spells.map(matchTier) }, now)))
 }
 
