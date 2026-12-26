@@ -1142,6 +1142,28 @@ What it is, below, is `status: proposed`.
 - The groups a player makes at level 16 were "Your spellbooks", the same word as the
   Spellbook tab. They are "Collections". Groups already made are kept.
 
+## Accessibility, security and privacy are checked on every change (2026-12-26)
+
+The owner asked for all three to be checked on our work. Scripts do what they can on
+each pull request, and `docs/CHECKS.md` lists what a person has to look at.
+
+`status: proposed` for the rest, which are judgement calls made while building it:
+
+- The published page has a content policy that lets it load from and talk to its own
+  address only. "Everything is saved on this device and nowhere else" is now held to by
+  the browser, not only by us. Accounts or usage counts will have to add their address
+  in `vite.config.ts`.
+- A backup is checked field by field before it replaces anything. One wrong field used
+  to get in and could stop a screen from opening. The save already on the device is
+  still repaired where possible and never turned away for this.
+- **Erase everything** also removes the copies kept in case something went wrong. A save
+  set aside by the Debug buttons stays, because Settings shows it and offers it back.
+- When a button goes away after being pressed, focus moves to what was around it. Before,
+  a screen reader lost its place in more than a dozen spots.
+- Packages with serious known problems fail the check. Milder ones in the build tools
+  don't, because they never reach the app and often have no fix yet.
+- The checks don't block merging. That is a setting on GitHub for the owner to turn on.
+
 ## Sharing a win as a picture (2026-12-26)
 
 The owner said "We should also enable social sharing", for "a streak or something, like

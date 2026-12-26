@@ -4,10 +4,8 @@ on:
   push:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Each job gets only what it uses. The build runs code from packages, so it can't publish.
+permissions: {}
 
 concurrency:
   # Per branch, so a push to another branch never cancels a deploy it won't replace.
@@ -21,8 +19,13 @@ jobs:
     # keeps working unchanged if it is later renamed to main.
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -45,6 +48,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

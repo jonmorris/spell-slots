@@ -14,9 +14,10 @@
     "decision-log": "node scripts/decision-log.mjs",
     "test:watch": "vitest",
     "icons": "node scripts/gen-icons.mjs",
-    "verify": "node scripts/verify-pwa.mjs && npm run verify:flows && npm run verify:a11y",
+    "verify": "node scripts/verify-pwa.mjs && npm run verify:flows && npm run verify:a11y && npm run verify:privacy",
     "verify:flows": "node scripts/verify-flows.mjs",
-    "verify:a11y": "node scripts/verify-a11y.mjs"
+    "verify:a11y": "node scripts/verify-a11y.mjs",
+    "verify:privacy": "node scripts/verify-privacy.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -26,12 +27,12 @@
     "@types/node": "^26.6.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react": "^6.4.0",
     "axe-core": "^4.14.1",
     "playwright": "^1.63.0",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11",
-    "vite-plugin-pwa": "^0.21.1",
-    "vitest": "^2.1.8"
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }

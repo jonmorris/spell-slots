@@ -20,9 +20,11 @@ const CHROMIUM = [
 const results = []
 const check = (name, ok) => results.push([name, Boolean(ok)])
 
-// Not through npx, which would leave the server running when it is stopped.
-const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], {
-  stdio: 'ignore',
+// Not through npx, which would leave the server running when it is stopped. Its input
+// stays open, because the server stops itself when that closes, and the lock is off
+// so these checks can run side by side, each on a port of its own.
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], {
+  stdio: ['pipe', 'ignore', 'ignore'],
   detached: false,
 })
 
@@ -124,7 +126,7 @@ try {
     cpSync('dist', site, { recursive: true })
     const port = PORT + 1
     // Not through npx, which would leave the server running when it is stopped.
-    const copy = spawn('node_modules/.bin/vite', ['preview', '--port', String(port), '--strictPort', '--outDir', site], { stdio: 'ignore' })
+    const copy = spawn('node_modules/.bin/vite', ['preview', '--port', String(port), '--strictPort', '--bypass-lock', '--outDir', site], { stdio: ['pipe', 'ignore', 'ignore'] })
     const deploy = (name) => {
       const edit = (file, from, to) => writeFileSync(join(site, file), readFileSync(join(site, file), 'utf8').replace(from, to))
       edit('index.html', /<title>.*<\/title>/, `<title>${name}</title>`)
