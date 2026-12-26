@@ -430,6 +430,45 @@ try {
       await context.close()
     }),
 
+    part('a screen that breaks', async () => {
+      const context = await browser.newContext({ viewport: { width: 400, height: 860 }, acceptDownloads: true })
+      const page = await context.newPage()
+      await page.goto(ORIGIN, { waitUntil: 'load' })
+      await setUp(page)
+      await page.getByRole('button', { name: /^Read five pages/ }).click(HOLD)
+      await page.waitForTimeout(300)
+      const stored = () => page.evaluate(() => localStorage.getItem('spell-slots/v2'))
+      const before = await stored()
+      // Only Character writes XP this way, so only drawing that fails.
+      await page.evaluate(() => { Number.prototype.toLocaleString = () => { throw new TypeError('broken on purpose') } })
+      await page.getByRole('navigation').getByRole('button', { name: 'Character' }).click()
+      check('a broken screen says so instead of going blank', await page.getByRole('heading', { name: 'Something went wrong' }).isVisible())
+      check('and moves the keyboard to it', await page.evaluate(() => document.activeElement.tagName === 'H1'))
+      check('the save is as it was', (await stored()) === before)
+      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export backup' }).click()])
+      check('it can be exported from there', readFileSync(await download.path(), 'utf8') === before)
+      await page.getByRole('button', { name: 'Report a problem' }).click()
+      check('a report has the error, and nothing from the save',
+        /broken on purpose/.test(await page.getByRole('dialog').innerText()) && !/Read five pages/.test(await page.getByRole('dialog').innerText()))
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Reload' }).click()
+      await page.getByText('Done. Take a long rest.').waitFor()
+      check('reloading opens Focus with everything there', (await stored()) === before)
+
+      // One that breaks as soon as the app opens.
+      const broken = await page.evaluate(() => {
+        const save = JSON.parse(localStorage.getItem('spell-slots/v2'))
+        for (const i of save.days[save.today].items) i.name = { not: 'text' }
+        return JSON.stringify(save)
+      })
+      await context.addInitScript((s) => localStorage.setItem('spell-slots/v2', s), broken)
+      await page.goto('about:blank')
+      await page.goto(ORIGIN, { waitUntil: 'load' })
+      await page.getByRole('heading', { name: 'Something went wrong' }).waitFor()
+      check('a save that can’t be shown is never written over', (await stored()) === broken)
+      await context.close()
+    }),
+
     part('it installs, and runs with the network off', async () => {
       const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
       const page = await context.newPage()

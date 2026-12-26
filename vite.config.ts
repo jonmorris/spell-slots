@@ -1,7 +1,9 @@
+import { execFileSync } from 'node:child_process'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { CONTACT } from './src/contact.ts'
 
 /**
  * What the built page may load and talk to: only itself. Typed or imported text can't run as
@@ -32,6 +34,22 @@ const contentPolicy: Plugin = {
 /** The preview on GitHub Pages. Anything not told otherwise is the real site. See src/preview.ts. */
 const PREVIEW = process.env.PREVIEW === '1'
 
+/** The commit it was built from, so a reported problem can be traced to it. */
+function version(): string {
+  try {
+    return execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()
+  } catch {
+    return 'unknown'
+  }
+}
+
+/** Puts the contact address on the privacy page, and leaves its section out while there is none. */
+const contactAddress: Plugin = {
+  name: 'contact-address',
+  transformIndexHtml: (html) =>
+    html.replace(/ *<!-- contact -->([\s\S]*?)<!-- \/contact -->\n/, (_, section: string) => (CONTACT ? section.replaceAll('%CONTACT%', CONTACT) : '')),
+}
+
 /** Search engines get one address for each page, and are asked to leave the preview out. */
 const forSearch: Plugin = {
   name: 'for-search',
@@ -55,11 +73,12 @@ const base = process.env.BASE_PATH ?? '/'
 
 export default defineConfig(({ command }) => ({
   base,
-  define: { __PREVIEW__: PREVIEW || command === 'serve' },
+  define: { __PREVIEW__: PREVIEW || command === 'serve', __VERSION__: JSON.stringify(version()) },
   build: { rollupOptions: { input: ['index.html', 'privacy.html', '404.html'] } },
   plugins: [
     react(),
     contentPolicy,
+    contactAddress,
     forSearch,
     VitePWA({
       registerType: 'autoUpdate',

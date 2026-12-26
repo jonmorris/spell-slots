@@ -6,3 +6,12 @@ export function keepSaves() {
   if (/firefox/i.test(navigator.userAgent)) return
   navigator.storage?.persist?.().catch(() => {})
 }
+
+/** Whether the browser has agreed to keep it. */
+export async function savesKept(): Promise<boolean> {
+  try {
+    return (await navigator.storage?.persisted?.()) ?? false
+  } catch {
+    return false
+  }
+}

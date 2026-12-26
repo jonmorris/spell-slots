@@ -2,7 +2,7 @@
 // headers in public/_headers. Builds first, because wrangler.jsonc says to.
 // Run: npm run verify:hosting
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 
@@ -95,6 +95,12 @@ try {
   await app.getByRole('navigation').getByRole('button', { name: 'Character' }).click()
   await app.getByRole('button', { name: 'Settings' }).click()
   check('the debug buttons are gone', (await app.getByRole('heading', { name: 'Debug' }).count()) === 0 && (await app.getByRole('button', { name: 'Next day' }).count()) === 0)
+  // While src/contact.ts is empty there is nowhere to send a report, so none is offered.
+  const contact = readFileSync('src/contact.ts', 'utf8').match(/CONTACT: string = '(.*)'/)[1]
+  const offered = await app.getByRole('button', { name: 'Report a problem' }).count()
+  const privacyText = await (await fetch(`${ORIGIN}privacy`)).text()
+  check('reporting a problem is offered only with an address to write to',
+    contact ? offered === 1 && privacyText.includes(`mailto:${contact}`) : offered === 0 && !/mailto:|contact -->/.test(privacyText))
   await app.getByRole('button', { name: 'Put my save back' }).click()
   await app.getByRole('button', { name: 'Put my save back' }).waitFor({ state: 'detached' })
   await app.waitForTimeout(300)
