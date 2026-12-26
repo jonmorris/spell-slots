@@ -1250,7 +1250,7 @@ did with cantrips". It is in `src/game/balance/`, and the app never loads it.
 The owner asked "Can we add a haptic feedback?" Which moments get one, and how strong, is
 `status: proposed`.
 
-- **Three buzzes.** One tap of 20 ms for a spell, a ward held, a cantrip or a side quest.
+- **Three buzzes.** One tap of 40 to 50 ms for a spell, a ward held, a cantrip or a side quest.
   Two for the last prepared spell of the day. A longer run for claiming a level.
 - **Everything else is silent.** Preparing, undoing, a level that waits, and anything not
   done. A buzz for those would be a nudge or a scolding.
@@ -1261,6 +1261,14 @@ The owner asked "Can we add a haptic feedback?" Which moments get one, and how s
 - **Android only, mostly.** Chrome, Edge and Samsung Internet can do it there. No browser on
   an iPhone can, and Firefox took it out. Browsers on computers accept the call and do
   nothing, so the switch also needs a screen that is mainly used by touch.
+
+- **Nothing under 40 ms.** The first version used 20 ms and the owner felt nothing on a
+  phone, though the browser had accepted every call. The likely causes are a buzz too short
+  for the motor and the phone's own settings, which a web page can't read.
+- **Test vibration** in Settings gives a short buzz and then a long one. Android treats a
+  vibration of up to a second with no stated purpose as touch feedback
+  ([source](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/master/core/java/android/os/VibrationEffect.java)),
+  which has its own setting. So feeling only the long one should mean touch feedback is off.
 
 `src/game/moments.ts` decides what counts, and `src/ui/vibrate.ts` holds the lengths.
 
