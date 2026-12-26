@@ -2,7 +2,7 @@
 
 A habit and task game built on the idea that a day holds only so much before you
 tire. A character starts with little capacity and earns more by following
-through. These are the words it uses.
+through. These are the words it uses, and what we call the parts of the screen.
 
 ## Language
 
@@ -30,7 +30,7 @@ _Avoid_: Broken, failed, abstain
 
 **Cantrip**:
 A small repeatable action from the catalog, or learned from a mastered spell. No
-slot, no XP.
+slot, and less XP than a spell.
 
 **Ritual**:
 One spell with its own preparation checklist. It does not repeat by itself.
@@ -94,7 +94,7 @@ A project split into **milestones**, each with spells linked to it.
 The one mastered spell featured on the character sheet.
 
 **Accomplishment**:
-The permanent record of something finished. No XP.
+The permanent record of something finished.
 
 ### Who you are
 
@@ -104,3 +104,95 @@ _Avoid_: Profile, user
 
 **Class**:
 The character's chosen flavour: a look and suggested habits, never different rules.
+
+### Parts of the screen
+
+Names for talking about the app, in replies, docs and tickets. They don't need to
+appear in it.
+
+**Level bar**:
+The strip at the top of every screen: the crest, the rank and the XP bar. Tapping it
+opens the **XP log**.
+_Avoid_: Header, top bar, level box
+
+**Crest**:
+The small shape in the level bar with the level inside. It changes with each rank.
+_Avoid_: Badge, icon
+
+**XP bar**:
+The thin line in the level bar that fills towards the next level.
+
+**Tabs**:
+Today, Spellbook and Character, along the bottom.
+_Avoid_: Nav bar, menu
+
+**Sub-tabs**:
+The pages of a tab, in a row under the level bar, such as Spells, Cantrips and Tree.
+
+**Hint**:
+A line of small text that says what to do on a screen.
+
+**Offer**:
+A card that asks something the player can turn down, such as a stronger spell on Today
+or a new ability on Character.
+
+**Sheet**:
+A panel that slides up from the bottom, with a close button at its top right.
+_Avoid_: Modal, dialog
+
+#### Today
+
+**Day heading**:
+The date and the large line under it, such as "1 of 3 spells cast".
+
+**Slot**:
+A spell slot as it is drawn: one box, holding a prepared spell. An **empty slot** has a
+dashed edge and says "Prepare a spell".
+_Avoid_: Spell card
+
+**Orb**:
+The circle at the start of a slot. It lights up when the spell is cast.
+
+**Shield**:
+What a ward has in place of an orb.
+
+**Dots button**:
+The three dots at the end of a slot, which open its sheet.
+
+**Cantrip list**:
+The cantrips and their checkboxes, under the slots.
+
+#### Spellbook
+
+**Prepared list** and **Known list**:
+The two groups on Spells: what is in a slot for today or tomorrow, and the rest.
+
+**Spell row**:
+One spell in either list.
+
+**Branch buttons**:
+The buttons on Tree that switch between branches.
+
+**Node**:
+One spell on the skill tree, with its circle and name. A ward's is a shield. A **book
+node** opens a book with skill points.
+
+**Tier columns**:
+The three columns of the skill tree, easiest on the left.
+
+**Progress ring**:
+The edge of a node that fills as practice days add up, such as 4/5.
+
+#### Character
+
+**Level card**:
+The large card on Profile with the level, rank and XP.
+_Avoid_: Level box, hero
+
+**Frame**:
+The decorated border of the level card. The **frame picker** under it chooses the style.
+_Avoid_: Border
+
+**Progress grid**:
+The calendar of squares on Progress that shows what was done each day.
+_Avoid_: Heatmap, history
