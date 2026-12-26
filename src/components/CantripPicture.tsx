@@ -154,6 +154,16 @@ const PICTURES: Record<string, ReactNode> = {
   ),
 }
 
+/** Smaller cantrips drawn like the one they replaced. */
+const LIKE: Record<string, string> = {
+  'stretch-1': 'stretch',
+  'walk-2': 'short-walk',
+  dish: 'dishes',
+  counter: 'counters',
+  'put-away': 'tidy',
+  plant: 'plants',
+}
+
 /** For cantrips the player wrote or learned from a spell. */
 const SPARK = (
   <>
@@ -163,11 +173,11 @@ const SPARK = (
 )
 
 /** The cantrips that have a picture of their own. */
-export const PICTURED = Object.keys(PICTURES)
+export const PICTURED = [...Object.keys(PICTURES), ...Object.keys(LIKE)]
 
 /** The small picture a cantrip leaves on Today each time it is cast. */
 export const CantripPicture = ({ id }: { id: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    {PICTURED.includes(id) ? PICTURES[id] : SPARK}
+    {PICTURED.includes(id) ? PICTURES[LIKE[id] ?? id] : SPARK}
   </svg>
 )

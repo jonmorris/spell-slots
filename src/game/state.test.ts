@@ -4,7 +4,7 @@ import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  canSwap, capacity, concentratingOn, emptyDay, freeSlots, getDay, hasCast, initialState, lastSpells, levelReady, preparedLater, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, ownCantrips, totals,
+  canSwap, capacity, castLimit, concentratingOn, emptyDay, freeSlots, getDay, hasCast, initialState, lastSpells, levelReady, preparedLater, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, ownCantrips, totals,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -586,6 +586,13 @@ describe('starter suggestions', () => {
     const known = run(fresh(), { type: 'enroll', cantripId: 'flashcards' })
     const s = hydrate(JSON.parse(JSON.stringify(known)), at(1))
     expect(cantrips(s).map((c) => c.name)).toEqual(['Review flashcards (5 cards)'])
+  })
+
+  it('keeps one that was too big, with its limit and history, beside the small one', () => {
+    const had = run(fresh(), { type: 'enroll', cantripId: 'dishes' }, { type: 'toggleCantrip', cantripId: 'dishes' }, { type: 'toggleCantrip', cantripId: 'dishes' })
+    const s = run(hydrate(JSON.parse(JSON.stringify(had)), NOW), { type: 'enroll', cantripId: 'dish' })
+    expect(cantrips(s).map((c) => [c.name, c.times ?? 0])).toEqual([['Do the dishes', 2], ['Wash one dish', 0]])
+    expect([s.xp, castLimit(s, 'dishes')]).toEqual([4, 3])
   })
 
   it('never uses an id twice', () => {
