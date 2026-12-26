@@ -17,9 +17,19 @@ interface Base {
   /** No longer offered. One already under way carries on, which it couldn't if it were deleted. */
   retired?: boolean
 }
+/** A stretch of a longer plan, such as a room. */
+export interface CampaignPart {
+  name: string
+  /** Its first day, from 1. */
+  from: number
+}
 export interface CampaignPlan extends Base {
   kind: 'plan'
   days: CampaignStep[][]
+  /** Named stretches in order, which the map gives a row each. Without them it is rows of a week. */
+  parts?: CampaignPart[]
+  /** What one of its days is called, when it isn't done daily. */
+  unit?: 'Day' | 'Run' | 'Session' | 'Step'
 }
 export interface CampaignMonth extends Base {
   kind: 'month'

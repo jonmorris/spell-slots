@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { hasSpell, inTheWay, isMonth, nextDay, nextFirst, notNow, planOf, prepareDate, readyCampaign, runDates, toResume } from '../game/campaigns'
-import type { ReadyCampaign } from '../game/campaign-kinds'
+import type { CampaignStep, ReadyCampaign } from '../game/campaign-kinds'
 import { CAMPAIGN_GROUPS } from '../game/campaign-list'
 import { formatDate, formatDay } from '../game/date'
 import { isOpen } from '../game/state'
 import type { CampaignRun, GameState } from '../game/types'
 import { useGame } from '../store'
 import { count } from '../ui/count'
-import { CheckIcon, ChevronRightIcon } from '../ui/icons'
+import { ChevronRightIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
+import { CampaignMap } from './CampaignMap'
 import { Orb } from './Orb'
 import { PickList } from './PickList'
 
@@ -98,7 +99,7 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
         <p className="day-sub">The ⋯ on Focus shows how to do each one, and a smaller version that counts the same.</p>
       ) : null}
       {campaign.kind === 'plan' ? (
-        <PlanDays days={campaign.days.map((steps, i) => ({ day: i + 1, steps: steps.map((s) => ({ ...s, done: false, skipped: false })) }))} />
+        <PlanDays days={campaign.days} />
       ) : (
         <p className="day-sub">It uses 1 slot a day for a month. Only the days you {campaign.catalogId ? 'hold' : 'do'} it are counted.</p>
       )}
@@ -112,39 +113,19 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
   )
 }
 
-interface PlanDaysProps {
-  days: ReturnType<typeof planOf>
-  /** The day that is next, once it is under way. */
-  next?: number
-  onSkip?: (stepId: string) => void
-}
-
-/** Every day of a plan. It is only to look at: the steps are done on Focus. */
-function PlanDays({ days, next, onSkip }: PlanDaysProps) {
+/** Every day of a plan, to read before starting it. */
+function PlanDays({ days }: { days: CampaignStep[][] }) {
   return (
     <ol className="plan-days">
-      {days.map(({ day, steps }) => {
-        const done = steps.some((s) => s.done) && steps.every((s) => s.done || s.skipped)
-        return (
-          <li className={day === next ? 'plan-day is-next' : 'plan-day'} aria-current={day === next ? 'step' : undefined} key={day}>
-            <span className={done ? 'plan-mark is-done' : 'plan-mark'} aria-hidden="true">{done ? <CheckIcon /> : day}</span>
-            <div className="plan-body">
-              <span className="section-note">Day {day}{day === next ? ', next' : ''}{done ? <span className="sr-only">, done</span> : null}</span>
-              {steps.map((s) => (
-                <div className="plan-step" key={s.id}>
-                  <span>
-                    {s.name}{s.skipped ? ' · Left out' : s.done && !done ? ' · Done' : ''}
-                    {day === next && s.how && !s.done && !s.skipped ? <span className="plan-how">{s.how}</span> : null}
-                  </span>
-                  {onSkip && day === next && !s.done && !s.skipped ? (
-                    <button className="btn ghost small" aria-label={`Leave out ${s.name}`} onClick={() => onSkip(s.id)}>Leave out</button>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          </li>
-        )
-      })}
+      {days.map((steps, i) => (
+        <li className="plan-day" key={i}>
+          <span className="plan-mark" aria-hidden="true">{i + 1}</span>
+          <div className="plan-body">
+            <span className="section-note">Day {i + 1}</span>
+            {steps.map((s) => <div className="plan-step" key={s.id}>{s.name}</div>)}
+          </div>
+        </li>
+      ))}
     </ol>
   )
 }
@@ -157,11 +138,12 @@ export function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => vo
   const left = days.flatMap((d) => d.steps).filter((s) => !s.done && !s.skipped).length
   const dates = runDates(state, run)
   const date = run.doneOn ? null : prepareDate(state, run)
-  const about = readyCampaign(run.campaignId)?.about
+  const campaign = readyCampaign(run.campaignId)
+  const plan = campaign?.kind === 'plan' ? campaign : undefined
   return (
     <Sheet
       title={run.name}
-      subtitle={isMonth(run) || run.doneOn ? standing(state, run) : about}
+      subtitle={isMonth(run) || run.doneOn ? standing(state, run) : campaign?.about}
       textOnly={run.doneOn !== null}
       onClose={onClose}
       footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
@@ -181,7 +163,7 @@ export function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => vo
           <p className="empty-note">{isWardRun(state, run) ? 'Each day you hold adds a shield here.' : 'Each day you cast it adds a light here.'}</p>
         )
       ) : (
-        <PlanDays days={days} next={nextDay(state, run)?.day} onSkip={left > 1 ? (stepId) => dispatch({ type: 'skipStep', runId: run.id, stepId }) : undefined} />
+        <CampaignMap days={days} parts={plan?.parts} unit={plan?.unit} next={nextDay(state, run)?.day} onSkip={left > 1 ? (stepId) => dispatch({ type: 'skipStep', runId: run.id, stepId }) : undefined} />
       )}
       {run.doneOn ? null : <div className="danger-zone">
         {confirming ? (

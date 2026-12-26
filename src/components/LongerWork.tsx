@@ -2,11 +2,12 @@ import type { ReactNode } from 'react'
 import { ChevronRightIcon } from '../ui/icons'
 
 /** One thing under way on the Quests page. The note starts with its kind. */
-export function UnderWayRow({ name, note, children }: { name: string; note: string; children: ReactNode }) {
+export function UnderWayRow({ name, note, line, children }: { name: string; note: string; line?: ReactNode; children: ReactNode }) {
   return (
     <div className="book-row">
       <div className="book-open">
         <span className="pick-name">{name}</span>
+        {line}
         <span className="section-note">{note}</span>
       </div>
       {children}

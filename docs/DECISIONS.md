@@ -812,6 +812,29 @@ first set is small. The rest is a starting point too:
 - **One can be retired** by marking it so in its list. It is no longer offered, and anyone in the
   middle of it can finish.
 
+### The map
+
+`status: proposed`, a trial. The owner wanted a campaign mapped like the daily rewards in other
+apps: "a little like linear progression you work through, like you're actually progressing in an
+adventure", with "a little status of where you are in the whole thing". Of three drawings they
+said "Go with B for now, but keep all the rest as concepts. I'm not sure yet." B is the whole
+plan on one screen, as stops on a path that winds back and forth.
+
+- **Daily rewards push people to come back, and this doesn't.** The path moves on when a day's
+  work is done, not when a day passes. There is no countdown, no prize on the stops and no mark
+  for a day off.
+- **It is for looking.** Tapping a stop shows what it holds. Steps are only done on Focus.
+- **A day that was left out keeps its number** on the finished part of the path, so the line has no break.
+- **A row on the Quests page has the same path as a line of dots.** The words under it say the
+  same, for anyone who can't see it.
+- **A longer plan can name its parts,** such as a room each, with `parts`. Each starts a row.
+- **Before starting, a plan is still a list,** because that is when someone reads all of it.
+- **Months have no map yet.** They end on a date, so stops for the days still to come would turn
+  into gaps.
+
+The two kept as concepts: a trail that winds down the page with every day's task beside it, which
+is easier to read but takes scrolling, and a small landscape above a list grouped by part.
+
 An ended campaign stays in the save, so the Progress grid can still name its row.
 
 ## Choosing, preparing and editing spells (2026-12-25)
