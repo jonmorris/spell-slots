@@ -423,3 +423,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Gave higher tiers more XP |
 | 2026-12-26 | 13 | Added a small buzz for casting, finishing the day and leveling up |
 | 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |
+| 2026-12-26 | 13 | Tried holding a spell to cast it, with a tap as a setting |

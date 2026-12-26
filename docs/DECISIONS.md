@@ -1119,3 +1119,26 @@ The owner asked "Can we add a haptic feedback?" Which moments get one, and how s
   nothing, so the switch also needs a screen that is mainly used by touch.
 
 `src/game/moments.ts` decides what counts, and `src/ui/vibrate.ts` holds the lengths.
+
+## Hold to cast (2026-12-26)
+
+The owner said "I could definitely see a click, like a tap and hold", so that "you have to
+like tap and hold the to cast the spell". Then: a cantrip "you can just tap", and "Tap and
+hold versus just tap should probably be a setting". This is a trial, `status: proposed`.
+
+- **Spells and wards are held, everything else is tapped.** The orb or shield fills for just
+  under half a second, then casts. Letting go early, sliding away or scrolling cancels it
+  with nothing said. A tap still undoes. A cantrip gives a small flash on a tap.
+- **Under half a second on purpose.** Half a second is when a phone starts its own long
+  press, which selects text or opens a menu.
+- **A tap teaches it.** The spell's second line says "Hold to cast" for a moment, in the
+  same space. After two, Today offers a tap instead, because some people can't hold.
+- **Nobody using a keyboard or screen reader has to hold.** One normal press casts. A screen
+  reader is told apart by presses with no size or no click count, which can miss one. The
+  offer and the switch are the way out.
+- **On to start with, with a switch.** To end the trial, set `holdToCast` to false in
+  `initialState`, or take out `src/ui/useHold.ts`. Saves made during the trial keep `true`,
+  so those need changing too.
+- **Not held:** the Cast button while concentrating, which already says what it does, and a
+  spell with a total, which asks how much was done before it casts.
+- **With reduced motion** the orb lights up at once and doesn't grow, and there is no flash.

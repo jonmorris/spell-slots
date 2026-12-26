@@ -124,7 +124,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             <h1 className="day-line">{first ? 'Today is ready' : 'Now choose one for today'}</h1>
             <p className="day-sub">
               {first
-                ? 'A spell in a slot is prepared. When you’ve done it, tap it on the Today screen to cast it.'
+                ? 'A spell in a slot is prepared. When you’ve done it, press and hold it on the Today screen to cast it.'
                 : 'Everything you picked is now a spell in your spellbook. You have one slot, so prepare one for today. Tomorrow you can choose another.'}
             </p>
           </div>

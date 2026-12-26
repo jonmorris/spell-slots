@@ -9,10 +9,10 @@ import type { Place } from '../place'
 import { useGame } from '../store'
 import { CheckIcon, PlusIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
+import { CastButton } from './CastButton'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
-import { Emblem } from './Emblem'
 import { dayName, PrepareSheet } from './PrepareSheet'
 import { SessionSheet } from './SessionSheet'
 import { SideQuest } from './SideQuest'
@@ -64,6 +64,11 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   const [again, setAgain] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
 
+  /** Taps in a row that should have been held. Two of them, and a tap is offered instead. */
+  const [shorts, setShorts] = useState(0)
+  const hold = state.settings.holdToCast
+  const press = hold ? 'press and hold' : 'tap'
+
   const total = day.items.length
   const free = freeSlots(state, state.today)
   const planned = getDay(state, tomorrow)
@@ -112,24 +117,24 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
             </h2>
           </div>
 
-          <WardsToMark />
+          <WardsToMark onShort={() => setShorts(shorts + 1)} />
 
           <section className="section" aria-label="Prepared spells">
             {day.items.map((item) => (
               <div
                 className={`slot filled${item.done ? ' spent' : ''}${signature?.spellId === item.spellId ? ' signature' : ''}`}
                 data-tier="2" key={item.id}>
-                <button
-                  className="slot-main"
-                  aria-pressed={item.done}
-                  onClick={() => cast(item)}
-                >
-                  {signature?.spellId === item.spellId ? <Emblem art={signature.art} /> : <Orb state={item.done ? 'spent' : 'ready'} ward={item.ward} />}
-                  <span className="slot-body">
-                    <span className="slot-name">{item.name}</span>
-                    <span className="slot-meta">{[status(item, item === focus, signature?.spellId === item.spellId), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
-                  </span>
-                </button>
+                <CastButton
+                  item={item}
+                  emblem={signature?.spellId === item.spellId ? signature.art : undefined}
+                  asksFirst={goals && Boolean(spellOf(item)?.goal)}
+                  onPress={() => {
+                    setShorts(0)
+                    cast(item)
+                  }}
+                  onShort={() => setShorts(shorts + 1)}
+                  meta={[status(item, item === focus, signature?.spellId === item.spellId), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}
+                />
                 {item.done && !spellOf(item) ? null : (
                   <button
                     className="slot-drop"
@@ -144,9 +149,20 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
 
             {total > 0 && !hasCast(state) ? (
               <p className="section-note block">
-                {day.items.every((i) => i.ward) ? 'If a ward holds all day, tap it to mark it held.' : 'When you’ve done a spell, tap it to cast it.'}
+                {day.items.every((i) => i.ward) ? `If a ward holds all day, ${press} it to mark it held.` : `When you’ve done a spell, ${press} it to cast it.`}
               </p>
             ) : null}
+            {/* Always here, so screen readers notice when it fills. */}
+            <div aria-live="polite">
+              {hold && shorts >= 2 ? (
+                <div className="hold-offer">
+                  <p className="section-note">Would you rather tap? You can change it back in Settings.</p>
+                  <button className="btn small" onClick={() => dispatch({ type: 'setHoldToCast', value: false })}>
+                    Use a tap instead
+                  </button>
+                </div>
+              ) : null}
+            </div>
 
             <TierOffer />
 
@@ -254,14 +270,20 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
 function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
   const { state, dispatch } = useGame()
   const times = timesCast(c)
-  const cast = () => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
+  /** Counts casts here, so each gives a small flash and opening the page gives none. */
+  const [flash, setFlash] = useState(0)
+  const cast = () => {
+    setFlash(limit === 1 && c.done ? 0 : flash + 1)
+    dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
+  }
+  const spark = flash ? <span className="flash" aria-hidden="true" key={flash} /> : null
 
   const limit = castLimit(state, c.cantripId)
   if (limit === 1)
     return (
       <div className={c.done ? 'cantrip done' : 'cantrip'}>
         <button className="cantrip-main" aria-pressed={c.done} onClick={cast}>
-          <span className="cantrip-box">{c.done ? <CheckIcon /> : null}</span>
+          <span className="cantrip-box">{c.done ? <CheckIcon /> : null}{spark}</span>
           <span className="cantrip-name">{c.name}</span>
           {/* Cast several times, then set to once a day. A tap takes one back. */}
           {times > 1 ? <span className="cantrip-times">{times} today</span> : null}
@@ -274,7 +296,7 @@ function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
     <div className={['cantrip', finished ? '' : 'repeats', times > 0 ? 'done' : ''].filter(Boolean).join(' ')}>
       {/* Not `disabled`, which would drop the focus of someone using a keyboard. */}
       <button className="cantrip-main" aria-disabled={finished} onClick={finished ? undefined : cast}>
-        <span className="cantrip-box">{finished ? <CheckIcon /> : <PlusIcon />}</span>
+        <span className="cantrip-box">{finished ? <CheckIcon /> : <PlusIcon />}{spark}</span>
         <span className="cantrip-name">{c.name}</span>
         {times > 0 ? <span className="cantrip-times">{times} today</span> : null}
       </button>
@@ -283,7 +305,10 @@ function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
         className="cantrip-undo"
         style={times > 0 ? undefined : { visibility: 'hidden' }}
         aria-label={`Undo one: ${c.name}`}
-        onClick={() => dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })}
+        onClick={() => {
+          setFlash(0)
+          dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })
+        }}
       >
         Undo
       </button>

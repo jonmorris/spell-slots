@@ -52,6 +52,9 @@ const read = (page) =>
 /** One of the sections in the bar at the bottom. */
 const section = (page, name) => page.getByRole('navigation').getByRole('button', { name })
 
+/** Long enough to cast a spell, which has to be held. */
+const HOLD = { delay: 600 }
+
 /** Walks the first session: two things to try, one prepared for today, one cantrip. */
 async function setUp(page) {
   await page.getByRole('button', { name: 'Get started' }).click()
@@ -83,7 +86,7 @@ try {
     await setUp(page)
     check('a new player starts with one prepared spell', (await page.locator('.day-line').textContent()) === '0 of 1 spell cast')
 
-    await page.getByRole('button', { name: /^Read five pages/ }).click()
+    await page.getByRole('button', { name: /^Read five pages/ }).click(HOLD)
     await page.getByRole('button', { name: 'Tomorrow' }).click()
     await page.getByRole('button', { name: /^Prepare a spell/ }).click()
     await page.getByRole('button', { name: 'New spell' }).click()
@@ -97,7 +100,7 @@ try {
     check('planning tomorrow and the first cast earn 12 XP and stay at level 1', before.xp === 12 && before.level === 1)
     await page.getByRole('button', { name: /^Read five pages/ }).click()
     check('undoing the cast takes its XP back', (await page.locator('.xp-text').textContent()) === '2 / 30 XP to level 2')
-    await page.getByRole('button', { name: /^Read five pages/ }).click()
+    await page.getByRole('button', { name: /^Read five pages/ }).click(HOLD)
     check('casting again gives it again', (await page.locator('.xp-text').textContent()) === '12 / 30 XP to level 2')
     await page.waitForTimeout(300)
 
@@ -324,7 +327,7 @@ try {
     await page.getByRole('button', { name: /^Prepare a spell/ }).click()
     await page.getByRole('dialog').getByRole('button', { name: /Read a novel/ }).click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
-    await page.locator('.slot.filled button').first().click()
+    await page.locator('.slot.filled button').first().click(HOLD)
     await page.getByRole('button', { name: 'Cast', exact: true }).click()
     check('reaching the total asks before finishing', (await read(page)).accomplishments.length === 0)
     await page.getByRole('button', { name: 'Finished', exact: true }).click()
@@ -368,7 +371,7 @@ try {
     await section(page, 'Today').click()
     const offer = page.getByRole('group', { name: 'Ready for Walk 20 minutes?' })
     check('four days are not enough', (await offer.count()) === 0)
-    await page.getByRole('button', { name: /^Walk 10 minutes/ }).click()
+    await page.getByRole('button', { name: /^Walk 10 minutes/ }).click(HOLD)
     check('the fifth day earns it', await offer.isVisible())
     await offer.getByRole('button', { name: 'Yes, tomorrow' }).click()
     await page.waitForTimeout(300)
@@ -438,7 +441,7 @@ try {
     )
 
     await setUp(page)
-    await page.getByRole('button', { name: /^Read five pages/ }).click()
+    await page.getByRole('button', { name: /^Read five pages/ }).click(HOLD)
     await page.waitForTimeout(300)
     await context.setOffline(true)
     await page.reload({ waitUntil: 'load' })

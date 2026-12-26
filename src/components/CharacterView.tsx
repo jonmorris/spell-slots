@@ -143,6 +143,12 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 onChange={(value) => dispatch({ type: 'setVibrate', value })}
               />
             ) : null}
+            <Switch
+              label="Hold to cast"
+              note="Off, a tap casts a spell. Keyboards and screen readers never need to hold."
+              on={state.settings.holdToCast}
+              onChange={(value) => dispatch({ type: 'setHoldToCast', value })}
+            />
           </section>
 
           <section className="section">
