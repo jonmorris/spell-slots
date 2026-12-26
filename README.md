@@ -180,23 +180,40 @@ released.
 
 ## Deploying
 
-`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to the
-repository's **default branch** — whatever it happens to be called, so renaming
-it later needs no change here. Enable it once under **Settings → Pages →
-Source → GitHub Actions**.
+There are two sites, built from the same code.
 
-The workflow sets `BASE_PATH` to the repository name, since a project Pages
-site is served from a subdirectory and the service worker scope has to match.
-To check a subpath build locally, exactly as Pages will serve it:
+| | Preview | Real site |
+| --- | --- | --- |
+| Address | https://jonmorris.github.io/spell-slots/ | https://dailyspellslots.com |
+| Gets | every merge | only what is released |
+| Served by | GitHub Pages | Cloudflare |
+| Set up in | `.github/workflows/deploy.yml` | `wrangler.jsonc`, `public/_headers` |
+
+Each address keeps its own saves. To move a character from one to the other, use
+**Export backup** and **Import backup**.
+
+**To release**, open the
+[Release workflow](https://github.com/jonmorris/spell-slots/actions/workflows/release.yml),
+choose **Run workflow** and leave the branch as it is. It runs every check on the
+newest merged version, then moves the `release` branch to it. Cloudflare watches that
+branch and publishes it a minute or two later. Nothing else should push to `release`.
+
+**To undo a release**, open the Worker on Cloudflare, then **Deployments**, and roll
+back to the one before. An older version may not understand everything in a newer save,
+so check that first. The next release replaces the rollback.
+
+`npm run verify:hosting` builds the app and checks it the way Cloudflare serves it,
+headers included.
+
+The preview publishes from the repository's **default branch**, whatever it is called.
+It needs **Settings → Pages → Source → GitHub Actions**. A project Pages site is
+served from a subdirectory, so the workflow sets `BASE_PATH` to the repository name
+and the service worker scope has to match. To check that build:
 
 ```sh
 BASE_PATH=/spell-slots/ npm run build
 BASE_PATH=/spell-slots/ npm run verify
 ```
-
-Anywhere that serves static files over HTTPS works just as well — build with
-`npm run build` and upload `dist/`. HTTPS is required: browsers will not
-install a PWA or register a service worker without it.
 
 ## How it's built
 

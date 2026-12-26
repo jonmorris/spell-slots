@@ -1,0 +1,16 @@
+# Sent by Cloudflare with every file. GitHub Pages ignores this.
+# What the page may load is in vite.config.ts. Only a header can stop other sites showing
+# the app inside their own page, so that part is here.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+
+# These have a new name whenever they change, so they never need checking again.
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

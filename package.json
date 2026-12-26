@@ -17,7 +17,8 @@
     "verify": "node scripts/verify-pwa.mjs && npm run verify:flows && npm run verify:a11y && npm run verify:privacy",
     "verify:flows": "node scripts/verify-flows.mjs",
     "verify:a11y": "node scripts/verify-a11y.mjs",
-    "verify:privacy": "node scripts/verify-privacy.mjs"
+    "verify:privacy": "node scripts/verify-privacy.mjs",
+    "verify:hosting": "node scripts/verify-hosting.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -33,6 +34,7 @@
     "typescript": "^5.6.3",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }
