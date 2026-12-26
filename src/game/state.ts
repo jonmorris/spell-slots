@@ -5,7 +5,7 @@ import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
-import { buyBook, openSpells } from './market'
+import { openBook, openSpells } from './books'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
 import { isWard, matchWards } from './tree'
@@ -129,7 +129,7 @@ export function cantripInfo(state: GameState, e: Enrollment): { name: string; fi
   return spell ? { name: spell.name, finish: spell.learned?.minimum ?? '' } : null
 }
 
-/** The tiers a spell can be prepared at, easiest first. They need the custom ladders ability on. */
+/** The tiers a spell can be prepared at, easiest first. They need the Custom tiers ability on. */
 export function tiersOf(state: GameState, spell: Spell): string[] {
   if (spell.goal || spell.ward) return []
   return abilityOn(state, 'ladders') ? (spell.tiers ?? []) : []
@@ -306,7 +306,7 @@ export type Action =
   /** Leaves an earned tier on the skill tree for later. */
   | { type: 'declineTier'; catalogId: string }
   | { type: 'moveUp'; catalogId: string }
-  | { type: 'buyBook'; bookId: string }
+  | { type: 'openBook'; bookId: string }
   | { type: 'updateSpell'; id: string; patch: Partial<Spell> }
   | { type: 'deleteSpell'; id: string }
   | { type: 'prepare'; date: string; spellId: string }
@@ -487,7 +487,7 @@ const patchSpell = (state: GameState, id: string, patch: Partial<Spell>): GameSt
   spells: state.spells.map((s) => (s.id === id ? { ...s, ...patch } : s)),
 })
 
-/** Files the old ladder when a spell's own tiers change. Past occurrences keep their own copy of the target. */
+/** Files the old tiers when a spell's own tiers change. Past occurrences keep their own copy of the target. */
 function keepLadder(before: Spell, after: Spell, today: string): Spell {
   const tiers = after.tiers?.length ? after.tiers.slice(0, MAX_TIERS) : null
   if (JSON.stringify(tiers) === JSON.stringify(before.tiers)) return { ...after, tiers }
@@ -657,8 +657,8 @@ function apply(state: GameState, action: Action): GameState {
     case 'declineTier':
       return answerTier(state, action.catalogId)
 
-    case 'buyBook':
-      return buyBook(state, action.bookId)
+    case 'openBook':
+      return openBook(state, action.bookId)
 
     case 'updateSpell': {
       const spells = matchWards(

@@ -20,7 +20,8 @@ const CHROMIUM = [
 const results = []
 const check = (name, ok) => results.push([name, Boolean(ok)])
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT)], {
+// Not through npx, which would leave the server running when it is stopped.
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT)], {
   stdio: 'ignore',
   detached: false,
 })

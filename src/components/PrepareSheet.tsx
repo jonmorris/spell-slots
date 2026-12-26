@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
-import { openSpells } from '../game/market'
+import { openSpells } from '../game/books'
 import { nextSteps } from '../game/longterm'
 import { freeSlots, getDay, lastSpells, newId, planLimit, spellNote, suggestedTarget, suggestions, targetLabel } from '../game/state'
 import { isAdded, tiersToAdd } from '../game/tiers'

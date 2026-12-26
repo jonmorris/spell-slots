@@ -56,7 +56,7 @@ const format = ({ value, unit }: Amount) =>
 
 function amounts(state: GameState, id: string): Pick<ActivityRecord, 'highest' | 'total'> {
   const units = new Map<string, { highest: number; total: number }>()
-  // Targets without a number can only be ranked by their place on the ladder.
+  // Targets without a number can only be ranked by their tier.
   let wording: { tier: number; target: string } | null = null
   for (const date of Object.keys(state.days).sort()) {
     for (const item of state.days[date].items) {

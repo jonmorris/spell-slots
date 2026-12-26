@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { abilityOn } from '../game/abilities'
 import { starterMastery } from '../game/longterm'
-import { canBuy, skillPoints, type MarketBook } from '../game/market'
+import { canOpen, skillPoints, type PointBook } from '../game/books'
 import { isEarned } from '../game/tiers'
 import { skillTree, type BookNode, type SpellNode } from '../game/tree'
 import { useGame } from '../store'
@@ -116,13 +116,13 @@ function Shield({ part }: { part: number }) {
 }
 
 const count = (n: number) => `${n} point${n === 1 ? '' : 's'}`
-const cost = (book: MarketBook, level: number) => `${count(book.points)}${level < book.level ? ` · Level ${book.level}` : ''}`
+const cost = (book: PointBook, level: number) => `${count(book.points)}${level < book.level ? ` · Level ${book.level}` : ''}`
 
 function BookButton({ node, onPick }: { node: BookNode; onPick: () => void }) {
   const { state } = useGame()
-  const note = node.bought ? null : cost(node.book, state.level)
+  const note = node.open ? null : cost(node.book, state.level)
   return (
-    <button className={`node is-book${node.bought ? ' is-bought' : ''}`} onClick={onPick}>
+    <button className={`node is-book${node.open ? ' is-yours' : ''}`} onClick={onPick}>
       <span className="node-orb"><BookIcon /></span>
       <span className="node-name">{node.book.name}</span>
       {note ? <span className="node-note">{note}</span> : null}
@@ -135,7 +135,7 @@ interface NodeSheetProps {
   node: SpellNode
   branch: string
   /** The book it comes from, if it takes one. */
-  from?: MarketBook
+  from?: PointBook
   onPick: (catalogId: string) => void
   onBook: (bookId: string) => void
   onClose: () => void
@@ -191,23 +191,23 @@ function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetPro
 /** What is inside a book, before and after opening it. */
 function BookSheet({ node, branch, onClose }: { node: BookNode; branch: string; onClose: () => void }) {
   const { state, dispatch } = useGame()
-  const { book, bought } = node
+  const { book, open } = node
   const points = skillPoints(state)
   const why = state.level < book.level ? `Opens at level ${book.level}` : points < book.points ? 'You get a point at your next level' : null
   return (
-    <Sheet title={book.name} subtitle={`${branch} · ${bought ? 'Yours' : cost(book, state.level)}`} onClose={onClose}>
-      {bought && abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
+    <Sheet title={book.name} subtitle={`${branch} · ${open ? 'Yours' : cost(book, state.level)}`} onClose={onClose}>
+      {open && abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
       <ul className="tree-list">
         {book.spells.map((s) => <li key={s.id}>{s.name}</li>)}
       </ul>
-      {bought ? null : (
+      {open ? null : (
         <>
           <p className="section-note">You have {count(points)}. Each level you gain gives one more.</p>
           <button
             className="btn primary wide gap-top"
-            disabled={!canBuy(state, book)}
+            disabled={!canOpen(state, book)}
             onClick={() => {
-              dispatch({ type: 'buyBook', bookId: book.id })
+              dispatch({ type: 'openBook', bookId: book.id })
               onClose()
             }}
           >

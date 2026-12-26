@@ -16,7 +16,8 @@ const SHOTS = process.env.SHOTS
 
 const results = []
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+// Not through npx, which would leave the server running when it is stopped.
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
 
 async function waitForServer(attempts = 40) {
   for (let i = 0; i < attempts; i++) {
@@ -320,7 +321,7 @@ async function holdingOff(me) {
   check('it can be marked held the next morning', (await sees('Held yesterday')) && (await xp()) !== before)
   await tap(/^No alcohol Held yesterday/)
   check('and taken back', (await sees('Tap if it held')) && (await xp()) === before)
-  await tap('Put away No alcohol')
+  await tap('Dismiss No alcohol')
   check('putting it away leaves nothing about it on Today', !(await page.locator('main').innerText()).includes('No alcohol'))
   await tap('Same as yesterday')
   await tap('Done')

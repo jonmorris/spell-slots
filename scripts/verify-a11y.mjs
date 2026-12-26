@@ -16,7 +16,8 @@ const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const results = []
 const check = (name, ok, detail = '') => results.push([name, Boolean(ok), detail])
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+// Not through npx, which would leave the server running when it is stopped.
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
 
 async function waitForServer(attempts = 40) {
   for (let i = 0; i < attempts; i++) {

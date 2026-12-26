@@ -1,10 +1,10 @@
 import { BOOKS, HIGHER, type Book, type CatalogEntry, type HigherEntry } from './catalog'
-import { isBought, MARKET, type MarketBook } from './market'
+import { isBookOpen, POINT_BOOKS, type PointBook } from './books'
 import { daysTowards, isAdded, isEarned, nameBelow, putAway, tiersAbove, tierOf } from './tiers'
 import type { GameState, Spell } from './types'
 
 /* The skill tree: which spells lead to which, and what is open. It only arranges
-   what the catalog, tiers and market already say, so nothing about it is stored. */
+   what the catalog, tiers and books already say, so nothing about it is stored. */
 
 /** In the Spellbook, free to add, or not open yet. */
 export type NodeStatus = 'added' | 'open' | 'locked'
@@ -13,13 +13,13 @@ export interface SpellNode {
   entry: CatalogEntry
   tier: number
   status: NodeStatus
-  /** What opens a locked tier. Null for a spell in a book that isn't bought. */
+  /** What opens a locked tier. Null for a spell in a book that isn't open. */
   needs: { spell: string; name: string; times: number; done: number } | null
 }
 
 export interface BookNode {
-  book: MarketBook
-  bought: boolean
+  book: PointBook
+  open: boolean
   spells: SpellNode[]
 }
 
@@ -46,8 +46,8 @@ function node(state: GameState, entry: CatalogEntry, open: boolean, higher?: Hig
 /** The branch a starter spell, a harder one or a book's spell grows on. Null for a spell the player wrote. */
 export function branchOf(catalogId: string | null): Book | null {
   const root = HIGHER.reduceRight((id, e) => (e.id === id ? e.needs.spell : id), catalogId)
-  const market = MARKET.find((m) => m.spells.some((s) => s.id === root))
-  return BOOKS.find((b) => b.id === market?.branch || b.spells.some((s) => s.id === root)) ?? null
+  const pointBook = POINT_BOOKS.find((m) => m.spells.some((s) => s.id === root))
+  return BOOKS.find((b) => b.id === pointBook?.branch || b.spells.some((s) => s.id === root)) ?? null
 }
 
 export const isWard = (catalogId: string | null) => Boolean(branchOf(catalogId)?.ward)
@@ -76,8 +76,8 @@ export const skillTree = (state: GameState): Branch[] =>
         .flatMap((id) => HIGHER.find((e) => e.id === id) ?? [])
         .map((entry) => node(state, entry, isEarned(state, entry.id), entry)),
     ]),
-    books: MARKET.filter((m) => m.branch === book.id).map((m) => {
-      const bought = isBought(state, m.id)
-      return { book: m, bought, spells: m.spells.map((s) => node(state, s, bought)) }
+    books: POINT_BOOKS.filter((m) => m.branch === book.id).map((m) => {
+      const open = isBookOpen(state, m.id)
+      return { book: m, open, spells: m.spells.map((s) => node(state, s, open)) }
     }),
   }))

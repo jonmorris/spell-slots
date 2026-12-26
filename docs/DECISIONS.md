@@ -3,7 +3,7 @@
 The reasoning behind choices that aren't explained anywhere else.
 
 Most of this project's "why" already lives somewhere readable: the premise in
-`README.md → The idea`, the progression in `README.md → Levelling`, the two
+`README.md`, the progression in `README.md → Leveling`, the two
 load-bearing engineering choices in `README.md → How it's built`, and a lot of
 detail in the commit messages. This file is for the rest — the trade-offs that
 were made deliberately but had nowhere to be written down, and the things
@@ -176,16 +176,10 @@ tool.
 
 ## Voice
 
-The app never scolds. An unfinished day costs you the rest bonus and the
-streak; it does not get a red badge, a guilt message, or a "you missed 3 days"
-counter. Completing a day says *"Anything more is a gift, not a duty."* The
-cost of the harsher version is that people delete the app in week two, and the
-whole premise — build capacity gradually — depends on them still being here in
-month two.
-
-Effort labels say what the work feels like ("an hour", "deep") rather than what
-it costs the system ("2 slots"), because the player is budgeting attention,
-not currency.
+The app never scolds. An unfinished day costs nothing: no red badge, no guilt
+message, no "you missed 3 days" counter. The cost of the harsher version is that
+people delete the app in week two, and the whole premise, building capacity
+gradually, depends on them still being here in month two.
 
 The owner found the writing too literal and, on 2026-12-26, chose "a touch of
 magic" over plain or full fantasy: names, headings and big moments have

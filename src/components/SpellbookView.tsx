@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
-import { booksLeft, skillPoints } from '../game/market'
+import { booksLeft, skillPoints } from '../game/books'
 import { goalProgress } from '../game/longterm'
 import { canSwap, freeSlots, getDay, isOpen, isRitual, preparedLater, spellNote } from '../game/state'
 import type { Item, Spell } from '../game/types'

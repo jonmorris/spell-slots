@@ -19,7 +19,7 @@ export function WardsToMark() {
               <span className="slot-meta">{item.done ? 'Held yesterday' : 'From yesterday · Tap if it held'}</span>
             </span>
           </button>
-          <button className="slot-drop" aria-label={`Put away ${item.name}`} onClick={() => dispatch({ type: 'closeWard', itemId: item.id })}>
+          <button className="slot-drop" aria-label={`Dismiss ${item.name}`} onClick={() => dispatch({ type: 'closeWard', itemId: item.id })}>
             <CloseIcon />
           </button>
         </div>

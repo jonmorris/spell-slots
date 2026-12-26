@@ -30,7 +30,7 @@ export function Records() {
               </div>
               {r.highest.length > 0 ? (
                 <div>
-                  <dt>Highest target</dt>
+                  <dt>Most in a day</dt>
                   <dd>{r.highest.join(' · ')}</dd>
                 </div>
               ) : null}

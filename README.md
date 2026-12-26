@@ -49,10 +49,10 @@ Bug reports go in GitHub issues.
   when you like.
 - **Side quests.** On trial. Today offers one small optional thing, or you can write
   your own. It uses no slot, and there is one at a time and at most one done a day.
-  Yours waits until you do it or remove it. Ignoring the suggestion costs nothing.
+  Yours waits until you do it or drop it. Ignoring the suggestion costs nothing.
 - **XP.** Everything you complete gives some: 10 for a spell or ward, 2 for a cantrip or side quest,
   2 once a day for preparing at least one spell for tomorrow,
-  20 for finishing a goal, challenge or campaign. Undoing something takes its XP
+  20 for finishing a multi-day spell, challenge or campaign. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
   the XP log: what gives XP, and everything that gave it, by day. The amount also shows
   by what you tapped as you earn it.
@@ -62,7 +62,7 @@ Bug reports go in GitHub issues.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
 
-## Levelling
+## Leveling
 
 | Level | 1 | 2  | 3  | 4   | 5   | 10    | 15    | 20    |
 | ----- | - | -- | -- | --- | --- | ----- | ----- | ----- |
@@ -74,17 +74,17 @@ The frame around your level grows more ornate at every level, most of all at a
 new rank. Pick metal, a book cover or an astrolabe under the card on Character.
 
 Some levels offer an optional ability on the Character screen. Nothing changes
-until you enable it, and turning one off keeps its data. Records, mastery
+until you turn it on, and turning one off keeps its data. Records, mastery
 reviews and challenges are under **Character → Progress**, and a dot on the
 Character tab says when an ability or a review is waiting.
 
 | Level | Ability |
 | ----- | ------- |
-| 6 | Personal records: longest run of weeks, highest target and total practice |
-| 7 | Mastery review: 30 days after first doing a spell, and after 20 completions, decide whether it can become a cantrip |
+| 6 | Personal records: longest run of weeks, the most in a day and total practice |
+| 7 | Mastery review: 30 days after first doing a spell, and doing it on 20 days, decide whether it can become a cantrip |
 | 8 | Custom tiers: up to nine tiers for a spell, with the next suggested after three completions |
-| 11 | Multi-day spells: track a larger goal, such as 320 pages, a session at a time |
-| 12 | Specialization: choose an interest for a colour, themed spells and a small challenge |
+| 11 | Multi-day spells: work through a total, such as 320 pages, a session at a time |
+| 12 | Specialization: choose an interest for a color, themed spells and a small challenge |
 | 14 | Combinations: save a sequence, see its cost and prepare all or some of it |
 | 16 | Custom spellbooks: group spells and cantrips into your own collections |
 | 17 | Legendary challenges: long, with milestones and no deadline |

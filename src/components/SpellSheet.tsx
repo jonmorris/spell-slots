@@ -10,7 +10,7 @@ import { Sheet } from '../ui/Sheet'
 interface SpellSheetProps {
   spell: Spell
   progress?: string
-  /** Opened from the skill tree, where a spell put away goes back to being one to add. */
+  /** Opened from the skill tree, where an archived spell goes back to being one to add. */
   onTree?: boolean
   onEdit: () => void
   onClose: () => void

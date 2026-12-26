@@ -1136,7 +1136,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .node.is-part .node-shield .node-days { fill: none; stroke: var(--tier-2); }
 .node.is-book .node-orb { border-color: var(--gold); color: var(--gold); }
 .node.is-book .node-note { color: var(--gold); }
-.node.is-bought .node-orb { background: var(--gold); color: var(--bg-deep); }
+.node.is-yours .node-orb { background: var(--gold); color: var(--bg-deep); }
 .tree-bar { height: 6px; margin-bottom: 12px; border-radius: 3px; background: var(--surface-3); }
 .tree-bar i { display: block; height: 100%; border-radius: 3px; background: var(--tier-2); }
 .tree-list { margin: 0 0 12px; padding: 0; list-style: none; }

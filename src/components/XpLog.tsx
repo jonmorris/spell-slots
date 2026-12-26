@@ -10,7 +10,7 @@ import { Sheet } from '../ui/Sheet'
 /** Days listed at a time. A year of them at once would be slow to open. */
 const PAGE = 30
 
-const FINISHABLE: [AbilityId, string][] = [['goals', 'goal'], ['challenges', 'challenge'], ['campaigns', 'campaign']]
+const FINISHABLE: [AbilityId, string][] = [['goals', 'multi-day spell'], ['challenges', 'challenge'], ['campaigns', 'campaign']]
 
 /** What gives XP and how much, leaving out what the player hasn't got yet. */
 function rules(state: GameState): [string, number][] {

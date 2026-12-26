@@ -32,6 +32,13 @@ _Avoid_: Broken, failed, abstain
 A small repeatable action from the catalog, or learned from a mastered spell. No
 slot, and less XP than a spell.
 
+**Side quest**:
+One small optional thing, suggested on Today or written by the player. No slot, and one
+at a time. The player **accepts** it, then does it or **drops** it.
+
+**Activity**:
+A spell or a cantrip, when something counts both.
+
 **Ritual**:
 One spell with its own preparation checklist. It does not repeat by itself.
 _Avoid_: Routine group, combination
@@ -41,13 +48,23 @@ Focusing on one prepared spell, with an optional timer that counts up.
 _Avoid_: Focus mode
 
 **Spellbook**:
-Everything the player has saved. A **book** is a curated starter set.
+Everything the player has saved. A **custom spellbook** is a group of spells and cantrips
+the player makes in it.
+
+**Archive**:
+To set a spell aside with its history kept. **Restore** brings it back.
+_Avoid_: Put away, retire
+
+**Book**:
+A curated set of spells. Each branch has one **starter book**, open from the start. The
+others are opened with a skill point.
+_Avoid_: Tome, market
 
 **Tier**:
 How hard a version of a spell is. A starter spell's higher tiers are spells of their
 own, **earned** by doing the one below. With custom tiers it is the chosen
 difficulty. It is not a slot size.
-_Avoid_: Target (as the name for it)
+_Avoid_: Target, ladder
 
 **Skill point**:
 What gaining a level gives. It opens a book on the skill tree. Practice, not points, opens
@@ -63,11 +80,11 @@ _Avoid_: Library
 Long-term progression, earned with XP. **Rank** is the name over a band of levels.
 
 **Ability**:
-Something optional a level offers, off until the player enables it.
+Something optional a level offers, off until the player turns it on.
 _Avoid_: Feature, unlock
 
 **Practice point**:
-One date an activity was done on. Separate from XP.
+One date a spell was done on, at its own tier or a higher one. Separate from XP.
 
 **Mastery**:
 Enough practice that a spell may no longer need a slot.
@@ -77,7 +94,7 @@ Enough practice that a spell may no longer need a slot.
 **Multi-day spell**:
 A spell with a total, such as 320 pages, worked through in **sessions**. Each
 session costs one slot.
-_Avoid_: Project
+_Avoid_: Project, goal
 
 **Combination**:
 A saved sequence of spells and cantrips that can be prepared together. Each still
@@ -91,19 +108,23 @@ A voluntary count with milestones and no deadline.
 A project split into **milestones**, each with spells linked to it.
 
 **Signature spell**:
-The one mastered spell featured on the character sheet.
+The one mastered spell featured on Profile, with an **emblem**.
 
 **Accomplishment**:
 The permanent record of something finished.
 
+**Specialization**:
+The one **interest** the player chooses, with themed spells and a challenge of its own. An
+interest is not a branch of the skill tree, though Knowledge is the name of both.
+
 ### Who you are
 
 **Character**:
-The player's named persona.
-_Avoid_: Profile, user
+The player as the app shows them: level, progress and settings.
+_Avoid_: User
 
 **Class**:
-The character's chosen flavour: a look and suggested habits, never different rules.
+Planned, not in the app: a look for the character, never different rules.
 
 ### Parts of the screen
 

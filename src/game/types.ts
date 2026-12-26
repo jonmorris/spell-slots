@@ -1,4 +1,4 @@
-/** A measurable outcome reached over many sessions, such as finishing a book. */
+/** What makes a spell a multi-day spell: a total reached over many sessions, such as finishing a book. */
 export interface Goal {
   total: number
   /** Where it stood when the goal was set. */
@@ -19,16 +19,16 @@ export interface Spell {
   checklist: string[]
   cue: string
   fallback: string
-  /** The player's own ladder, easiest first. */
+  /** The player's own tiers, easiest first. */
   tiers: string[] | null
-  /** Ladders this one replaced, oldest first, each with the date it was replaced. */
+  /** Tiers these replaced, oldest first, each with the date they were replaced. */
   pastTiers: { tiers: string[]; until: string }[]
-  /** Default target on the ladder, 1 to 9. */
+  /** The tier it is prepared at unless another is chosen, 1 to 9. Named before tiers were. */
   target: number
   catalogId: string | null
   archived: boolean
   createdAt: number
-  /** Highest target whose suggestion was declined. */
+  /** Highest tier whose suggestion was declined. */
   declinedTarget: number
   /** Set when mastery was earned but there was no room for the cantrip yet. */
   eligibleOn: string | null
@@ -117,7 +117,7 @@ export interface Concentration {
   } | null
 }
 
-/** Optional abilities a level can offer. */
+/** Optional abilities a level can offer. Saves hold these, so an id keeps its first name: 'ladders' is Custom tiers and 'goals' is Multi-day spells. */
 export type AbilityId =
   | 'records'
   | 'mastery'
@@ -199,7 +199,7 @@ export interface Earned {
   answered: boolean
 }
 
-/** A book opened on the skill tree. */
+/** A book opened on the skill tree. Named for when gold bought books, and saves hold it. */
 export interface Bought {
   bookId: string
   /** Gold paid, from when gold bought books. Kept so gold can be worked out again. */

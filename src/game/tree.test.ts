@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HIGHER, SPELLS } from './catalog'
-import { MARKET } from './market'
+import { POINT_BOOKS } from './books'
 import { emptyDay, initialState, reducer, type Action } from './state'
 import { branchOf, skillTree } from './tree'
 import type { GameState } from './types'
@@ -22,9 +22,9 @@ function walked(days: number): GameState {
 describe('the skill tree', () => {
   it('holds every spell once, and every book on one branch', () => {
     const s = initialState(NOW)
-    const ids = [...SPELLS, ...HIGHER, ...MARKET.flatMap((b) => b.spells)].map((e) => e.id)
+    const ids = [...SPELLS, ...HIGHER, ...POINT_BOOKS.flatMap((b) => b.spells)].map((e) => e.id)
     expect(all(s).map((n) => n.entry.id).sort()).toEqual(ids.sort())
-    expect(skillTree(s).flatMap((b) => b.books.map((g) => g.book.id)).sort()).toEqual(MARKET.map((b) => b.id).sort())
+    expect(skillTree(s).flatMap((b) => b.books.map((g) => g.book.id)).sort()).toEqual(POINT_BOOKS.map((b) => b.id).sort())
   })
 
   it('puts each tier straight after the one below it', () => {
@@ -41,8 +41,8 @@ describe('the skill tree', () => {
     expect(find(renamed, next.id)).toMatchObject({ status: 'locked', needs: { spell: 'walk', name: 'Morning walk', times: 5, done: 3 } })
   })
 
-  it('opens the spells of a book once it is bought', () => {
-    const book = MARKET.find((b) => b.id === 'endurance')!
+  it('opens the spells of a book once it is open', () => {
+    const book = POINT_BOOKS.find((b) => b.id === 'endurance')!
     const s = initialState(NOW)
     expect(find(s, 'run')).toMatchObject({ status: 'locked', needs: null, tier: 2 })
     const bought = { ...s, bought: [{ bookId: book.id, price: 0, points: book.points, on: s.today }] }
