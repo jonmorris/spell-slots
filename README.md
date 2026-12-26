@@ -50,8 +50,8 @@ Bug reports go in GitHub issues.
   20 for finishing a goal, challenge or campaign. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
   the XP log: everything that gave XP, by day.
-- **Progress.** A grid under Character: a row for each thing you've done, in its
-  branch's color, and a square for each day you did it. Days with nothing are plain
+- **Progress.** A grid under Character: a row for each thing you've done, under
+  its branch, and a square for each day you did it. Days with nothing are plain
   background, and nothing counts them.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
