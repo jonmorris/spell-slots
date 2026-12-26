@@ -519,13 +519,15 @@ it's not just once", and agreed to this. The defaults are `status: proposed`:
   Making the bed, flossing, the phone and one good thing don't. Nor does a cantrip learned
   from a spell.
 - Today says "3 today", never "3 of 8". There is no target to fall short of.
-- The first three casts a day give 2 XP each. Later ones count without XP, so tapping
-  can't level anyone up.
+- The owner then said there should be a maximum. It is three casts a day for each cantrip,
+  2 XP each, so tapping can't level anyone up. At first, casts after the third counted
+  without XP; now no cast counts for nothing. Three is `status: proposed`, and is
+  `MAX_CASTS` in the config. A day that already had more keeps its count.
 - A tap always adds one, so a mis-tap needs its own **Undo** beside the count. It takes
   back one cast and any XP that cast gave. Its place is kept free, so nothing moves.
 - Practice, mastery and the Progress grid count days, so repeats don't speed them up.
-- A repeating cantrip has a plus and is never struck through, because a check and a line
-  mean finished.
+- A repeating cantrip has a plus until its third cast. Then it gets the check and line of
+  any finished one, and only **Undo** still works. Nothing says how many are left.
 
 ## A warmer opening
 

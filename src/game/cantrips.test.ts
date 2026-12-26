@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS, PAID_CASTS, XP, levelForXp, levelInfo } from './config'
+import { LEVELS, MAX_CASTS, XP, levelForXp, levelInfo } from './config'
 import { skillPoints } from './books'
 import { progressGrid } from './grid'
 import { activityRecords } from './practice'
@@ -16,23 +16,23 @@ const times = (s: GameState, id = 'water') => timesCast(getDay(s, s.today).cantr
 const reload = (s: GameState) => hydrate(JSON.parse(JSON.stringify(s)), NOW)
 
 describe('cantrips cast more than once a day', () => {
-  it('counts every cast and pays for the first three', () => {
+  it('counts and pays for every cast, up to three', () => {
     let s = start()
     const seen = [1, 2, 3, 4, 5].map(() => {
       s = run(s, tap('water'))
       return [times(s), s.xp]
     })
-    expect(seen).toEqual([[1, 2], [2, 4], [3, 6], [4, 6], [5, 6]])
-    expect([totals(s).cantrips, times(reload(s))]).toEqual([5, 5])
+    expect(seen).toEqual([[1, 2], [2, 4], [3, 6], [3, 6], [3, 6]])
+    expect([totals(s).cantrips, times(reload(s))]).toEqual([3, 3])
   })
 
   it('undoes one at a time and takes back only what that one gave', () => {
-    let s = run(start(), tap('water'), tap('water'), tap('water'), tap('water'))
-    const seen = [1, 2, 3, 4, 5].map(() => {
+    let s = run(start(), tap('water'), tap('water'), tap('water'))
+    const seen = [1, 2, 3, 4].map(() => {
       s = run(s, back('water'))
       return [times(s), s.xp]
     })
-    expect(seen).toEqual([[3, 6], [2, 4], [1, 2], [0, 0], [0, 0]])
+    expect(seen).toEqual([[2, 4], [1, 2], [0, 0], [0, 0]])
     expect(getDay(s, s.today).cantrips[0]).toMatchObject({ done: false, doneAt: null })
   })
 
@@ -56,9 +56,17 @@ describe('cantrips cast more than once a day', () => {
     expect(progressGrid(s, 4).groups[0].rows[0].dates.size).toBe(1)
   })
 
+  it('keeps a day that had more from before there was a limit', () => {
+    let s = run(start(), tap('water'), tap('water'), tap('water'))
+    const day = getDay(s, s.today)
+    s = reload({ ...s, days: { ...s.days, [s.today]: { ...day, cantrips: day.cantrips.map((c) => (c.done ? { ...c, times: 5 } : c)) } } })
+    const seen = [tap('water'), back('water'), back('water'), back('water')].map((a) => [times((s = run(s, a))), s.xp])
+    expect(seen).toEqual([[5, 6], [4, 6], [3, 6], [2, 4]])
+  })
+
   it('is one line in the XP log, with how many times', () => {
-    const s = run(start(), tap('water'), tap('water'), tap('water'), tap('water'))
-    expect(xpLog(s).days[0].entries).toEqual([{ id: 'water', name: 'Drink a glass of water · 4 times', xp: 6 }])
+    const s = run(start(), tap('water'), tap('water'), tap('water'))
+    expect(xpLog(s).days[0].entries).toEqual([{ id: 'water', name: 'Drink a glass of water · 3 times', xp: 6 }])
     expect(xpLog(s).other).toBe(0)
   })
 
@@ -76,7 +84,7 @@ describe('how fast levels come', () => {
     let day = 0
     for (; levelForXp(xp) < 20; day++) {
       const { slots, cantrips } = levelInfo(levelForXp(xp))
-      xp += share * (slots * XP.spell + cantrips * PAID_CASTS * XP.cantrip + XP.extra + XP.ahead)
+      xp += share * (slots * XP.spell + cantrips * MAX_CASTS * XP.cantrip + XP.extra + XP.ahead)
     }
     return day
   }
