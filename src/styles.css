@@ -967,7 +967,9 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .slot.empty { border-style: dashed; border-color: var(--edge); background: none; }
 .slot.empty .slot-name { color: var(--muted); }
 .orb.is-empty { border: 2px dashed var(--edge); color: var(--muted); font-size: 1.125rem; line-height: 1; }
-.slot-more { color: var(--faint); font-size: 1.125rem; }
+.slot-more { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #c9c2de; background: rgba(230, 222, 255, 0.08); transition: background 160ms; }
+.slot > .slot-drop:hover { background: none; }
+:is(.slot-drop, button.slot):hover .slot-more { background: rgba(230, 222, 255, 0.16); }
 
 .pips { display: flex; gap: 6px; margin-bottom: 16px; }
 .pip { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-3); transition: background 200ms; }
@@ -1064,7 +1066,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 }
 .slot[data-branch].spent { border-color: var(--cast-line); }
 .slot[data-branch].spent .slot-name { color: var(--text); }
-.slot[data-branch].spent :is(.slot-meta, .slot-drop) { color: #d6d0e4; }
+.slot[data-branch].spent .slot-meta { color: #d6d0e4; }
 .branch-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--branch); }
 
 /* Above the name, so eight branches still fit in two rows. */
