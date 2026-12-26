@@ -7,6 +7,7 @@ import { useGame } from '../store'
 import { Modal } from '../ui/Modal'
 import { count } from '../ui/count'
 import { BadgeFrame, knownFrame } from './LevelFrame'
+import { ShareLevel } from './ShareWin'
 
 const article = (word: string) => (/^[AEIOU]/.test(word) ? 'an' : 'a')
 
@@ -77,6 +78,7 @@ export function LevelUpModal({ from, onClose }: { from: number; onClose: () => v
         <button className="btn primary wide" onClick={onClose}>
           Continue
         </button>
+        <ShareLevel level={level} />
       </div>
     </Modal>
   )

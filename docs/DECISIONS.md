@@ -1164,6 +1164,29 @@ each pull request, and `docs/CHECKS.md` lists what a person has to look at.
   don't, because they never reach the app and often have no fix yet.
 - The checks don't block merging. That is a setting on GitHub for the owner to turn on.
 
+## Sharing a win as a picture (2026-12-26)
+
+The owner said "We should also enable social sharing", for "a streak or something, like
+you go to bed on time every day". Everything below is `status: proposed`.
+
+- **It is a picture, sent through the phone's own share menu.** That reaches every app
+  someone has, with no account or button for each one. Where there is no share menu, the
+  picture can be saved. It is drawn on the device and the app itself sends nothing.
+- **It counts days, not a streak.** The app has no streaks (see Nothing repeats). The
+  picture has one gold star for each day, evenly spaced, so it can't show a gap. The offer
+  starts at 3 days.
+- **Two wins for now:** the days a spell, ward or cantrip was done on, and a new level.
+- **It is offered where the win already shows:** in the spell's own sheet, and under
+  Continue after a level up. Nothing asks people to share, and sharing gives no XP, so
+  nobody is nudged into making something private public.
+- **The name can be changed or cleared.** A spell can say a lot about someone. The picture
+  is shown first, and the file name never holds the spell's name.
+- **No link to the app yet.** The site is still a preview. Whether to add one is a choice
+  for launch.
+- **The crest is copied line by line from the page.** Turning it into an image first would
+  be shorter, but the page would have to allow image addresses made up on the spot, which
+  the planned content policy blocks.
+
 ## Checking the balance (2026-12-26)
 
 The owner asked for a check that "the structure of the skill system, the incentives, the
@@ -1174,8 +1197,8 @@ did with cantrips". It is in `src/game/balance/`, and the app never loads it.
   to XP, levels or bonuses counts here without copying any numbers.
 - `npm test` fails only on clear breaks: a catalog that contradicts itself, level 20 far
   from the agreed 6 and 9 months, an ability or specialization that does nothing or points
-  to something removed, casting more that gives less, a big unfinished plan that
-  beats a small finished one, or a trick that pays better than ordinary days.
+  to something removed, casting more that gives less, a small finished plan
+  that pays no more than part of a big one, or a trick that pays better than ordinary days.
 - `npm run balance` prints the rest, worst first. A thin branch or an empty level isn't a
   failure, because the skills are still a draft.
 - `.github/workflows/balance.yml` runs both on every pull request, with the report on the
@@ -1207,3 +1230,23 @@ The owner asked "Can we add a haptic feedback?" Which moments get one, and how s
   nothing, so the switch also needs a screen that is mainly used by touch.
 
 `src/game/moments.ts` decides what counts, and `src/ui/vibrate.ts` holds the lengths.
+
+## Sounds, off until someone turns them on (2026-12-26)
+
+The owner asked "Should we also consider sound?", then "Also, we should do a setting for
+our sounds." The setting was asked for. The rest is `status: proposed`, including which set
+of sounds, with three made to compare.
+
+- **Off to start.** A web app plays at the media volume, so on Android a chime could go off
+  in a meeting with the ringer silenced. Vibration does the everyday job.
+- **The same moments as the buzz.** A spell or side quest gives two rising notes, and a ward
+  two lower, falling ones. The last spell of the day adds a third note, and a level gets a
+  short run. A cantrip is one very quiet note, because it can happen many times a day.
+- **Never for anything else.** Undoing, preparing, a waiting level and anything not done stay
+  silent, and a sound is never the only sign of something.
+- **Made in the browser, not recorded.** Each is a few notes in `src/ui/sound.ts`, so there
+  are no files to download or license, and they work offline.
+- **It shouldn't interrupt music.** On an iPhone the page asks for the "ambient" kind of audio,
+  which mixes with other apps and follows the silent switch. An iPhone without that request
+  treats Web Audio the same way. Chrome's notes on audio focus list players and videos as what
+  can pause other apps, not Web Audio. Neither has been tried on a real phone yet.

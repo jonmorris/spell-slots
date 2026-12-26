@@ -34,13 +34,18 @@ describe('moments', () => {
     expect(act(last.after, { type: 'toggleItem', itemId: idAt(s, 1) }).moment).toBeNull()
   })
 
+  it('tells a ward held today from a spell', () => {
+    const s = twoPrepared()
+    expect(act(s, { type: 'toggleItem', itemId: idAt(s, 1) }).moment).toBe('ward')
+  })
+
   it('marks a ward held the morning after, but not taking it back or closing it', () => {
     const s = twoPrepared()
     const itemId = idAt(s, 1)
     const morning = act(s, { type: 'tick', now: NEXT })
     expect(morning.moment).toBeNull()
     const held = act(morning.after, { type: 'holdLate', itemId })
-    expect(held.moment).toBe('cast')
+    expect(held.moment).toBe('ward')
     expect(act(held.after, { type: 'holdLate', itemId }).moment).toBeNull()
     expect(act(morning.after, { type: 'closeWard', itemId }).moment).toBeNull()
   })
@@ -54,7 +59,7 @@ describe('moments', () => {
       s = after
       return moment
     })
-    expect(moments).toEqual(['cast', 'cast', null])
+    expect(moments).toEqual(['cantrip', 'cantrip', null])
     expect(act(s, { type: 'uncastCantrip', cantripId }).moment).toBeNull()
   })
 
@@ -79,5 +84,12 @@ describe('moments', () => {
     expect(hydrate({ ...initialState(NOW), settings } as GameState, NOW).settings.vibrate).toBe(true)
     const off = reducer(initialState(NOW), { type: 'setVibrate', value: false })
     expect(hydrate(off, NOW).settings.vibrate).toBe(false)
+  })
+
+  it('keeps sounds off until they are turned on, for older saves too', () => {
+    const { sound: _, ...settings } = initialState(NOW).settings
+    expect(hydrate({ ...initialState(NOW), settings } as GameState, NOW).settings.sound).toBe(false)
+    const on = reducer(initialState(NOW), { type: 'setSound', value: true })
+    expect(hydrate(on, NOW).settings.sound).toBe(true)
   })
 })
