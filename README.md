@@ -92,7 +92,7 @@ Character tab says when an ability or a review is waiting.
 | 11 | Multi-day spells: work through a total, such as 320 pages, a session at a time |
 | 12 | Specialization: choose an interest for a color, themed spells and a small challenge |
 | 14 | Combinations: save a sequence, see its cost and prepare all or some of it |
-| 16 | Custom spellbooks: group spells and cantrips into your own collections |
+| 16 | Collections: group spells and cantrips any way you like |
 | 17 | Legendary challenges: long, with milestones and no deadline |
 | 18 | Signature spell: feature a mastered spell with its own emblem |
 | 19 | Campaigns: milestones with linked spells, and mastery across a book |

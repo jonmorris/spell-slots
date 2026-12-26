@@ -25,7 +25,7 @@ export function SignatureSpell() {
           <h3 className="card-title">{spell.name}</h3>
           {dates.length > 0 ? (
             <p className="day-sub">
-              {dates.length} time{dates.length === 1 ? '' : 's'} since {formatDay(dates[0], state.today)}
+              Done on {dates.length} day{dates.length === 1 ? '' : 's'} since {formatDay(dates[0], state.today)}
             </p>
           ) : null}
           <div className="card-actions" role="group" aria-label="Emblem">

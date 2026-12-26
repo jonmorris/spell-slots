@@ -57,9 +57,9 @@ export const ABILITIES: Ability[] = [
   {
     id: 'books',
     level: 16,
-    name: 'Custom spellbooks',
+    name: 'Collections',
     intro: 'A good library needs its own shelves.',
-    about: 'Group your spells and cantrips into books of your own, in the Spellbook.',
+    about: 'Group your spells and cantrips any way you like, in the Spellbook.',
   },
   {
     id: 'challenges',
@@ -80,7 +80,7 @@ export const ABILITIES: Ability[] = [
     level: 19,
     name: 'Campaigns and advanced mastery',
     intro: 'Big quests go one milestone at a time.',
-    about: 'Break a project into milestones with their own spells, and see how much of each spellbook you’ve mastered.',
+    about: 'Break a project into milestones with their own spells, and see how much of each book and collection you’ve mastered.',
   },
   {
     id: 'archmage',

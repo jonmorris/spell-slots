@@ -70,7 +70,7 @@ describe('the review', () => {
     }
   })
 
-  it('gives one practice point per occurrence, apart from XP, and undo takes it back', () => {
+  it('counts each day it is done, apart from XP, and undo takes it back', () => {
     const s = ready()
     const points = (x: GameState) => practiceDates(x, ID).length
     const done = castToday(s)
