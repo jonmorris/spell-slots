@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNo
 import { abilityOn } from './game/abilities'
 import { msUntilNextDay } from './game/date'
 import { reducer, xpChange, type Action } from './game/state'
-import { load, save } from './game/storage'
+import { changedElsewhere, load, save } from './game/storage'
 import type { GameState } from './game/types'
 
 /** The last XP given, or taken back when it is below 0. `n` tells two of the same amount apart. */
@@ -43,7 +43,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // view: a phone that slept through midnight never fired the timer.
   useEffect(() => {
     let timer = 0
+    const sync = () => {
+      const newer = changedElsewhere()
+      if (newer) dispatch({ type: 'replaceState', state: newer })
+    }
     const tick = () => {
+      sync()
       dispatch({ type: 'tick', now: Date.now() })
       window.clearTimeout(timer)
       timer = window.setTimeout(tick, msUntilNextDay(Date.now()) + 1000)
@@ -54,10 +59,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     tick()
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('focus', onVisible)
+    // Sent only to the other tabs, when one of them saves.
+    window.addEventListener('storage', sync)
     return () => {
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onVisible)
+      window.removeEventListener('storage', sync)
     }
   }, [])
 

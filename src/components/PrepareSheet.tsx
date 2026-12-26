@@ -37,6 +37,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   const when = formatDay(date, state.today).toLowerCase()
   // Fixed while the sheet is open, so an idea doesn't jump to another group once it is ticked.
   const [ideas] = useState(() => [...tiersToAdd(state), ...openSpells(state).filter((e) => !isAdded(state, e.id))])
+  const [before] = useState(() => new Set(state.spells.map((s) => s.id)))
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
   const [ward, setWard] = useState(false)
@@ -112,8 +113,8 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
       on: Boolean(item),
       disabled: item ? item.done : full,
       onPick: () => {
-        // Unticking an idea takes it back out of the spellbook too.
-        if (spell && item) dispatch({ type: 'deleteSpell', id: spell.id })
+        // Unticking an idea takes it back out of the spellbook too. One that was only put away goes back there with its history.
+        if (spell && item) dispatch(before.has(spell.id) ? { type: 'updateSpell', id: spell.id, patch: { archived: true } } : { type: 'deleteSpell', id: spell.id })
         else {
           dispatch({ type: 'addFromBook', catalogId: entry.id, prepare: date, replace: replacing?.id })
           if (replacing) onClose()

@@ -13,6 +13,9 @@ export const OLD_KEY = 'spell-slots/v1'
 /** The real save, set aside while levels and days are being tested. */
 export const DEBUG_KEY = 'spell-slots/before-debug'
 
+/** A save that could not be read, kept so it can still be rescued. */
+export const UNREADABLE_KEY = 'spell-slots/unreadable'
+
 /* The shape the first version wrote. Everything is optional: it is untrusted. */
 interface OldPrepared { id?: string; spellId?: string; name?: string; tier?: number; done?: boolean; doneAt?: number | null }
 interface OldDay { date: string; prepared?: OldPrepared[] }
@@ -295,18 +298,55 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   return listCantrips(rebalance(rollOver({ ...current, spells: matchWards(current.spells.map(matchTier)) }, now)))
 }
 
+/** The save as this tab last read or wrote it. */
+let known: string | null = null
+
+/** Reads a save. Null if it isn't one, or is too damaged to use. */
+function read(raw: string, now: number): GameState | null {
+  try {
+    const data = JSON.parse(raw)
+    return looksLikeSave(data) ? hydrate(data, now) : null
+  } catch {
+    return null
+  }
+}
+
 export function load(now = Date.now()): GameState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_KEY)
-    return raw ? hydrate(JSON.parse(raw), now) : initialState(now)
+    known = localStorage.getItem(STORAGE_KEY)
+    const raw = known ?? localStorage.getItem(OLD_KEY)
+    if (!raw) return initialState(now)
+    const state = read(raw, now)
+    if (state) return state
+    // Starting fresh writes over it, so it is kept first.
+    if (localStorage.getItem(UNREADABLE_KEY) === null) localStorage.setItem(UNREADABLE_KEY, raw)
   } catch {
-    return initialState(now)
+    // No storage, such as in private browsing. The session still works in memory.
+  }
+  return initialState(now)
+}
+
+/**
+ * The save another tab has written since this one last looked. Null if there is none.
+ * Without it, a tab left open would write its old copy over what was done in the other.
+ */
+export function changedElsewhere(now = Date.now()): GameState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw === null || raw === known) return null
+    const state = read(raw, now)
+    if (state) known = raw
+    return state
+  } catch {
+    return null
   }
 }
 
 export function save(state: GameState): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    const raw = JSON.stringify(state)
+    localStorage.setItem(STORAGE_KEY, raw)
+    known = raw
   } catch {
     // Private browsing or a full quota. The session still works in memory.
   }

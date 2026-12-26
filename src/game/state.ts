@@ -533,27 +533,27 @@ function enroll(
 function learn(state: GameState, spellId: string, minimum: string, replace?: string): GameState {
   const spell = state.spells.find((s) => s.id === spellId)
   if (!abilityOn(state, 'mastery') || !spell || !minimum || !isEligible(state, spell)) return state
-  const roomy = replace ? apply(state, { type: 'unenroll', cantripId: replace }) : state
+  const roomy = replace ? apply(state, { type: 'unenroll', cantripId: replace, keep: true }) : state
   if (knownCantrips(roomy).length >= cantripLimit(roomy)) return state
 
   // If today was already cast as a spell, today stays a spell and the cantrip starts tomorrow.
   const today = getDay(roomy, roomy.today)
   const castToday =
     today.items.some((i) => i.spellId === spellId && i.done) || today.extras.some((x) => x.spellId === spellId)
-  const days = { ...roomy.days }
-  for (const day of Object.values(roomy.days)) {
-    if (day.date < roomy.today || (day.date === roomy.today && castToday)) continue
-    days[day.date] = {
-      ...day,
-      items: day.items.filter((i) => i.spellId !== spellId),
-    }
-  }
-  const next = patchSpell({ ...roomy, days }, spellId, {
+  const learned = patchSpell(roomy, spellId, {
     learned: { minimum, on: roomy.today },
     eligibleOn: spell.eligibleOn ?? roomy.today,
     askAfter: null,
   })
-  return enroll(next, spellId, { notToday: castToday })
+  const next = enroll(learned, spellId, { notToday: castToday })
+
+  // It leaves the days it is a cantrip on. Before that, it keeps the slot it has.
+  const startsOn = next.cantrips.find((e) => e.cantripId === spellId)!.startsOn
+  const days = { ...next.days }
+  for (const day of Object.values(next.days)) {
+    if (day.date >= startsOn) days[day.date] = { ...day, items: day.items.filter((i) => i.spellId !== spellId) }
+  }
+  return { ...next, days }
 }
 
 export function reducer(state: GameState, action: Action): GameState {
@@ -679,7 +679,13 @@ function apply(state: GameState, action: Action): GameState {
             .filter((i) => i.spellId !== spell.id || i.done || !spell.archived)
             .map((i) =>
               i.spellId === spell.id && !i.done
-                ? { ...i, name: spell.name, checklist: checklistFor(spell, i.checklist).checklist, ward: spell.ward || undefined }
+                ? {
+                    ...i,
+                    name: spell.name,
+                    checklist: checklistFor(spell, i.checklist).checklist,
+                    // A ward is held all day, so it has no time or amount.
+                    ...(spell.ward ? { ward: true, cue: '', target: null, tier: null } : { ward: undefined }),
+                  }
                 : i,
             ),
           cantrips: day.cantrips.map((c) => (c.cantripId === spell.id && !c.done ? { ...c, name: spell.name } : c)),

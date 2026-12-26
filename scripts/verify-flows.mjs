@@ -340,6 +340,61 @@ async function holdingOff(me) {
   await shot('ward-tree')
 }
 
+/** Has the app open twice, changes their mind, and comes back to a goal late. Nothing they had may go missing. */
+async function keeper(me) {
+  const { page, check, tap, choose, section, sees, shot } = me
+  const KEY = 'spell-slots/v2'
+  const stored = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), KEY)
+  const reopen = async (raw) => {
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY, raw])
+    await page.reload({ waitUntil: 'load' })
+  }
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Skip for now')
+  await section('Spellbook')
+  await tap(/^Walk 10 minutes/)
+  const { id } = (await stored()).spells[0]
+  await tap('Archive')
+  await section('Today')
+  await tap(/^Prepare a spell/)
+  await choose(/^Walk 10 minutes/)
+  await choose(/^Walk 10 minutes/)
+  await tap('Done')
+  const [walk] = (await stored()).spells
+  check('unticking a spell that was archived archives it again', walk?.id === id && walk.archived)
+
+  const other = await page.context().newPage()
+  await other.goto(ORIGIN, { waitUntil: 'load' })
+  await other.getByRole('button', { name: 'Accept quest' }).tap()
+  await other.close()
+  await page.getByRole('button', { name: 'Drop quest' }).waitFor()
+  check('what was done in another tab shows up here', (await stored()).sideQuest !== null)
+
+  // Level 11, with a goal that reached its total yesterday and was left at that.
+  const save = await stored()
+  const yesterday = new Date(Date.now() - 86400000)
+  const date = [yesterday.getFullYear(), yesterday.getMonth() + 1, yesterday.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+  const goal = { total: 10, start: 0, unit: 'pages', session: 10, finishedOn: null }
+  const item = { id: 'i', spellId: id, name: 'Read it', cue: '', target: '10 pages', tier: null, amount: 10, done: true, doneAt: null }
+  await reopen(JSON.stringify({
+    ...save, level: 11, seenLevel: 11, xp: 4650, abilities: { goals: 'on' },
+    spells: [{ ...save.spells[0], name: 'Read it', catalogId: null, archived: false, goal }],
+    days: { ...save.days, [date]: { date, items: [item], cantrips: [], extras: [] } },
+  }))
+  await section('Spellbook')
+  await tap(/^Read it/)
+  await shot('goal')
+  await tap('Mark finished')
+  check('a goal can be finished on a later day, for its XP', (await stored()).xp === 4670 && (await sees('finished')))
+
+  await reopen('{"version":2,')
+  await page.getByRole('button', { name: 'Get started' }).waitFor()
+  check('a damaged save is kept, not written over', (await page.evaluate(() => localStorage.getItem('spell-slots/unreadable'))) === '{"version":2,')
+}
+
 try {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true })
   await waitForServer()
@@ -352,6 +407,7 @@ try {
     person('regular', regular),
     person('holding-off', holdingOff),
     person('refresher', refresher),
+    person('keeper', keeper),
   ])
 } finally {
   await browser?.close()
