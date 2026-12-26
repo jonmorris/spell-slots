@@ -103,7 +103,7 @@ export function CharacterView() {
             </div>
             {max > 1 ? (
               <div className="field">
-                <label htmlFor="limit">Spells to plan in a day</label>
+                <label htmlFor="limit">Spells to prepare in a day</label>
                 <select
                   id="limit"
                   value={state.preferredLimit ?? ''}
@@ -118,7 +118,7 @@ export function CharacterView() {
             ) : null}
             {today.items.length > planLimit(state) && pending.length > 0 ? (
               <div>
-                <p className="section-note block">Over your limit today. Remove any you want to drop.</p>
+                <p className="section-note block">You’ve prepared more than this for today. Remove any you want to drop.</p>
                 {pending.map((i) => (
                   <div className="planned-row" key={i.id}>
                     <span>{i.name}</span>
@@ -141,7 +141,7 @@ export function CharacterView() {
               <h2 className="section-title">Your data</h2>
             </div>
             <p className="section-note block">
-              Everything lives on this device only. Nothing is uploaded anywhere, so a backup is the only way to move it.
+              Everything is saved on this device and nowhere else. To move it or keep a copy, export a backup.
             </p>
             <div className="danger-zone">
               <button className="btn small" onClick={() => exportFile(state)}>Export backup</button>
@@ -168,7 +168,7 @@ export function CharacterView() {
                 <button className="btn ghost small" onClick={() => setResetting(true)}>Start over</button>
               )}
             </div>
-            {importError ? <p className="section-note block">That file could not be read as a Spell Slots backup.</p> : null}
+            {importError ? <p className="section-note block">That file isn’t a Spell Slots backup, or it’s damaged. Choose another one.</p> : null}
           </section>
 
           <Debug />

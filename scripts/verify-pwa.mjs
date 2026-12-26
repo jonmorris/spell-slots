@@ -203,7 +203,7 @@ try {
     await section(page, 'Character').click()
     check('a player past level 6 is offered records', await page.getByRole('region', { name: 'New ability: Personal records' }).isVisible())
     check('nothing is on before it is enabled', (await page.getByRole('heading', { name: 'Personal records' }).count()) === 1)
-    await page.getByRole('button', { name: 'Enable' }).click()
+    await page.getByRole('button', { name: 'Turn on' }).click()
     check('the next ability is offered after the first is answered', await page.getByRole('region', { name: 'New ability: Mastery review' }).isVisible())
     await context.close()
   }
@@ -232,7 +232,7 @@ try {
     await page.reload({ waitUntil: 'networkidle' })
     const ahead = await read(page)
     check('two debug days stay ahead of the real date', Math.round((Date.parse(ahead.today) - Date.parse(before.today)) / 864e5) === 2)
-    check('Today is empty again on the new day', await page.getByText('No spells prepared').isVisible())
+    check('Today is empty again on the new day', await page.getByText('Your spellbook is open').isVisible())
     await page.getByRole('button', { name: /^Same as/ }).first().click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     await page.waitForTimeout(300)
@@ -298,7 +298,7 @@ try {
     const added = page.getByRole('button', { name: /^Walk 10 minutes.*in your Spellbook/ })
     await added.click()
     await page.getByRole('button', { name: 'Prepare for tomorrow' }).click()
-    await page.getByRole('button', { name: 'Unprepare' }).click()
+    await page.getByRole('button', { name: 'Put back' }).click()
     check('a spell can be unprepared from the tree', await page.getByRole('button', { name: 'Prepare for tomorrow' }).isVisible())
     await page.getByRole('button', { name: 'Take out of Spellbook' }).click()
     await page.getByRole('button', { name: /^Walk 10 minutes.*open to add/ }).click()
@@ -393,7 +393,7 @@ try {
     await page.reload({ waitUntil: 'load' })
     await page.waitForTimeout(800)
 
-    check('it renders with the network off', (await page.locator('.day-line').textContent()) === '1 of 1 spell cast')
+    check('it renders with the network off', (await page.locator('.day-line').textContent()) === 'Done. Take a long rest.')
     check(
       'progress survives an offline reload',
       (await page.locator('.slot.spent .slot-name').first().textContent()) === 'Read five pages',

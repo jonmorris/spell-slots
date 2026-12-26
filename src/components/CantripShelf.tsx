@@ -24,7 +24,7 @@ export function CantripShelf() {
 
   return (
     <>
-      <p className="day-sub">Small things you do every day. Turn one on and it's on Today, without using a slot.</p>
+      <p className="day-sub">Small magic for every day. Turn one on and it’s on Today, no slot needed.</p>
       <section className="section" data-tier="0">
         <div className="section-head">
           <h2 className="section-title">Your cantrips</h2>

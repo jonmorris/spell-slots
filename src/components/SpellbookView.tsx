@@ -108,7 +108,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
             <input className="pick-search gap-top" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a spell" aria-label="Find a spell" />
           ) : null}
           {state.spells.length === 0 ? (
-            <p className="empty-note gap-top">No spells yet. Write your own, or add some from the Tree.</p>
+            <p className="empty-note gap-top">Blank pages. Write a spell of your own, or add some from the Tree.</p>
           ) : (
             <>
               <section className="section">
@@ -144,7 +144,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
       {shelf === 'tree' ? (
         <>
           <p className="day-sub">
-            Practice a spell to unlock the next one.
+            Practice a spell to earn the next one.
             {booksLeft(state) ? <> <span className="points">{points} skill point{points === 1 ? '' : 's'}</span></> : null}
           </p>
           <SkillTree onOpen={setOpened} />

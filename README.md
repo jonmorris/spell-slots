@@ -16,7 +16,7 @@ Bug reports go in GitHub issues.
   everything about you is under Character, with your progress and the settings
   beside it.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
-  spends it; tap ⋯ on a pending one to swap, move or unprepare it at no cost. Today
+  spends it; tap ⋯ on a pending one to swap it, move it or put it back at no cost. Today
   and tomorrow sit side by side on the Today screen.
 - **Wards.** Something to hold off from, like "No alcohol". It takes a slot and gives
   the same XP as any spell, with a shield instead of an orb. Mark it held that night or

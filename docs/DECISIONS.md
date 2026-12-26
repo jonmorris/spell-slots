@@ -179,6 +179,10 @@ character, while buttons, instructions and errors stay plain. Full fantasy was
 turned down because it is harder for someone new to follow. The open jokes stay in
 character creation. `docs/WRITING.md` is the guide.
 
+A new ability's offer opens with one line of flavor (`intro`). Settings lists every
+ability at once, so it leaves that line out. `Unprepare` became `Put back`, and a
+spell past its due date says `Due`, not `Was due`, because the date already says it.
+
 ## What it is for
 
 Stated by the owner on 2026-12-24. A day holds only so much before you tire,

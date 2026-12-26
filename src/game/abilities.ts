@@ -4,7 +4,9 @@ export interface Ability {
   id: AbilityId
   level: number
   name: string
-  /** What it does, in the words of the offer. */
+  /** One line of flavor for the offer. Settings leaves it out, so it can't be needed to follow the rest. */
+  intro: string
+  /** What it does, on its own. */
   about: string
 }
 
@@ -14,67 +16,78 @@ export const ABILITIES: Ability[] = [
     id: 'records',
     level: 6,
     name: 'Personal records',
+    intro: 'Every spell leaves a mark.',
     about: 'See your longest run of weeks, highest target and total practice for each activity, under Progress on this screen.',
   },
   {
     id: 'mastery',
     level: 7,
     name: 'Mastery review',
-    about: 'When you have practised a spell for a while, a question under Progress on this screen asks whether it still takes effort to start. If it doesn’t, you can learn it as a cantrip.',
+    intro: 'Some spells become second nature.',
+    about: 'After you’ve practiced a spell for a while, a question under Progress on this screen asks if it still takes effort to start. If it doesn’t, you can learn it as a cantrip.',
   },
   {
     id: 'ladders',
     level: 8,
     name: 'Custom tiers',
-    about: 'Give any spell of your own up to nine difficulty tiers. Set them when you edit a spell.',
+    intro: 'Your own spells can grow too.',
+    about: 'Give one up to nine tiers, easiest first, when you edit it.',
   },
   {
     id: 'goals',
     level: 11,
     name: 'Multi-day spells',
-    about: 'Give a spell something to add up to, such as 320 pages. Each session takes one slot and moves it along. Set it when you edit a spell.',
+    intro: 'Some spells take weeks.',
+    about: 'Set a total when you edit a spell, such as 320 pages, and use one slot each time you work on it.',
   },
   {
     id: 'interest',
     level: 12,
     name: 'Specialization',
-    about: 'Choose an interest for some themed spells, a small challenge and a colour. You can switch at any time and keep your progress.',
+    intro: 'Every mage has a favorite subject.',
+    about: 'Choose one for some themed spells, a small challenge and a color. You can switch at any time and keep your progress.',
   },
   {
     id: 'combinations',
     level: 14,
     name: 'Combinations',
-    about: 'Save a sequence, such as a morning routine, and prepare it together. You see what it costs first.',
+    intro: 'Some spells belong together.',
+    about: 'Save a set, such as a morning routine, and prepare it all at once. You’ll see how many slots it needs first.',
   },
   {
     id: 'books',
     level: 16,
     name: 'Custom spellbooks',
-    about: 'Group your own spells and cantrips into books of your own, in the Spellbook.',
+    intro: 'A good library needs its own shelves.',
+    about: 'Group your spells and cantrips into books of your own, in the Spellbook.',
   },
   {
     id: 'challenges',
     level: 17,
     name: 'Legendary challenges',
+    intro: 'Legends take their time.',
     about: 'Take on a long challenge with one spell. There is no deadline, and you can leave at any time.',
   },
   {
     id: 'signature',
     level: 18,
     name: 'Signature spell',
-    about: 'Feature a spell you have mastered on this screen, with an emblem of its own. It still costs a slot.',
+    intro: 'Every great mage is known for one spell.',
+    about: 'Show off a spell you’ve mastered on this screen, with an emblem of its own. It uses a slot like any other.',
   },
   {
     id: 'campaigns',
     level: 19,
     name: 'Campaigns and advanced mastery',
-    about: 'Break a project into milestones with their own spells, and see how much of each spellbook you have mastered.',
+    intro: 'Big quests go one milestone at a time.',
+    about: 'Break a project into milestones with their own spells, and see how much of each spellbook you’ve mastered.',
   },
   {
     id: 'archmage',
     level: 20,
     name: 'Archmage record',
-    about: 'Look back over everything you have done so far. Nothing resets, and it keeps growing.',
+    intro: 'This is your story so far.',
+    about: 'Look back over everything you’ve done. Nothing resets, and it keeps growing.',
   },
 ]
 
