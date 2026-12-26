@@ -33,7 +33,7 @@ describe('bringing in a backup', () => {
   })
 
   it('takes one from before some fields existed', async () => {
-    const { savedCantrips: _, repeats: __, settings: ___, xpFrom: ____, ...older } = played()
+    const { savedCantrips: _, castLimits: __, settings: ___, xpFrom: ____, ...older } = played()
     await expect(importFile(file(older))).resolves.toBeTruthy()
   })
 

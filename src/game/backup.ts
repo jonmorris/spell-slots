@@ -3,6 +3,8 @@
  * the wrong kind of thing somewhere, which would only show later as a screen that won't open.
  */
 
+import type { GameState } from './types'
+
 type Shape = Kind | { list: Shape } | { byKey: Shape } | { [field: string]: Shape }
 /** One ending in `?` can also be missing or null, as fields added later are in an older backup. */
 type Kind = 'text' | 'text?' | 'date' | 'date?' | 'number' | 'number?' | 'flag' | 'flag?'
@@ -12,7 +14,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/
 const done = { done: 'flag', doneAt: 'number?', timeZone: 'text?' } as const
 const collections: Shape = { list: { id: 'text', name: 'text', members: { list: { kind: 'text', id: 'text' } } } }
 
-const SAVE: Shape = {
+/** Tied to the state's own fields, so renaming one there fails the build here. */
+const SAVE: Partial<Record<keyof GameState, Shape>> = {
   onboarded: 'flag',
   today: 'date',
   enrolledOn: 'date',
@@ -26,7 +29,7 @@ const SAVE: Shape = {
   interest: 'text?',
   levelLog: { list: { level: 'number', date: 'date' } },
   savedCantrips: { list: 'text' },
-  repeats: { byKey: 'flag' },
+  castLimits: { byKey: 'number' },
   abilities: { byKey: 'text' },
   settings: { reduceMotion: 'flag', frame: 'text?' },
   cantrips: { list: { cantripId: 'text', option: 'text?', startsOn: 'date', endsOn: 'date?' } },
@@ -60,7 +63,7 @@ const SAVE: Shape = {
 }
 
 /** Fields that are either nothing at all or a whole record. */
-const MAYBE: Record<string, Shape> = {
+const MAYBE: Partial<Record<keyof GameState, Shape>> = {
   signature: { spellId: 'text', art: 'number' },
   sideQuest: { id: 'text', name: 'text', doneOn: 'date?' },
   concentration: { itemId: 'text' },
@@ -96,6 +99,6 @@ const fitsMaybe = (value: Record<string, unknown>, shapes: Record<string, Shape>
 
 /** Checks a save once it has been brought up to date, so older backups are judged by what they become. */
 export function isWhole(state: unknown): boolean {
-  if (!isRecord(state) || !fits(state, SAVE) || !fitsMaybe(state, MAYBE)) return false
+  if (!isRecord(state) || !fits(state, SAVE as Shape) || !fitsMaybe(state, MAYBE as Record<string, Shape>)) return false
   return (state.spells as Record<string, unknown>[]).every((s) => fitsMaybe(s, MAYBE_ON_SPELL))
 }
