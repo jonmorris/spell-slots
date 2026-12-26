@@ -17,8 +17,7 @@ export function TopBar() {
       <div className="topbar-row">
         <div className="level-badge" data-frame={frame}>
           <BadgeFrame frame={frame} level={level} />
-          <b>{level}</b>
-          <span>lvl</span>
+          <b><span className="sr-only">Level </span>{level}</b>
         </div>
         <div className="topbar-main">
           <div className="topbar-title">

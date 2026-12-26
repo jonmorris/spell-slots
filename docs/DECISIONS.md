@@ -107,8 +107,12 @@ for now; selling some of them is only an idea.
   gradients and nothing glows.
 - **It adds gold and metals.** Those colours belong to the frame and mean the
   level, so they are not used for buttons.
-- **The badge at the top matches, with fewer parts.** It is on every screen, so
-  it stays inside the bar's own padding and the bar is no taller.
+- **The level at the top is a crest that changes shape with each rank.** A thin
+  border with small details was tried first, and at that size the upgrades were
+  hard to see. Now metal goes from an iron plate to a shield, a winged shield and a
+  gold one; the book from a bookmark to a closed book, an open one and a gold one;
+  and the astrolabe from a moon to a compass, a star and the sun. It reaches into
+  the bar's own padding, so the bar is no taller.
 - **It never moves the card.** Every frame takes the same space at every level, so
   switching or levelling up shifts nothing below it.
 - **It is drawn in code, not images,** so it fits any width and text size.

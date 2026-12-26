@@ -39,7 +39,7 @@ function Rose({ level }: { level: number }) {
   )
 }
 
-function Rays() {
+function Sunburst() {
   return (
     <>
       {around(32).map((angle, i) => {
@@ -113,7 +113,7 @@ export function AstrolabeFrame({ level }: { level: number }) {
             ) : null}
           </>,
         )}
-        {level >= 17 ? <Rays /> : null}
+        {level >= 17 ? <Sunburst /> : null}
         <Rose level={level} />
         <circle r={54} fill={['var(--violet-line)', '#8f78d8', '#8f78d8', GOLD.main][rank]} />
         <circle r={rank ? 52 : 53} fill="var(--bg-deep)" />
@@ -133,27 +133,81 @@ export function AstrolabeFrame({ level }: { level: number }) {
   )
 }
 
-/** The ring on its own, around the level at the top of the app. */
-export function AstrolabeBadge({ level }: { level: number }) {
-  const rank = rankIndex(level)
+/** A spike from the edge of the crest's middle. */
+function Ray({ angle, length, width, colors }: { angle: number; length: number; width: number; colors: [string, string] }) {
   return (
-    <g transform="translate(24 24)">
-      {rank ? (
-        <g transform={`scale(${[0, 0.48, 0.45, 0.4][rank]})`}>
-          {rank === 3 ? <Rays /> : null}
-          <Rose level={level} />
-        </g>
-      ) : null}
-      <circle r={24} fill="var(--bg-deep)" stroke={['var(--violet-line)', '#8f78d8', '#8f78d8', GOLD.main][rank]} strokeWidth={1} />
-      {around(MAX_LEVEL).map((angle, i) => (
-        <path
-          key={i}
-          d={outline([at(19.75, angle - 0.11), at(22.5, angle - 0.11), at(22.5, angle + 0.11), at(19.75, angle + 0.11)])}
-          fill={i < level ? GOLD.main : '#3a3158'}
-        />
-      ))}
+    <>
+      <path d={outline([[0, 0], at(17, angle - width), at(length, angle)])} fill={colors[0]} />
+      <path d={outline([[0, 0], at(17, angle + width), at(length, angle)])} fill={colors[1]} />
+    </>
+  )
+}
+
+const VIOLET: [string, string] = ['#b79bff', '#7c4fe0']
+const GOLDEN: [string, string] = [GOLD.light, '#d99a3c']
+
+/** A moon that fills out, then a compass, then a star, then the sun. */
+export function AstrolabeBadge({ level }: { level: number }) {
+  if (level < 5) {
+    // The dark side slides off as the levels go by.
+    const slide = level * 2.2
+    return (
+      <>
+        <circle r={26} fill="var(--violet-deep)" stroke="var(--violet-line)" strokeWidth={1} />
+        <mask id="badge-moon">
+          <circle r={26} fill="#fff" />
+          <circle cx={slide} cy={-slide / 3} r={25.5} fill="#000" />
+        </mask>
+        <circle r={26} fill={GOLD.main} mask="url(#badge-moon)" />
+        {level >= 3 ? <Star x={17} y={-27} size={5} fill={GOLD.light} /> : null}
+        {level >= 4 ? <Star x={28} y={-17} size={3.5} fill={GOLD.light} /> : null}
+      </>
+    )
+  }
+
+  const quarters = [0, 1, 2, 3].map((i) => (i * Math.PI) / 2)
+  const diagonals = quarters.map((angle) => angle + Math.PI / 4)
+  const middle = (ring: string) => (
+    <>
+      <circle r={20} fill={ring} />
+      <circle r={18} fill="var(--violet-deep)" />
+    </>
+  )
+
+  if (level < 11)
+    return (
+      <>
+        {level >= 9 ? <circle r={29} fill="none" stroke={GOLD.main} strokeWidth={1} /> : null}
+        {level >= 6 ? diagonals.map((angle) => <Ray key={angle} angle={angle} length={level >= 8 ? 30 : 26} width={0.32} colors={['#8460d8', '#5b35b8']} />) : null}
+        {quarters.map((angle) => <Ray key={angle} angle={angle} length={level >= 7 ? 38 : 34} width={0.42} colors={VIOLET} />)}
+        {level >= 10 ? diagonals.map((angle) => { const [x, y] = at(29, angle); return <circle key={angle} cx={x} cy={y} r={2.5} fill={GOLD.main} /> }) : null}
+        {middle('#b79bff')}
+      </>
+    )
+
+  if (level < 17) {
+    const between = around(16).filter((_, i) => i % 2)
+    return (
+      <>
+        {level >= 12 ? between.map((angle) => <Ray key={angle} angle={angle} length={level >= 14 ? 31 : 27} width={0.2} colors={GOLDEN} />) : null}
+        {diagonals.map((angle) => <Ray key={angle} angle={angle} length={level >= 13 ? 37 : 33} width={0.36} colors={['#9a75f0', '#5b35b8']} />)}
+        {quarters.map((angle) => <Ray key={angle} angle={angle} length={38} width={0.36} colors={VIOLET} />)}
+        {level >= 15 ? <circle r={23} fill="none" stroke={GOLD.main} strokeWidth={1} /> : null}
+        {middle(GOLD.main)}
+        {level >= 16 ? quarters.map((angle) => { const [x, y] = at(19, angle); return <Diamond key={angle} x={x} y={y} width={3} height={3} fill={GOLD.light} /> }) : null}
+      </>
+    )
+  }
+
+  return (
+    <>
+      {around(24).filter((_, i) => i % 3).map((angle) => <Ray key={angle} angle={angle} length={level >= 18 ? 32 : 29} width={0.13} colors={[GOLD.main, GOLD.dark]} />)}
+      {around(8).map((angle) => <Ray key={angle} angle={angle} length={39} width={0.3} colors={GOLDEN} />)}
+      {level >= 19 ? around(8).map((angle) => <Ray key={angle} angle={angle} length={29} width={0.16} colors={VIOLET} />) : null}
+      <circle r={22} fill={GOLD.dark} />
+      <circle r={21} fill={GOLD.light} />
       <circle r={18.5} fill="var(--violet-deep)" />
-      {level >= 20 ? <g transform="translate(0 -26) scale(0.5)"><Crown /></g> : null}
-    </g>
+      {level >= 20 ? <g transform="translate(0 -25) scale(0.9)"><Crown /></g> : null}
+    </>
   )
 }

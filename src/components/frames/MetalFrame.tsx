@@ -1,5 +1,5 @@
 import { rankIndex } from '../../game/config'
-import { At, Corners, Line, Sides, flipped, outline, type Point } from './parts'
+import { At, Corners, Line, Sides, both, flipped, outline, type Point } from './parts'
 
 /** The lit side, the shaded side and the edge of a metal. */
 type Metal = { light: string; shade: string; edge: string }
@@ -202,18 +202,64 @@ export function MetalFrame({ level }: { level: number }) {
   )
 }
 
-/** The same metal and corners around the level at the top of the app. */
+/** Each rank's shield, as its right half. */
+const SHIELDS: Point[][] = [
+  [[0, -24], [20, -13], [20, 13], [0, 24]],
+  [[0, -23], [10, -28], [24, -23], [23, 4], [14, 20], [0, 31]],
+  [[0, -33], [6, -25], [17, -28], [24, -19], [21, 3], [14, 17], [0, 31]],
+  [[0, -28], [9, -23], [19, -27], [24, -16], [20, -1], [23, 8], [14, 19], [0, 34]],
+]
+
+const shrink = (points: Point[], by: number) => points.map(([x, y]): Point => [x * by, y * by])
+
+/** A shield around the level: iron, then bronze, then winged silver, then gold with a full spread of wings. */
 export function MetalBadge({ level }: { level: number }) {
   const rank = rankIndex(level)
   const metal = METALS[rank]
-  const band = [1.5, 2, 2.5, 3][rank]
+  const shield = SHIELDS[rank]
+  // Counts up from 0 within the rank.
+  const step = level - [1, 5, 11, 17][rank]
+  const feathers = rank === 3 ? 5 : rank === 2 ? (step >= 4 ? 4 : 3) : 0
+  const wing = Array.from({ length: feathers }, (_, i) => (
+    <Blade
+      key={i}
+      x={rank === 3 ? 14 : 15}
+      y={rank === 3 ? i * 2 - 3 : i * 3 - 5}
+      length={rank === 3 ? [step >= 1 ? 36 : 32, 29, 25, 23, 21][i] : (step >= 1 ? 25 : 22) - i * 2}
+      angle={rank === 3 ? -60 + i * 18 : -44 + i * 17}
+      width={8}
+      metal={metal}
+    />
+  ))
+  const field = shrink(shield, rank ? 0.78 : 0.8)
   return (
     <>
-      <Line inset={0.5} radius={rank ? 5 : 9} stroke={metal.edge} width={band + 1} />
-      <Line inset={0.5} radius={rank ? 5 : 9} stroke={metal.shade} width={band} />
-      <Corners><g transform="scale(0.36)"><Corner level={Math.min(level, 16)} metal={metal} /></g></Corners>
-      {level >= 6 ? (
-        <At x="50%" y="-1"><g transform="scale(0.3)"><Crest level={rank === 3 ? 14 : Math.min(level, 11)} metal={metal} /></g></At>
+      {both(wing)}
+      {rank === 0 && step >= 3 ? both(<Blade x={16} y={0} length={14} angle={0} width={5} metal={metal} />) : null}
+      {rank === 1 && step >= 4 ? both(<Blade x={18} y={-8} length={18} angle={-32} width={6} metal={metal} />) : null}
+      {rank === 1 && step >= 5 ? both(<Blade x={12} y={12} length={19} angle={22} width={6} metal={metal} />) : null}
+      {rank === 2 && step >= 3 ? both(<Blade x={10} y={14} length={20} angle={32} width={-5} metal={metal} />) : null}
+      {rank === 3 ? both(<Blade x={8} y={18} length={22} angle={38} width={-6} metal={metal} />) : null}
+      <Mirrored half={shield} across="middle" metal={metal} />
+      <path d={outline([...field, ...field.map(([x, y]): Point => [-x, y]).reverse()])} fill="var(--violet-deep)" stroke={metal.edge} strokeWidth={1} />
+      {rank === 0 && step >= 1 ? both([-12, 12].map((y) => <circle key={y} cx={17.6} cy={y} r={1.5} fill={metal.edge} />)) : null}
+      {rank === 0 && step >= 2 ? (
+        <>
+          <Mirrored half={[[0, -31], [5, -22], [0, -17]]} across="middle" metal={metal} />
+          <Mirrored half={[[0, 31], [5, 22], [0, 17]]} across="middle" metal={metal} />
+        </>
+      ) : null}
+      {rank === 1 && step >= 1 ? both(<><circle cx={21} cy={-19} r={1.5} fill={metal.edge} /><circle cx={20} cy={2} r={1.5} fill={metal.edge} /></>) : null}
+      {rank === 1 && step >= 2 ? <Mirrored half={[[0, -35], [6, -26], [11, -25], [0, -16]]} across="middle" metal={metal} /> : null}
+      {rank === 1 && step >= 3 ? <Gem y={-24} width={3.5} height={5} metal={metal} /> : null}
+      {rank === 2 && step >= 2 ? <Gem y={-23} width={3.5} height={5} metal={metal} /> : null}
+      {rank === 2 && step >= 5 ? <Gem y={24} width={3} height={4} metal={metal} /> : null}
+      {rank === 3 ? (
+        <>
+          {step >= 3 ? <Mirrored half={[[0, -40], [4, -31], [10, -36], [12, -25], [5, -20], [0, -17]]} across="middle" metal={metal} /> : <Mirrored half={[[0, -36], [6, -27], [11, -24], [0, -16]]} across="middle" metal={metal} />}
+          <Gem y={-24} width={4} height={5.5} metal={metal} />
+          {step >= 2 ? <Gem y={26} width={3.5} height={4.5} metal={metal} /> : null}
+        </>
       ) : null}
     </>
   )
