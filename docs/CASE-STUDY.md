@@ -443,5 +443,6 @@ days only count what was done, and wards never get a count.
 | 2026-12-26 | 13 | Added optional sounds, off to start, on the same moments as the buzz |
 | 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |
 | 2026-12-26 | 13 | Tried a small option to repeat a spell, inside its menu |
+| 2026-12-26 | 13 | Gave each cantrip a small picture that arrives on a tap and stays as the count |
 | 2026-12-26 | 13 | Closed three ways to farm XP and rearranged what levels give |
 | 2026-12-26 | 13 | Tried an occasional kind word on a spell once it's cast |

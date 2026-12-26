@@ -2,13 +2,13 @@ import { useState, type ReactNode } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
-import { castLimit, canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf, timesCast } from '../game/state'
+import { canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
-import type { CantripRecord, Item } from '../game/types'
+import type { Item } from '../game/types'
 import type { Place } from '../place'
 import { useGame } from '../store'
-import { CheckIcon, PlusIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
+import { CantripRow } from './CantripRow'
 import { CastButton } from './CastButton'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
@@ -279,56 +279,6 @@ function Cheered({ item, children }: { item: Item; children: ReactNode }) {
       <span className="cheered-room">{children}</span>
       <span>{item.ward ? 'Held' : 'Cast'} · <span className="cheer">{item.cheer}</span></span>
     </span>
-  )
-}
-
-/** A cantrip on Today. One that repeats counts up with each tap, until it is done for the day. */
-function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
-  const { state, dispatch } = useGame()
-  const times = timesCast(c)
-  /** Counts casts here, so each gives a small flash and opening the page gives none. */
-  const [flash, setFlash] = useState(0)
-  const cast = () => {
-    setFlash(limit === 1 && c.done ? 0 : flash + 1)
-    dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
-  }
-  const spark = flash ? <span className="flash" aria-hidden="true" key={flash} /> : null
-
-  const limit = castLimit(state, c.cantripId)
-  if (limit === 1)
-    return (
-      <div className={c.done ? 'cantrip done' : 'cantrip'}>
-        <button className="cantrip-main" aria-pressed={c.done} onClick={cast}>
-          <span className="cantrip-box">{c.done ? <CheckIcon /> : null}{spark}</span>
-          <span className="cantrip-name">{c.name}</span>
-          {/* Cast several times, then set to once a day. A tap takes one back. */}
-          {times > 1 ? <span className="cantrip-times">{times} today</span> : null}
-        </button>
-      </div>
-    )
-
-  const finished = times >= limit
-  return (
-    <div className={['cantrip', finished ? '' : 'repeats', times > 0 ? 'done' : ''].filter(Boolean).join(' ')}>
-      {/* Not `disabled`, which would drop the focus of someone using a keyboard. */}
-      <button className="cantrip-main" aria-disabled={finished} onClick={finished ? undefined : cast}>
-        <span className="cantrip-box">{finished ? <CheckIcon /> : <PlusIcon />}{spark}</span>
-        <span className="cantrip-name">{c.name}</span>
-        {times > 0 ? <span className="cantrip-times">{times} today</span> : null}
-      </button>
-      {/* Its place is kept while there is nothing to undo, so the first tap moves nothing. */}
-      <button
-        className="cantrip-undo"
-        style={times > 0 ? undefined : { visibility: 'hidden' }}
-        aria-label={`Undo one: ${c.name}`}
-        onClick={() => {
-          setFlash(0)
-          dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })
-        }}
-      >
-        Undo
-      </button>
-    </div>
   )
 }
 

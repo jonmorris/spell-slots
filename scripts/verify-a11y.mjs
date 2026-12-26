@@ -51,11 +51,14 @@ function saveAt(level) {
   return {
     version: 2, onboarded: true, today, enrolledOn: today,
     spells: [spell('a', 'Read five pages'), spell('b', 'Call the dentist about the appointment'), spell('c', 'Walk 10 minutes', 'walk')],
-    cantrips: [{ cantripId: 'bed', option: null, startsOn: today, endsOn: null }],
+    cantrips: ['bed', 'water'].map((cantripId) => ({ cantripId, option: null, startsOn: today, endsOn: null })),
     days: { ...earlier, [today]: {
       date: today, extras: [],
       items: level > 1 ? [item('i', 'a', 'Read five pages', false), { ...item('j', 'c', 'Walk 10 minutes', true), cheer: 'That one counts' }] : [item('i', 'a', 'Read five pages', false)],
-      cantrips: [{ cantripId: 'bed', name: 'Make the bed', done: false, doneAt: null }],
+      cantrips: [
+        { cantripId: 'bed', name: 'Make the bed', done: false, doneAt: null },
+        { cantripId: 'water', name: 'Drink a glass of water', done: true, doneAt: null, times: 7 },
+      ],
     } },
     xp: 0, level, seenLevel: level, levelLog: [{ level, date: today }], preferredLimit: null,
     abilities: level === 20 ? Object.fromEntries(ABILITIES.map((id) => [id, 'on'])) : {},

@@ -436,7 +436,7 @@ h1, h2, h3, b { font-weight: 500; }
 .hold-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .hold-offer .section-note { flex: 1 1 12em; min-width: 0; }
 
-/* A ring of light as something is cast. A cantrip's is smaller. */
+/* A ring of light as something is cast. A cantrip leaves a picture instead. */
 .flash {
   position: absolute;
   inset: 0;
@@ -445,9 +445,6 @@ h1, h2, h3, b { font-weight: 500; }
   pointer-events: none;
   animation: ring 500ms var(--ease) both;
 }
-.cantrip-box { position: relative; }
-.cantrip-box .flash { inset: -2px; border-radius: 6px; animation: spark-small 320ms var(--ease) both; }
-@keyframes spark-small { from { opacity: 0.9; transform: none; } to { opacity: 0; transform: scale(1.7); } }
 .reduce-motion .flash { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .flash { display: none; }
@@ -575,6 +572,88 @@ h1, h2, h3, b { font-weight: 500; }
   background: none;
 }
 .cantrip-undo:hover { color: var(--text); }
+
+/* One small picture for each cast. Every one has its place from the start, so none moves
+   when the next arrives, and they lie closer together where there is less room. The places
+   are never drawn: a daily limit is not a target. */
+.cantrip-body { flex: 1; min-width: 0; padding: 6px 0 4px; container-type: inline-size; }
+.cantrip-body .cantrip-name { display: block; line-height: 1.3; transition: transform 320ms var(--ease); }
+/* Level with its box until there are pictures to make way for. */
+.cantrip:not(.done) .cantrip-body .cantrip-name { transform: translateY(12px); }
+.cantrip-tally { display: flex; align-items: center; gap: 8px; height: 24px; }
+.cantrip-pictures { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--most), minmax(0, 23px)); }
+/* Wide enough for "10 today", so the pictures keep their places as it fills. */
+.cantrip-tally .cantrip-times { min-width: 3.6rem; text-align: right; }
+/* With large text on a small phone the count goes under them. */
+@container (max-width: 9rem) {
+  .cantrip-tally { flex-direction: column; align-items: stretch; gap: 0; height: calc(24px + 1.2rem); }
+  .cantrip-pictures { flex: none; }
+  .cantrip-tally .cantrip-times { text-align: left; line-height: 1.2rem; }
+}
+
+.cantrip-picture {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 160ms, transform 160ms;
+}
+.cantrip-picture.on { opacity: 1; transform: none; }
+.cantrip-picture svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cantrip-picture .hi { fill: var(--cantrip); }
+.cantrip-picture .lo { fill: var(--tier-2); }
+.cantrip-picture .ln { stroke: #d6cdf2; }
+.cantrip-picture .cut { stroke: var(--bg); }
+.cantrip-picture .ln, .cantrip-picture .cut { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cantrip-picture .tint-hi { stroke: var(--cantrip); }
+
+/* It arrives large enough to watch, then settles into its place. Each runs on its own, so
+   quick taps never wait. */
+.cantrip-picture.fresh { z-index: 1; animation: picture-in 760ms var(--ease) both; }
+@keyframes picture-in {
+  0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+  25% { opacity: 1; transform: scale(1.9); }
+  62% { transform: scale(1.85); animation-timing-function: ease-in-out; }
+  88% { transform: scale(0.92); }
+  100% { opacity: 1; transform: none; }
+}
+.fresh :is(.arrive-fill, .arrive-up, .arrive-grow, .arrive-drop, .arrive-reach, .arrive-breath, .arrive-turn, .arrive-side, .arrive-sweep, .arrive-page, .arrive-write, .arrive-spray) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: 480ms 80ms var(--ease) both;
+}
+.fresh .arrive-fill { transform-origin: bottom; animation-name: arrive-fill; }
+.fresh .arrive-up { transform-origin: bottom; animation-name: arrive-up; }
+.fresh .arrive-reach { transform-origin: bottom; animation-name: arrive-fill; }
+.fresh .arrive-grow { animation-name: arrive-grow; animation-delay: 200ms; }
+.fresh .arrive-drop { animation-name: arrive-drop; }
+.fresh .arrive-breath { animation-name: arrive-breath; }
+.fresh .arrive-turn { animation-name: arrive-turn; }
+.fresh .arrive-side { animation-name: arrive-side; }
+.fresh .arrive-sweep { transform-origin: top right; animation-name: arrive-sweep; }
+.fresh .arrive-page { transform-origin: left; animation-name: arrive-page; }
+.fresh .arrive-spray { transform-origin: right; animation-name: arrive-up; }
+.fresh .arrive-write { animation-name: arrive-write; }
+.fresh .arrive-draw { stroke-dasharray: 1; animation: arrive-draw 480ms 80ms ease-out both; }
+@keyframes arrive-fill { from { transform: scaleY(0); } }
+@keyframes arrive-up { from { transform: scale(0); } }
+@keyframes arrive-grow { from { transform: scale(0) rotate(-40deg); } }
+@keyframes arrive-drop { from { opacity: 0; transform: translateY(-7px); } }
+@keyframes arrive-breath { from { transform: scale(0.45); } 60% { transform: scale(1.1); } }
+@keyframes arrive-turn { from { transform: rotate(-90deg); } }
+@keyframes arrive-side { from { transform: translateX(-6px) scaleX(0.5); } }
+@keyframes arrive-sweep { 0%, 60% { transform: rotate(-16deg); } 30% { transform: rotate(16deg); } }
+@keyframes arrive-page { from { transform: scaleX(-1); } }
+@keyframes arrive-write { from { transform: translateX(-6px); } }
+@keyframes arrive-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* Complete at once for anyone who asked for less motion. */
+.reduce-motion .cantrip-picture, .reduce-motion .cantrip-picture * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cantrip-picture, .cantrip-picture * { animation: none !important; }
+}
 
 .inline-add {
   display: flex;
