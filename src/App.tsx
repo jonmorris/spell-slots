@@ -39,7 +39,11 @@ export default function App() {
   // Newer browsers return a promise from scrollTo, which React would take for a cleanup.
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [visit])
 
-  const news = [offeredAbility(state) ? 'New ability' : '', masteryReviews(state).length > 0 ? 'Spell to review' : ''].filter(Boolean).join(', ')
+  /** What waits in a section, marked by a dot on its tab. */
+  const news: Partial<Record<Tab, string>> = {
+    spellbook: masteryReviews(state).length > 0 ? 'Spell to review' : undefined,
+    character: offeredAbility(state) ? 'New ability' : undefined,
+  }
 
   if (!state.onboarded) {
     return (
@@ -72,7 +76,7 @@ export default function App() {
           >
             <Icon />
             {label}
-            {id === 'character' && news ? <span className="tab-dot" role="img" aria-label={news} /> : null}
+            {news[id] ? <span className="tab-dot" role="img" aria-label={news[id]} /> : null}
           </button>
         ))}
       </nav>

@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { formatDay } from '../game/date'
-import { masteryReviews } from '../game/mastery'
 import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
 import { eraseCopies, exportFile, importFile } from '../game/storage'
 import type { Place } from '../place'
@@ -14,9 +13,9 @@ import { Select } from '../ui/Select'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug } from './Debug'
-import { Challenges, Specialization } from './Challenges'
+import { ChallengeProgress, Specialization } from './Challenges'
 import { FramePicker, LevelFrame, knownFrame } from './LevelFrame'
-import { Mastery, MasteryReviews } from './Mastery'
+import { Mastery } from './Mastery'
 import { ProgressGrid } from './ProgressGrid'
 import { Records } from './Records'
 import { SignatureSpell } from './SignatureSpell'
@@ -45,7 +44,6 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
   const max = capacity(state)
   const mastery = abilityOn(state, 'mastery')
   const records = abilityOn(state, 'records')
-  const reviews = masteryReviews(state).length
 
   const onImport = async (file: File) => {
     try {
@@ -65,15 +63,14 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
     <div className="view">
       <SubTabs
         section="Character"
-        pages={[['profile', 'Profile'], ['progress', 'Progress', reviews], ['settings', 'Settings']]}
+        pages={[['profile', 'Profile'], ['progress', 'Progress'], ['settings', 'Settings']]}
         value={page}
         onChange={onPage}
       />
 
       {page === 'progress' ? (
         <>
-          {mastery ? <MasteryReviews /> : null}
-          {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <Challenges /> : null}
+          {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <ChallengeProgress /> : null}
           <Accomplishments />
 
           <section className="section">

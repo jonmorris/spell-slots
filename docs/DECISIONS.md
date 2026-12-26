@@ -331,7 +331,7 @@ Judgement calls made while building it:
   not saved to history.
 - "Longest sustained practice" is the longest run of weeks with at least one
   completion, so one missed day does not end it.
-- A mastery review waits on the Character screen. It never pops up after a cast.
+- *Changed on 2026-12-26: see Each section has one job.* A mastery review waits on the Character screen. It never pops up after a cast.
 
 ## Judgement calls while building the tickets (2026-12-25)
 
@@ -1085,7 +1085,7 @@ Judgement calls made while building it:
 - Nothing is listed twice. With Personal records on, each spell's mastery is a line in
   its record instead of a second list. The Archmage record leaves out totals, dates and
   activities that are already on the page.
-- A waiting mastery review comes first on Progress. It is counted on the Progress
+- *Changed on 2026-12-26: see Each section has one job.* A waiting mastery review comes first on Progress. It is counted on the Progress
   button, and the Character tab shows the same dot a new ability does. It still never
   pops up.
 
@@ -1491,6 +1491,12 @@ What changed to fit, all Claude's calls:
   it first, and it gives its slot back.
 - Settings no longer takes spells off today when the limit is lowered.
 
-Challenges are started and left on Character, and mastery reviews are answered there. Both
-are managing, but the owner chose to put them there (see *Progress is in one place*), so
-moving them is a question for the owner.
+Challenges and mastery reviews had moved to Character with the rest of progress a day
+earlier (see *Progress is in one place*). Asked whether to move them again, the owner chose
+"Move the managing, keep progress":
+
+- Challenges are started and left in the Spellbook, under the spells. How far each one has
+  come stays on Progress.
+- Mastery reviews are answered at the top of Spells. The dot and the count moved with them,
+  so a dot on Character now only means a new ability. Progress towards mastery stays on
+  Character.
