@@ -49,7 +49,9 @@ gets a new `Reversed` row; the old row stays.
 - Before merging a change to how a screen looks, have a fresh subagent look at before and
   after pictures: `docs/agents/design-review.md` (proposed, on trial).
 - Before merging, go through `docs/CHECKS.md` for accessibility, security and
-  privacy, as deeply as the change needs.
+  privacy, as deeply as the change needs. The simulated people (`npm run verify:flows`)
+  run weekly and before a release, not on every change. Never drop or slow down a check
+  because it hasn't found anything lately: tell the owner, who decides.
 - `src/game/` is pure logic with no React — keep it that way, and test it
   there rather than through the UI.
 - `npm test` is the fast loop. `npm run verify` needs `npm run build` first and

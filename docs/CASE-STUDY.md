@@ -499,3 +499,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Stopped text that comes and goes from moving the page, with a check that measures it |
 | 2026-12-26 | 13 | Gave the full XP bar a small moment, and turned it into the Level up button |
 | 2026-12-26 | 13 | Had a fresh reader check the app's wording, after a stiff line got past the writing guide |
+| 2026-12-26 | 13 | Moved the simulated people to a weekly run, and kept every other check on every change |
