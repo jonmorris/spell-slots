@@ -12,6 +12,7 @@ import { CampaignSheet, NewCampaign } from './Campaigns'
 import { challengesOffered, NewChallenge } from './Challenges'
 import { KindRow, UnderWayRow } from './LongerWork'
 import { NewQuest } from './NewQuest'
+import { QuestBoard } from './QuestBoard'
 import { QuestEditor } from './QuestEditor'
 import { ChooseCampaign, RunSheet, standing } from './ReadyCampaigns'
 import { DeleteQuest, tally, TaskList } from './Quests'
@@ -64,7 +65,7 @@ export function QuestShelf() {
         <div className="section-head">
           <h2 className="section-title">Under way</h2>
         </div>
-        {quests.length + runs.length + campaigns.length + challenges.length === 0 ? <p className="empty-note">The quest board is clear. Start one when something comes up.</p> : null}
+        {quests.length + runs.length + campaigns.length + challenges.length === 0 ? <p className="empty-note">The road is clear. Start one when something comes up.</p> : null}
         {quests.map(questRow)}
         {runs.map((r) => (
           <UnderWayRow name={r.name} note={`Campaign · ${standing(state, r)}`} key={r.id}>
@@ -94,6 +95,8 @@ export function QuestShelf() {
           <KindRow name={name} about={about} onPick={() => setStarting(kind)} key={kind} />
         ))}
       </section>
+
+      <QuestBoard />
 
       {aside.length > 0 ? (
         <section className="section">

@@ -71,8 +71,10 @@ Bug reports go in GitHub issues.
 - **Intro quest.** On trial. After setup, “Learn the ropes” waits on Focus with eight things to try.
   Each step completes when you do it. You can set it aside or delete it.
 - **Ready-made campaigns.** On trial. A plan with a small job or two for each day, or a month of
-  one ward or spell. Twelve take a week, such as a kitchen reset or a budget week, and say how to do
-  each day. One plan and one month can be under way at a time. Start one on the Spellbook's Quests page and it is prepared for you each day.
+  one ward or spell. Thirteen take a week, such as a kitchen reset or a budget week, and others go from
+  walking to 5K or from ordering in to cooking. They say how to do each day. One plan and one month can be under way at a time.
+  Start one on the Spellbook's Quests page and it is prepared for you each day.
+  A **quest board** there suggests a few for the time of year.
 - **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest or a quest's task,
   for the first three of those in a day,
   2 each for the first three casts of a cantrip in a day,

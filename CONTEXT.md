@@ -151,7 +151,8 @@ A project split into **milestones**, each with spells linked to it. The kind lev
 
 **Ready-made campaign** (on trial):
 Spells the app prepares for you, a day at a time. It takes slots. Called a campaign on screen. It is either a
-**plan**, with one or two **steps** for each day, or a **month** of one ward or spell. A step can be **left out**, and can have a **smaller version** for a hard day, which counts the same.
+**plan**, with one or two **steps** for each day, or a **month** of one ward or spell. A step can be **left out**, and can have a **smaller version** for a hard day, which counts the same. Longer plans
+have named **parts** and a **guide** to look things up in.
 _Avoid_: Program, streak
 
 **Signature spell**:

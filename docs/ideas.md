@@ -35,4 +35,5 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-26 | "We could have an intro quest that works as further on boarding with things to try and checkout in the app." Built as a trial the same day: `DECISIONS.md → The intro quest`. |
 | 2026-12-26 | "I want more gold color in the app. Purple and gold is a solid combo" Decided the same day from three drawn options: see `DECISIONS.md → Gold for what you've done`. |
 | 2026-12-26 | "Yeah week long resets are a good idea too", with spring cleaning, "a summer relax thing", "a stop and smell the roses thing", "daily gratitude", "a get your budget together thing", kitchen, bedroom, bathroom and closet resets, and "eat more veges every day". Built as a trial the same day. |
+| 2026-12-26 | "We can offer them to users seasonally too. So there could be a sort of job board that gets updated based on the time of year. Totally optional". Built as a trial the same day: the quest board. |
 | 2026-12-26 | "We should probably limit what you can commit to in a week." Built as a trial: one plan and one month at a time. |

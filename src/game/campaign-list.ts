@@ -1,4 +1,5 @@
 import { step, type ReadyCampaign } from './campaign-kinds'
+import { homeLoop, LONG_PLANS } from './campaign-programs'
 import { HOME_WEEKS, OTHER_WEEKS } from './campaign-weeks'
 
 const LONGER: ReadyCampaign[] = [
@@ -37,9 +38,9 @@ const MONTHS: ReadyCampaign[] = [
 
 /** Everything there is to choose from, as it is listed. Drafts, to be changed freely. An id in use stays, because saves hold it. */
 export const CAMPAIGN_GROUPS: { name: string; campaigns: ReadyCampaign[] }[] = [
-  { name: 'A week for your home', campaigns: HOME_WEEKS },
+  { name: 'A week for your home', campaigns: [...HOME_WEEKS, homeLoop] },
   { name: 'A week for you', campaigns: OTHER_WEEKS },
-  { name: 'Longer plans', campaigns: LONGER },
+  { name: 'Longer plans', campaigns: [...LONGER, ...LONG_PLANS] },
   { name: 'A month of one thing', campaigns: MONTHS },
 ]
 

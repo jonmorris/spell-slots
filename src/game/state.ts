@@ -85,7 +85,7 @@ export function initialState(now = Date.now()): GameState {
     quests: [],
     runs: [],
     milestones: { spells: 0, days: 0 },
-    settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal' },
+    settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal', southern: false },
   }
 }
 
@@ -413,6 +413,8 @@ export type Action =
   | { type: 'setReduceMotion'; value: boolean }
   | { type: 'setVibrate'; value: boolean }
   | { type: 'setSound'; value: boolean }
+  /** Whether the player's seasons are the southern ones, for the quest board. */
+  | { type: 'setSouthern'; value: boolean }
   | { type: 'setHoldToCast'; value: boolean }
   | { type: 'setFrame'; frame: FrameId }
   /** Takes the next level the XP has reached. Two waiting are claimed one at a time. */
@@ -1154,6 +1156,8 @@ function apply(state: GameState, action: Action): GameState {
       return { ...state, settings: { ...state.settings, vibrate: action.value } }
     case 'setSound':
       return { ...state, settings: { ...state.settings, sound: action.value } }
+    case 'setSouthern':
+      return { ...state, settings: { ...state.settings, southern: action.value } }
     case 'setHoldToCast':
       return { ...state, settings: { ...state.settings, holdToCast: action.value } }
     case 'setFrame':
