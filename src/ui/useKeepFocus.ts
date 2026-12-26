@@ -26,7 +26,7 @@ export function useKeepFocus() {
       if (inside.length === 0 || there(inside[0]) || (at && at !== document.body && there(at))) return
       const dialog = document.querySelector('dialog[open]')
       const next = [...inside, ...onPage, document.querySelector('main')].find((el): el is HTMLElement =>
-        el instanceof HTMLElement && there(el) && el.id !== 'root' && (!dialog || dialog.contains(el)))
+        el instanceof HTMLElement && there(el) && el.getClientRects().length > 0 && el.id !== 'root' && (!dialog || dialog.contains(el)))
       if (!next) return
       if (!next.matches('button, a, input, select, textarea, [tabindex]')) next.tabIndex = -1
       next.focus({ preventScroll: true })

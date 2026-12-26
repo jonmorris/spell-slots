@@ -15,7 +15,7 @@ import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { Keep, Room } from '../ui/Still'
 import { CantripRow } from './CantripRow'
-import { CastButton, HoldOffer } from './CastButton'
+import { CastButton, HoldOffer, offersTap } from './CastButton'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
 import { MilestoneNote } from './MilestoneNote'
@@ -79,7 +79,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   const hold = state.settings.holdToCast
   /** Until the first cast ever, one spell says how. The row keeps that room until the page is next opened. */
   const [learning] = useState(!hasCast(state))
-  const hinted = hasCast(state) ? undefined : day.items.find((i) => !i.done && !i.ward) ?? day.items.find((i) => !i.done)
+  const hinted = !learning || hasCast(state) ? undefined : day.items.find((i) => !i.done && !i.ward) ?? day.items.find((i) => !i.done)
   const howTo = (item: Item) => `${hold ? 'Press and hold' : 'Tap'} ${item.ward ? 'tonight or tomorrow' : 'to cast'}`
 
   const total = day.items.length
@@ -91,6 +91,8 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   const resting = Boolean(day.rest)
   const cantripsDone = day.cantrips.filter((c) => c.done).length
 
+  const harder = day.rest ? null : offeredTier(state)
+  const milestone = milestoneReached(state)
   const focus = concentratingOn(state)
   /** Everything concentrated on while this page is open. Casting it ends that, which shortens its line. */
   const wasFocus = useRef(new Set<string>())
@@ -131,6 +133,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
     details(item, { done: true }),
     wasFocus.current.has(item.id) ? details(item, { done: false, focused: true }) : null,
     learning ? details(item, { done: false, how: howTo(item) }) : null,
+    item.cheer ? `Cast · ${item.cheer}` : null,
   ]
 
   /** What needs no slot. */
@@ -204,15 +207,13 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
                     </Room>
                   )}
                 />
-                {item.done && !spellOf(item) ? null : (
-                  <button
-                    className="slot-drop"
-                    aria-label={item.done ? `More for ${item.name}` : `Change ${item.name}`}
-                    onClick={() => (item.done ? setAgain(item.spellId) : setManaging(item.id))}
-                  >
-                    <MoreDots />
-                  </button>
-                )}
+                <button
+                  className={item.done && !spellOf(item) ? 'slot-drop unseen' : 'slot-drop'}
+                  aria-label={item.done ? `More for ${item.name}` : `Change ${item.name}`}
+                  onClick={() => (item.done ? setAgain(item.spellId) : setManaging(item.id))}
+                >
+                  <MoreDots />
+                </button>
               </div>
             ))}
 
@@ -246,7 +247,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
           {/* Whatever comes up after a cast goes last, where it pushes nothing. One at a time, so little is covered. */}
           <div className="notes">
             <HoldOffer shorts={shorts} />
-            <Keep>{reached?.goal ? (
+            <Keep>{offersTap(state, shorts) ? null : reached?.goal ? (
               <div className="card" role="group" aria-label={`Finish ${reached.name}`}>
                 <h2 className="card-title">{reached.name}</h2>
                 <p className="day-sub">
@@ -261,7 +262,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
                   </button>
                 </div>
               </div>
-            ) : !resting && offeredTier(state) ? <TierOffer /> : milestoneReached(state) ? <MilestoneNote /> : null}</Keep>
+            ) : harder ? <TierOffer entry={harder} /> : milestone ? <MilestoneNote reached={milestone} /> : null}</Keep>
           </div>
         </>
       )}

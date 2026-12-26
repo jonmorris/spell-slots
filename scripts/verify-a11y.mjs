@@ -127,6 +127,22 @@ async function scan(page, name) {
   check(`${name} fits at double text size`, cut.length === 0, cut.slice(0, 5).join('\n        '))
 }
 
+/** The offer of a harder spell, as a line on Today and opened. */
+async function harderSpell() {
+  const page = await open(saveAt(5))
+  await button(page, 'Character').click()
+  await button(page, 'Settings').click()
+  await button(page, 'Earn a harder spell').click()
+  await button(page, 'Focus').click()
+  await button(page, 'See it').waitFor()
+  await scan(page, 'Today offering a harder spell')
+  await button(page, 'See it').click()
+  await scan(page, 'a harder spell')
+  await button(page, 'Not yet').press('Enter')
+  check('answering it keeps the keyboard’s place', await page.evaluate(() => document.activeElement !== document.body))
+  await page.context().close()
+}
+
 /** Every screen, and what opens from each. */
 async function screens(level) {
   const page = await open(saveAt(level))
@@ -550,7 +566,7 @@ async function focusKept() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), focusKept(), wards(), quests(), campaigns(), resting(), sharing(), screens(5), screens(20)])
+  await Promise.all([setup(), popups(), focusKept(), wards(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

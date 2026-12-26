@@ -1779,11 +1779,11 @@ fixed is `status: proposed`:
   `Keep`, in the same file.
 - **Whatever comes up after a cast goes at the end of Today,** and waits over the bottom of
   the screen while the end is out of view: a milestone, the offer to tap, a stronger spell, a
-  goal's last question. Apart from the offer to tap, one shows at a time. The stronger spell
+  goal's last question. One shows at a time. The stronger spell
   is one line that opens, because its full card covered a spell.
 - **A row stays under the finger.** Preparing a spell or adding a cantrip in the Spellbook
   marks it where it is. It is sorted into its group when the list is next opened.
 - **What someone opens or closes may move things.** Folding a list open, dismissing
-  yesterday's ward and switching to another page all do what was asked. So may an error.
+  yesterday's ward, dropping a side quest and switching to another page all do what was asked. So may an error.
 
 `npm run verify:still` checks this on every pull request, at two phone widths.

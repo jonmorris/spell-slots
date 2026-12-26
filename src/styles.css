@@ -1257,12 +1257,15 @@ details > summary { cursor: pointer; min-height: var(--tap); padding: 12px 0; }
 .card-title { margin-top: 4px; font-size: 1rem; }
 .card + .slot { margin-top: 16px; }
 /* The end of a page, for what comes up after a tap. It pushes nothing there, and waits at the bottom of the screen while the end is out of view. */
-.notes { position: sticky; bottom: calc(5.75rem + env(safe-area-inset-bottom)); z-index: 2; }
+.notes { position: sticky; bottom: calc(5.75rem + env(safe-area-inset-bottom)); z-index: 2; pointer-events: none; }
+/* So what is under a place kept empty can still be tapped. */
+.notes .keep:not(.unseen) > * { pointer-events: auto; }
 /* Setup has no tab bar to stay clear of. */
 .app:not(:has(.tabs)) .notes { bottom: calc(1rem + env(safe-area-inset-bottom)); }
 /* With large text or a short screen it would cover too much, so it only sits at the end. */
 @media (max-height: 30rem) { .notes { position: static; } }
-.milestone { display: flex; align-items: center; gap: 12px; padding: 12px 4px 12px 16px; border-color: color-mix(in srgb, var(--gold) 45%, transparent); animation: rise 260ms var(--ease); }
+/* As tall with a short line as a long one, because one can follow another. */
+.milestone { min-height: 5.5rem; display: flex; align-items: center; gap: 12px; padding: 12px 4px 12px 16px; border-color: color-mix(in srgb, var(--gold) 45%, transparent); animation: rise 260ms var(--ease); }
 /* So the slot the keyboard moves to is never behind it. */
 html:has(.notes .keep:not(.unseen)) { scroll-padding-bottom: 14rem; }
 .milestone-star { flex: none; width: 28px; height: 28px; color: var(--gold); }

@@ -4,6 +4,7 @@ import { MAX_TIERS } from '../game/config'
 import { freeSlots, getDay } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { Keep } from '../ui/Still'
 import { KindPicker } from './KindPicker'
 import { TierPicker } from './TierPicker'
 
@@ -88,7 +89,7 @@ export function SpellEditor({ spellId, startAsWard = false, onClose }: Props) {
       }
     >
       {/* A multi-day spell, a cantrip or one from the skill tree keeps its kind. */}
-      {spell?.goal || spell?.learned || spell?.catalogId || adds ? null : <KindPicker ward={ward} onChange={setWard} />}
+      <Keep>{spell?.goal || spell?.learned || spell?.catalogId || adds ? null : <KindPicker ward={ward} onChange={setWard} />}</Keep>
       <div className="field">
         <label htmlFor="spell-name">Name</label>
         <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={ward ? 'No alcohol' : 'Call the dentist'} />

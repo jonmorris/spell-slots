@@ -167,13 +167,13 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           ) : collection && found.length + cantrips.length === 0 ? (
             <p className="empty-note gap-top">An empty shelf. Edit it to choose what goes here.</p>
           ) : null}
-          {prepared.length > 0 || (all && !text.trim() && state.spells.length > 0) ? (
+          {prepared.length > 0 || (!text.trim() && found.length > 0) ? (
             <section className="section">
               <div className="section-head">
                 <h2 className="section-title">Prepared</h2>
                 <span className="section-note">{standing}</span>
               </div>
-              {prepared.length === 0 ? <p className="section-note">{state.spells.some(isPrepared) ? 'Marked in the list below.' : 'Nothing prepared for today or tomorrow.'}</p> : prepared.map(row)}
+              {prepared.length === 0 ? <p className="section-note">{found.some(isPrepared) ? 'Marked in the list below.' : all ? 'Nothing prepared for today or tomorrow.' : 'None of these are prepared.'}</p> : prepared.map(row)}
             </section>
           ) : null}
           {waiting.length + combinations.length > 0 ? (

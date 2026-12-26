@@ -125,6 +125,7 @@ async function open(name, state, run, width) {
   }
   const me = {
     page,
+    button,
     watch,
     /** A tap or hold that isn't checked, to get somewhere. */
     tap: (label) => button(label).tap(),
@@ -163,9 +164,19 @@ const RUNS = [
     await still('the last cast of the day', /^Write to grandma/, { hold: true })
     await tap('Tomorrow')
   }],
-  ['a milestone', save({ past: 9 }), async ({ still }) => {
+  ['a milestone', save({ past: 9 }), async ({ page, still }) => {
     await still('a cast that reaches one', /^Call the dentist/, { hold: true })
-    await still('closing it', 'Close milestone')
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await still('closing it from the end of the page', 'Close milestone')
+    await still('tapping what it lay over', /^Accept side quest/)
+    results.push([`${page.viewportSize().width}px, a milestone: its empty place lets a tap through`, await page.getByRole('button', { name: /^Drop side quest/ }).count() === 1, 'the tap was lost'])
+  }],
+  ['a harder spell', { ...save(), spells: [...save().spells, spell('walk', 'Walk 10 minutes', { catalogId: 'walk' })], days: {
+    ...Object.fromEntries([1, 2, 3, 4].map((ago) => [date(ago), { date: date(ago), items: [item('walk', 'Walk 10 minutes', { done: true })], cantrips: [], extras: [] }])),
+    [TODAY]: { date: TODAY, items: [item('walk', 'Walk 10 minutes'), item('s1', NAMES[1])], cantrips: [], extras: [] },
+  } }, async ({ button, still }) => {
+    await still('the cast that earns it', /^Walk 10 minutes/, { hold: true })
+    await button('See it').waitFor()
   }],
   ['a ward', save({ today: { items: [item('w', 'No alcohol', { ward: true }), item('s1', NAMES[1])] }, spells: [spell('w', 'No alcohol', { ward: true })] }), async ({ still }) => {
     await still('marking it held', /^No alcohol/, { hold: true })

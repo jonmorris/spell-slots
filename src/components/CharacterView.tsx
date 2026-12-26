@@ -39,7 +39,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
   const fileInput = useRef<HTMLInputElement>(null)
   const [resetting, setResetting] = useState(false)
   const [importError, setImportError] = useState(false)
-  const [blocked, setBlocked] = useState(false)
+  const [tested, setTested] = useState<'sent' | 'blocked' | null>(null)
 
   const { level, xp } = state
   const frame = knownFrame(state.settings.frame)
@@ -142,9 +142,10 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
             ) : null}
             {canVibrate() ? (
               <div className="gap-top">
-                <button className="btn small" disabled={!state.settings.vibrate} onClick={() => setBlocked(!testVibration())}>Test vibration</button>
+                <button className="btn small" disabled={!state.settings.vibrate} onClick={() => setTested(testVibration() ? 'sent' : 'blocked')}>Test vibration</button>
                 <p className="section-note block" role="status">
-                  <Room of={[TEST_HELP]}>{blocked ? 'This browser blocked the vibration.' : TEST_HELP}</Room>
+                  <Room of={[TEST_HELP]}>{tested === 'blocked' ? 'This browser blocked the vibration.' : TEST_HELP}</Room>
+                  {tested === 'sent' ? <span className="sr-only">Vibration sent.</span> : null}
                 </p>
               </div>
             ) : null}
