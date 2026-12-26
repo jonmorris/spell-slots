@@ -159,17 +159,20 @@ the service worker takes control, that a refresh brings in a new version, that t
 switched off, that it moves to the next date, that older saves carry over, and
 that the concentration timer counts while the app is closed.
 
-`npm run verify:flows` runs next. It goes through the app as different people would,
+`npm run verify:flows` isn't part of it. It goes through the app as different people would,
 on a phone-size screen: someone new, someone in a hurry, someone adding their own thing,
 someone back after a week, a regular, someone holding off from
 something, and someone who keeps refreshing. `SHOTS=some/folder` saves a picture of each step.
-It finds what breaks or gets lost, not whether anyone enjoys the app. Then comes
-`npm run verify:a11y`, which scans every screen for accessibility problems,
+It finds what breaks or gets lost, not whether anyone enjoys the app. It runs weekly and
+before every release.
+
+`npm run verify` goes on with `npm run verify:a11y`, which scans every screen for accessibility problems,
 small tap areas and text that doesn't fit at double size, and checks that
 pop-ups work from the keyboard. Last, `npm run verify:privacy` checks that nothing
 you write leaves the device and that erasing leaves nothing behind.
 
-All of it runs on every pull request. What a script can't judge is in
+All of `npm run verify` runs on every pull request. What runs when, and what a script
+can't judge, is in
 [`docs/CHECKS.md`](docs/CHECKS.md).
 
 Set `BASE_PATH` to verify a subpath build (see Deploying).

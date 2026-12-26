@@ -5,18 +5,44 @@ automatic checks and a glance at the lists, a new screen needs all of it.
 
 ## What runs by itself
 
-`.github/workflows/checks.yml` runs on every pull request and before every release. To run the same on your
-own machine: `npm audit --audit-level=high`, `npm test`, `npm run build`, then
-`npm run verify` and `npm run verify:hosting`, one after the other because the second
-builds the app again.
+### Every change
+
+`.github/workflows/checks.yml` and `balance.yml` run on every pull request. The first also
+runs before every release. To run the same on your own machine: `npm audit --audit-level=high`,
+`npm test`, `npm run build`, then `npm run verify` and `npm run verify:hosting`, one after
+the other because the second builds the app again.
 
 | Check | What it catches |
 | --- | --- |
+| `npm test` | Broken rules: XP, levels, days, saves |
+| `verify-pwa.mjs` | Setup and casting not working, a day that doesn't change, older saves not opening, the app not installing or working offline |
 | `verify:a11y` | Problems a scanner can see on every screen, tap areas under 44px, text cut off at double size, pop-ups that trap or lose the keyboard |
 | `verify:still` | Text that comes or goes after a tap and pushes the rest of the page |
 | `verify:privacy` | Anything sent off the device, new kinds of stored data, cookies, code hidden in a backup, leftovers after erasing |
 | `verify:hosting` | The real site's security headers, and that the app works with them |
 | `npm audit` | Packages with known serious security problems |
+| `balance` | XP that pays too well or too little, and rules that left something out |
+
+Copywriting is part of every change too: follow `docs/WRITING.md`.
+
+### Now and then
+
+| Check | When | What it catches |
+| --- | --- | --- |
+| `verify:flows`, the simulated people | Mondays, unless nothing changed that week, and before every release (`.github/workflows/people.yml`) | A path through the app that breaks or loses something, such as quests, campaigns, sharing or a week away |
+
+It finds buttons by their names, so it can fall behind when one is renamed. When you change
+a path it covers, update it in the same pull request and run only that person, such as
+`npm run verify:flows -- daily`.
+
+### Changing what runs
+
+The owner decides what gets dropped or runs less often. A check that hasn't found anything
+in a while is not a reason: it may be guarding something that hasn't broken yet.
+
+If a check really does nothing, because it can't fail or it repeats another, tell the
+owner why and leave it running until they decide. Making one faster is fine, as long as it
+still checks everything it did.
 
 A new screen or pop-up isn't covered until it is added to `scripts/verify-a11y.mjs`.
 A new line, card or button that appears after a tap has to be added to `scripts/verify-still.mjs`.

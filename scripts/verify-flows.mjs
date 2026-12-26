@@ -1,7 +1,9 @@
 // Goes through the built app the way a few different people would, on a phone-size
 // screen, tapping only what they can see. Each run starts with empty storage of its own.
 // It finds things that break or get lost, not whether anyone enjoys the app.
+// It runs weekly and before a release, not on every change: see docs/CHECKS.md.
 // Run: npm run build && npm run verify:flows
+// Add names to run only those people: npm run verify:flows -- newcomer daily
 // SHOTS=some/folder also saves a picture of each step, to look through by eye.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
@@ -13,6 +15,7 @@ const BASE = process.env.BASE_PATH ?? '/'
 const ORIGIN = `http://localhost:${PORT}${BASE}`
 const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
 const SHOTS = process.env.SHOTS
+const ONLY = process.argv.slice(2)
 
 const results = []
 
@@ -1407,28 +1410,31 @@ try {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true })
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([
-    person('newcomer', newcomer),
-    person('hurried', hurried),
-    person('own-thing', ownThing),
-    person('resting', resting),
-    person('explorer', explorer),
-    person('quester', quester),
-    person('campaigner', campaigner),
-    person('returning', returning),
-    person('regular', regular),
-    person('holding-off', holdingOff),
-    person('refresher', refresher),
-    person('curious', curious, 'no-preference'),
-    person('keeper', keeper),
-    person('sipper', sipper),
-    person('sharer', sharer),
-    person('daily', daily),
-    person('buzzed', buzzed),
-    person('listener', listener),
-    person('holder', holder, 'no-preference'),
-    atDesk(),
-  ])
+  const people = [
+    ['newcomer', newcomer],
+    ['hurried', hurried],
+    ['own-thing', ownThing],
+    ['resting', resting],
+    ['explorer', explorer],
+    ['quester', quester],
+    ['campaigner', campaigner],
+    ['returning', returning],
+    ['regular', regular],
+    ['holding-off', holdingOff],
+    ['refresher', refresher],
+    ['curious', curious, 'no-preference'],
+    ['keeper', keeper],
+    ['sipper', sipper],
+    ['sharer', sharer],
+    ['daily', daily],
+    ['buzzed', buzzed],
+    ['listener', listener],
+    ['holder', holder, 'no-preference'],
+  ]
+  const unknown = ONLY.filter((name) => !people.some(([known]) => known === name))
+  if (unknown.length > 0) throw new Error(`Nobody is called ${unknown.join(', ')}. There is ${people.map(([name]) => name).join(', ')}.`)
+  const wanted = ONLY.length === 0 ? people : people.filter(([name]) => ONLY.includes(name))
+  await Promise.all([...wanted.map((who) => person(...who)), ...(ONLY.length === 0 || ONLY.includes('buzzed') ? [atDesk()] : [])])
 } finally {
   await browser?.close()
   server.kill()
