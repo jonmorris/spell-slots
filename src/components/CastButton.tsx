@@ -65,3 +65,21 @@ export function CastButton({ item, meta, emblem, asksFirst, onPress, onShort }: 
     </button>
   )
 }
+
+/** Offers a tap to anyone who has let go too early twice, because some people can't hold. */
+export function HoldOffer({ shorts }: { shorts: number }) {
+  const { state, dispatch } = useGame()
+  return (
+    // Always here, so screen readers notice when it fills.
+    <div aria-live="polite">
+      {state.settings.holdToCast && shorts >= 2 ? (
+        <div className="hold-offer">
+          <p className="section-note">Would you rather tap? You can change it back in Settings.</p>
+          <button className="btn small" onClick={() => dispatch({ type: 'setHoldToCast', value: false })}>
+            Use a tap instead
+          </button>
+        </div>
+      ) : null}
+    </div>
+  )
+}

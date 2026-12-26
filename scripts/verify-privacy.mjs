@@ -54,6 +54,8 @@ try {
   /* ---------- a first session, with something private written down ---------- */
   await page.goto(ORIGIN, { waitUntil: 'load' })
   await button('Get started').click()
+  await button('Next').click()
+  await button('Skip for now').click()
   await button('Add your own').click()
   await page.getByLabel('Name something you’d like to do').fill(SECRET)
   await button(`Add “${SECRET}”`).click()
@@ -61,6 +63,8 @@ try {
   await button('Skip for now').click()
   await button(/^Home/).click()
   await button('Make the bed').click()
+  await button('Next').click()
+  await button('Next').click()
   await button('Go to Today').click()
   await button('Write my own').click()
   await page.getByLabel('What is it?').fill(SECRET)
