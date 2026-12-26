@@ -40,7 +40,7 @@ export function ProgressGrid() {
           <thead>
             <tr>
               <td className="grid-name" />
-              {weeks.map((week) => <th key={week} colSpan={7} scope="colgroup" className="week">Week of {short(week)}</th>)}
+              {weeks.map((week) => <th key={week} colSpan={7} scope="colgroup" className="week"><span><span className="sr-only">Week of </span>{short(week)}</span></th>)}
             </tr>
             <tr>
               <td className="grid-name" />

@@ -974,7 +974,9 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .slot.empty { border-style: dashed; border-color: var(--edge); background: none; }
 .slot.empty .slot-name { color: var(--muted); }
 .orb.is-empty { border: 2px dashed var(--edge); color: var(--muted); font-size: 1.125rem; line-height: 1; }
-.slot-more { color: var(--faint); font-size: 1.125rem; }
+.slot-more { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #c9c2de; background: rgba(230, 222, 255, 0.08); transition: background 160ms; }
+.slot > .slot-drop:hover { background: none; }
+:is(.slot-drop, button.slot):hover .slot-more { background: rgba(230, 222, 255, 0.16); }
 
 .pips { display: flex; gap: 6px; margin-bottom: 16px; }
 .pip { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-3); transition: background 200ms; }
@@ -1048,6 +1050,8 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 [data-branch='quests'] { --branch: var(--cantrip); }
 
 /* What was done each day. It reaches the edges of the screen, to fit more days. */
+/* One color for every square. For branch colors instead, set this to var(--branch). */
+.grid tbody { --mark: var(--tier-2); }
 .grid-scroll { position: relative; margin: 0 -16px; overflow-x: auto; overscroll-behavior-x: contain; }
 .grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; font-size: 0.8125rem; }
 .grid :is(th, td) { width: 1.6875rem; min-width: 1.6875rem; height: 2.25rem; padding: 0; border: solid var(--line); border-width: 0 0 1px 1px; font-weight: 400; }
@@ -1055,14 +1059,17 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .grid thead :is(th, td) { height: auto; color: var(--faint); }
 .grid thead tr:first-child :is(th, td) { padding: 4px 0; border-bottom: 0; white-space: nowrap; }
 .grid thead span { display: block; padding: 2px 0 4px; font-size: 0.75rem; line-height: 1.3; }
+/* Slides along its week, so the first one in view still says which it is. */
+.grid thead [colspan] { text-align: left; }
+.grid thead [colspan] > span { position: sticky; left: calc(min(9.25rem, 50vw) + 6px); display: inline-block; margin-left: 6px; padding: 0; font-size: 0.8125rem; }
 .grid thead span b { display: block; color: var(--muted); }
 .grid .now span, .grid .now span b { color: var(--gold); }
-.grid td.on { background: var(--branch); border-color: var(--bg); }
+.grid td.on { background: var(--mark); border-color: var(--bg); }
 .grid td.on.week { border-left-color: var(--faint); }
-.grid .grid-name { position: sticky; left: 0; z-index: 1; width: min(9.25rem, 50vw); min-width: min(9.25rem, 50vw); padding: 0 8px 0 12px; border-left: 4px solid var(--branch, transparent); background: var(--bg); text-align: left; line-height: 1.2; }
+.grid .grid-name { position: sticky; left: 0; z-index: 1; width: min(9.25rem, 50vw); min-width: min(9.25rem, 50vw); padding: 0 8px 0 16px; border-left: 0; background: var(--bg); text-align: left; line-height: 1.2; }
 .grid .grid-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .grid .grid-group :is(th, td) { height: 1.75rem; }
-.grid .grid-group .grid-name { color: var(--branch); font-weight: 500; }
+.grid .grid-group .grid-name { color: var(--mark); font-weight: 500; }
 
 /* A spell on Today. The outline and orb have the color, and casting it fills the card too. */
 .slot[data-branch] {
@@ -1073,7 +1080,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 }
 .slot[data-branch].spent { border-color: var(--cast-line); }
 .slot[data-branch].spent .slot-name { color: var(--text); }
-.slot[data-branch].spent :is(.slot-meta, .slot-drop) { color: #d6d0e4; }
+.slot[data-branch].spent .slot-meta { color: #d6d0e4; }
 .branch-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--branch); }
 
 .ward-mark { width: 14px; height: 14px; margin: 0 4px -2px 0; stroke-width: 2; color: var(--branch); }

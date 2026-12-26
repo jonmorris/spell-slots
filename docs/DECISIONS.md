@@ -790,8 +790,10 @@ It has a row for each thing done, a column for each day, and a square where they
   weekly targets, because missed days don't count (see "Nothing repeats"). The gaps can
   still be seen, which a strip of only practiced days would have avoided.
 - Something with nothing in the weeks shown has no row, so one-off spells drop away.
-- Each row is under its branch, in the branch's color and name. Spells with no branch
-  are under "Other spells". Side quests share one row, since each is only done once.
+- Each row is under its branch's name. The squares are all purple: they first had branch
+  colors, and the owner then said "I might take back the multi color skill trees
+  everywhere it's a little busy". One line in the CSS, `--mark`, switches it. Spells with
+  no branch are under "Other spells". Side quests share one row, since each is only done once.
 - It opens on today and scrolls back 12 weeks, with a button for more.
 - The totals for the last 7 and 30 days went with the History list. The lifetime total
   stays, and the XP log lists each day.
