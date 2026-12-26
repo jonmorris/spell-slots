@@ -41,6 +41,7 @@ approved copy, and the app may not use them yet.
 | Today, empty | No spells prepared | Your spellbook is open | Your spellbook lies open, its pages bare |
 | Today, finished | 3 of 3 spells cast | Done. Take a long rest. | Your magic is spent. The hearth awaits. |
 | Level up | 4 slots | Your magic runs deeper: 4 slots a day | The arcane stirs within you: 4 slots a day |
+| A level waiting | Level 6 is ready | You reached level 6 | A new power stirs within you |
 | Harder version | Ready for the next one? | Ready for a stronger spell? | Your power grows. Dare you attempt more? |
 | Side quest | Optional, no slot needed | A small detour, no slot needed | A stranger beckons from the roadside. No slot needed. |
 | Progress, empty | What you do shows up here. | Every spell you cast gets written here. | Your legend is yet unwritten. |
