@@ -30,7 +30,7 @@ describe('levels', () => {
       expect(levelForXp(row.xp)).toBe(row.level)
       expect(levelForXp(row.xp - 1)).toBe(row.level - 1)
     }
-    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([30, 80, 200, 420, 2650, 8100, 17100])
+    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([30, 80, 200, 420, 2650, 8250, 18350])
   })
 })
 

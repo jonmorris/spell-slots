@@ -32,7 +32,7 @@ person chose, not a streak-protection alarm.
 **Rituals repeat daily only.** *Out of date: see Nothing repeats.* No weekday scheduling, no "every other day",
 no cron. See *Rituals are a flag, not a scheduler* below.
 
-**Levels stop at 20.** *The table is smaller now, five slots at most: see
+**Levels stop at 20.** *The table is smaller now, six slots at most: see
 `src/game/config.ts`.* The slot table tops out at 9/6/4/3, which is already
 more than anyone should attempt in a day. Past that the honest answer is that
 the app has nothing left to give you, and inventing prestige tiers would be
@@ -1236,8 +1236,8 @@ did with cantrips". It is in `src/game/balance/`, and the app never loads it.
   failure, because the skills are still a draft.
 - `.github/workflows/balance.yml` runs both on every pull request, with the report on the
   run's summary page.
-- Tricks that already worked when the check was written are in `WAITING`. The test fails
-  if one there stops working, so the list can't go stale.
+- Tricks waiting for a decision go in `WAITING`. The test fails if one there stops working,
+  so the list can't go stale. The first three were closed the same day: see Level rewards.
 - The table of which rules reach which kinds of thing is what would have shown that
   cantrips were left behind. A new kind of thing needs a row there, and a new way to earn
   XP needs a player who uses it and a try at farming it in `tricks`. Nothing can add those
@@ -1283,6 +1283,31 @@ of sounds, with three made to compare.
   which mixes with other apps and follows the silent switch. An iPhone without that request
   treats Web Audio the same way. Chrome's notes on audio focus list players and videos as what
   can pause other apps, not Web Audio. Neither has been tried on a real phone yet.
+
+## Level rewards (2026-12-26)
+
+The balance check found three ways to farm XP, and level rewards that were empty, late or
+overtaken by other changes. From a table of all 20 levels, the owner chose "Fix them and
+change the rewards". The numbers are Claude's from that table.
+
+- **Finishing takes five days.** A multi-day spell or a campaign gives its 20 XP only after
+  casting for it on five different days, and a day pays for one finish. A one-page book gave
+  30 XP for one cast, and a campaign marked done by hand gave 20 for nothing. Short ones
+  can still be finished and are still recorded.
+- **Custom tiers pay as they are practiced.** Tier 2 gives more after 5 days of the spell and
+  tier 3 after 15, as on the skill tree. Any tier can still be chosen.
+- **Combinations moved to level 9 and Legendary challenges to 13.** Both levels were empty,
+  and a challenge of 50 to 100 days came too late to finish before level 20.
+- **Level 14 gives a sixth slot.** The last one was at level 10. The totals from level 15 went
+  up, so doing everything still takes about 178 days. Someone who reached a level keeps it.
+- **The first cantrip learned from a mastered spell has its own place.** Anyone can write a
+  cantrip now, so learning one gave nothing extra. Only one does, or they would add up to
+  more XP than spells.
+- **Strength counts towards Fitness**, with no alcohol and no sugar. No social media and no
+  news count towards Knowledge. The other wards don't fit any interest.
+- **Level 17 is left with its rank and a skill point.** It is meant to open a new book, which
+  waits for the skills exercise.
+- What was already finished or cast keeps the XP it gave.
 
 ## A kind word, now and then (2026-12-26)
 

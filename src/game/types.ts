@@ -195,6 +195,8 @@ export interface Accomplishment {
   sourceId: string
   name: string
   date: string
+  /** What finishing it gave. Absent on a challenge or book, and on anything finished when all gave the same. */
+  xp?: number
 }
 
 export interface Signature {

@@ -101,11 +101,11 @@ describe('how fast levels come', () => {
   }
 
   it('takes about 6 months doing everything, and about 9 at two thirds', () => {
-    expect([days(1, 0.5), days(2 / 3, 0.5)]).toEqual([178, 267])
+    expect([days(1, 0.5), days(2 / 3, 0.5)]).toEqual([178, 266])
   })
 
   it('is neither rushed by moving everything up nor stalled by staying at tier 1', () => {
-    expect([days(1, 1), days(1, 0)]).toEqual([160, 201])
+    expect([days(1, 1), days(1, 0)]).toEqual([159, 202])
   })
 })
 
