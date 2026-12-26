@@ -68,6 +68,8 @@ Bug reports go in GitHub issues.
   the family. Start one in the Spellbook: answer a question or two and get a list to change,
   or write your own. Focus shows the next task of each, and a tap opens the rest, which you
   can do in any order. They use no slot. Set one aside and it waits.
+- **Intro quest.** On trial. After setup, “Learn the ropes” waits on Focus with eight things to try.
+  Each step completes when you do it. You can set it aside or delete it.
 - **Ready-made campaigns.** On trial. A plan with a small job or two for each day, or a month of
   one ward or spell. Thirteen take a week, such as a kitchen reset or a budget week, and others go from
   walking to 5K or from ordering in to cooking. They say how to do each day. One plan and one month can be under way at a time.
@@ -240,6 +242,7 @@ src/game/      the rules: pure functions and a reducer, no React
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
   share.ts     what goes on a picture of a win
+  intro.ts     the quest new players get, and what completes each step
   campaigns.ts ready-made campaigns and what they prepare each day (the text is in campaign-*.ts)
   quests.ts    quests, their templates and doing their tasks
   sidequests.ts the day's suggestion and the one taken on
