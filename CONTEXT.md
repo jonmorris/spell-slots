@@ -145,7 +145,8 @@ The small shape in the level bar with the level inside. It changes with each ran
 _Avoid_: Badge, icon
 
 **XP bar**:
-The thin line in the level bar that fills towards the next level.
+The thin line in the level bar that fills towards the next level. Gaps split it into
+ten even **steps**.
 
 **Tabs**:
 Today, Spellbook and Character, along the bottom.
