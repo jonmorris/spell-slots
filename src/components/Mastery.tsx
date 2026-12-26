@@ -73,12 +73,15 @@ export function masteryNote(state: GameState, spell: Spell): string {
 function Review({ spell, onAdjust, onClose }: { spell: Spell; onAdjust: () => void; onClose: () => void }) {
   const { dispatch } = useGame()
   const [learning, setLearning] = useState(false)
-  const answer = (value: 'keep' | 'adjust' | 'later') => dispatch({ type: 'answerMastery', spellId: spell.id, answer: value })
+  const answer = (value: 'keep' | 'adjust' | 'later') => {
+    dispatch({ type: 'answerMastery', spellId: spell.id, answer: value })
+    onClose()
+  }
 
   return (
     <Sheet title={spell.name} subtitle="Does this still take effort to start?" onClose={onClose}>
       {learning ? (
-        <Learn spell={spell} onCancel={() => setLearning(false)} />
+        <Learn spell={spell} onCancel={() => setLearning(false)} onDone={onClose} />
       ) : (
         <div className="card-actions">
           <button className="btn small" onClick={() => answer('keep')}>Keep as spell</button>
@@ -99,7 +102,7 @@ function Review({ spell, onAdjust, onClose }: { spell: Spell; onAdjust: () => vo
   )
 }
 
-function Learn({ spell, onCancel }: { spell: Spell; onCancel: () => void }) {
+function Learn({ spell, onCancel, onDone }: { spell: Spell; onCancel: () => void; onDone: () => void }) {
   const { state, dispatch } = useGame()
   const [minimum, setMinimum] = useState(spell.fallback)
   const [confirmed, setConfirmed] = useState(false)
@@ -139,14 +142,20 @@ function Learn({ spell, onCancel }: { spell: Spell; onCancel: () => void }) {
         <button
           className="btn primary small"
           disabled={!ready}
-          onClick={() => dispatch({ type: 'learnCantrip', spellId: spell.id, minimum, replace: full ? replace : undefined })}
+          onClick={() => {
+            dispatch({ type: 'learnCantrip', spellId: spell.id, minimum, replace: full ? replace : undefined })
+            onDone()
+          }}
         >
           Learn
         </button>
         {full ? (
           <button
             className="btn small"
-            onClick={() => dispatch({ type: 'saveMastery', spellId: spell.id })}
+            onClick={() => {
+              dispatch({ type: 'saveMastery', spellId: spell.id })
+              onDone()
+            }}
           >
             Save for when there's room
           </button>

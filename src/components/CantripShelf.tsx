@@ -92,6 +92,7 @@ export function CantripList({ title, text, ids, onEditSpell, children }: Cantrip
         <span className="section-note">{knownCantrips(state).length} of {cantripLimit(state)} on Focus</span>
       </div>
       {mine.length === 0 ? <p className="empty-note">Small magic for any day, no slot needed.</p> : null}
+      {mine.length > 0 && shown.length === 0 ? <p className="section-note">None of yours match.</p> : null}
       {shown.map((c) => {
         const note = noteFor(c)
         return (

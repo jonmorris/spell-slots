@@ -13,8 +13,8 @@ export function NewSomething({ onPick, onClose }: { onPick: (kind: Something) =>
     ['ward', 'Ward', 'Something to hold off from all day. It uses a slot too.'],
     ['cantrip', 'Cantrip', 'Something small for any day, no slot needed.'],
   ]
-  if (abilityOn(state, 'combinations')) kinds.push(['combination', 'Combination', 'Spells to prepare together.'])
-  if (abilityOn(state, 'books')) kinds.push(['collection', 'Collection', 'A filter for spells and cantrips you choose.'])
+  if (abilityOn(state, 'combinations')) kinds.push(['combination', 'Combination', 'It prepares several spells at once.'])
+  if (abilityOn(state, 'books')) kinds.push(['collection', 'Collection', 'It shows only the spells and cantrips you choose.'])
   return (
     <Sheet title="Write something new" onClose={onClose}>
       {kinds.map(([kind, name, about]) => (

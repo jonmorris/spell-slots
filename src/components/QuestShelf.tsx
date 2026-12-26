@@ -22,10 +22,12 @@ export function QuestShelf() {
   const [starting, setStarting] = useState<Kind | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const quests = openQuests(state)
-  const challenges = state.challenges.filter((r) => !r.doneOn)
-  const campaigns = state.campaigns.filter((c) => !c.doneOn)
+  // Turning an ability off hides what it made, and keeps it.
+  const challenges = abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? state.challenges.filter((r) => !r.doneOn) : []
+  const shownCampaigns = abilityOn(state, 'campaigns') ? state.campaigns : []
+  const campaigns = shownCampaigns.filter((c) => !c.doneOn)
   const aside = state.quests.filter((q) => q.aside && !q.doneOn)
-  const finished = [...state.quests, ...state.campaigns].filter((q) => q.doneOn).sort((a, b) => b.doneOn!.localeCompare(a.doneOn!))
+  const finished = [...state.quests, ...shownCampaigns].filter((q) => q.doneOn).sort((a, b) => b.doneOn!.localeCompare(a.doneOn!))
   const quest = state.quests.find((q) => q.id === openId)
   const campaign = state.campaigns.find((c) => c.id === openId)
 
@@ -43,9 +45,9 @@ export function QuestShelf() {
   const campaignRow = (c: Campaign) =>
     row(c.id, c.name, `Campaign · ${c.milestones.filter((m) => m.doneOn).length} of ${c.milestones.length} milestones`)
 
-  const ways: [Kind, string, string][] = [['quest', 'Quest', 'A project of your own, such as a trip']]
+  const ways: [Kind, string, string][] = [['quest', 'Quest', 'A list of tasks you do once, such as for a trip']]
   if (abilityOn(state, 'campaigns')) ways.push(['campaign', 'Campaign', 'Milestones, reached by casting spells'])
-  if (challengesOffered(state).length > 0) ways.push(['challenge', 'Challenge', 'One spell many times, with no deadline'])
+  if (challengesOffered(state).length > 0) ways.push(['challenge', 'Challenge', 'A number of casts to reach, with no deadline'])
 
   return (
     <>

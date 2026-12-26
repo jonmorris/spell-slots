@@ -61,6 +61,8 @@ function saveAt(level) {
       ],
     } },
     xp: 0, level, seenLevel: level, levelLog: [{ level, date: today }], preferredLimit: null,
+    combinations: [{ id: 'm', name: 'Slow morning', members: [{ kind: 'spell', id: 'b' }, { kind: 'cantrip', id: 'bed' }] }],
+    books: [{ id: 'n', name: 'Phone calls and appointments', members: [{ kind: 'spell', id: 'b' }, { kind: 'cantrip', id: 'bed' }] }],
     abilities: level === 20 ? Object.fromEntries(ABILITIES.map((id) => [id, 'on'])) : {},
     settings: { reduceMotion: true },
   }
@@ -231,6 +233,12 @@ async function screens(level) {
     await section(page, 'Spellbook').click()
     check('a waiting review is marked on the Spellbook tab', await section(page, 'Spellbook').getByRole('img', { name: 'Spell to review' }).isVisible())
     check('and counted on Spells', await button(page, 'Spells (1)').isVisible())
+    await button(page, /^Slow morning/).click()
+    await scan(page, at('a combination'))
+    await page.keyboard.press('Escape')
+    await button(page, 'Phone calls and appointments').click()
+    await scan(page, at('a collection'))
+    await button(page, 'All', true).click()
     await button(page, /^Answer for /).click()
     await scan(page, at('a mastery review'))
     check('and can be answered there', await button(page, 'Keep as spell').isVisible())
@@ -465,6 +473,7 @@ async function focusKept() {
   await press(button(page, 'Accept side quest'))
   await kept('taking a side quest')
   await press(button(page, 'Choose cantrips'))
+  check('Choose cantrips opens on cantrips', (await button(page, 'Cantrips', true).getAttribute('aria-pressed')) === 'true')
   await kept('going to another section')
   await section(page, 'Spellbook').click()
   await press(button(page, /^Call the dentist/).first())
