@@ -342,7 +342,7 @@ Judgement calls made while building it:
 - A target's unit is read from its wording ("5 pages"). Amounts are only added
   or compared within one unit, and a target with no number is ranked by tier.
 - Weeks start on Sunday, as the day picker does.
-- Practice points and eligibility are worked out from the history instead of
+- Practice days and eligibility are worked out from the history instead of
   being stored, so undo and past records can never disagree with them.
 - After Keep the mastery question returns in 90 days, after Adjust in 30, after
   Later in 14. Turning a cantrip back into a spell counts as Keep.
@@ -613,7 +613,7 @@ Judgement calls made while building it:
 - No spell has built-in difficulty targets, so nothing is suggested at level 3. A
   harder tier is still suggested for custom ladders, which any spell can now have.
 - New walks and reading add no minutes or pages to Personal records. They still
-  count as times done.
+  count as days done.
 
 ## Nothing is logged without being prepared (2026-12-25)
 
@@ -938,3 +938,12 @@ position back on Today.
 - Pulling down refreshes, as in other Android apps. A rule meant to stop it was set where
   Chrome 140 and later ignore it, so it worked by accident. It stays off while a pop-up is
   open, for the same reason as above.
+
+## One word for practice, and Collections (2026-12-26)
+
+`status: proposed`. Chosen by an agent, not the owner, because both are easy to change.
+
+- Practice was counted in "practice points", "times" and "days", which all meant dates a
+  spell was done on. It is "days" everywhere now, as on the skill tree.
+- The groups a player makes at level 16 were "Your spellbooks", the same word as the
+  Spellbook tab. They are "Collections". Groups already made are kept.

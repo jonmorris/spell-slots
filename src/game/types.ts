@@ -139,7 +139,7 @@ export interface Member {
   id: string
 }
 
-/** A named list of activities: a combination, or a custom spellbook. */
+/** A named list of activities: a combination, or one of the player's collections. Saves hold those under `books`. */
 export interface Collection {
   id: string
   name: string

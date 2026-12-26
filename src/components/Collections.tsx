@@ -10,7 +10,7 @@ import { PickList } from './PickList'
 
 const WORDS = {
   combinations: { title: 'Combinations', add: 'New combination', edit: 'Edit combination', name: 'Morning routine' },
-  books: { title: 'Your spellbooks', add: 'New spellbook', edit: 'Edit spellbook', name: 'Music' },
+  books: { title: 'Collections', add: 'New collection', edit: 'Edit collection', name: 'Music' },
 }
 
 export function MasteredCount({ mastered, total }: BookMastery) {
