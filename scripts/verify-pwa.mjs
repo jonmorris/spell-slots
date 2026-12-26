@@ -208,7 +208,7 @@ try {
     await context.close()
   }
 
-  /* ---------- the debug level up never costs the real save ---------- */
+  /* ---------- the debug buttons never cost the real save ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
     const page = await context.newPage()
@@ -225,7 +225,19 @@ try {
     check('six debug level ups reach level 7', (await read(page)).level === 7)
     await page.locator('.segments').getByRole('button', { name: 'Character', exact: true }).click()
     check('its ability is offered', await page.getByRole('region', { name: /^New ability/ }).isVisible())
+    await page.getByRole('button', { name: 'Settings' }).click()
+    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next day', exact: true }).click()
+    // Coming back into view checks the real date.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
     await page.reload({ waitUntil: 'networkidle' })
+    const ahead = await read(page)
+    check('two debug days stay ahead of the real date', Math.round((Date.parse(ahead.today) - Date.parse(before.today)) / 864e5) === 2)
+    check('Today is empty again on the new day', await page.getByText('No spells prepared').isVisible())
+    await page.getByRole('button', { name: /^Same as/ }).first().click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.waitForTimeout(300)
+    const carried = (await read(page)).days[ahead.today].items.map((i) => i.name).join()
+    check('an earlier day\'s spells can be carried over', carried === 'Read five pages')
     await section(page, 'Character').click()
     await page.getByRole('button', { name: 'Settings' }).click()
     if (process.env.SHOT) await page.getByRole('heading', { name: 'Debug' }).locator('../..').screenshot({ path: process.env.SHOT })

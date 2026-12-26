@@ -103,12 +103,15 @@ small tap areas and text that doesn't fit at double size, and checks that
 pop-ups work from the keyboard.
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
-## Testing levels
+## Testing levels and days
 
-**Character → Debug → Level up** jumps to the start of the next level. The first
-press sets your real save aside on the device, and **Put my save back** returns
-to it, undoing everything done since. It is there while the published site is a
-development preview, and should come out before the app is released.
+**Character → Settings → Debug** has two buttons. **Level up** jumps to the start
+of the next level. **Next day** moves the whole app to the next date, and it stays
+that many days ahead of the real one, even after a restart. The first press of
+either sets your real save aside on the device, and **Put my save back** returns
+to it and to the real date, undoing everything done since. They are there while
+the published site is a development preview, and should come out before the app is
+released.
 
 ## Deploying
 
