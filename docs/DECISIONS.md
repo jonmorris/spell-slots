@@ -24,7 +24,7 @@ morning, local-only is a feature: nothing to sign up for, nothing to leak,
 works on a plane. Export/import covers moving devices. Revisit only if people
 actually ask to use it on two devices. *Reversed 2026-12-24: see Going commercial.*
 
-**No reminders or notifications.** A notification is an interruption that
+**No reminders or notifications.** *Changed 2026-12-26: see Reminders come before accounts.* A notification is an interruption that
 claims to be a priority, which is exactly the thing this app exists to push
 back on. If it is ever added, it should be one gentle nudge at a time the
 person chose, not a streak-protection alarm.
@@ -318,7 +318,8 @@ Judgement calls made while building it:
 - The owner will use it, and a few other people will try it without help.
 - There is no separate end-of-day review screen. Today and preparation cover it.
 - Difficulty steps are called tiers, as the specification calls them.
-- Reminders are built with the accounts work.
+- Reminders are built with the accounts work. *Changed 2026-12-26: see Reminders come
+  before accounts.*
 - The next release is specified in full. Each later ability gets one rough
   ticket, detailed when it is closer.
 - A ritual is one repeating spell with a preparation checklist, not a group.
@@ -1283,3 +1284,24 @@ of sounds, with three made to compare.
   which mixes with other apps and follows the silent switch. An iPhone without that request
   treats Web Audio the same way. Chrome's notes on audio focus list players and videos as what
   can pause other apps, not Web Audio. Neither has been tried on a real phone yet.
+
+## Reminders come before accounts (2026-12-26)
+
+The owner asked for reminders people can set themselves, then chose to build them before
+user accounts. Nothing is built yet: they wait for the app's own address and the usage
+counter, whose Cloudflare setup they can share.
+
+- **They need a server, not accounts.** Neither Android nor iPhone lets a web app send a
+  reminder while it is closed, so something has to send it. That only takes the phone's
+  delivery address and a time.
+- **They wait for the address.** Permission to send notifications belongs to a web address,
+  so anyone who allowed them on the preview would have to do it again.
+
+The rest is `status: proposed`:
+
+- Off unless someone sets one. The phone asks for permission only then.
+- Nothing is sent for a spell already cast or a day of rest, and nothing about missed days.
+  They stop after three days without opening the app.
+- Spell names never go to the server. They show on the lock screen unless turned off.
+- No quiet hours at first, because every reminder is at a time the person picked.
+- No calendar export, because a calendar would still go off after the spell is cast.
