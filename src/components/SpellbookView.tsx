@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
 import { booksLeft, skillPoints } from '../game/market'
-import { branchOf } from '../game/tree'
 import { goalProgress } from '../game/longterm'
 import { canSwap, freeSlots, getDay, isOpen, isRitual, preparedLater, spellNote } from '../game/state'
 import type { Item, Spell } from '../game/types'
@@ -51,15 +50,14 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
     const item = today.items.find((i) => i.spellId === s.id)
     const later = preparedLater(state, s.id)
     const note = [later ? `Prepared for ${formatDay(later, state.today)}` : '', progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.learned ? 'Cantrip' : '', s.archived ? 'Archived' : ''].filter(Boolean).join(' · ')
-    const branch = s.ward ? { id: 'ward', name: 'Ward' } : branchOf(s.catalogId)
     return (
       <div className="book-row" key={s.id}>
         <button className="book-open" onClick={() => setOpened(s.id)}>
           <span className="pick-name">{s.name}</span>
-          {branch || note ? (
-            <span className="section-note" data-branch={branch?.id}>
-              {branch ? <>{s.ward ? <ShieldIcon className="ward-mark" /> : <i className="branch-dot" aria-hidden="true" />}{branch.name}</> : null}
-              {branch && note ? ' · ' : ''}{note}
+          {s.ward || note ? (
+            <span className="section-note">
+              {s.ward ? <><ShieldIcon className="ward-mark" />Ward</> : null}
+              {s.ward && note ? ' · ' : ''}{note}
             </span>
           ) : null}
         </button>

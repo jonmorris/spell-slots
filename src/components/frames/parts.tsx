@@ -71,16 +71,19 @@ export function Diamond({ x = 0, y = 0, width, height, fill }: { x?: number; y?:
 }
 
 /** Stands on the point it is placed at. */
-export function Crown() {
+export function Crown({ gold = GOLD }: { gold?: typeof GOLD }) {
   return (
     <>
-      <path d="M-17 7L-19 -9L-9 -1L0 -14L9 -1L19 -9L17 7Z" fill={GOLD.light} />
-      <circle cy={-14} r={2.5} fill={GOLD.main} />
-      <circle cx={-19} cy={-9} r={2.2} fill={GOLD.main} />
-      <circle cx={19} cy={-9} r={2.2} fill={GOLD.main} />
+      <path d="M-17 7L-19 -9L-9 -1L0 -14L9 -1L19 -9L17 7Z" fill={gold.light} />
+      <circle cy={-14} r={2.5} fill={gold.main} />
+      <circle cx={-19} cy={-9} r={2.2} fill={gold.main} />
+      <circle cx={19} cy={-9} r={2.2} fill={gold.main} />
       <Diamond y={2} width={3} height={3.5} fill="var(--violet)" />
     </>
   )
 }
 
 export const GOLD = { light: '#ffe4ae', main: 'var(--gold)', dark: '#a9762f' }
+
+/** Quieter, for the frames around the card, so the number stays the brightest thing on it. */
+export const SOFT_GOLD = { light: '#e6c88f', main: '#c99c54', dark: '#8a6432' }

@@ -4,8 +4,7 @@ import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatLong } from '../game/date'
 import { cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
-import { branchOf } from '../game/tree'
-import type { GameState, Item } from '../game/types'
+import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
@@ -25,10 +24,6 @@ import { WardsToMark } from './WardsToMark'
 /** How much of a ritual's checklist is ready, such as "2/3 ready". */
 const ready = (item: Item) =>
   item.checklist ? `${item.checklist.filter((t) => t.done).length}/${item.checklist.length} ready` : null
-
-/** The branch a prepared spell belongs to, for its color and name. A ward has its own. None for a spell the player wrote. */
-const branchFor = (state: GameState, item: Item) =>
-  item.ward ? { id: 'ward', name: 'Ward' } : branchOf(state.spells.find((s) => s.id === item.spellId)?.catalogId ?? null)
 
 /** What a prepared spell is up to, in a word. */
 const status = (item: Item, focused: boolean, signature: boolean) => {
@@ -105,7 +100,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
             {day.items.map((item) => (
               <div
                 className={`slot filled${item.done ? ' spent' : ''}${signature?.spellId === item.spellId ? ' signature' : ''}`}
-                data-tier="2" data-branch={branchFor(state, item)?.id} key={item.id}>
+                data-tier="2" key={item.id}>
                 <button
                   className="slot-main"
                   aria-pressed={item.done}
@@ -114,7 +109,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
                   {signature?.spellId === item.spellId ? <Emblem art={signature.art} /> : <Orb state={item.done ? 'spent' : 'ready'} ward={item.ward} />}
                   <span className="slot-body">
                     <span className="slot-name">{item.name}</span>
-                    <span className="slot-meta">{[status(item, item === focus, signature?.spellId === item.spellId), branchFor(state, item)?.name, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+                    <span className="slot-meta">{[status(item, item === focus, signature?.spellId === item.spellId), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
                   </span>
                 </button>
                 {item.done && !spellOf(item) ? null : (
@@ -314,11 +309,11 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
       </div>
       <section className="section" aria-label="Prepared for tomorrow">
         {items.map((item) => (
-          <button className="slot" data-tier="2" data-branch={branchFor(state, item)?.id} key={item.id} onClick={() => onManage(item.id)}>
+          <button className="slot" data-tier="2" key={item.id} onClick={() => onManage(item.id)}>
             <Orb state="ready" ward={item.ward} />
             <span className="slot-body">
               <span className="slot-name">{item.name}</span>
-              <span className="slot-meta">{['Prepared', branchFor(state, item)?.name, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+              <span className="slot-meta">{['Prepared', item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
             </span>
             <MoreDots />
           </button>
