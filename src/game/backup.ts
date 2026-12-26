@@ -3,9 +3,10 @@
  * the wrong kind of thing somewhere, which would only show later as a screen that won't open.
  */
 
-import type { GameState } from './types'
+import type { Day, GameState, Item, Spell } from './types'
 
-type Shape = Kind | { list: Shape } | { byKey: Shape } | { [field: string]: Shape }
+/** `maybe` is either nothing at all or the whole thing. */
+type Shape = Kind | { maybe: Shape } | { list: Shape } | { byKey: Shape } | { [field: string]: Shape }
 /** One ending in `?` can also be missing or null, as fields added later are in an older backup. */
 type Kind = 'text' | 'text?' | 'date' | 'date?' | 'number' | 'number?' | 'flag' | 'flag?'
 
@@ -14,11 +15,42 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/
 const done = { done: 'flag', doneAt: 'number?', timeZone: 'text?' } as const
 const collections: Shape = { list: { id: 'text', name: 'text', members: { list: { kind: 'text', id: 'text' } } } }
 
-/** Fields that are either nothing at all or a whole record. */
-type MaybeField = 'signature' | 'sideQuest' | 'concentration'
+/*
+ * These list every field of their type, so adding or renaming one there fails the build until
+ * it is here.
+ */
 
-/** Lists every field of the state, so adding or renaming one there fails the build until it is here. */
-const SAVE: Record<Exclude<keyof GameState, 'version' | MaybeField>, Shape> = {
+const SPELL: Record<keyof Spell, Shape> = {
+  id: 'text', name: 'text', notes: 'text', due: 'date?', checklist: { list: 'text' }, cue: 'text', fallback: 'text',
+  tiers: { maybe: { list: 'text' } },
+  pastTiers: { list: { tiers: { list: 'text' }, until: 'text' } },
+  target: 'number', catalogId: 'text?', archived: 'flag', createdAt: 'number', declinedTarget: 'number',
+  eligibleOn: 'date?', askAfter: 'date?',
+  learned: { maybe: { minimum: 'text', on: 'date' } },
+  goal: { maybe: { total: 'number', start: 'number', unit: 'text', session: 'number', finishedOn: 'date?' } },
+  ward: 'flag',
+  repeat: { list: 'number' },
+}
+
+const ITEM: Record<keyof Item, Shape> = {
+  id: 'text', spellId: 'text', name: 'text', cue: 'text?', target: 'text?', tier: 'number?',
+  checklist: { maybe: { list: { text: 'text', done: 'flag' } } },
+  xp: 'number?', due: 'date?', amount: 'number?', ward: 'flag?', late: 'flag?', closed: 'flag?', repeat: 'flag?',
+  ...done,
+}
+
+const DAY: Record<keyof Day, Shape> = {
+  date: 'date',
+  items: { list: ITEM },
+  cantrips: { list: { cantripId: 'text', name: 'text', times: 'number?', ...done } },
+  extras: { list: { id: 'text', name: 'text', spellId: 'text?' } },
+  ahead: 'flag?',
+  finishedWith: { maybe: { list: 'text' } },
+}
+
+const SETTINGS: Record<keyof GameState['settings'], Shape> = { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', holdToCast: 'flag', frame: 'text?' }
+
+const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
   onboarded: 'flag',
   today: 'date',
   enrolledOn: 'date',
@@ -35,24 +67,10 @@ const SAVE: Record<Exclude<keyof GameState, 'version' | MaybeField>, Shape> = {
   writtenCantrips: { list: { id: 'text', name: 'text' } },
   castLimits: { byKey: 'number' },
   abilities: { byKey: 'text' },
-  settings: { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', holdToCast: 'flag', frame: 'text?' },
+  settings: SETTINGS,
   cantrips: { list: { cantripId: 'text', option: 'text?', startsOn: 'date', endsOn: 'date?' } },
-  spells: {
-    list: {
-      id: 'text', name: 'text', notes: 'text', due: 'date?', checklist: { list: 'text' }, cue: 'text', fallback: 'text',
-      target: 'number', catalogId: 'text?', archived: 'flag', createdAt: 'number', declinedTarget: 'number',
-      eligibleOn: 'date?', askAfter: 'date?', ward: 'flag',
-    },
-  },
-  days: {
-    byKey: {
-      date: 'date',
-      ahead: 'flag?',
-      items: { list: { id: 'text', spellId: 'text', name: 'text', cue: 'text?', target: 'text?', tier: 'number?', xp: 'number?', due: 'date?', amount: 'number?', ...done } },
-      cantrips: { list: { cantripId: 'text', name: 'text', times: 'number?', ...done } },
-      extras: { list: { id: 'text', name: 'text', spellId: 'text?' } },
-    },
-  },
+  spells: { list: SPELL },
+  days: { byKey: DAY },
   combinations: collections,
   books: collections,
   challenges: { list: { id: 'text', challengeId: 'text', spellId: 'text?', startedOn: 'date', doneOn: 'date?' } },
@@ -65,21 +83,10 @@ const SAVE: Record<Exclude<keyof GameState, 'version' | MaybeField>, Shape> = {
   accomplishments: { list: { id: 'text', kind: 'text', sourceId: 'text', name: 'text', date: 'date' } },
   earned: { list: { catalogId: 'text', on: 'date', answered: 'flag' } },
   bought: { list: { bookId: 'text', price: 'number', points: 'number?', on: 'date' } },
+  signature: { maybe: { spellId: 'text', art: 'number' } },
+  sideQuest: { maybe: { id: 'text', name: 'text', doneOn: 'date?' } },
+  concentration: { maybe: { itemId: 'text', timer: { maybe: { elapsed: 'number', runningSince: 'number?' } } } },
 }
-
-const MAYBE: Record<MaybeField, Shape> = {
-  signature: { spellId: 'text', art: 'number' },
-  sideQuest: { id: 'text', name: 'text', doneOn: 'date?' },
-  concentration: { itemId: 'text' },
-}
-
-const MAYBE_ON_SPELL: Record<string, Shape> = {
-  tiers: { list: 'text' },
-  learned: { minimum: 'text', on: 'date' },
-  goal: { total: 'number', start: 'number', unit: 'text', session: 'number', finishedOn: 'date?' },
-}
-
-const MAYBE_ON_DAY: Record<string, Shape> = { finishedWith: { list: 'text' } }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -94,14 +101,12 @@ function isKind(value: unknown, kind: Kind): boolean {
 
 function fits(value: unknown, shape: Shape): boolean {
   if (typeof shape === 'string') return isKind(value, shape)
+  if ('maybe' in shape) return value === undefined || value === null || fits(value, shape.maybe as Shape)
   if ('list' in shape) return Array.isArray(value) && value.every((v) => fits(v, shape.list as Shape))
   if (!isRecord(value)) return false
   if ('byKey' in shape) return Object.values(value).every((v) => fits(v, shape.byKey as Shape))
   return Object.entries(shape).every(([field, inner]) => fits(value[field], inner))
 }
-
-const fitsMaybe = (value: Record<string, unknown>, shapes: Record<string, Shape>) =>
-  Object.entries(shapes).every(([field, shape]) => value[field] === undefined || value[field] === null || fits(value[field], shape))
 
 /** Whether a backup's own XP and level can be read. Loading would replace broken ones with a guess, and lose what was earned. */
 export function hasProgress(raw: unknown): boolean {
@@ -109,8 +114,4 @@ export function hasProgress(raw: unknown): boolean {
 }
 
 /** Checks a save once it has been brought up to date, so older backups are judged by what they become. */
-export function isWhole(state: unknown): boolean {
-  if (!isRecord(state) || !fits(state, SAVE as Shape) || !fitsMaybe(state, MAYBE as Record<string, Shape>)) return false
-  return (state.spells as Record<string, unknown>[]).every((s) => fitsMaybe(s, MAYBE_ON_SPELL))
-    && Object.values(state.days as Record<string, Record<string, unknown>>).every((d) => fitsMaybe(d, MAYBE_ON_DAY))
-}
+export const isWhole = (state: unknown): boolean => fits(state, SAVE)
