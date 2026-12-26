@@ -113,6 +113,14 @@ export function tricks(): Trick[] {
         }, state)),
     },
     {
+      id: 'writing', name: 'Write a cantrip, cast it, delete it and write another', level: MAX_LEVEL, ordinary: cantrips,
+      trick: monthOf(MAX_LEVEL, (state) => Array.from({ length: 12 }).reduce<GameState>((s) => {
+        const cantripId = newId()
+        const on = run(s, { type: 'writeCantrip', cantripId, name: 'Quick', limit: PAID_CASTS }, { type: 'enroll', cantripId })
+        return run(on, ...Array.from({ length: PAID_CASTS }, (): Action => ({ type: 'toggleCantrip', cantripId })), { type: 'saveCantrip', cantripId, on: false })
+      }, state)),
+    },
+    {
       id: 'undoing', name: 'Cast a spell and undo it, over and over', level: MAX_LEVEL, ordinary: oneSpell,
       trick: monthOf(MAX_LEVEL, (state) => [1, 2, 3, 4, 5].reduce((s) => castSpells(s), ownSpells(state, 1))),
     },

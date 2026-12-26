@@ -42,7 +42,7 @@ export function report(): string {
   if (spare) notes.push(`From level ${spare.level} on, skill points have nothing left to open. ${gifts[gifts.length - 1].sparePoints} of the ${MAX_LEVEL - 1} are never needed.`)
   const empty = gifts.filter((g) => g.gives.length === 0).map((g) => String(g.level))
   if (empty.length) notes.push(`Nothing new comes with level${empty.length > 1 ? 's' : ''} ${list(empty)}, apart from a skill point.`)
-  const left = kinds.filter((k) => k.themed === 0).map((k) => k.name.toLowerCase())
+  const left = kinds.filter((k) => k.themed === 0 && k.name !== 'Cantrips').map((k) => k.name.toLowerCase())
   if (left.length) notes.push(`Never counted towards a specialization: ${list(left)}.`)
   for (const b of sizes.filter((b) => b.themed > 0 && b.themed < b.total / 2)) notes.push(`${b.name}: only ${b.themed} of its ${b.total} spells count towards a specialization.`)
   const typical = [...sizes].sort((a, b) => a.total - b.total)[Math.floor(sizes.length / 2)].total
@@ -67,7 +67,7 @@ export function report(): string {
     `## Branches\n\n${table(['Branch', 'Starter', 'Harder', 'In books', 'Total', 'No harder version', 'Stops at tier 2'], sizes.map((b) => [
       b.name, b.starters, b.harder, b.inBooks, b.total, b.noNext.length, b.stopsAtTwo.length,
     ]))}`,
-    `## Which rules reach what\n\nHow many of each kind a rule applies to. A row of zeros may be something left behind.\n\n${table(
+    `## Which rules reach what\n\nHow many of each kind a rule applies to. A row of zeros may be something left behind. Cantrips are off the skill tree on purpose.\n\n${table(
       ['Kind', 'How many', 'On the skill tree', 'Leads to a harder one', 'Extra XP for its tier', 'Counts for a specialization', 'Can become a cantrip'],
       kinds.map((k) => [k.name, k.total, k.onTree, k.leadsOn, k.tierXp, k.themed, k.becomesCantrip]))}`,
     `## What each level brings\n\n${table(['Level', 'Brings', 'Points with nothing to open'], gifts.map((g) => [g.level, g.gives.join(', ') || 'nothing new', g.sparePoints]))}`,
