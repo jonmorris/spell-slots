@@ -1158,7 +1158,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .shelf-book > summary { list-style: none; }
 .shelf-book > summary::-webkit-details-marker { display: none; }
 .shelf-book > summary::after, .pick-fold::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.shelf-book[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.shelf-book[open] > summary::after, .pick-fold[aria-expanded='true']::after { margin-top: 4px; transform: rotate(225deg); }
 .shelf-book .pick-name, .pick-fold .pick-name { flex: 1; }
 .points { color: var(--gold); font-weight: 500; }
 
@@ -1248,7 +1248,8 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .tree-list li { padding: 12px 0; border-top: 1px solid var(--line); font-weight: 500; }
 .tree-list li:first-child { border-top: 0; padding-top: 0; }
 .shelf-book .entry { border-bottom: 0; border-top: 1px solid var(--line); }
-.pick-fold { width: 100%; margin-top: 24px; padding: 0 16px; text-align: left; border-radius: var(--radius); border: 1px solid var(--line-strong); }
+.pick-group:has(> .pick-fold) + .pick-group:has(> .pick-fold) { margin-top: 8px; }
+.pick-fold { width: 100%; padding: 0 16px; text-align: left; border-radius: var(--radius); border: 1px solid var(--line-strong); }
 
 .with-xp { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
 .xp-earned { color: var(--gold); font-weight: 500; }

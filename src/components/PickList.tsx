@@ -18,6 +18,8 @@ export interface PickGroup {
   rows: PickRow[]
   /** Starts closed, showing only its title. A search still looks inside. */
   folded?: boolean
+  /** Beside the title while it can fold. How many spells, if left out. */
+  note?: string
 }
 
 interface PickListProps {
@@ -68,6 +70,21 @@ export function PickList({ groups, label, create }: PickListProps) {
   const exact = groups.some((g) => g.rows.some((r) => r.name.toLowerCase() === query))
   const offer = create && query !== '' && !exact ? create : null
 
+  const toggle = (title: string) => setUnfolded(unfolded.includes(title) ? unfolded.filter((t) => t !== title) : [...unfolded, title])
+
+  const draw = (row: PickRow) => (
+    <div key={row.id}>
+      <button className="pick-row" type="button" aria-pressed={Boolean(row.on)} disabled={row.disabled} onClick={row.onPick}>
+        <span className="pick-mark">{row.on ? <CheckIcon /> : null}</span>
+        <span className="book-body">
+          <span className="pick-name">{row.name}</span>
+          {row.note ? <span className="section-note">{row.note}</span> : null}
+        </span>
+      </button>
+      {row.below}
+    </div>
+  )
+
   return (
     <div className="pick-list">
       {boxed && create?.kind ? <KindPicker {...create.kind} /> : null}
@@ -99,26 +116,18 @@ export function PickList({ groups, label, create }: PickListProps) {
       ) : null}
       {shown.length === 0 && !offer ? <p className="empty-note gap-top">{query ? 'Nothing matches.' : 'Nothing to choose from yet.'}</p> : null}
       {shown.map((group, i) =>
-        group.folded && group.title && query === '' && !unfolded.includes(group.title) ? (
-          <button className="pick-fold" type="button" aria-expanded={false} key={group.title} onClick={() => setUnfolded([...unfolded, group.title!])}>
-            <span className="pick-name">{group.title}</span>
-            <span className="section-note">{group.rows.length} spells</span>
-          </button>
+        group.folded && group.title && query === '' ? (
+          <section className="pick-group" key={group.title}>
+            <button className="pick-fold" type="button" aria-expanded={unfolded.includes(group.title)} onClick={() => toggle(group.title!)}>
+              <span className="pick-name">{group.title}</span>
+              <span className="section-note">{group.note ?? `${group.rows.length} spells`}</span>
+            </button>
+            {unfolded.includes(group.title) ? group.rows.map(draw) : null}
+          </section>
         ) : (
           <section className="pick-group" key={group.title ?? i}>
             {group.title ? <h3 className="section-title">{group.title}</h3> : null}
-            {group.rows.map((row) => (
-              <div key={row.id}>
-                <button className="pick-row" type="button" aria-pressed={Boolean(row.on)} disabled={row.disabled} onClick={row.onPick}>
-                  <span className="pick-mark">{row.on ? <CheckIcon /> : null}</span>
-                  <span className="book-body">
-                    <span className="pick-name">{row.name}</span>
-                    {row.note ? <span className="section-note">{row.note}</span> : null}
-                  </span>
-                </button>
-                {row.below}
-              </div>
-            ))}
+            {group.rows.map(draw)}
           </section>
         ),
       )}

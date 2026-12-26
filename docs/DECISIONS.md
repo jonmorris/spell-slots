@@ -591,7 +591,7 @@ it's not just once", and agreed to this. The defaults are `status: proposed`:
 - A cantrip that can be cast again has a plus. At its limit it gets the check and line of
   any finished one, and only **Undo** still works. Nothing says how many are left.
 
-### One simple list of cantrips (2026-12-26)
+### Cantrips apart from the skill tree (2026-12-26)
 
 `status: proposed` on 2026-12-26. It is on the preview site for the owner to judge, and
 has no log entry until they settle it.
@@ -601,9 +601,13 @@ they need to be, or could be "a pretty basic set of things": "like 20 defaults, 
 you can add ones". They had drifted. Strength had none, Kinship had one, and the skill
 tree never showed cantrips at all, so the branches only sorted the Add list.
 
-- There are 20 starter cantrips in one list, in `CANTRIPS`, apart from the books. The ten
-  there were are all in it, and wiping the counters is back. The new names, limits and
-  order are drafts.
+- There are 20 starter cantrips, apart from the books. The ten there were are all kept, and
+  wiping the counters is back. The new names, limits and order are drafts.
+- They were one long list at first. The owner found that "kind of unwieldy", said the
+  simple list "was just an idea", and thought "category drop-downs could still make sense".
+  So they are in five that open and close, in the Spellbook and in setup: Health, Self-care,
+  Home, Mind and People. The names are a draft. They aren't the skill tree's branches,
+  because half the cantrips would fall under Vitality and none under Strength or Wards.
 - **Add your own** takes a name and a daily limit, and earns XP like any other. It opens a
   sheet, so the keyboard stays away until the name is tapped. This reopens the earlier
   choice of a curated catalog only.
