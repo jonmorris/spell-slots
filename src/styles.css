@@ -241,6 +241,35 @@ h1, h2, h3, b { font-weight: 500; }
   font-variant-numeric: tabular-nums;
 }
 
+.xp-gain {
+  position: absolute;
+  z-index: 25;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 99px;
+  background: var(--bg-deep);
+  color: var(--gold);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-100%, -50%);
+  animation: xp-gain 1400ms var(--ease) both;
+}
+
+@keyframes xp-gain {
+  from { opacity: 0; transform: translate(-100%, 0); }
+  20%, 70% { opacity: 1; transform: translate(-100%, -50%); }
+  to { opacity: 0; transform: translate(-100%, -110%); }
+}
+
+/* Stays put, and goes when it is taken off the page. */
+.reduce-motion .xp-gain { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .xp-gain { animation: none; }
+}
+
 .xp-day + .xp-day { margin-top: 24px; }
 .xp-day h3 { display: flex; justify-content: space-between; gap: 12px; font-size: 0.875rem; }
 .xp-day h3 span:last-child { flex: none; color: var(--gold); }

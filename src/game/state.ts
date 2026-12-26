@@ -145,6 +145,24 @@ export const spellNote = (spell: Spell, today: string) =>
     ? `${spell.due < today ? 'Was due' : 'Due'} ${formatDay(spell.due, today).replace(/^(Today|Tomorrow|Yesterday)$/, (d: string) => d.toLowerCase())}`
     : ''
 
+/** The next day after tomorrow a spell is prepared for, since only today and tomorrow have a screen. */
+export function preparedLater(state: GameState, spellId: string): string | null {
+  const tomorrow = addDays(state.today, 1)
+  return Object.keys(state.days)
+    .filter((d) => d > tomorrow && state.days[d].items.some((i) => i.spellId === spellId))
+    .sort()[0] ?? null
+}
+
+/** Only an uncast spell can make room, and only when one swap is enough. */
+export function canSwap(state: GameState, date: string): boolean {
+  const { items } = getDay(state, date)
+  return items.some((i) => !i.done) && items.length <= planLimit(state)
+}
+
+/** Whether anything has ever been cast or held. */
+export const hasCast = (state: GameState): boolean =>
+  Object.values(state.days).some((d) => d.items.some((i) => i.done))
+
 /** The last day before a date that had spells, and which of them can be prepared again, cast or not. */
 export function lastSpells(state: GameState, date: string): { from: string; spells: Spell[] } | null {
   const from = Object.keys(state.days)
@@ -404,10 +422,15 @@ function noteAhead(before: GameState, after: GameState): GameState {
 /** XP from wards marked the day after. Nothing else about a day that is over can pay. */
 const lateXp = (state: GameState, date: string) => getDay(state, date).items.filter((i) => i.done && i.late).length * XP.spell
 
+/** The XP an action gave, or took back when it is below 0. */
+export function xpChange(before: GameState, after: GameState): number {
+  const yesterday = addDays(after.today, -1)
+  return xpEarned(after, after.today) - xpEarned(before, after.today) + lateXp(after, yesterday) - lateXp(before, yesterday)
+}
+
 /** Pays the difference an action made to today, so undoing takes back exactly what was given. */
 function pay(before: GameState, after: GameState): GameState {
-  const yesterday = addDays(after.today, -1)
-  const change = xpEarned(after, after.today) - xpEarned(before, after.today) + lateXp(after, yesterday) - lateXp(before, yesterday)
+  const change = xpChange(before, after)
   return change === 0 ? after : reachXp(after, after.xp + change)
 }
 

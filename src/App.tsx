@@ -6,6 +6,7 @@ import { Onboarding } from './components/Onboarding'
 import { SpellbookView, type Shelf } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
+import { XpGain } from './components/XpGain'
 import { masteryReviews } from './game/mastery'
 import { useGame } from './store'
 import { BookIcon, SunIcon, StarIcon } from './ui/icons'
@@ -73,6 +74,7 @@ export default function App() {
       </nav>
 
       <LevelUpModal />
+      <XpGain />
     </div>
   )
 }

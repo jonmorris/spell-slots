@@ -1,0 +1,1 @@
+| 2026-12-26 | Design | Today says how to cast until the first cast, a moved spell shows its day, Prepare is for tomorrow once today is cast, and locked spells say what practice they take | DECISIONS.md → Four confusing spots |

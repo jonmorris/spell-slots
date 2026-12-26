@@ -173,6 +173,12 @@ Effort labels say what the work feels like ("an hour", "deep") rather than what
 it costs the system ("2 slots"), because the player is budgeting attention,
 not currency.
 
+The owner found the writing too literal and, on 2026-12-26, chose "a touch of
+magic" over plain or full fantasy: names, headings and big moments have
+character, while buttons, instructions and errors stay plain. Full fantasy was
+turned down because it is harder for someone new to follow. The open jokes stay in
+character creation. `docs/WRITING.md` is the guide.
+
 ## What it is for
 
 Stated by the owner on 2026-12-24. A day holds only so much before you tire,
@@ -415,6 +421,22 @@ top opens it. How it stays true:
   kept use the day the current balance began. If the days since then come to more than
   the XP, the oldest are left out, because they must have been paid the old way.
 - A future change to what things give has to set `xpFrom` again, as `rebalance` does.
+
+### Explaining XP (2026-12-26)
+
+The owner said "we need to explain the xp rules to users somehow", and left open whether
+as they happen, in setup, as hints or in the UI. `status: proposed`:
+
+- The amount shows for a moment by what was tapped. It lies over the page, so nothing
+  moves. If what was tapped has gone, it shows by the XP bar. With reduced motion it
+  appears and goes without moving.
+- XP from something in a pop-up shows once the pop-up closes, or it would be behind it.
+- Undoing shows no "-10 XP", because that would read as a penalty. The bar goes back.
+- A screen reader hears one total after a pause, so ticking off several cantrips in a
+  row isn't several interruptions.
+- The XP log starts with what gives XP. Finishing a goal, challenge or campaign is listed
+  once the player has that ability. Both take their amounts from `XP` in the config.
+- Setup stays without the numbers, to keep it short.
 
 ## A warmer opening
 
@@ -853,3 +875,17 @@ Shown pictures of tabs first and title first, the owner chose tabs first.
 - A section always opens on its first sub-tab. Spellbook used to remember the last one
   and the others didn't.
 - The skill points moved from beside the Spellbook title to the Tree's first line.
+
+## Four confusing spots (2026-12-26)
+
+Simulated users stumbled on these. Asked whether to fix all four or some, the owner said yes.
+
+- Today says to tap a spell to cast it, until the first one is ever cast. Setup explains
+  it too, but setup can be skipped. With only wards it says how to mark one held.
+- A spell moved past tomorrow has no screen until its day comes, so the Spellbook shows
+  the day. Its sheet can also unprepare it.
+- Once everything today is cast there is nothing to swap, so Prepare in the Spellbook is
+  for tomorrow, and the line above the list says so.
+- The tree says "10 days of tier 2" instead of "After 10 days", which sounded like waiting.
+  "Do it on 10 days" was suggested first, but under a locked spell it seems to mean that
+  spell, not the one before it.

@@ -4,7 +4,7 @@ import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, lastSpells, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, ownCantrips, totals,
+  canSwap, capacity, concentratingOn, emptyDay, freeSlots, getDay, hasCast, initialState, lastSpells, preparedLater, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, ownCantrips, totals,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -631,5 +631,28 @@ describe('XP for preparing for tomorrow', () => {
     expect(loaded).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
     const cleared = run(loaded, { type: 'unprepare', date: tomorrow(loaded), itemId: items(loaded, tomorrow(loaded))[0].id })
     expect(cleared).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
+  })
+})
+
+describe('what the screens point out', () => {
+  it('names the day of a spell moved past tomorrow, and only that', () => {
+    const s = add(fresh(), 'Read')
+    const id = s.spells[0].id
+    expect(preparedLater(s, id)).toBeNull()
+    expect(preparedLater(run(s, { type: 'reschedule', itemId: items(s)[0].id, to: addDays(s.today, 1) }), id)).toBeNull()
+    const moved = run(s, { type: 'reschedule', itemId: items(s)[0].id, to: addDays(s.today, 4) })
+    expect(preparedLater(moved, id)).toBe(addDays(s.today, 4))
+  })
+
+  it('has nothing to swap once everything is cast', () => {
+    const s = add(fresh(), 'Read')
+    expect(canSwap(s, s.today)).toBe(true)
+    expect(canSwap(cast(s), s.today)).toBe(false)
+  })
+
+  it('knows whether anything was ever cast, whatever the day', () => {
+    const s = add(fresh(), 'Read')
+    expect(hasCast(s)).toBe(false)
+    expect(hasCast(run(cast(s), { type: 'tick', now: at(3) }))).toBe(true)
   })
 })
