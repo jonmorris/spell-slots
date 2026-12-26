@@ -206,6 +206,8 @@ async function screens(level) {
     await scan(page, at('a level waiting'))
     await button(page, 'Level up', true).click()
     await scan(page, at('the level up'))
+    await button(page, 'Share', true).click()
+    await scan(page, at('sharing a level'))
   }
   await page.context().close()
 }
@@ -253,6 +255,22 @@ async function wards() {
   await button(page, 'New spell').click()
   await button(page, 'Ward', true).click()
   await scan(page, 'preparing a new ward')
+  await page.context().close()
+}
+
+/** Sharing the days something was done on, from the spell and with its name taken off. */
+async function sharing() {
+  const page = await open(saveAt(20))
+  await section(page, 'Spellbook').click()
+  await button(page, /^Call the dentist/).first().click()
+  await scan(page, 'a spell with days to share')
+  await button(page, 'Share your 20 days').click()
+  await scan(page, 'sharing days')
+  check('the picture says what it shows', await page.getByRole('img', { name: 'The picture: 20 days: Call the dentist about the appointment' }).isVisible())
+  await page.getByLabel('Name on the picture').fill('')
+  check('and nothing more once the name is cleared', await page.getByRole('img', { name: 'The picture: 20 days and counting' }).isVisible())
+  await page.keyboard.press('Escape')
+  check('closing it goes back to the spell', await button(page, 'Share your 20 days').isVisible())
   await page.context().close()
 }
 
@@ -313,7 +331,7 @@ async function popups() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), wards(), screens(5), screens(20)])
+  await Promise.all([setup(), popups(), wards(), sharing(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

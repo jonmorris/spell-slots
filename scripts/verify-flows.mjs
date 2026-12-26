@@ -506,6 +506,60 @@ async function keeper(me) {
   check('a damaged save is kept, not written over', (await page.evaluate(() => localStorage.getItem('spell-slots/unreadable'))) === '{"version":2,')
 }
 
+/** Shares three days of going to bed on time, first without a share menu and then with one. */
+async function sharer(me) {
+  const { page, button, check, tap, section, sees, shot } = me
+  const stored = () => page.evaluate(() => localStorage.getItem('spell-slots/v2'))
+  await tap('Get started')
+  await tap('Go to bed on time')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Make the bed')
+  await tap('Go to Today')
+  await section('Spellbook')
+  await tap('Go to bed on time')
+  check('nothing to share before anything is done', (await button(/^Share/).count()) === 0)
+  const save = JSON.parse(await stored())
+  const spellId = save.spells[0].id
+  // Far apart, because only the number of days counts.
+  for (const date of ['2025-01-02', '2025-03-04', '2025-06-07'])
+    save.days[date] = { date, cantrips: [], extras: [], items: [{ id: date, spellId, name: 'Go to bed on time', cue: '', target: null, tier: null, done: true, doneAt: null }] }
+  await page.evaluate((s) => localStorage.setItem('spell-slots/v2', s), JSON.stringify(save))
+
+  const openCard = async () => {
+    await section('Spellbook')
+    await tap('Go to bed on time')
+    await tap('Share your 3 days')
+  }
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true, writable: true }) })
+  await page.reload({ waitUntil: 'load' })
+  await openCard()
+  await shot('picture')
+  const before = await stored()
+  const [picture] = await Promise.all([page.waitForEvent('download'), tap('Save picture')])
+  check('without a share menu the picture can be saved', picture.suggestedFilename() === 'spell-slots-3-days.png' && (await button('Share').count()) === 0)
+
+  await page.evaluate(() => {
+    navigator.canShare = () => true
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async ({ files, text }) => {
+      window.shared = { text, type: files[0].type, count: files.length }
+      if (window.refuse) throw new DOMException('', window.refuse)
+    } })
+  })
+  await page.getByLabel('Name on the picture').fill('')
+  await tap('Share')
+  const shared = await page.evaluate(() => window.shared)
+  check('a cleared name isn’t shared', shared.count === 1 && shared.type === 'image/png' && shared.text === '3 days and counting', shared.text)
+  await page.evaluate(() => { window.refuse = 'AbortError' })
+  await tap('Share')
+  check('closing the share menu says nothing', !(await page.getByText('didn’t open').count()))
+  await page.evaluate(() => { window.refuse = 'NotAllowedError' })
+  await tap('Share')
+  await page.getByText('didn’t open').waitFor()
+  check('a share menu that fails says what to do', await sees('Save the picture instead.'))
+  check('sharing changes nothing in the save', (await stored()) === before)
+}
+
 /** Comes back at level 10 from when levels took longer, then drinks a lot of water. */
 async function sipper(me) {
   const { page, button, check, tap, choose, section, top, sees, shot } = me
@@ -587,6 +641,7 @@ try {
     person('curious', curious, 'no-preference'),
     person('keeper', keeper),
     person('sipper', sipper),
+    person('sharer', sharer),
   ])
 } finally {
   await browser?.close()

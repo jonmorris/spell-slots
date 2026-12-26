@@ -376,6 +376,10 @@ spells that use a slot and are held instead of cast, and can be marked the next 
 They were all hand-written at first. The owner pointed out that spells have a tree to grow
 on, so wards got a branch with the same rules.
 
+The owner asked for streaks people could share. The app had dropped streaks on purpose, so
+the picture counts days instead: a star for each one, evenly spaced, with no way to show a
+gap. It is drawn on the phone, and the name can be taken off before it goes anywhere.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -420,3 +424,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Shortened the levels and let cantrips repeat |
 | 2026-12-26 | 13 | Made levels wait for a button, with a small celebration |
 | 2026-12-26 | 13 | Gave higher tiers more XP |
+| 2026-12-26 | 13 | Added pictures of a win to share |

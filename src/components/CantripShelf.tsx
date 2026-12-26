@@ -4,6 +4,7 @@ import { HIGHEST_LIMIT, PAID_CASTS } from '../game/config'
 import { castLimit, cantripLimit, knownCantrips, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { ShareDays } from './ShareWin'
 import { ShelfBook } from './ShelfBook'
 import { TierPicker } from './TierPicker'
 
@@ -89,6 +90,7 @@ export function CantripShelf() {
       {opened ? (
         <Sheet title={opened.name} subtitle={noteFor(opened) || undefined} onClose={() => setOpenId(null)}>
           <CantripActions cantrip={opened} onClose={() => setOpenId(null)} />
+          <ShareDays id={opened.id} name={opened.name} />
         </Sheet>
       ) : null}
 
