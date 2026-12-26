@@ -64,6 +64,9 @@ Bug reports go in GitHub issues.
 - **Progress.** A grid under Character: a row for each thing you've done, under
   its branch, and a square for each day you did it. Days with nothing are plain
   background, and nothing counts them.
+- **Sharing a win.** After three days of a spell, ward or cantrip, its sheet offers a
+  picture with a star for each day. A new level has one too. You see it first, can change
+  or remove the name, and choose where it goes. The app sends nothing itself.
 - **Vibration.** On an Android phone, casting gives a short buzz, the last spell of the
   day a double one and a level up a longer one. The switch is in **Character → Settings**.
 
@@ -179,6 +182,7 @@ src/game/      the rules: pure functions and a reducer, no React
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
+  share.ts     what goes on a picture of a win
   sidequests.ts the day's suggestion and the one taken on
   storage.ts   localStorage, and carrying older saves over
   tree.ts      the skill tree, worked out from the catalog, tiers and books

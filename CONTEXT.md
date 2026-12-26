@@ -123,6 +123,11 @@ The one mastered spell featured on Profile, with an **emblem**.
 **Accomplishment**:
 The permanent record of something finished.
 
+**Win**:
+Something done that can be shared as a picture: the days a spell, ward or cantrip was done
+on, or a level.
+_Avoid_: Streak
+
 **Specialization**:
 The one **interest** the player chooses, with themed spells and a challenge of its own. An
 interest is not a branch of the skill tree, though Knowledge is the name of both.

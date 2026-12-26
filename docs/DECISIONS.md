@@ -1142,6 +1142,29 @@ What it is, below, is `status: proposed`.
 - The groups a player makes at level 16 were "Your spellbooks", the same word as the
   Spellbook tab. They are "Collections". Groups already made are kept.
 
+## Sharing a win as a picture (2026-12-26)
+
+The owner said "We should also enable social sharing", for "a streak or something, like
+you go to bed on time every day". Everything below is `status: proposed`.
+
+- **It is a picture, sent through the phone's own share menu.** That reaches every app
+  someone has, with no account or button for each one. Where there is no share menu, the
+  picture can be saved. It is drawn on the device and the app itself sends nothing.
+- **It counts days, not a streak.** The app has no streaks (see Nothing repeats). The
+  picture has one gold star for each day, evenly spaced, so it can't show a gap. The offer
+  starts at 3 days.
+- **Two wins for now:** the days a spell, ward or cantrip was done on, and a new level.
+- **It is offered where the win already shows:** in the spell's own sheet, and under
+  Continue after a level up. Nothing asks people to share, and sharing gives no XP, so
+  nobody is nudged into making something private public.
+- **The name can be changed or cleared.** A spell can say a lot about someone. The picture
+  is shown first, and the file name never holds the spell's name.
+- **No link to the app yet.** The site is still a preview. Whether to add one is a choice
+  for launch.
+- **The crest is copied line by line from the page.** Turning it into an image first would
+  be shorter, but the page would have to allow image addresses made up on the spot, which
+  the planned content policy blocks.
+
 ## Checking the balance (2026-12-26)
 
 The owner asked for a check that "the structure of the skill system, the incentives, the
