@@ -710,7 +710,11 @@ async function buzzed(me) {
   // Notes what the phone is asked to do, since nothing here can feel it.
   await page.addInitScript(() => {
     window.buzzes = []
-    navigator.vibrate = (pattern) => window.buzzes.push(pattern.length) > 0
+    window.shortest = Infinity
+    navigator.vibrate = (pattern) => {
+      window.shortest = Math.min(window.shortest, ...pattern.filter((_, i) => i % 2 === 0))
+      return window.buzzes.push(pattern.length) > 0
+    }
   })
   await page.reload({ waitUntil: 'load' })
   const felt = async () => (await page.evaluate(() => window.buzzes.splice(0))).join(' ')
@@ -754,6 +758,10 @@ async function buzzed(me) {
   await top('Settings')
   await vibration.tap()
   check('turning it on gives one to feel', (await felt()) === '1')
+  await tap('Test vibration')
+  check('the test is a short one and a long one', (await felt()) === '3' && (await sees(/short buzz, then a long one/)))
+  await shot('test')
+  check('none is too short for a phone to play', (await page.evaluate(() => window.shortest)) >= 40)
 
   await page.addInitScript(() => { navigator.vibrate = undefined })
   await page.reload({ waitUntil: 'load' })
