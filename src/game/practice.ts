@@ -83,7 +83,8 @@ export function activityRecords(state: GameState): ActivityRecord[] {
   const names = new Map<string, string>()
   for (const date of Object.keys(state.days).sort()) {
     const day = state.days[date]
-    for (const i of day.items) if (i.done) names.set(i.spellId, i.name)
+    // A step of a campaign is done once, so it has no record to keep.
+    for (const i of day.items) if (i.done && !i.step) names.set(i.spellId, i.name)
     for (const x of day.extras) if (x.spellId) names.set(x.spellId, x.name)
     for (const c of day.cantrips) if (c.done) names.set(c.cantripId, c.name)
   }

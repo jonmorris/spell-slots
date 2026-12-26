@@ -758,11 +758,46 @@ Starting points to test, none of them chosen by the owner beyond trying them:
   wizard ends in the same editor used later.
 
 The level 19 campaigns, projects split into milestones, are left as they are. Quests may
-replace them. Ready-made plans, such as a month without alcohol, are a separate idea and
-aren't built.
+replace them. Ready-made campaigns are a separate thing: see below.
 
 A finished task is stored as an extra, like a side quest, so the history and XP stay right if
 quests are taken out.
+
+## Ready-made campaigns
+
+`status: proposed` on 2026-12-26. They are on the preview site for the owner to judge, and have
+no log entry until they settle it.
+
+The owner suggested "preset daily spell selections like a big multi day set play", with 75 Hard
+and Clean Mama as examples, leaned towards calling them campaigns, and asked where things like Dry
+January fit. They chose that campaigns share the Quests page. They haven't said which ones to have, so the
+first set is small. The rest is a starting point too:
+
+- **Two kinds.** A plan lays out each day, and the next one waits until this one is done. A month
+  holds one ward or spell and counts the days it was done.
+- **They use slots.** Unlike a quest's tasks, these are the day's plan, so they are prepared like
+  any spell and give the same XP. That also keeps them honest about how much fits in a day.
+- **They prepare themselves,** as far as the free slots go, for today and tomorrow. Repeats go
+  first. Each date is filled once, so what is taken off stays off. What it puts there by
+  itself doesn't count as the player preparing for tomorrow.
+- **Nothing starts over, and no gap is shown.** 75 Hard restarts after one bad day, which is the
+  opposite of what this app is for. A day off moves a plan along by a day, and a month only
+  shows the days that were held.
+- **A month ends by itself,** since holding off has no last task. Its last day can be marked the
+  next morning, and one with nothing done just ends.
+- **Moving up a month's spell moves the month,** and the days done with the easier one still count.
+- **Steps of a plan aren't in the Spellbook.** Fourteen one-off jobs would bury the player's own.
+  The cost is that washing the sheets in a plan doesn't count towards the skill tree.
+- **A step can be left out,** because no plan suits every home. The last one can't, since only
+  Focus completes anything.
+- **Finishing gives 20 XP** after work on 5 different days, as for a quest. A day counts towards one
+  finished campaign only, so a month for every spell at once pays once. Doing everything
+  reaches level 20 in 167 days, where it was 165, and two days out of three in 250, where it was 247.
+- **The first set is three:** a dry month, a month of any one thing, and two weeks of small house
+  jobs in our own words. They are drafts, in `src/game/campaigns.ts`. A month of anything is
+  there so the app needn't list every challenge people do.
+
+An ended campaign stays in the save, so the Progress grid can still name its row.
 
 ## Choosing, preparing and editing spells (2026-12-25)
 

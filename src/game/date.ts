@@ -47,6 +47,9 @@ export function formatLong(key: string): string {
   return keyToDate(key).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 }
 
+/** A date without its weekday, such as January 31. */
+export const formatDate = (key: string): string => keyToDate(key).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+
 export function formatDay(key: string, today: string): string {
   if (key === today) return 'Today'
   if (key === addDays(today, -1)) return 'Yesterday'

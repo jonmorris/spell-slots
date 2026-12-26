@@ -77,8 +77,12 @@ export interface Item extends Done {
   late?: boolean
   /** The player closed the question about whether this ward held. */
   closed?: boolean
-  /** Put here by a repeat, not by the player. */
+  /** Put here by a repeat or a ready-made campaign, not by the player. */
   repeat?: boolean
+  /** The ready-made campaign it was prepared for. */
+  runId?: string
+  /** Which step of that campaign's plan it is. It has no spell in the Spellbook. */
+  step?: string
   /** The kind word it was cast with, kept so it doesn't change. On trial: see game/cheers.ts. */
   cheer?: string
 }
@@ -195,7 +199,7 @@ export interface Campaign {
 /** Something finished for good. Kept even when what earned it is deleted. */
 export interface Accomplishment {
   id: string
-  kind: 'goal' | 'challenge' | 'campaign' | 'book' | 'quest'
+  kind: 'goal' | 'challenge' | 'campaign' | 'book' | 'quest' | 'run'
   sourceId: string
   name: string
   date: string
@@ -258,6 +262,27 @@ export interface Quest {
   doneOn: string | null
 }
 
+/** A ready-made campaign the player started. On trial: see game/campaigns.ts. */
+export interface CampaignRun {
+  id: string
+  campaignId: string
+  name: string
+  /** What a month is for. Null for a plan, whose steps aren't in the Spellbook. */
+  spellId: string | null
+  /** Easier versions of that spell it was for before the player moved up. */
+  earlier: string[]
+  startsOn: string
+  /** The last day of a month. A plan takes as long as it takes. */
+  endsOn: string | null
+  /** The latest date it has prepared something for, so a date is only filled once. */
+  filledFor: string | null
+  /** Steps of a plan the player left out. */
+  skipped: string[]
+  doneOn: string | null
+  /** Set when the player ended it early. It stays, so the history keeps its name. */
+  leftOn: string | null
+}
+
 /** What the character card is framed with. It only changes how the card looks. */
 export type FrameId = 'metal' | 'book' | 'astrolabe'
 
@@ -300,6 +325,7 @@ export interface GameState {
   bought: Bought[]
   sideQuest: SideQuest | null
   quests: Quest[]
+  runs: CampaignRun[]
   settings: { reduceMotion: boolean; vibrate: boolean; sound: boolean; holdToCast: boolean; frame: FrameId }
   /** For testing: how many days ahead of the real date the app is. Never on a real save. */
   debugDays?: number

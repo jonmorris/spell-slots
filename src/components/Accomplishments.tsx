@@ -9,6 +9,7 @@ const KINDS: Record<Accomplishment['kind'], string> = {
   campaign: 'Campaign',
   book: 'Book',
   quest: 'Quest',
+  run: 'Campaign',
 }
 
 export function Accomplishments() {

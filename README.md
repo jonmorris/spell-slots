@@ -67,6 +67,8 @@ Bug reports go in GitHub issues.
   the family. Start one in the Spellbook: answer a question or two and get a list to change,
   or write your own. Focus shows the next task of each, and a tap opens the rest, which you
   can do in any order. They use no slot. Set one aside and it waits.
+- **Ready-made campaigns.** On trial. A plan with a small job or two for each day, or a month of
+  one ward or spell. Start one on the Spellbook's Quests page and it is prepared for you each day.
 - **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest or a quest's task,
   for the first three of those in a day,
   2 each for the first three casts of a cantrip in a day,
@@ -214,6 +216,7 @@ src/game/      the rules: pure functions and a reducer, no React
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
   share.ts     what goes on a picture of a win
+  campaigns.ts ready-made campaigns and what they prepare each day
   quests.ts    quests, their templates and doing their tasks
   sidequests.ts the day's suggestion and the one taken on
   storage.ts   localStorage, and carrying older saves over
