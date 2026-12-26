@@ -166,10 +166,16 @@ async function screens(level) {
   await page.keyboard.press('Escape')
 
   await section(page, 'Character').click()
+  const places = new Set()
   for (const frame of ['Metal', 'Book cover', 'Astrolabe']) {
     await button(page, frame).click()
+    places.add(await page.evaluate(() => ['.hero', '.topbar'].map((s) => {
+      const el = document.querySelector(s)
+      return `${s} ${el.offsetTop} ${el.offsetHeight}`
+    }).join(', ')))
     await scan(page, at(`Character, ${frame},`))
   }
+  check(at('changing the frame moves nothing'), places.size === 1, [...places].join(' | '))
   await button(page, /^Progress/).click()
   await scan(page, at('Progress'))
   if (level === 20) {
