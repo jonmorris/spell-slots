@@ -5,6 +5,7 @@ import { momentOf, type Moment } from './game/moments'
 import { reducer, xpChange, type Action } from './game/state'
 import { changedElsewhere, load, save } from './game/storage'
 import type { GameState } from './game/types'
+import { playFor, readySound } from './ui/sound'
 import { vibrateFor } from './ui/vibrate'
 
 /** The last XP given, or taken back when it is below 0. `n` tells two of the same amount apart. */
@@ -22,7 +23,7 @@ interface GameContextValue {
 interface Played {
   state: GameState
   gained: XpGained
-  /** The last moment worth a buzz. A new object each time, so two of the same kind both count. */
+  /** The last moment worth a buzz or a sound. A new object each time, so two of the same kind both count. */
   moment: { kind: Moment } | null
 }
 
@@ -48,11 +49,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     save(state)
   }, [state])
 
-  const { vibrate } = state.settings
+  const { vibrate, sound } = state.settings
   useEffect(() => {
     if (moment && vibrate) vibrateFor(moment.kind)
-    // Only a new moment, so changing the setting doesn't repeat the last one.
+    if (moment && sound) playFor(moment.kind)
+    // Only a new moment, so changing a setting doesn't repeat the last one.
   }, [moment])
+
+  useEffect(() => {
+    if (!sound) return
+    document.addEventListener('click', readySound, { once: true })
+    return () => document.removeEventListener('click', readySound)
+  }, [sound])
 
   // Move to a new date on its own, and again whenever the app comes back into
   // view: a phone that slept through midnight never fired the timer.

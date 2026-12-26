@@ -1208,3 +1208,23 @@ The owner asked "Can we add a haptic feedback?" Which moments get one, and how s
   nothing, so the switch also needs a screen that is mainly used by touch.
 
 `src/game/moments.ts` decides what counts, and `src/ui/vibrate.ts` holds the lengths.
+
+## Sounds, off until someone turns them on (2026-12-26)
+
+The owner asked "Should we also consider sound?", then "Also, we should do a setting for
+our sounds." The setting was asked for. The rest is `status: proposed`, including which set
+of sounds, with three made to compare.
+
+- **Off to start.** A web app plays at the media volume, so on Android a chime could go off
+  in a meeting with the ringer silenced. Vibration does the everyday job.
+- **The same moments as the buzz.** A spell or side quest gives two rising notes, and a ward
+  two lower, falling ones. The last spell of the day adds a third note, and a level gets a
+  short run. A cantrip is one very quiet note, because it can happen many times a day.
+- **Never for anything else.** Undoing, preparing, a waiting level and anything not done stay
+  silent, and a sound is never the only sign of something.
+- **Made in the browser, not recorded.** Each is a few notes in `src/ui/sound.ts`, so there
+  are no files to download or license, and they work offline.
+- **It shouldn't interrupt music.** On an iPhone the page asks for the "ambient" kind of audio,
+  which mixes with other apps and follows the silent switch. An iPhone without that request
+  treats Web Audio the same way. Chrome's notes on audio focus list players and videos as what
+  can pause other apps, not Web Audio. Neither has been tried on a real phone yet.
