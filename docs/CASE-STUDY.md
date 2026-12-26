@@ -307,7 +307,8 @@ rather than stored, so undoing a cast undoes everything that followed from it.
 With the features in, a review of the look found purple gradients and glow on
 every screen competing with the slots. The chrome went neutral grey, which was
 clearer but lost character, so the purple came back as flat colour and only the
-cast orbs glow.
+cast orbs glow. Gold later took on a meaning of its own: where you are, and what
+you've done, so a spell turns from purple to gold as it is cast.
 
 The once-a-day XP rule did not survive its first day of use. One cast reached
 level 2 and every later one gave nothing, so the owner replaced it: everything
@@ -491,3 +492,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 9 | Got the app ready for its own address, with releases kept apart from the preview |
 | 2026-12-26 | 13 | Tried small announcements for round numbers of spells and days, counted in total and never in a row |
 | 2026-12-26 | 13 | Tried an intro quest that goes on teaching after setup, with steps that complete when you do them |
+| 2026-12-26 | 13 | Gave gold a meaning: where you are and what you've done |

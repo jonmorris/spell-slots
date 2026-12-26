@@ -20,6 +20,7 @@
 
   --cantrip: #5eead4;
   --tier-2: #a78bfa;
+  /* Where you are and what you've done. Violet is for what you can still do. */
   --gold: #f5c26b;
   --danger: #fb7185;
 
@@ -137,7 +138,7 @@ h1, h2, h3, b { font-weight: 500; }
 .section-title {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--gold);
 }
 
 .section-note {
@@ -216,6 +217,7 @@ h1, h2, h3, b { font-weight: 500; }
 }
 
 .topbar-title .title-name {
+  color: var(--gold);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -347,10 +349,13 @@ h1, h2, h3, b { font-weight: 500; }
 
 .slot.spent {
   background: var(--cast, #2f2358);
-  border-color: var(--cast-line, var(--violet-line));
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
 }
 
-/* The orb: a hollow ring that fills when its spell is cast. The only thing that
+/* Cast or held, whatever color it had while it was waiting. */
+.orb.is-spent, .shield.is-spent, .cast-mark .flash { --accent: var(--gold); }
+
+/* The orb: a hollow ring that fills with gold when its spell is cast. The only thing that
    gives off light, so everything around it is flat colour. */
 .orb {
   position: relative;
@@ -492,7 +497,7 @@ h1, h2, h3, b { font-weight: 500; }
 }
 
 .slot.spent .slot-name { color: #d9d0f5; }
-.slot.spent .slot-meta { color: #b9aee0; }
+.slot.spent .slot-meta { color: #e3c48d; }
 
 .slot-meta {
   display: flex;
@@ -713,7 +718,7 @@ h1, h2, h3, b { font-weight: 500; }
 .plan-day { position: relative; display: flex; gap: 12px; padding-bottom: 16px; }
 .plan-day:not(:last-child)::before { content: ''; position: absolute; top: var(--mark); bottom: 0; left: calc(var(--mark) / 2 - 1px); width: 2px; background: var(--line); }
 .plan-mark { display: grid; place-items: center; width: var(--mark); height: var(--mark); flex: none; border: 2px solid var(--tier-2); border-radius: 50%; font-size: 0.875rem; }
-.plan-mark.is-done { background: var(--tier-2); color: var(--bg); }
+.plan-mark.is-done { border-color: var(--gold); background: var(--gold); color: var(--bg); }
 .plan-mark svg { width: 16px; height: 16px; }
 .plan-day.is-next .plan-mark { border-color: var(--gold); color: var(--gold); }
 .plan-day.is-next .section-note { color: var(--gold); }
@@ -1158,7 +1163,7 @@ h1, h2, h3, b { font-weight: 500; }
 }
 
 .tab[aria-current='page'] {
-  color: var(--text);
+  color: var(--gold);
   background: var(--violet-deep);
 }
 
@@ -1284,10 +1289,9 @@ progress::-moz-progress-bar { background: var(--gold); }
 .emblem-choice[aria-pressed='true'] { border-color: var(--gold); }
 .signature-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .slot.signature { --accent: var(--gold); }
-/* A cast row takes the colour of its orb when that isn't violet. */
+/* A cast row keeps a tint of its own color when that isn't violet. */
 [data-interest] .slot, .slot.signature {
   --cast: color-mix(in srgb, var(--accent) 20%, var(--surface));
-  --cast-line: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 .slot.signature.spent .emblem { animation: ignite 700ms var(--ease); }
 .slot.signature.spent .emblem circle { fill: var(--gold); }
@@ -1301,7 +1305,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 [tabindex='-1']:focus { outline: none; }
 .segments { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--line); }
 .segments button { flex: 1 1 0; min-height: 44px; padding: 0 6px; white-space: nowrap; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
-.segments button[aria-pressed='true'] { background: var(--violet-deep); color: var(--text); }
+.segments button[aria-pressed='true'] { background: var(--violet-deep); color: var(--gold); }
 /* The same room under the sub-tabs on every page. The level card keeps its own, for its frame. */
 .subtabs { margin-bottom: 20px; }
 .subtabs + :not(.hero) { margin-top: 0; padding-top: 0; }
@@ -1354,6 +1358,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .book-row .btn { flex: none; }
 .book-row .switch { margin-right: 4px; }
 .on-today { display: flex; align-items: center; gap: 4px; flex: none; font-size: 0.8125rem; font-weight: 500; color: var(--tier-2); }
+.on-today.is-done { color: var(--gold); }
 .on-today svg { width: 16px; height: 16px; stroke-width: 2.5; }
 .prepared-on { flex-wrap: wrap; min-height: 48px; margin-top: 16px; padding: 0 8px 0 16px; border-radius: var(--control); background: var(--violet-deep); border: 1px solid var(--violet-line); }
 
@@ -1384,7 +1389,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 
 
 /* What was done each day. It reaches the edges of the screen, to fit more days. */
-.grid tbody { --mark: var(--tier-2); }
+.grid tbody { --mark: var(--gold); }
 .grid-scroll { position: relative; margin: 0 -16px; overflow-x: auto; overscroll-behavior-x: contain; }
 .grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; font-size: 0.8125rem; }
 .grid :is(th, td) { width: 1.6875rem; min-width: 1.6875rem; height: 2.25rem; padding: 0; border: solid var(--line); border-width: 0 0 1px 1px; font-weight: 400; }
@@ -1420,7 +1425,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 /* As many to a row as asked for, or fewer when large text needs the room. */
 .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(4.9rem, (100% - (var(--columns) - 1) * 4px) / var(--columns)), 1fr)); gap: 4px; margin-top: 16px; }
 .branches button { min-height: 44px; padding: 0 2px; border-radius: 8px; font-size: 0.875rem; font-weight: 500; color: var(--muted); background: var(--surface); }
-.branches button[aria-pressed='true'] { background: var(--violet-deep); color: var(--text); }
+.branches button[aria-pressed='true'] { background: var(--violet-deep); color: var(--gold); }
 .tree { margin: 8px 0 0; padding: 0 0 0 8px; list-style: none; --orb: clamp(48px, 3rem, 64px); --wire: var(--line-strong); }
 .tree-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; padding-left: 8px; text-align: center; font-size: 0.75rem; color: var(--muted); }
 .tree-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; padding-bottom: 28px; }
@@ -1431,7 +1436,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .tree-row::after { left: -8px; top: calc(var(--orb) / 2); width: calc(100% / 6 + 8px - var(--orb) / 2); height: 2px; }
 .node { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0 3px; text-align: center; }
 .node + .node::before, .tree-chain .node::before { left: calc(-50% + var(--orb) / 2); top: calc(var(--orb) / 2); width: calc(100% - var(--orb)); height: 2px; }
-.node.is-added + .node:is(.is-added, .is-open)::before { background: var(--tier-2); }
+.node.is-added + .node:is(.is-added, .is-open)::before { background: var(--gold); }
 .tree-fork { grid-column: 2 / span 2; }
 .tree-chain { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; padding-bottom: 24px; }
 .tree-chain:last-child { padding-bottom: 0; }
@@ -1446,12 +1451,12 @@ progress::-moz-progress-bar { background: var(--gold); }
 .node-orb { position: relative; display: grid; place-items: center; width: var(--orb, 48px); height: var(--orb, 48px); border-radius: 50%; border: 3px solid var(--edge); font-size: 0.8125rem; font-weight: 500; }
 .node-orb > svg:not(.node-ring, .node-shield) { width: 20px; height: 20px; stroke-width: 1.8; }
 .node-ring { position: absolute; inset: -3px; transform: rotate(-90deg); }
-.node-ring circle { fill: none; stroke: var(--tier-2); stroke-width: 3; }
+.node-ring circle { fill: none; stroke: var(--gold); stroke-width: 3; }
 /* Large text stops growing where a word would no longer fit its column. */
 .node-name { margin-top: 6px; font-size: min(0.8125rem, 7vw); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
 .node-note { margin-top: 2px; font-size: 0.75rem; line-height: 1.25; color: var(--muted); }
 .node.is-part .node-orb { border-color: var(--surface-3); }
-.node.is-added .node-orb { border-color: var(--tier-2); background: var(--tier-2); color: var(--bg-deep); }
+.node.is-added .node-orb { border-color: var(--gold); background: var(--gold); color: var(--bg-deep); }
 .node.is-open .node-orb { border-color: var(--tier-2); color: var(--tier-2); }
 .node.is-open .node-note { color: var(--tier-2); }
 .node.is-locked :is(.node-orb, .node-name) { color: var(--muted); }
@@ -1459,15 +1464,15 @@ progress::-moz-progress-bar { background: var(--gold); }
 .node-orb > .node-shield { position: absolute; inset: -5px; z-index: -1; overflow: visible; }
 .node.is-ward .node-orb { z-index: 0; }
 .node-shield path { fill: var(--bg); stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }
-.node:is(.is-added, .is-open) .node-shield path { stroke: var(--tier-2); }
-.node.is-added .node-shield path { fill: var(--tier-2); }
+.node.is-open .node-shield path { stroke: var(--tier-2); }
+.node.is-added .node-shield path { stroke: var(--gold); fill: var(--gold); }
 .node.is-part .node-shield path { stroke: var(--surface-3); }
-.node.is-part .node-shield .node-days { fill: none; stroke: var(--tier-2); }
+.node.is-part .node-shield .node-days { fill: none; stroke: var(--gold); }
 .node.is-book .node-orb { border-color: var(--gold); color: var(--gold); }
 .node.is-book .node-note { color: var(--gold); }
 .node.is-yours .node-orb { background: var(--gold); color: var(--bg-deep); }
 .tree-bar { height: 6px; margin-bottom: 12px; border-radius: 3px; background: var(--surface-3); }
-.tree-bar i { display: block; height: 100%; border-radius: 3px; background: var(--tier-2); }
+.tree-bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
 .tree-list { margin: 0 0 12px; padding: 0; list-style: none; }
 .tree-list li { padding: 12px 0; border-top: 1px solid var(--line); font-weight: 500; }
 .tree-list li:first-child { border-top: 0; padding-top: 0; }
