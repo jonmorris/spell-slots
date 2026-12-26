@@ -5,10 +5,16 @@ import { useGame } from '../store'
 import { CheckIcon, PlusIcon } from '../ui/icons'
 import { CantripPicture } from './CantripPicture'
 
+/**
+ * A picture for each cast, hidden while the owner decides how they should look. Off, a
+ * cantrip has a plain count and a small flash. See DECISIONS.md, "A picture for each cast".
+ */
+const PICTURES_SHOWN: boolean = false
+
 /** Several taps in a row are read out as one count, once they stop. */
 const READ_AFTER = 700
 
-/** What a screen reader hears after a tap. The pictures say nothing, and later casts give no XP to announce. */
+/** What a screen reader hears after a tap. The count is only shown, and later casts give no XP to announce. */
 function useSpokenCount(times: number) {
   const [spoken, setSpoken] = useState('')
   const last = useRef(times)
@@ -24,8 +30,8 @@ function useSpokenCount(times: number) {
 }
 
 /**
- * A cantrip on Today. Each cast leaves a small picture, which is the count. One that can be
- * cast again keeps taking taps until it is done for the day.
+ * A cantrip on Today. One that can be cast again counts up with each tap, until it is done
+ * for the day.
  */
 export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
   const { state, dispatch } = useGame()
@@ -41,17 +47,23 @@ export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
       <CantripPicture id={c.cantripId} />
     </span>
   )
-  const cast = () => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
+  /** Counts casts here, so each gives a small flash and opening the page gives none. */
+  const [flash, setFlash] = useState(0)
+  const spark = flash && !PICTURES_SHOWN ? <span className="flash" aria-hidden="true" key={flash} /> : null
+  const cast = () => {
+    setFlash(limit === 1 && c.done ? 0 : flash + 1)
+    dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
+  }
 
   if (limit === 1)
     return (
       <div className={c.done ? 'cantrip done' : 'cantrip'}>
         <button className="cantrip-main" aria-pressed={c.done} onClick={cast}>
-          <span className="cantrip-box">{c.done ? <CheckIcon /> : null}</span>
+          <span className="cantrip-box">{c.done ? <CheckIcon /> : null}{spark}</span>
           <span className="cantrip-name">{c.name}</span>
           {/* Cast several times, then set to once a day. A tap takes one back. */}
           {times > 1 ? <span className="cantrip-times">{times} today</span> : null}
-          {picture(0)}
+          {PICTURES_SHOWN ? picture(0) : null}
         </button>
       </div>
     )
@@ -62,23 +74,33 @@ export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
     <div className={['cantrip', finished ? '' : 'repeats', times > 0 ? 'done' : ''].filter(Boolean).join(' ')}>
       {/* Not `disabled`, which would drop the focus of someone using a keyboard. */}
       <button className="cantrip-main" aria-disabled={finished} onClick={finished ? undefined : cast}>
-        <span className="cantrip-box">{finished ? <CheckIcon /> : <PlusIcon />}</span>
-        <span className="cantrip-body">
-          <span className="cantrip-name">{c.name}</span>
-          <span className="cantrip-tally">
-            <span className="cantrip-pictures" style={{ '--most': most } as CSSProperties}>
-              {Array.from({ length: most }, (_, i) => picture(i))}
+        <span className="cantrip-box">{finished ? <CheckIcon /> : <PlusIcon />}{spark}</span>
+        {PICTURES_SHOWN ? (
+          <span className="cantrip-body">
+            <span className="cantrip-name">{c.name}</span>
+            <span className="cantrip-tally">
+              <span className="cantrip-pictures" style={{ '--most': most } as CSSProperties}>
+                {Array.from({ length: most }, (_, i) => picture(i))}
+              </span>
+              <span className="cantrip-times">{times > 0 ? `${times} today` : null}</span>
             </span>
-            <span className="cantrip-times">{times > 0 ? `${times} today` : null}</span>
           </span>
-        </span>
+        ) : (
+          <>
+            <span className="cantrip-name">{c.name}</span>
+            {times > 0 ? <span className="cantrip-times">{times} today</span> : null}
+          </>
+        )}
       </button>
       {/* Its place is kept while there is nothing to undo, so the first tap moves nothing. */}
       <button
         className="cantrip-undo"
         style={times > 0 ? undefined : { visibility: 'hidden' }}
         aria-label={`Undo one: ${c.name}`}
-        onClick={() => dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })}
+        onClick={() => {
+          setFlash(0)
+          dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })
+        }}
       >
         Undo
       </button>

@@ -210,7 +210,7 @@ What a ward has in place of an orb.
 The three dots at the end of a slot, which open its sheet.
 
 **Cantrip list**:
-The cantrips under the slots. Each has a checkbox or, if its daily limit is more than one, a plus, then a check at the limit. Each cast leaves a small picture, such as a glass, and the row counts them.
+The cantrips under the slots. Each has a checkbox or, if its daily limit is more than one, a plus and a count, then a check at the limit.
 
 #### Spellbook
 
