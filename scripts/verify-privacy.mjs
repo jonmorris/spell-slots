@@ -65,7 +65,7 @@ try {
   await button('Make the bed').click()
   await button('Next').click()
   await button('Next').click()
-  await button('Go to Today').click()
+  await button('Go to Focus').click()
   await button('Write my own').click()
   await page.getByLabel('What is it?').fill(SECRET)
   await page.keyboard.press('Enter')

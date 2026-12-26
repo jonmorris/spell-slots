@@ -35,11 +35,11 @@ export function CantripShelf() {
 
   return (
     <>
-      <p className="day-sub">Small magic for every day. Turn one on and it’s on Today, no slot needed.</p>
+      <p className="day-sub">Small magic for every day. Turn one on and it’s on Focus, no slot needed.</p>
       <section className="section" data-tier="0">
         <div className="section-head">
           <h2 className="section-title">Your cantrips</h2>
-          <span className="section-note">{on} of {limit} on Today</span>
+          <span className="section-note">{on} of {limit} on Focus</span>
         </div>
         {mine.length === 0 ? <p className="empty-note">None yet. Add some below.</p> : null}
         {mine.map((c) => {
@@ -54,7 +54,7 @@ export function CantripShelf() {
                 className="switch"
                 role="switch"
                 aria-checked={c.on}
-                aria-label={`${c.name} on Today`}
+                aria-label={`${c.name} on Focus`}
                 onClick={() => (c.on ? turnOff(c.id) : turnOn(c.id))}
               />
             </div>

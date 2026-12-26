@@ -17,7 +17,7 @@ Bug reports go in GitHub issues.
   beside it.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
   spends it; tap ⋯ on a pending one to swap it, move it or put it back at no cost. Today
-  and tomorrow sit side by side on the Today screen.
+  and tomorrow sit side by side on the Focus tab.
 - **Wards.** Something to hold off from, like "No alcohol". It takes a slot and gives
   the same XP as a spell, with a shield instead of an orb. Mark it held that night or
   the next morning. If you don't, nothing is shown or counted.
@@ -54,10 +54,10 @@ Bug reports go in GitHub issues.
 - **Cantrips.** Small repeatable actions picked from 20 in five categories, written yourself, or
   learned from a spell you have mastered. They use no
   slot and have their own count. Some, such as a glass of water, can be cast
-  several times a day, each up to a limit that suits it: 8 for water, 2 for flossing. Today
+  several times a day, each up to a limit that suits it: 8 for water, 2 for flossing. Focus
   shows how many. Tap a cantrip in the Spellbook to change its limit. Save as many as interest you and swap them in
   when you like.
-- **Side quests.** On trial. Today offers one small optional thing, or you can write
+- **Side quests.** On trial. Focus offers one small optional thing, or you can write
   your own. It uses no slot, and there is one at a time and at most one done a day.
   Yours waits until you do it or drop it. Ignoring the suggestion costs nothing.
 - **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest,
@@ -160,7 +160,7 @@ Set `BASE_PATH` to verify a subpath build (see Deploying).
 **Character → Settings → Debug** has three buttons. **Fill the XP bar** gives
 enough XP for the next level, which then waits for the **Level up** button at the top. **Next day** moves the whole app to the next date, and it stays
 that many days ahead of the real one, even after a restart. **Earn a harder
-spell** fills in enough earlier days for Today to ask about moving up. The first
+spell** fills in enough earlier days for Focus to ask about moving up. The first
 press of any of them sets your real save aside on the device, and **Put my save back** returns
 to it and to the real date, undoing everything done since. They are there while
 the published site is a development preview, and should come out before the app is
