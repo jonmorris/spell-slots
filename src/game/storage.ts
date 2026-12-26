@@ -207,7 +207,7 @@ function dropWeekdays(saved: Enrollment & { days?: unknown }): Enrollment {
   return cantrip
 }
 
-/** Moves the chosen target into the name of a spell that had a built-in ladder. What was done keeps its target. */
+/** Moves the chosen target into the name of a spell that had built-in tiers. What was done keeps its target. */
 function dropBuiltIn(state: GameState): GameState {
   const renamed = new Map<string, string>()
   const spells = state.spells.map((saved: Spell & { ladder?: string | null }) => {

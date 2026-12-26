@@ -1,6 +1,6 @@
 import { ABILITIES } from '../game/abilities'
 import { levelInfo, rankFor } from '../game/config'
-import { booksLeft } from '../game/market'
+import { booksLeft } from '../game/books'
 import { totals } from '../game/state'
 import { useGame } from '../store'
 import { Modal } from '../ui/Modal'

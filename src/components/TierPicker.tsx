@@ -6,7 +6,7 @@ interface TierPickerProps {
   onChange: (tier: number) => void
 }
 
-/** Steps up and down a ladder one tier at a time. */
+/** Steps up and down a spell's custom tiers, one at a time. */
 export function TierPicker({ label, tiers, value, onChange }: TierPickerProps) {
   const now = Math.min(Math.max(1, value), tiers.length)
   return (

@@ -31,7 +31,6 @@ Decided on 2026-12-24:
 
 Still open:
 
-- Whether any tomes are paid (all free for now).
 - Where free play stops: the free classes are "free up to a point". Leaning to
   no cap on the game (paid adds convenience and looks), possibly a level cap.
   To be felt out, not decided.
@@ -43,12 +42,11 @@ Decided on 2026-12-25: the web first, app stores later, once people are paying.
 
 ## Exploring: progression
 
-Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
+Ideas from the owner on 2026-12-24. Two are settled since: levels give slots,
+cantrips, abilities and skill points, and there are no streaks
+(`docs/DECISIONS.md → Nothing repeats, and missed days don't count`).
 
-- A streak might add a percentage bonus to the XP earned that day.
-- Levels might grant spell slots, cantrips, or things not yet thought of.
 - How fast to level, and when new slots arrive.
-- Whether each habit also keeps its own streak.
 
 ## Phases
 
@@ -110,4 +108,4 @@ Ideas from the owner on 2026-12-24, not settled. No game numbers change yet.
   5e System Reference Document is released under CC BY 4.0; check what that
   covers and avoid Dungeons & Dragons branding.
 - **Competition.** Energy-budget planners built on spoon theory already exist.
-  The hard cap and the levelling are what to lead with.
+  The hard cap and the leveling are what to lead with.

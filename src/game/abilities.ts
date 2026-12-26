@@ -17,7 +17,7 @@ export const ABILITIES: Ability[] = [
     level: 6,
     name: 'Personal records',
     intro: 'Every spell leaves a mark.',
-    about: 'See your longest run of weeks, highest target and total practice for each activity, under Progress on this screen.',
+    about: 'See your longest run of weeks, the most you’ve done in a day and total practice for each activity, under Progress on this screen.',
   },
   {
     id: 'mastery',
