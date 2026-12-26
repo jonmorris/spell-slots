@@ -1,0 +1,1 @@
+| 2026-12-26 | Product | Level rewards moved to fill empty levels, with a sixth slot at 14, and finishing or custom tiers give extra XP only after days of practice | docs/DECISIONS.md → Level rewards |

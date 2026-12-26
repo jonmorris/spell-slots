@@ -1,10 +1,10 @@
 import { ABILITIES } from '../abilities'
 import { CANTRIPS } from '../catalog'
-import { HIGHEST_LIMIT, MAX_LEVEL, PAID_CASTS, levelInfo } from '../config'
+import { FINISH_DAYS, HIGHEST_LIMIT, MAX_LEVEL, PAID_CASTS, levelInfo } from '../config'
 import { addDays } from '../date'
 import { suggestedSideQuest } from '../sidequests'
 import { capacity, getDay, newId, type Action } from '../state'
-import type { AbilityId, GameState } from '../types'
+import type { AbilityId, Campaign, GameState } from '../types'
 import { castCantrips, castSpells, knowCantrips, monthOf, monthOfPlans, run } from './players'
 
 /** Ways the XP rules reward the wrong thing. Every plan at the top level is tried. */
@@ -27,7 +27,7 @@ export function planProblems(): string[] {
  * Tricks the check already found, waiting for the owner to choose a fix. The test fails on
  * any other, and on one here that no longer works, so take it off once it is fixed.
  */
-export const WAITING = ['campaigns', 'goals', 'custom-tiers']
+export const WAITING: string[] = []
 
 export interface Trick {
   id: string
@@ -49,6 +49,20 @@ function ownSpells(s: GameState, count: number, extra = {}): GameState {
   }))
   const added = run(s, ...missing)
   return run(added, { type: 'prepareAll', date: added.today, spellIds: added.spells.slice(0, count).map((x) => x.id) })
+}
+
+/** Casts one spell a day, starts a campaign with it this often, and marks each done by hand after a week. */
+function weekly(state: GameState, every: number): GameState {
+  let s = castSpells(ownSpells(withAbility(state, 'campaigns'), 1))
+  const save = (campaign: Campaign) => { s = run(s, { type: 'saveCampaign', campaign }) }
+  if (new Date(`${s.today}T12:00`).getDate() % every === 1 % every) {
+    const spellIds = [s.spells[0].id]
+    save({ id: newId(), name: 'Week', startedOn: s.today, doneOn: null, milestones: [{ id: newId(), name: 'Week', needed: 99, spellIds, doneOn: null, byHand: false }] })
+  }
+  for (const c of s.campaigns) {
+    if (!c.doneOn && c.startedOn <= addDays(s.today, -6)) save({ ...c, milestones: c.milestones.map((m) => ({ ...m, byHand: true })) })
+  }
+  return s
 }
 
 /** Easy ways someone might farm XP, each against an honest month. */
@@ -73,6 +87,11 @@ export function tricks(): Trick[] {
         type: 'saveCampaign',
         campaign: { id: newId(), name: 'Quick', startedOn: state.today, doneOn: null, milestones: [{ id: newId(), name: 'Quick', needed: 1, spellIds: [], doneOn: null, byHand: true }] },
       }), withAbility(s, 'campaigns'))),
+    },
+    {
+      id: 'stacked-campaigns', name: 'Start a campaign every day with the same spell, and mark each done after a week', level: campaigns,
+      ordinary: monthOf(campaigns, (s) => weekly(s, FINISH_DAYS)),
+      trick: monthOf(campaigns, (s) => weekly(s, 1)),
     },
     {
       id: 'goals', name: 'Fill every slot with multi-day spells that take one session', level: goals,

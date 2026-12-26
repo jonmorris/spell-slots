@@ -3,7 +3,7 @@ import { levelInfo } from './config'
 import { addDays } from './date'
 import { isEligible, masteryProgress, masteryReviews } from './mastery'
 import { practiceDates } from './practice'
-import { castLimit, emptyDay, getDay, initialState, knownCantrips, ownCantrips, makeSpell, reducer, suggestions, type Action } from './state'
+import { cantripLimit, cantripsFit, castLimit, emptyDay, getDay, initialState, knownCantrips, ownCantrips, makeSpell, reducer, suggestions, type Action } from './state'
 import type { GameState, Spell } from './types'
 
 const NOW = new Date(2026, 5, 1, 12).getTime()
@@ -130,17 +130,36 @@ describe('learning a cantrip', () => {
     expect(knownCantrips(s).map((c) => c.cantripId)).toEqual([ID])
   })
 
+  it('gives the first learned one a place of its own, and only while it is on', () => {
+    const three = run(ready(), ...['bed', 'counters', 'stretch'].map((cantripId): Action => ({ type: 'enroll', cantripId })))
+    expect(cantripLimit(three)).toBe(3)
+    const s = run(three, learn)
+    expect([knownCantrips(s).length, cantripLimit(s)]).toEqual([4, 4])
+    expect(knownCantrips(run(s, { type: 'enroll', cantripId: 'water' }))).toHaveLength(4)
+    // Turned off, its place goes with it, and nothing else can take it.
+    const off = run(s, { type: 'unenroll', cantripId: ID, keep: true })
+    expect(cantripLimit(off)).toBe(3)
+    expect(cantripsFit(off, ['bed', 'counters', 'stretch', 'water'])).toBe(false)
+    expect(knownCantrips(run(off, { type: 'enroll', cantripId: 'water' }))).toHaveLength(3)
+    expect(knownCantrips(run(off, { type: 'enroll', cantripId: ID }))).toHaveLength(4)
+  })
+
+  /** Three cantrips and one already learned from another spell. */
+  const crowded = () => {
+    const s = run(ready(), { type: 'addSpell', id: 'other', spell: { name: 'Other', eligibleOn: TODAY } })
+    return run(s, { type: 'learnCantrip', spellId: 'other', minimum: 'One' }, ...['bed', 'counters', 'stretch'].map((cantripId): Action => ({ type: 'enroll', cantripId })))
+  }
+
   it('exchanges with a known cantrip when the list is full', () => {
-    const full = run(ready(), ...['bed', 'counters', 'stretch'].map((cantripId): Action => ({ type: 'enroll', cantripId })))
-    expect(knownCantrips(run(full, learn))).toHaveLength(3)
+    const full = crowded()
+    expect(knownCantrips(run(full, learn))).toHaveLength(4)
     expect(spellOf(run(full, learn)).learned).toBeNull()
     const swapped = run(full, { ...learn, replace: 'bed' } as Action)
-    expect(knownCantrips(swapped).map((c) => c.cantripId)).toEqual(['counters', 'stretch', ID])
+    expect(knownCantrips(swapped).map((c) => c.cantripId)).toEqual(['other', 'counters', 'stretch', ID])
   })
 
   it('saves the eligibility until there is room, however long that takes', () => {
-    let s = run(ready(), ...['bed', 'counters', 'stretch'].map((cantripId): Action => ({ type: 'enroll', cantripId })))
-    s = run(s, { type: 'saveMastery', spellId: ID })
+    let s = run(crowded(), { type: 'saveMastery', spellId: ID })
     expect(masteryReviews(s)).toEqual([])
     s = run(s, { type: 'tick', now: NOW + 20 * DAY }, { type: 'unenroll', cantripId: 'bed' })
     expect(masteryReviews(s).map((x) => x.id)).toEqual([ID])

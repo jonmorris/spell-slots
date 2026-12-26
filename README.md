@@ -86,11 +86,11 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 
 | Level | 1 | 2  | 3  | 4   | 5   | 10    | 15    | 20    |
 | ----- | - | -- | -- | --- | --- | ----- | ----- | ----- |
-| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 8,100 | 17,100 |
-| Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
+| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 8,250 | 18,350 |
+| Slots | 1 | 2  | 3  | 3   | 4   | 5     | 6     | 6     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
-Level 20 takes about 6 months of doing everything, or 9 months of doing two thirds of it.
+The sixth slot comes at level 14. Level 20 takes about 6 months of doing everything, or 9 months of doing two thirds of it.
 From level 10, a level takes about 2 to 4 weeks at that pace.
 
 The frame around your level grows more ornate at every level, most of all at a
@@ -104,15 +104,15 @@ Character tab says when an ability or a review is waiting.
 | Level | Ability |
 | ----- | ------- |
 | 6 | Personal records: longest run of weeks, the most in a day and total practice |
-| 7 | Mastery review: 30 days after first doing a spell, and doing it on 20 days, decide whether it can become a cantrip |
-| 8 | Custom tiers: up to nine tiers for a spell, with the next suggested after three completions |
-| 11 | Multi-day spells: work through a total, such as 320 pages, a session at a time |
+| 7 | Mastery review: 30 days after first doing a spell, and doing it on 20 days, decide whether it can become a cantrip. The first one you have on gets a place of its own |
+| 8 | Custom tiers: up to nine tiers for a spell, with the next suggested after three completions. Higher ones give more XP after 5 and 15 days of practice |
+| 9 | Combinations: save a sequence, see its cost and prepare all or some of it |
+| 11 | Multi-day spells: work through a total, such as 320 pages, a session at a time. Finishing gives XP after 5 days of work |
 | 12 | Specialization: choose an interest for a color, themed spells and a small challenge |
-| 14 | Combinations: save a sequence, see its cost and prepare all or some of it |
+| 13 | Legendary challenges: long, with milestones and no deadline |
 | 16 | Collections: group spells and cantrips any way you like |
-| 17 | Legendary challenges: long, with milestones and no deadline |
 | 18 | Signature spell: feature a mastered spell with its own emblem |
-| 19 | Campaigns: milestones with linked spells, and mastery across a book |
+| 19 | Campaigns: milestones with linked spells, and mastery across a book. Finishing gives XP after 5 days of its spells |
 | 20 | Archmage record: when you began, days with a spell cast, different activities and longest run of weeks |
 
 ## Running it

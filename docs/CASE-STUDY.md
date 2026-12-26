@@ -442,4 +442,5 @@ gap. It is drawn on the phone, and the name can be taken off before it goes anyw
 | 2026-12-26 | 13 | Added optional sounds, off to start, on the same moments as the buzz |
 | 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |
 | 2026-12-26 | 13 | Tried a small option to repeat a spell, inside its menu |
+| 2026-12-26 | 13 | Closed three ways to farm XP and rearranged what levels give |
 | 2026-12-26 | 13 | Added rest days, and stopped showing empty slots once a day has a spell |
