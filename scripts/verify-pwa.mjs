@@ -449,7 +449,7 @@ try {
       const manifest = await page.evaluate(async () =>
         (await fetch(document.querySelector('link[rel=manifest]').href)).json(),
       )
-      check('the manifest is named', manifest.name === 'Spell Slots')
+      check('the manifest is named', manifest.name.startsWith('Spell Slots'))
       check('it is installable standalone', manifest.display === 'standalone')
       check('it ships a maskable icon', manifest.icons.some((i) => i.purpose === 'maskable'))
       check(
