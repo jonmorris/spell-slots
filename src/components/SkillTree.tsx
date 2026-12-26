@@ -40,8 +40,8 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
         style={{ '--columns': branches.length > 4 ? Math.ceil(branches.length / 2) : branches.length } as CSSProperties}
       >
         {branches.map((b) => (
-          <button key={b.book.id} data-branch={b.book.id} aria-pressed={b === branch} onClick={() => setBranch(b.book.id)}>
-            <i className="branch-dot" aria-hidden="true" />{b.book.name}
+          <button key={b.book.id} aria-pressed={b === branch} onClick={() => setBranch(b.book.id)}>
+            {b.book.name}
           </button>
         ))}
       </div>
@@ -51,7 +51,7 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
         <span>Tier 2</span>
         <span>Tier 3</span>
       </div>
-      <ul className="tree" data-branch={branch.book.id} aria-label={branch.book.name}>
+      <ul className="tree" aria-label={branch.book.name}>
         {branch.chains.map((chain) => (
           <li className="tree-row" key={chain[0].entry.id}>{chain.map(spellNode)}</li>
         ))}
