@@ -8,12 +8,12 @@ import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
 import { masteryReviews } from './game/mastery'
 import { useGame } from './store'
-import { BookIcon, OrbIcon, StarIcon } from './ui/icons'
+import { BookIcon, SunIcon, StarIcon } from './ui/icons'
 
 export type Tab = 'today' | 'spellbook' | 'character'
 
-const TABS: { id: Tab; label: string; Icon: typeof OrbIcon }[] = [
-  { id: 'today', label: 'Today', Icon: OrbIcon },
+const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
+  { id: 'today', label: 'Today', Icon: SunIcon },
   { id: 'spellbook', label: 'Spellbook', Icon: BookIcon },
   { id: 'character', label: 'Character', Icon: StarIcon },
 ]
