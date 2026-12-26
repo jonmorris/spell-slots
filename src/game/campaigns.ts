@@ -92,10 +92,10 @@ export function inTheWay(state: GameState, campaign: ReadyCampaign, startsOn = s
   return open.slice(0, Math.max(0, open.length - RUN_LIMITS[campaign.kind] + 1))
 }
 
-/** The last time a plan was ended early with some of it done, to go on from. */
+/** The last run of a plan, if it was ended early with some of it done, to go on from. */
 export const toResume = (state: GameState, campaign: ReadyCampaign): CampaignRun | undefined =>
   campaign.kind !== 'plan' ? undefined
-    : state.runs.filter((r) => r.campaignId === campaign.id && r.leftOn && runDates(state, r).length > 0 && nextDay(state, r)).pop()
+    : state.runs.filter((r) => r.campaignId === campaign.id && runDates(state, r).length > 0).slice(-1).find((r) => r.leftOn && nextDay(state, r))
 
 /** Whether a month still has its spell to prepare. It doesn't once that is archived, deleted or a cantrip. */
 export const hasSpell = (state: GameState, run: CampaignRun): boolean => !isMonth(run) || state.spells.some((s) => s.id === run.spellId && isOpen(s))
@@ -243,6 +243,12 @@ function handToRepeat(state: GameState, run: CampaignRun): GameState {
 /** Ends one early. What was done for it stays. */
 const leave = (state: GameState, run: CampaignRun): GameState => patch(clear(handToRepeat(state, run), run), run.id, { leftOn: state.today })
 
+/** Ends a month earlier than planned, on a date from today on. */
+const shorten = (state: GameState, run: CampaignRun, endsOn: string): GameState => {
+  const later = new Set(waiting(state, run).filter((w) => w.date > endsOn).map((w) => w.item.id))
+  return patch(clear(state, run, (i) => later.has(i.id)), run.id, { endsOn })
+}
+
 function start(state: GameState, { campaignId, spellId, startsOn = state.today, resume, instead }: Extract<CampaignAction, { type: 'startRun' }>): GameState {
   const campaign = readyCampaign(campaignId)
   if (!campaign || campaign.retired || startsOn < state.today) return state
@@ -269,8 +275,11 @@ function start(state: GameState, { campaignId, spellId, startsOn = state.today, 
   }
   // A rest day stays one, so it begins tomorrow.
   const tomorrow = addDays(state.today, 1)
-  const freed = over.reduce(leave, state)
-  return fillRuns({ ...freed, runs: [...freed.runs.filter((r) => r.id !== run.id), run] }, getDay(state, state.today).rest ? [tomorrow] : [state.today, tomorrow])
+  // A month already going when a later one is set runs up to the day before.
+  const freed = over.reduce((s, r) => (month && r.startsOn < startsOn && startsOn > state.today ? shorten(s, r, addDays(startsOn, -1)) : leave(s, r)), state)
+  // Going on the same day it was worked on doesn't bring its next day forward.
+  const wait = getDay(state, state.today).rest || (old && runDates(state, old).includes(state.today))
+  return fillRuns({ ...freed, runs: [...freed.runs.filter((r) => r.id !== run.id), run] }, wait ? [tomorrow] : [state.today, tomorrow])
 }
 
 export function applyCampaign(state: GameState, action: CampaignAction): GameState {

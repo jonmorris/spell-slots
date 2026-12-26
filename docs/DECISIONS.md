@@ -803,12 +803,12 @@ first set is small. The rest is a starting point too:
   sleep ones are Claude's. The text is a draft, in `src/game/campaign-weeks.ts`.
 - **Each day says how to do it.** The owner: "You don't have to do the prep work of learning what
   to do. We will chunk the task down to manageable bits and give it to you." How to do it is
-  under ⋯ on Focus, on the Concentrate screen, and beside the next day of the plan. So is a
-  smaller version for a hard day, which counts the same, as a spell's own does.
+  under ⋯ on Focus, on the Concentrate screen, and beside the next day of the plan. The
+  first two also give a smaller version for a hard day, which counts the same, as a spell's own does.
 - **One plan and one month at a time.** The owner: "We should probably limit what you can commit
   to in a week." The numbers are Claude's, in `RUN_LIMITS`. Starting another says which one it
   ends and does it in the same tap, so nobody is stuck with a choice. A plan that was ended can
-  go on from the day it had reached. Ones already under way when the limit came in carry on.
+  go on from the day it had reached. A month set for later lets the one under way run up to it. Ones already under way when the limit came in carry on.
 - **One can be retired** by marking it so in its list. It is no longer offered, and anyone in the
   middle of it can finish.
 

@@ -1269,7 +1269,7 @@ async function campaigner(me) {
   await tap(/^Campaign/)
   await tap(/^House reset/)
   await shot('week')
-  check('says what starting it ends', await sees(/^Starting this ends A calmer house/))
+  check('says what starting it ends', await sees(/Starting today ends A calmer house/))
   await choose('Start today')
   check('a week says which day is next', await sees('Day 1 of 7 is next'))
   await section('Focus')

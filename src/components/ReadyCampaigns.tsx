@@ -33,7 +33,7 @@ export function ChooseCampaign({ onClose }: { onClose: () => void }) {
   if (picked) return <StartCampaign key={picked.id} campaign={picked} onBack={() => setPicked(null)} onClose={onClose} />
   const why = (c: ReadyCampaign) => notNow(state, c)?.replace(/^./, (x) => x.toUpperCase())
   return (
-    <Sheet key="choose" title="Choose a campaign" subtitle="Each one puts its spells in your slots for you. Do one at a time, plus a month of something if you like. A day off costs nothing." onClose={onClose}>
+    <Sheet key="choose" title="Choose a campaign" subtitle="Each one puts its spells in your slots for you. Do one at a time, plus a month of one thing if you like. A day off costs nothing." onClose={onClose}>
       {CAMPAIGN_GROUPS.map((group) => (
         <section className="campaign-group" key={group.name}>
           <h3 className="section-title">{group.name}</h3>
@@ -63,8 +63,8 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
   const first = nextFirst(state.today)
   const old = toResume(state, campaign)
   const now = inTheWay(state, campaign)
-  const later = campaign.kind === 'month' ? inTheWay(state, campaign, first) : now
-  const ending = [...new Set([...now, ...later])].map((r) => r.name).join(' and ')
+  const later = campaign.kind === 'month' ? inTheWay(state, campaign, first) : []
+  const names = (runs: CampaignRun[]) => runs.map((r) => r.name).join(' and ')
   const start = (startsOn?: string, resume = false) => {
     if (pick && !spellId) return setMissing('Pick a spell or ward first.')
     dispatch({ type: 'startRun', campaignId: campaign.id, spellId, startsOn, resume, instead: true })
@@ -80,9 +80,11 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
       footer={(
         <>
           <p className="section-note" role="status">{missing}</p>
-          {ending ? (
+          {now.length + later.length > 0 ? (
             <p className="section-note block">
-              Starting {now.length > 0 && later.length === 0 ? 'today' : 'this'} ends {ending}. What you did for it still counts{campaign.kind === 'plan' ? ', and you can pick it up again later' : ''}.
+              {now.length > 0 ? `Starting today ends ${names(now)}. ` : ''}
+              {later.length > 0 ? `Starting on ${formatDate(first)} ends ${names(later)} by then. ` : ''}
+              What you did counts{campaign.kind === 'plan' ? ', and you can pick it up again later' : ''}.
             </p>
           ) : null}
           {old ? <button className="btn primary wide gap-top" onClick={() => start(undefined, true)}>Go on from day {nextDay(state, old)?.day}</button> : null}

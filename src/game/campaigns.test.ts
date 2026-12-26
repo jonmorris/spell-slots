@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isWhole } from './backup'
-import { dayOfStep, hasSpell, monthEnd, nextDay, nextFirst, openRuns, planOf, runDates, stepOf } from './campaigns'
+import { dayOfStep, hasSpell, monthEnd, nextDay, nextFirst, openRuns, planOf, runDates, stepOf, toResume } from './campaigns'
 import type { CampaignPlan } from './campaign-kinds'
 import { READY_CAMPAIGNS } from './campaign-list'
 import { FINISH_DAYS, XP, levelInfo } from './config'
@@ -150,6 +150,42 @@ describe('how many at once', () => {
     const own = run(player(), { type: 'addSpell', id: 'draw', spell: { name: 'Draw' } }, { type: 'startRun', campaignId: 'own-month', spellId: 'draw' })
     expect(run(own, DRY).runs).toHaveLength(1)
     expect(run(own, { ...DRY, startsOn: '2026-05-01' } as Action).runs).toHaveLength(2)
+    // One that overlaps shortens the first, which carries on until then.
+    const both = run(own, instead({ ...DRY, startsOn: '2026-04-01' } as Action))
+    expect(both.runs).toMatchObject([{ endsOn: '2026-03-31', leftOn: null }, { startsOn: '2026-04-01' }])
+    expect(names(both, 1)).toEqual(['Draw'])
+    expect(names(toDay(both, 22))).toEqual(['No alcohol'])
+    const soon = run(own, instead({ ...DRY, startsOn: addDays(own.today, 1) } as Action))
+    expect([names(soon), names(soon, 1)]).toEqual([['Draw'], ['No alcohol']])
+  })
+
+  it('going on the same day doesn’t bring the next day forward', () => {
+    const s = castAll(run(player(), HOUSE))
+    const back = run(s, { type: 'endRun', runId: s.runs[0].id }, { ...HOUSE, resume: true } as Action)
+    expect(names(back)).toEqual(stepNames(1))
+    expect(names(back, 1)).toEqual(stepNames(2))
+  })
+
+  it('offers no old one to go on from after a later one was finished', () => {
+    const week = READY_CAMPAIGNS.find((c) => c.id === 'house-reset')!
+    let s = play(run(player(), WEEK), 0, 2)
+    s = run(toDay(s, 3), { type: 'endRun', runId: s.runs[0].id })
+    expect(toResume(s, week)?.id).toBe(s.runs[0].id)
+    s = play(run(s, WEEK), 3, 9)
+    expect(openRuns(s)).toEqual([])
+    expect(toResume(toDay(s, 10), week)).toBeUndefined()
+  })
+
+  it('no longer offers a retired one, but lets it be finished', () => {
+    const week = READY_CAMPAIGNS.find((c) => c.id === 'house-reset')!
+    const s = run(player(), WEEK)
+    week.retired = true
+    try {
+      expect(run(player(), WEEK).runs).toEqual([])
+      expect(openRuns(play(s, 0, 6))).toEqual([])
+    } finally {
+      delete week.retired
+    }
   })
 })
 
