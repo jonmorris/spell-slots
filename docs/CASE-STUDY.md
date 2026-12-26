@@ -429,6 +429,7 @@ gap. It is drawn on the phone, and the name can be taken off before it goes anyw
 | 2026-12-26 | 13 | Made a refresh keep your place and load the newest version |
 | 2026-12-26 | 13 | Shortened the levels and let cantrips repeat |
 | 2026-12-26 | 13 | Made levels wait for a button, with a small celebration |
+| 2026-12-26 | 13 | Checked accessibility, security and privacy on every change |
 | 2026-12-26 | 13 | Gave higher tiers more XP |
 | 2026-12-26 | 13 | Added pictures of a win to share |
 | 2026-12-26 | 13 | Added a balance check that plays the game as six kinds of player |
