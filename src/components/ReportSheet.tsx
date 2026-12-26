@@ -8,7 +8,9 @@ const HOW = CONTACT
   ? 'Email opens your mail app with this filled in. Nothing is sent until you send it there.'
   : 'This preview can’t email a report yet, but you can copy it.'
 const COPIED = CONTACT ? `Copied. Paste it into an email to ${CONTACT}.` : 'Copied. Paste it into a message.'
-const BLOCKED = 'This browser blocked copying. Select the text above and copy it.'
+const BLOCKED = CONTACT
+  ? `This browser blocked copying. Select your report above, copy it and email it to ${CONTACT}.`
+  : 'This browser blocked copying. Select your report above and copy it.'
 
 /** Writing down a problem. The app sends nothing itself: the person emails it or copies it. */
 export function ReportSheet({ error, onClose }: { error?: unknown; onClose: () => void }) {

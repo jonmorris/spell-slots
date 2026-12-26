@@ -1014,7 +1014,7 @@ a.btn { text-decoration: none; }
 }
 
 .field textarea { resize: vertical; min-height: 68px; }
-.report-details { overflow-wrap: anywhere; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
+.report-details { padding-bottom: 12px; overflow-wrap: anywhere; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
 /* A long line hangs under its own start, so it doesn't read as two. */
 .report-details > div { padding-left: 1rem; text-indent: -1rem; }
 .report-details > div + div { margin-top: 4px; }

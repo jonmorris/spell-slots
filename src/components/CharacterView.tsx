@@ -30,7 +30,7 @@ type Page = Place['page']
 
 const TEST_HELP = 'It gives a short buzz, then a long one. If you only feel the long one, turn on touch feedback in your phone’s settings. If you feel neither, turn on vibration there.'
 
-const MAY_CLEAR = 'Some browsers erase saved characters on their own after a while away.'
+const MAY_CLEAR = 'Some browsers erase your character if you’re away for a while.'
 const WONT_CLEAR = 'This browser won’t erase your character on its own.'
 
 /** Only what was done. Nothing here counts what wasn't. */
