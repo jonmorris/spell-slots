@@ -33,11 +33,18 @@ export function levelForXp(xp: number): number {
   return level
 }
 
+const RANKS = ['Apprentice', 'Adept', 'Magus', 'Archmage']
+
+/** Which rank a level is in, from 0. */
+export function rankIndex(level: number): number {
+  if (level >= 17) return 3
+  if (level >= 11) return 2
+  if (level >= 5) return 1
+  return 0
+}
+
 export function rankFor(level: number): string {
-  if (level >= 17) return 'Archmage'
-  if (level >= 11) return 'Magus'
-  if (level >= 5) return 'Adept'
-  return 'Apprentice'
+  return RANKS[rankIndex(level)]
 }
 
 /** A harder tier is suggested after this many completions at one target. */

@@ -309,6 +309,11 @@ level 2 and every later one gave nothing, so the owner replaced it: everything
 completed gives XP, and undoing takes it back. The specification had marked its
 XP model as proposed for testing.
 
+Some of that lost character then came back where it could mean something. The
+frame around the level grows more ornate at every one of the 20 levels. Three
+designs were drawn as pictures first so the owner could pick one, and the owner
+chose to keep all three.
+
 Repeat schedules went the same day. The specification had daily, weekly, monthly
 and yearly repeats, and missed ones stayed on record. The owner found them work
 to set up and discouraging to miss, so now nothing repeats and only what was done
@@ -377,3 +382,4 @@ showed how much was said twice, and the duplicates went.
 | 2026-12-25 | 13 | Added a Strength branch to the skill tree |
 | 2026-12-25 | 13 | Added the accessibility and mobile rounds |
 | 2026-12-25 | 13 | Moved all progress to Character |
+| 2026-12-25 | 13 | Added a level frame that grows more ornate |

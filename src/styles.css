@@ -180,6 +180,7 @@ h1, h2, h3, b { font-weight: 500; }
 }
 
 .level-badge {
+  position: relative;
   display: grid;
   align-content: center;
   gap: 4px;
@@ -189,9 +190,13 @@ h1, h2, h3, b { font-weight: 500; }
   flex: none;
   border-radius: var(--control);
   background: var(--violet-deep);
-  border: 1px solid var(--line-strong);
-  border-color: var(--violet-line);
 }
+/* A ring has less room inside, so it grows further with large text. */
+.level-badge[data-frame='astrolabe'] { gap: 1px; width: clamp(48px, 3rem, 96px); height: clamp(48px, 3rem, 96px); border-radius: 50%; }
+
+/* It reaches a little past the badge, into the bar's own padding. */
+.badge-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.level-badge b, .level-badge span { position: relative; }
 
 .level-badge b {
   font-size: 1.125rem;
@@ -713,14 +718,44 @@ h1, h2, h3, b { font-weight: 500; }
  * Character sheet
  * ------------------------------------------------------------------ */
 .hero {
-  margin-top: 16px;
-  padding: 24px 16px;
-  border-radius: 20px;
-  border: 1px solid var(--line);
+  position: relative;
+  /* Room for the frame's corners, which reach past the card. */
+  margin: 28px 8px 0;
+  padding: 32px 16px 28px;
+  border-radius: 12px;
   background: var(--violet-deep);
   text-align: center;
-  border-color: var(--violet-line);
 }
+
+/* Room for what stands on the metal frame. */
+.hero[data-frame='metal'][data-rank='1'] { margin-top: 36px; }
+.hero[data-frame='metal'][data-rank='2'] { margin-top: 52px; }
+.hero[data-frame='metal'][data-rank='3'] { margin-top: 68px; margin-bottom: 44px; }
+.hero[data-frame='book'] { padding: 44px 36px; }
+.hero[data-frame='astrolabe'] { margin-top: 36px; padding-top: 1.625rem; }
+.hero[data-frame='astrolabe'][data-rank='1'] { margin-top: 44px; }
+.hero[data-frame='astrolabe'][data-rank='2'] { margin-top: 48px; }
+.hero[data-frame='astrolabe'][data-rank='3'] { margin-top: 60px; }
+.hero[data-frame='astrolabe'] .hero-title { margin-top: 2.5rem; }
+
+.level-frame, .level-frame > * { position: absolute; inset: 0; }
+.level-frame { pointer-events: none; }
+.frame-edge { width: 100%; height: 100%; overflow: visible; }
+/* It can be wider than the card with large text, so its sides are cut off there. */
+.around-number { overflow-x: clip; }
+.around-number svg {
+  position: absolute;
+  left: 50%;
+  width: 20rem;
+  height: 11.25rem;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+/* Half of the number's line, down from the card's padding. */
+.hero[data-frame='book'] .around-number svg { top: calc(44px + 1.25rem); }
+.hero[data-frame='astrolabe'] .around-number svg { top: 2.875rem; }
+.frame-shape { stroke: var(--bg-deep); stroke-width: 1; stroke-linejoin: round; }
+.hero > :not(.level-frame) { position: relative; }
 
 .hero-level { font-size: 2.5rem; font-weight: 500; line-height: 1; }
 .hero-title { margin-top: 4px; color: var(--gold); font-weight: 500; }
@@ -994,6 +1029,21 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 
 .book-head { display: flex; flex-wrap: wrap; column-gap: 12px; align-items: baseline; justify-content: space-between; }
 
+/* One color for each branch. Each is at least 5.5 to 1 on every surface, and never the
+   only sign of a branch: its name is always beside it. Gold stays for progress and books. */
+[data-branch='vitality'] { --branch: #5fd38d; }
+[data-branch='strength'] { --branch: #7eaaff; }
+[data-branch='hearth'] { --branch: #ff8f78; }
+[data-branch='knowledge'] { --branch: #b6a0ff; }
+[data-branch='kinship'] { --branch: #f58ac4; }
+[data-branch='craft'] { --branch: #b8d65c; }
+[data-branch='calm'] { --branch: #4fc8e8; }
+[data-branch='affairs'] { --branch: #b9c2d0; }
+.branch-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--branch); }
+
+/* Above the name, so eight branches still fit in two rows. */
+.branches .branch-dot { display: block; margin: 0 auto 3px; }
+
 /* The skill tree. Each row grows left to right from a trunk down the left side. */
 /* As many to a row as asked for, or fewer when large text needs the room. */
 .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(4.9rem, (100% - (var(--columns) - 1) * 4px) / var(--columns)), 1fr)); gap: 4px; margin-top: 16px; }
@@ -1009,7 +1059,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .tree-row::after { left: -8px; top: calc(var(--orb) / 2); width: calc(100% / 6 + 8px - var(--orb) / 2); height: 2px; }
 .node { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0 3px; text-align: center; }
 .node + .node::before, .tree-fork .node::before { left: calc(-50% + var(--orb) / 2); top: calc(var(--orb) / 2); width: calc(100% - var(--orb)); height: 2px; }
-.node.is-added + .node:is(.is-added, .is-open)::before { background: var(--violet); }
+.node.is-added + .node:is(.is-added, .is-open)::before { background: var(--branch); }
 .tree-fork { grid-column: 2; }
 .tree-fork .node { padding-bottom: 24px; }
 .tree-fork .node:last-child { padding-bottom: 0; }
@@ -1020,14 +1070,14 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .node-orb { position: relative; display: grid; place-items: center; width: var(--orb, 48px); height: var(--orb, 48px); border-radius: 50%; border: 3px solid var(--edge); font-size: 0.8125rem; font-weight: 500; }
 .node-orb > svg:not(.node-ring) { width: 20px; height: 20px; stroke-width: 1.8; }
 .node-ring { position: absolute; inset: -3px; transform: rotate(-90deg); }
-.node-ring circle { fill: none; stroke: var(--tier-2); stroke-width: 3; }
+.node-ring circle { fill: none; stroke: var(--branch); stroke-width: 3; }
 /* Large text stops growing where a word would no longer fit its column. */
 .node-name { margin-top: 6px; font-size: min(0.8125rem, 7vw); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
 .node-note { margin-top: 2px; font-size: 0.75rem; line-height: 1.25; color: var(--muted); }
 .node.is-part .node-orb { border-color: var(--surface-3); }
-.node.is-added .node-orb { border-color: var(--violet); background: var(--violet); }
-.node.is-open .node-orb { border-color: var(--tier-2); background: var(--violet-deep); }
-.node.is-open .node-note { color: var(--tier-2); }
+.node.is-added .node-orb { border-color: var(--branch); background: var(--branch); color: var(--bg-deep); }
+.node.is-open .node-orb { border-color: var(--branch); color: var(--branch); }
+.node.is-open .node-note { color: var(--branch); }
 .node.is-locked :is(.node-orb, .node-name) { color: var(--muted); }
 .node.is-book .node-orb { border-color: var(--gold); color: var(--gold); }
 .node.is-book .node-note { color: var(--gold); }

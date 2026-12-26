@@ -8,7 +8,7 @@ import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction }
 import { buyBook, openSpells } from './market'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, isAdded, isEarned, putAway } from './tiers'
-import type { AbilityId, Day, Done, Enrollment, Goal, GameState, Item, MasteryAnswer, PlanWhen, Spell, Tick } from './types'
+import type { AbilityId, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, PlanWhen, Spell, Tick } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -70,7 +70,7 @@ export function initialState(now = Date.now()): GameState {
     earned: [],
     bought: [],
     sideQuest: null,
-    settings: { reduceMotion: false },
+    settings: { reduceMotion: false, frame: 'metal' },
   }
 }
 
@@ -290,6 +290,7 @@ export type Action =
   | { type: 'setLimit'; limit: number | null }
   | { type: 'setPlanWhen'; planWhen: PlanWhen }
   | { type: 'setReduceMotion'; value: boolean }
+  | { type: 'setFrame'; frame: FrameId }
   | { type: 'seeLevel' }
   /** For testing: jumps to the start of the next level. */
   | { type: 'debugLevelUp' }
@@ -712,7 +713,9 @@ function apply(state: GameState, action: Action): GameState {
       return { ...state, planWhen: action.planWhen }
 
     case 'setReduceMotion':
-      return { ...state, settings: { reduceMotion: action.value } }
+      return { ...state, settings: { ...state.settings, reduceMotion: action.value } }
+    case 'setFrame':
+      return { ...state, settings: { ...state.settings, frame: action.frame } }
 
     case 'seeLevel':
       return { ...state, seenLevel: state.level }

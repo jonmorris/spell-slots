@@ -120,7 +120,7 @@ export function migrate(old: OldSave, now = Date.now()): GameState {
       level,
       levelLog: [{ level, date: dayKey(now) }],
       seenLevel: level,
-      settings: { reduceMotion: Boolean(old.settings?.reduceMotion) },
+      settings: { ...state.settings, reduceMotion: Boolean(old.settings?.reduceMotion) },
     },
     now,
   )

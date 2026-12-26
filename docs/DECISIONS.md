@@ -82,7 +82,7 @@ lost character.
 
 So the purple came back as flat colour: dark violet surfaces, violet main
 buttons, and a deep purple character card, level badge and cast spells. Gold is
-still for progress and switches. There are no gradients or washes behind
+still for progress and switches, and for the level's frame (below). There are no gradients or washes behind
 content, and a cast orb is the only thing that glows.
 
 Spacing sits on a 4px grid, text comes in a short set of sizes with two weights,
@@ -90,6 +90,26 @@ and labels are in sentence case. Text keeps at least 4.5 to 1 contrast.
 
 The review used [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky
 (CC BY 4.0).
+
+## The level's frame grows with you (2026-12-25)
+
+The character card has a frame that gets more ornate at every level, with the
+biggest change at a new rank. The owner wanted it to advance the way frames do
+in games such as World of Warcraft. The designs are our own.
+
+There are three, picked under the card on Character: metal, a tooled book cover
+and an astrolabe. Metal is the one a new player starts with. All three are free
+for now; selling some of them is only an idea.
+
+- **It is decoration.** The card still says the level and rank in words, and
+  screen readers skip the frame.
+- **It stays flat.** Lit and shaded sides are two flat colours, so there are no
+  gradients and nothing glows.
+- **It adds gold and metals.** Those colours belong to the frame and mean the
+  level, so they are not used for buttons.
+- **The badge at the top matches, with fewer parts.** It is on every screen, so
+  it stays inside the bar's own padding and the bar is no taller.
+- **It is drawn in code, not images,** so it fits any width and text size.
 
 ## History is capped
 
@@ -625,6 +645,10 @@ and chose "Build it, stop at tier 3".
   found too close to the mark for a spell you have done.
 - A spell can be unprepared or taken out of the Spellbook from the tree. Taking it out
   archives it, and adding it again brings back the same spell with its history.
+- Each branch has its own color, on the tree and as a dot beside the branch name in the
+  Spellbook list. The owner chose both from pictures. The name always comes with the
+  color. Buttons stay purple, and gold stays for books and progress. Three spare colors
+  are set for the branches we may add.
 - Tier 4 spells at level 13 were drafted and left out for now. Level 13 still has no
   ability.
 

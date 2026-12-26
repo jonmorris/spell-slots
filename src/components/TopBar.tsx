@@ -1,9 +1,11 @@
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { useGame } from '../store'
+import { BadgeFrame, knownFrame } from './LevelFrame'
 
 export function TopBar() {
   const { state } = useGame()
   const { level, xp } = state
+  const frame = knownFrame(state.settings.frame)
   const atMax = level >= MAX_LEVEL
   const floor = levelInfo(level).xp
   const need = atMax ? 0 : levelInfo(level + 1).xp - floor
@@ -13,7 +15,8 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="topbar-row">
-        <div className="level-badge">
+        <div className="level-badge" data-frame={frame}>
+          <BadgeFrame frame={frame} level={level} />
           <b>{level}</b>
           <span>lvl</span>
         </div>

@@ -105,8 +105,8 @@ async function scan(page, name) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     const wide = [...document.querySelectorAll('body *')].filter((el) => {
       const box = el.getBoundingClientRect()
-      // The Close button's tap area and an orb's ring hang over the edge on purpose.
-      return box.width > 1 && !el.closest('.sr-only') && !el.matches('.sheet-head, .node-orb') && (box.right > innerWidth + 1 || box.left < -1 || (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline' && !el.matches('input, select, .switch, svg, svg *')))
+      // The Close button's tap area, an orb's ring and the level's frame hang over the edge on purpose.
+      return box.width > 1 && !el.closest('.sr-only, .level-frame, .badge-frame') && !el.matches('.sheet-head, .node-orb') && (box.right > innerWidth + 1 || box.left < -1 || (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline' && !el.matches('input, select, .switch, svg, svg *')))
     })
     const names = [...new Set(wide.map((el) => `${el.tagName}.${el.getAttribute('class') ?? ''} "${el.textContent.slice(0, 20)}"`))]
     root.style.fontSize = ''
@@ -166,7 +166,10 @@ async function screens(level) {
   await page.keyboard.press('Escape')
 
   await section(page, 'Character').click()
-  await scan(page, at('Character'))
+  for (const frame of ['Metal', 'Book cover', 'Astrolabe']) {
+    await button(page, frame).click()
+    await scan(page, at(`Character, ${frame},`))
+  }
   await button(page, /^Progress/).click()
   await scan(page, at('Progress'))
   if (level === 20) {

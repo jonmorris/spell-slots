@@ -528,3 +528,16 @@ describe('swapping', () => {
     expect(items(s).map((i) => i.name)).toEqual(['Walk 10 minutes', 'New', 'C'])
   })
 })
+
+describe('the level frame', () => {
+  it('starts as metal, for new players and for saves from before it', () => {
+    const { frame: _, ...settings } = { ...fresh().settings, reduceMotion: true }
+    expect(fresh().settings.frame).toBe('metal')
+    expect(hydrate({ ...fresh(), settings }, NOW).settings).toEqual({ reduceMotion: true, frame: 'metal' })
+  })
+
+  it('is kept when another setting changes', () => {
+    const s = run(fresh(), { type: 'setFrame', frame: 'book' }, { type: 'setReduceMotion', value: true })
+    expect(s.settings).toEqual({ reduceMotion: true, frame: 'book' })
+  })
+})
