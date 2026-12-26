@@ -163,6 +163,16 @@ async function screens(level) {
     await page.locator('.segments').first().getByRole('button', { name: shelf, exact: true }).click()
     await scan(page, at(`Spellbook, ${shelf},`))
   }
+  await page.locator('.segments').first().getByRole('button', { name: 'Cantrips' }).click()
+  await button(page, 'Add your own').click()
+  await scan(page, at('a new cantrip'))
+  await page.getByLabel('Name').fill('Practice one song')
+  await button(page, 'Save', true).click()
+  // At level 1 there may be no room, which asks what comes off.
+  if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape')
+  await button(page, /^Practice one song$/).click()
+  await scan(page, at('a written cantrip'))
+  await page.keyboard.press('Escape')
   await page.locator('.segments').first().getByRole('button', { name: 'Tree' }).click()
   await button(page, /^Walk 20 minutes/).click()
   await scan(page, at('a skill tree spell'))

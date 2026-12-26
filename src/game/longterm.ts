@@ -91,9 +91,8 @@ export function collectionMastery(state: GameState, book: Collection): BookMaste
 export function starterMastery(state: GameState, bookId: string): BookMastery {
   const book = ownedBooks(state).find((b) => b.id === bookId)
   if (!book) return { mastered: 0, total: 0 }
-  const cantrips = book.cantrips.filter((c) => isMastered(state, c.id)).length
   const spells = book.spells.filter((e) => state.spells.some((s) => s.catalogId === e.id && isMastered(state, s.id))).length
-  return { mastered: cantrips + spells, total: book.cantrips.length + book.spells.length }
+  return { mastered: spells, total: book.spells.length }
 }
 
 /* ------------------------------------------------------------- finishing */
