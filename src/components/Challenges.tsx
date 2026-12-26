@@ -111,7 +111,7 @@ function Offer({ challenge, onStart }: { challenge: Challenge; onStart: () => vo
       {choosing ? (
         <SpellPicker
           title={challenge.name}
-          subtitle="Pick the spell it counts."
+          subtitle="Pick a spell to do it with."
           spells={state.spells.filter((s) => !s.archived && !taken.includes(s.id))}
           picked={[]}
           onPick={start}

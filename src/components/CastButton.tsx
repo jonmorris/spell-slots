@@ -77,9 +77,9 @@ export function HoldOffer({ shorts }: { shorts: number }) {
     <div aria-live="polite">
       <Keep>{offersTap(state, shorts) ? (
         <div className="card hold-offer">
-          <p className="section-note">Would you rather tap? You can change it back in Settings.</p>
+          <p className="section-note">Would you rather tap? You can go back to holding in Settings.</p>
           <button className="btn small" onClick={() => dispatch({ type: 'setHoldToCast', value: false })}>
-            Use a tap instead
+            Switch to tapping
           </button>
         </div>
       ) : null}</Keep>

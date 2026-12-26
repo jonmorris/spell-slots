@@ -345,7 +345,7 @@ try {
       await page.locator('.slot.filled button').first().click(HOLD)
       await page.getByRole('button', { name: 'Cast', exact: true }).click()
       check('reaching the total asks before finishing', (await read(page)).accomplishments.length === 0)
-      await page.getByRole('button', { name: 'Finished', exact: true }).click()
+      await page.getByRole('button', { name: 'Yes, finish it', exact: true }).click()
       check('finishing is recorded once', (await read(page)).accomplishments.length === 1)
       await context.close()
     }),
@@ -358,7 +358,7 @@ try {
       await section(page, 'Spellbook').click()
       await page.getByRole('button', { name: 'Skill tree', exact: true }).click()
       await page.getByRole('button', { name: /^Walk 20 minutes.*, tier 2, locked$/ }).click()
-      check('a locked spell says what it takes', await page.getByText('Opens after 5 days of Walk 10 minutes').isVisible())
+      check('a locked spell says what it takes', await page.getByText('Do “Walk 10 minutes” on 5 days to open this.').isVisible())
       await page.getByRole('button', { name: 'See Walk 10 minutes' }).click()
       await page.getByRole('button', { name: 'Add to Spellbook' }).click()
       check('an added spell is marked on the tree', await page.getByRole('button', { name: /^Walk 10 minutes.*, tier 1, in your Spellbook$/ }).isVisible())

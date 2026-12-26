@@ -20,13 +20,13 @@ export function TierOffer({ entry }: { entry: HigherEntry }) {
       <h2 className="card-title">Ready for a stronger spell?</h2>
       <button className="btn small" onClick={() => setOpen(true)}>See it</button>
       {open ? (
-        <Sheet title={entry.name} subtitle={`${daysTowards(state, entry)} days of ${below}`} onClose={() => setOpen(false)}>
+        <Sheet title={entry.name} subtitle={`You’ve done “${below}” on ${daysTowards(state, entry)} days`} onClose={() => setOpen(false)}>
           <p>
             {place === 'swap'
-              ? `It takes the place of ${below} tomorrow. You keep both.`
+              ? `It takes the place of “${below}” tomorrow, and you keep both.`
               : place === 'free'
-                ? 'It goes on tomorrow’s spells. You keep both.'
-                : `Tomorrow is ${place === 'rest' ? 'a rest day' : 'full'}, so it waits in your Spellbook. You keep both.`}
+                ? 'It joins tomorrow’s spells, and you keep the one you have.'
+                : `Tomorrow is ${place === 'rest' ? 'a rest day' : 'full'}, so it waits in your Spellbook. You keep the one you have too.`}
           </p>
           <div className="card-actions">
             <button className="btn primary small" onClick={() => answer('moveUp')}>

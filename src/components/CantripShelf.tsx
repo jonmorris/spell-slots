@@ -39,8 +39,8 @@ function useCantrips(onSettled?: () => void) {
 
   const swap = wanted ? (
     <Sheet
-      title="Which one comes off?"
-      subtitle={`You can have ${limit} on at once, so ${wanted.name} needs to replace one.`}
+      title={`Make room for ${wanted.name}`}
+      subtitle={limit === 1 ? 'You have room for 1 cantrip on Focus. Tap yours to swap it.' : `You have room for ${limit} cantrips on Focus. Tap one to swap it out.`}
       onClose={settle}
     >
       {mine.filter((c) => c.on && cantripsFit(state, [...known.filter((id) => id !== c.id), wanted.id])).map((c) => (
@@ -57,7 +57,7 @@ function useCantrips(onSettled?: () => void) {
         </button>
       ))}
       <button className="btn ghost wide gap-top" onClick={settle}>
-        Leave it off
+        Keep the ones I have
       </button>
     </Sheet>
   ) : null
@@ -258,10 +258,10 @@ function CantripEditor({ title, id, onClose, onSave, onDelete, ...before }: Cant
           <label htmlFor="cantrip-name">Name</label>
           <input id="cantrip-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Take your vitamins" enterKeyHint="done" />
         </div>
-        {id ? null : <p className="section-note block">A cantrip takes a minute or two. Make anything bigger a spell.</p>}
+        {id ? null : <p className="section-note block">A cantrip takes a minute or two. Anything bigger works better as a spell.</p>}
         <p className="section-note block" role="status"><Room of={[TAKEN]}>{taken ? TAKEN : null}</Room></p>
-        <TierPicker label="Most you can cast it in a day" tiers={TIMES} value={limit} onChange={setLimit} />
-        <p className="section-note block">The first {PAID_CASTS} each day give XP.</p>
+        <TierPicker label="How many times a day, at most?" tiers={TIMES} value={limit} onChange={setLimit} />
+        <p className="section-note block">You earn XP for the first {PAID_CASTS} each day.</p>
       </form>
       {id ? <ShareDays id={id} name={before.name} /> : null}
       {onDelete ? (
@@ -283,18 +283,18 @@ function CantripActions({ cantrip, onEditSpell, onClose }: { cantrip: OwnCantrip
   return (
     <>
       <TierPicker
-        label="Most you can cast it in a day"
+        label="How many times a day, at most?"
         tiers={TIMES}
         value={castLimit(state, cantrip.id)}
         onChange={(limit) => dispatch({ type: 'setCastLimit', cantripId: cantrip.id, limit })}
       />
-      <p className="section-note block">The first {PAID_CASTS} each day give XP.</p>
+      <p className="section-note block">You earn XP for the first {PAID_CASTS} each day.</p>
       <p className="section-note block">
         {learned
-          ? 'You learned this from a spell. As a spell, it needs a slot again.'
+          ? 'You learned this from a spell. If you turn it back, it needs a slot again.'
           : offered
-            ? 'You can add it again any time.'
-            : 'This one is no longer on the list, so once removed it can’t be added again. What you’ve done stays in your history.'}
+            ? 'If you remove it, you can add it back any time.'
+            : 'The app doesn’t suggest this one anymore, so if you remove it, you can’t add it back. What you’ve done stays in your history.'}
       </p>
       {learned ? (
         <button
@@ -320,7 +320,7 @@ function CantripActions({ cantrip, onEditSpell, onClose }: { cantrip: OwnCantrip
   )
 }
 
-const OFF_TOMORROW = "Done today, so it's off from tomorrow"
+const OFF_TOMORROW = 'Cast today, so it leaves Focus tomorrow'
 
 const noteFor = (c: OwnCantrip) =>
   c.tomorrow === 'starts' ? 'Starts tomorrow' : c.tomorrow === 'stops' ? OFF_TOMORROW : c.finish

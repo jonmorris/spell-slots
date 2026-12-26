@@ -36,8 +36,8 @@ export const WEEK: Record<number, string[]> = {
   5: ['5 this week', 'On a roll'],
 }
 
-export const inAll = (days: number) => `${days} days now`
-export const nearTier = (tier: number) => `Tier ${tier} soon`
+export const inAll = (days: number) => `That’s ${days} days`
+export const nearTier = (tier: number) => `Almost tier ${tier}`
 
 const isRound = (days: number) => days === 10 || days === 25 || (days > 0 && days % 50 === 0)
 

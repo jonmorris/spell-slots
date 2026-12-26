@@ -58,15 +58,15 @@ export const HOME_WEEKS: CampaignPlan[] = [
   },
   {
     id: 'closet-reset', kind: 'plan', name: 'Closet reset',
-    about: 'Everything in it fits, and you can see all of it.',
+    about: 'A closet where everything fits and you can see it all.',
     days: [
-      [step('clear-closet', 'Clear the closet floor and the pile on the chair', 'Hang it, wash it or put it in a bag to give away.', 'Do the chair')],
+      [step('clear-closet', 'Clear the closet floor and the pile on the chair', 'Hang it, wash it or put it in a bag to give away.', 'Clear the chair')],
       [step('tops', 'Go through your tops', 'Take them all out. Keep what fits today and what you’d wear this week.', 'Do 10')],
       [step('bottoms', 'Go through your bottoms and dresses', 'Try on anything you haven’t worn this season. If you take it off right away, let it go.', 'Try on 3')],
       [step('shoes', 'Go through shoes, bags and coats', 'Check the pockets. Anything that hurts, leaks or is worn out goes.', 'Do the shoes')],
       [step('order', 'Put it all back in order', 'Hang the same kinds together, light to dark. Put what you wear most at eye level.', 'Do one section')],
       [step('mend-clean', 'Mend or clean what needs it', 'Sew on one button, treat one stain, or drop something at a tailor. Anything you don’t want to fix can go.', 'Do one thing')],
-      [step('drop-off', 'Drop off the bag and lay out tomorrow’s clothes', 'Search your map for “clothing donation”.', 'Put the bag by the door')],
+      [step('drop-off', 'Drop off the bag and lay out tomorrow’s clothes', 'Search the map on your phone for “clothing donation”.', 'Put the bag by the door')],
     ],
   },
   {
@@ -91,7 +91,7 @@ export const OTHER_WEEKS: CampaignPlan[] = [
     days: [
       [step('buy', 'Buy 3 vegetables you like and a bag of frozen ones', 'Carrots, cherry tomatoes, cucumber and frozen peas are all easy to start with.', 'Buy one')],
       [step('breakfast', 'Add a vegetable to breakfast', 'Put spinach in eggs, tomato on toast, or have a few cherry tomatoes on the side.', 'Have a bite of one')],
-      [step('lunch', 'Have a vegetable with lunch', 'Put cucumber in the sandwich, or eat a carrot next to it.', 'Add it to one bite')],
+      [step('lunch', 'Have a vegetable with lunch', 'Put cucumber in the sandwich, or eat a carrot next to it.', 'Have one bite of a vegetable')],
       [step('dinner', 'Add a handful of vegetables to dinner', 'Stir frozen peas or spinach into pasta, soup or rice for the last 3 minutes.', 'Add a spoonful')],
       [step('snack-vegetable', 'Snack on a vegetable', 'Slice a pepper or a cucumber, with hummus or any dip. Keep it at the front of the fridge.', 'Have a few slices')],
       [step('roast-tray', 'Roast a tray of vegetables', 'Cut them up, toss with oil and salt, and roast at 425°F for 30 minutes. Keep the rest for tomorrow.', 'Roast one kind')],
@@ -108,7 +108,7 @@ export const OTHER_WEEKS: CampaignPlan[] = [
       [step('water', 'Go somewhere with water', 'A pool, a lake, a fountain or a sprinkler. Put your feet in.', 'Take a long cool shower')],
       [step('make-dinner', 'Make a dinner that needs no cooking', 'Bread, cheese, tomatoes, fruit and something cold to drink.', 'Have ice cream')],
       [step('sunset', 'Stay out until the sun goes down', 'Look up the time of sunset, and be outside 20 minutes before.', 'Watch it from a window')],
-      [step('spend-morning', 'Spend a morning with no plans', 'Set no alarm. Do whatever you feel like next, one thing at a time.', 'Spend an hour with none')],
+      [step('spend-morning', 'Spend a morning with no plans', 'Leave the alarm off. Do whatever you feel like next, one thing at a time.', 'Spend an hour with no plans')],
     ],
   },
   {

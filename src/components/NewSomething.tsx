@@ -14,7 +14,7 @@ export function NewSomething({ onPick, onClose }: { onPick: (kind: Something) =>
     ['cantrip', 'Cantrip', 'Something small for any day, no slot needed.'],
   ]
   if (abilityOn(state, 'combinations')) kinds.push(['combination', 'Combination', 'It prepares several spells at once.'])
-  if (abilityOn(state, 'books')) kinds.push(['collection', 'Collection', 'It shows only the spells and cantrips you choose.'])
+  if (abilityOn(state, 'books')) kinds.push(['collection', 'Collection', 'Your own group of spells and cantrips, such as Music.'])
   return (
     <Sheet title="Write something new" onClose={onClose}>
       {kinds.map(([kind, name, about]) => (

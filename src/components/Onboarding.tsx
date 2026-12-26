@@ -85,7 +85,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               leave the rest for another day.
             </p>
           </div>
-          <div className="first-slots" data-tier="2" role="img" aria-label="One slot open, five still to earn">
+          <div className="first-slots" data-tier="2" role="img" aria-label="1 slot open, 5 more to earn">
             <Orb state="ready" />
             <span className="orb is-locked" />
             <span className="orb is-locked" />
@@ -199,10 +199,10 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
       {step === 'prepare' ? (
         <>
           <div className="day-head">
-            <h1 className="day-line">{first ? 'Today is ready' : 'Now choose one for today'}</h1>
+            <h1 className="day-line">{first ? 'You’ve prepared your first spell' : 'Now choose one for today'}</h1>
             <p className="day-sub">
               {first
-                ? 'A spell in a slot is prepared. You’ll find it on the Focus tab.'
+                ? 'It’s in today’s slot. You’ll find it on the Focus tab.'
                 : 'Everything you picked is now a spell in your spellbook. You have one slot, so prepare one for today. Tomorrow you can choose another.'}
             </p>
           </div>
@@ -246,7 +246,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <div className="day-head">
             <h1 className="day-line">Any small habits to keep up?</h1>
             <p className="day-sub">
-              Pick as many cantrips as interest you. Each takes a minute or two, and they come back every day.
+              Pick any cantrips you like. Each takes a minute or two, and they come back every day.
             </p>
           </div>
           <PickList

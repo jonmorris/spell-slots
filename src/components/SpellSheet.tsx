@@ -48,7 +48,7 @@ export function SpellSheet({ spell, progress, onTree, onFocus, onEdit, onClose }
       )}
       {usable && onFocus ? <MarkFinished spell={spell} onDone={onClose} /> : null}
       {usable && !onFocus && canFinish(state, spell) ? (
-        <p className="section-note block">It has reached its total. To finish it, prepare it for today, then choose Mark finished from its ⋯ there.</p>
+        <p className="section-note block">You’ve reached the total. To finish it, prepare it for today, then tap its ⋯ on Focus and choose Mark finished.</p>
       ) : null}
       <button className="btn ghost wide gap-top" onClick={onEdit}>
         {spell.ward ? 'Edit ward' : 'Edit spell'}
@@ -66,7 +66,7 @@ export function SpellSheet({ spell, progress, onTree, onFocus, onEdit, onClose }
           {spell.archived ? 'Restore' : onTree ? 'Take out of Spellbook' : 'Archive'}
         </button>
       )}
-      {onTree && !spell.learned ? <p className="section-note block">Its progress is kept if you add it again.</p> : null}
+      {onTree && !spell.learned ? <p className="section-note block">If you add it again, your progress will still be there.</p> : null}
     </Sheet>
   )
 }

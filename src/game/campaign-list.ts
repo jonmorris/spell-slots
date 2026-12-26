@@ -28,11 +28,11 @@ const LONGER: ReadyCampaign[] = [
 const MONTHS: ReadyCampaign[] = [
   {
     id: 'dry-month', kind: 'month', name: 'A dry month', catalogId: 'no-alcohol', known: { '01-01': 'Dry January' },
-    about: 'One ward each day: no alcohol.',
+    about: 'No alcohol, one day at a time.',
   },
   {
     id: 'own-month', kind: 'month', name: 'A month of one thing',
-    about: 'Pick a ward or spell of yours, and it is prepared each day.',
+    about: 'Pick one of your spells or wards to do every day.',
   },
 ]
 

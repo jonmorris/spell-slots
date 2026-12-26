@@ -159,12 +159,12 @@ async function screens(level) {
   }
   // Too short to cast it, so after the second Today offers a tap instead.
   for (let i = 0; i < 2; i++) await button(page, /^Read five pages/).click()
-  await button(page, 'Use a tap instead').waitFor()
+  await button(page, 'Switch to tapping').waitFor()
   await scan(page, at('Today offering a tap'))
   await button(page, 'XP log').click()
   await scan(page, at('the XP log'))
   await page.keyboard.press('Escape')
-  await button(page, 'Write my own').click()
+  await button(page, 'Write your own').click()
   await scan(page, at('writing a side quest'))
   await page.getByLabel('What is it?').fill('Return the package to the shop')
   await page.keyboard.press('Enter')
@@ -267,7 +267,7 @@ async function screens(level) {
     await button(page, 'All', true).click()
     await button(page, /^Answer for /).click()
     await scan(page, at('a mastery review'))
-    check('and can be answered there', await button(page, 'Keep as spell').isVisible())
+    check('and can be answered there', await button(page, 'Yes, keep it a spell').isVisible())
     await page.keyboard.press('Escape')
     await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
     await button(page, /^Challenge/).click()

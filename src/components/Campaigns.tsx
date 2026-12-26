@@ -15,7 +15,7 @@ export function NewCampaign({ onCreate, onClose }: { onCreate: (id: string) => v
   return (
     <Sheet
       title="New campaign"
-      subtitle="Milestones and their spells come next."
+      subtitle="Name it first. You’ll add milestones next."
       onClose={onClose}
       footer={
         <div className="sheet-actions">
@@ -36,7 +36,7 @@ export function NewCampaign({ onCreate, onClose }: { onCreate: (id: string) => v
       >
         <div className="field">
           <label htmlFor="campaign-name">Name</label>
-          <input id="campaign-name" type="text" autoComplete="off" value={name} placeholder="Learn five songs" onChange={(e) => setName(e.target.value)} enterKeyHint="done" />
+          <input id="campaign-name" type="text" autoComplete="off" value={name} placeholder="Learn 5 songs" onChange={(e) => setName(e.target.value)} enterKeyHint="done" />
         </div>
       </form>
     </Sheet>
@@ -87,7 +87,7 @@ export function CampaignSheet({ campaign, onClose }: { campaign: Campaign; onClo
                 onClose()
               }}
             >
-              Delete, keeping its spells
+              Delete it, but keep the spells
             </button>
             <button className="btn ghost small" onClick={() => setConfirming(false)}>Keep it</button>
           </>
@@ -151,7 +151,7 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
           )}
         </div>
       ))}
-      {linked.length === 0 ? <p className="section-note block">Add the spells that get you there. Casting them finishes this.</p> : null}
+      {linked.length === 0 ? <p className="section-note block">Add the spells that get you there. Cast them to reach this milestone.</p> : null}
       <button className="btn small" onClick={() => setAdding(true)}>Add a spell</button>
       {adding ? (
         <SpellPicker
@@ -168,7 +168,7 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
         />
       ) : null}
       <div className="field">
-        <label htmlFor={`needed-${m.id}`}>Casts needed</label>
+        <label htmlFor={`needed-${m.id}`}>How many casts it takes</label>
         <input
           id={`needed-${m.id}`}
           type="number"

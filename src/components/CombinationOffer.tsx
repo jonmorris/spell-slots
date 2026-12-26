@@ -124,7 +124,7 @@ function Picks({ combination, date, onPrepared }: { combination: Collection; dat
       </div>
       {spells.length > free ? (
         <p className="section-note block">
-          It needs {count(spells.length, 'slot')} and {free > 0 ? `${free} ${free === 1 ? 'is' : 'are'} free. Choose which to prepare.` : 'none are free. Put a spell back to make room, or swap them in one at a time.'}
+          {free > 0 ? `You have ${count(free, 'free slot')} for ${count(spells.length, 'spell')}. Choose which to prepare.` : 'You have no free slots. Put a spell back to make room, or swap these in one at a time.'}
         </p>
       ) : null}
       <button

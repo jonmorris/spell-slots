@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { addDays, formatDate } from '../game/date'
 import { isEligible, MASTERY, masteryProgress, masteryReviews } from '../game/mastery'
 import { cantripInfo, cantripLimit, knownCantrips } from '../game/state'
 import type { GameState, Spell } from '../game/types'
 import { useGame } from '../store'
+import { count } from '../ui/count'
 import { Select } from '../ui/Select'
 import { Sheet } from '../ui/Sheet'
 import { SpellEditor } from './SpellEditor'
@@ -64,10 +66,11 @@ export function masteryNote(state: GameState, spell: Spell): string {
   if (spell.goal || spell.ward) return ''
   if (isEligible(state, spell)) return 'Can be a cantrip'
   const { historyDays, completed } = masteryProgress(state, spell.id)
-  return [
-    historyDays < MASTERY.historyDays ? `${historyDays} of ${MASTERY.historyDays} days since the first` : '',
-    completed < MASTERY.completed ? `${completed} of ${MASTERY.completed} days done` : '',
-  ].filter(Boolean).join(' · ')
+  const practice = MASTERY.completed - completed
+  const wait = MASTERY.historyDays - historyDays
+  if (practice <= 0) return `Can be a cantrip in ${count(wait, 'day')}`
+  const more = `${practice} more day${practice === 1 ? '' : 's'} of practice`
+  return wait > practice ? `Can be a cantrip from ${formatDate(addDays(state.today, wait))}, with ${more}` : `Can be a cantrip after ${more}`
 }
 
 function Review({ spell, onAdjust, onClose }: { spell: Spell; onAdjust: () => void; onClose: () => void }) {
@@ -84,7 +87,7 @@ function Review({ spell, onAdjust, onClose }: { spell: Spell; onAdjust: () => vo
         <Learn spell={spell} onCancel={() => setLearning(false)} onDone={onClose} />
       ) : (
         <div className="card-actions">
-          <button className="btn small" onClick={() => answer('keep')}>Keep as spell</button>
+          <button className="btn small" onClick={() => answer('keep')}>Yes, keep it a spell</button>
           <button
             className="btn small"
             onClick={() => {
@@ -92,10 +95,10 @@ function Review({ spell, onAdjust, onClose }: { spell: Spell; onAdjust: () => vo
               onAdjust()
             }}
           >
-            Adjust
+            Change the spell
           </button>
-          <button className="btn small" onClick={() => setLearning(true)}>Learn as cantrip</button>
-          <button className="btn ghost small" onClick={() => answer('later')}>Later</button>
+          <button className="btn small" onClick={() => setLearning(true)}>No, make it a cantrip</button>
+          <button className="btn ghost small" onClick={() => answer('later')}>Ask me later</button>
         </div>
       )}
     </Sheet>
@@ -125,7 +128,7 @@ function Learn({ spell, onCancel, onDone }: { spell: Spell; onCancel: () => void
       </div>
       <label className="confirm">
         <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-        It's small, and I can tell when it's done
+        It’s small, and I can tell when it’s done
       </label>
       {full ? (
         <div className="field">
@@ -157,7 +160,7 @@ function Learn({ spell, onCancel, onDone }: { spell: Spell; onCancel: () => void
               onDone()
             }}
           >
-            Save for when there's room
+            Save for when there’s room
           </button>
         ) : null}
         <button className="btn ghost small" onClick={onCancel}>Back</button>

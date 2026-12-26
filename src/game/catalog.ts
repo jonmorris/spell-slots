@@ -98,8 +98,8 @@ export const BOOKS: Book[] = [
     ...grow(1, [
       [{ id: 'read', name: 'Read 10 pages' }, { id: 'read-20', name: 'Read 20 pages' }, { id: 'read-40', name: 'Read 40 pages' }],
       [{ id: 'language', name: 'Practice a language for 15 minutes' }, { id: 'language-30', name: 'Practice a language for 30 minutes' }, { id: 'language-talk', name: 'Have a conversation in a language you’re learning' }],
-      [{ id: 'study', name: 'Study for 30 minutes' }, { id: 'study-60', name: 'Study for an hour' }, { id: 'study-120', name: 'Study for two hours' }],
-      [{ id: 'course', name: 'Do one lesson of a course' }, { id: 'course-notes', name: 'Do a lesson and write notes on it' }],
+      [{ id: 'study', name: 'Study for 30 minutes' }, { id: 'study-60', name: 'Study for an hour' }, { id: 'study-120', name: 'Study for 2 hours' }],
+      [{ id: 'course', name: 'Do the next lesson of a course you’re taking' }, { id: 'course-notes', name: 'Do a lesson and take notes' }],
       [{ id: 'documentary', name: 'Watch a documentary' }],
     ]),
   },
@@ -108,7 +108,7 @@ export const BOOKS: Book[] = [
     name: 'Craft',
     ...grow(1, [
       [{ id: 'piano', name: 'Practice an instrument for 20 minutes' }, { id: 'piano-40', name: 'Practice an instrument for 40 minutes' }, { id: 'piano-perform', name: 'Play a piece for someone' }],
-      [{ id: 'project', name: 'Spend an hour on a side project' }, { id: 'project-2', name: 'Spend two hours on a side project' }],
+      [{ id: 'project', name: 'Spend an hour on a side project' }, { id: 'project-2', name: 'Spend 2 hours on a side project' }],
       [{ id: 'draw', name: 'Draw for 10 minutes' }, { id: 'draw-30', name: 'Draw for 30 minutes' }, { id: 'draw-finish', name: 'Finish a drawing' }],
       [{ id: 'sew', name: 'Sew or knit for 20 minutes' }, { id: 'sew-40', name: 'Sew or knit for 40 minutes' }, { id: 'sew-finish', name: 'Finish something you’re sewing or knitting' }],
       [{ id: 'garden', name: 'Garden for 20 minutes' }, { id: 'garden-60', name: 'Garden for an hour' }],
@@ -162,7 +162,7 @@ export const BOOKS: Book[] = [
       [{ id: 'no-alcohol', name: 'No alcohol' }, { id: 'no-alcohol-out', name: 'No alcohol on a night out' }],
       [{ id: 'no-sugar', name: 'No sugar' }],
       [{ id: 'no-social', name: 'No social media' }, { id: 'no-social-video', name: 'No social media or videos' }, { id: 'no-screens', name: 'No screens for fun' }],
-      [{ id: 'no-shopping', name: 'No online shopping' }, { id: 'no-extras', name: 'No buying anything but essentials' }],
+      [{ id: 'no-shopping', name: 'No online shopping' }, { id: 'no-extras', name: 'No shopping except for essentials' }],
       [{ id: 'no-smoking', name: 'No smoking or vaping' }],
       [{ id: 'no-late-caffeine', name: 'No caffeine after lunch' }, { id: 'no-caffeine', name: 'No caffeine' }],
       [{ id: 'no-takeout', name: 'No takeout' }],
@@ -350,8 +350,8 @@ export const CANTRIP_GROUPS: { name: string; cantrips: CatalogEntry[] }[] = [
     cantrips: [
       { id: 'water', name: 'Drink a glass of water', limit: 8 },
       { id: 'fruit', name: 'Eat a fruit or vegetable', limit: 5 },
-      { id: 'stretch-1', name: 'Stretch for one minute', limit: 3 },
-      { id: 'walk-2', name: 'Walk for two minutes', limit: 3 },
+      { id: 'stretch-1', name: 'Stretch for 1 minute', limit: 3 },
+      { id: 'walk-2', name: 'Walk for 2 minutes', limit: 3 },
       { id: 'fresh-air', name: 'Step outside for some air', limit: 3 },
     ],
   },
@@ -379,7 +379,7 @@ export const CANTRIP_GROUPS: { name: string; cantrips: CatalogEntry[] }[] = [
     cantrips: [
       { id: 'read-page', name: 'Read one page', limit: 5 },
       { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written', limit: 3 },
-      { id: 'breathe', name: 'Breathe slowly for one minute', limit: 3 },
+      { id: 'breathe', name: 'Breathe slowly for 1 minute', limit: 3 },
       { id: 'no-phone', name: 'Keep your phone out of bed', finish: 'Phone left out of reach for the night' },
     ],
   },
@@ -396,11 +396,11 @@ export const CANTRIPS = CANTRIP_GROUPS.flatMap((g) => g.cantrips)
 
 /** No longer suggested, most of them for being too big, but still known to anyone who picked them. */
 export const RETIRED_CANTRIPS: CatalogEntry[] = [
-  { id: 'stretch', name: 'Stretch for five minutes', limit: 3 },
-  { id: 'short-walk', name: 'Walk for five minutes', limit: 3 },
+  { id: 'stretch', name: 'Stretch for 5 minutes', limit: 3 },
+  { id: 'short-walk', name: 'Walk for 5 minutes', limit: 3 },
   { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', limit: 3 },
   { id: 'counters', name: 'Wipe the kitchen counters', limit: 3 },
-  { id: 'tidy', name: 'Tidy up for five minutes', limit: 3 },
+  { id: 'tidy', name: 'Tidy up for 5 minutes', limit: 3 },
   { id: 'plants', name: 'Water the plants' },
   { id: 'flashcards', name: 'Review flashcards', finish: 'Every card in the set reviewed', options: ['5 cards', '10 cards'], limit: 3 },
   { id: 'dishwasher', name: 'Empty the dishwasher', finish: 'Everything put away', limit: 2 },

@@ -34,9 +34,9 @@ import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
 import { WardsToMark } from './WardsToMark'
 
-/** How much of a ritual's checklist is ready, such as "2/3 ready". */
+/** How much of a ritual's checklist is ready, such as "2 of 3 ready". */
 const ready = (item: Item) =>
-  item.checklist ? `${item.checklist.filter((t) => t.done).length}/${item.checklist.length} ready` : null
+  item.checklist ? `${item.checklist.filter((t) => t.done).length} of ${item.checklist.length} ready` : null
 
 /** What a prepared spell is up to, in a word. */
 const status = (item: Item, focused: boolean, signature: boolean, hinted: boolean) => {
@@ -83,7 +83,7 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
   /** Until the first cast ever, one spell says how. The row keeps that room until the page is next opened. */
   const [learning] = useState(!hasCast(state))
   const hinted = !learning || hasCast(state) ? undefined : day.items.find((i) => !i.done && !i.ward) ?? day.items.find((i) => !i.done)
-  const howTo = (item: Item) => `${hold ? 'Press and hold' : 'Tap'} ${item.ward ? 'tonight or tomorrow' : 'to cast'}`
+  const howTo = (item: Item) => `${hold ? 'Press and hold' : 'Tap'} ${item.ward ? 'tonight to mark it' : 'to cast'}`
 
   const total = day.items.length
   const free = freeSlots(state, state.today)
@@ -147,7 +147,7 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
         <div className="section-head">
           <h2 className="section-title">Cantrips</h2>
           {day.cantrips.length > 0 && !resting ? (
-            <span className="section-note">{cantripsDone}/{day.cantrips.length} cantrips</span>
+            <span className="section-note">{cantripsDone} of {day.cantrips.length} done</span>
           ) : null}
         </div>
         {day.cantrips.map((c) => (
@@ -230,7 +230,7 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
 
             {total > planLimit(state) ? (
               <p className="section-note block">
-                You’ve prepared more than your limit of {planLimit(state)}. They all stay unless you put one back.
+                You have {total} spells today, and your limit is {planLimit(state)}. Keep them all, or put some back.
               </p>
             ) : null}
 
@@ -258,7 +258,7 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
                 </p>
                 <div className="card-actions">
                   <button className="btn primary small" onClick={() => dispatch({ type: 'finishGoal', spellId: reached.id })}>
-                    Finished
+                    Yes, finish it
                   </button>
                   <button className="btn ghost small" onClick={() => setDeclined([...declined, reached.id])}>
                     Not yet
@@ -516,7 +516,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
           {!fullDay ? null : canSwap(state, fullDay) ? (
             <SwapChoice date={fullDay} label={fullName} onPick={(itemId) => move(fullDay, itemId)} />
           ) : (
-            <p className="section-note block" role="status">There’s no room {fullDay === tomorrow ? fullName : `on ${fullName}`}, so it stays on today.</p>
+            <p className="section-note block" role="status">There’s no room {fullDay === tomorrow ? fullName : `on ${fullName}`}, so it stays with today’s spells.</p>
           )}
         </div>
       ) : null}

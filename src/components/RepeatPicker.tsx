@@ -37,11 +37,13 @@ export function RepeatPicker({ spell }: { spell: Spell }) {
             {daily ? 'Stop repeating' : 'Every day'}
           </button>
           <p className="section-note block" role="status">
-            {getDay(state, addDays(state.today, 1)).rest
+            {repeat.length === 0
+              ? 'Pick the days you want it prepared for you.'
+              : getDay(state, addDays(state.today, 1)).rest
               ? 'Tomorrow is a rest day, so it starts after that.'
               : noRoomTomorrow(state, spell)
               ? 'Tomorrow’s slots are full, so it starts after that.'
-              : 'From tomorrow, it’s prepared for you on these days if a slot is free.'}
+              : 'From tomorrow, you’ll find it prepared on these days if a slot is free.'}
           </p>
         </div>
       ) : null}

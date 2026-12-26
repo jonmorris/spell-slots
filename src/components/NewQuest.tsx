@@ -182,7 +182,7 @@ export function NewQuest({ onClose }: { onClose: () => void }) {
     <QuestEditor
       key="edit"
       title={template ? 'Your quest' : 'New quest'}
-      subtitle={template ? 'Change anything you like. You can edit it later too.' : 'A name and a list of tasks. Groups are optional.'}
+      subtitle={template ? 'Change anything you like. You can edit it later too.' : 'Give it a name and some tasks. You can sort them into groups too.'}
       start={draft}
       saveLabel="Create quest"
       onSave={(quest) => {
