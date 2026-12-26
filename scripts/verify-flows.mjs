@@ -98,7 +98,9 @@ async function newcomer(me) {
   await tap('Go to Today')
   await shot('today')
   check('setup ends with one spell and two cantrips', (await line()) === '0 of 1 spell cast' && (await sees('0/2 cantrips')))
+  check('Today says how to cast', await sees('When you’ve done a spell, tap it to cast it.'))
   await tap(/^Do one load of laundry/)
+  check('the hint goes after the first cast', !(await page.getByText('tap it to cast it').count()))
   check('tapping the spell casts it', (await line()) === '1 of 1 spell cast')
   await top('Tomorrow')
   await tap('Same as today')
@@ -108,6 +110,16 @@ async function newcomer(me) {
   await section('Spellbook')
   check('what was not picked is still in the Spellbook', await sees('Call someone in your family'))
   await shot('spellbook')
+  check('with today cast and tomorrow full, a swap is for tomorrow', await sees(/slots are used and tomorrow's are full/))
+  await section('Today')
+  await top('Tomorrow')
+  await tap(/^Do one load of laundry/)
+  await tap('Unprepare')
+  await section('Spellbook')
+  await shot('today-used')
+  await tap('Prepare Walk 10 minutes for tomorrow')
+  await section('Today')
+  check('with today cast, Prepare is for tomorrow', await page.getByRole('button', { name: 'Tomorrow (1)' }).isVisible())
 }
 
 /** Skips setup, types something and taps the big button instead of the small one. */
@@ -161,7 +173,7 @@ async function ownThing(me) {
 
 /** Plans something, moves it, and comes back a week later. */
 async function returning(me) {
-  const { page, check, tap, choose, line, sees, debug, shot } = me
+  const { page, check, tap, choose, section, line, sees, debug, shot } = me
   await tap('Get started')
   await tap('Walk 10 minutes')
   await tap('Read 10 pages')
@@ -188,6 +200,10 @@ async function returning(me) {
   await page.getByLabel('Move to another day').fill(`${day.getFullYear()}-${p(day.getMonth() + 1)}-${p(day.getDate())}`)
   await tap('Move')
   check('a moved spell leaves today', (await line()) === 'No spells prepared')
+  await section('Spellbook')
+  check('the Spellbook says which day it moved to', await sees(/Prepared for \w{3}, /))
+  await shot('moved')
+  await section('Today')
   await debug('Next day', 4)
   check('and is there on its day', (await line()) === '0 of 1 spell cast' && (await sees('Walk 10 minutes')))
 }
@@ -208,6 +224,7 @@ async function regular(me) {
   check('the harder spell is waiting for tomorrow', await button('Tomorrow (1)').isVisible())
   await section('Spellbook')
   await tap('Tree')
+  check('a locked spell says what it takes', await sees(/^10 days of tier 2$/))
   await tap(/^Endurance/)
   await tap(/^Open for/)
   check('a skill point opens a book', await button(/^Run for 20 minutes.*open to add/).isVisible())

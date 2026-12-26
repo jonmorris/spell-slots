@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { addDays } from '../game/date'
+import { addDays, formatDay } from '../game/date'
 import { booksLeft, skillPoints } from '../game/market'
 import { branchOf } from '../game/tree'
 import { goalProgress } from '../game/longterm'
-import { freeSlots, getDay, isOpen, isRitual, spellNote } from '../game/state'
+import { canSwap, freeSlots, getDay, isOpen, isRitual, preparedLater, spellNote } from '../game/state'
 import type { Item, Spell } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon, ShieldIcon } from '../ui/icons'
@@ -31,8 +31,13 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const [text, setText] = useState('')
 
   const today = getDay(state, state.today)
-  const next = getDay(state, addDays(state.today, 1))
+  const tomorrow = addDays(state.today, 1)
+  const next = getDay(state, tomorrow)
   const free = freeSlots(state, state.today)
+  // With everything today cast there is nothing to swap, so Prepare is for tomorrow.
+  const forTomorrow = free === 0 && !canSwap(state, state.today)
+  const room = forTomorrow ? freeSlots(state, tomorrow) : free
+  const slots = `${room} slot${room === 1 ? '' : 's'} free`
   const points = skillPoints(state)
   const spell = state.spells.find((s) => s.id === opened)
   const found = state.spells.filter((s) => s.name.toLowerCase().includes(text.trim().toLowerCase()))
@@ -44,7 +49,8 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
   const row = (s: Spell) => {
     const item = today.items.find((i) => i.spellId === s.id)
-    const note = [progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.learned ? 'Cantrip' : '', s.archived ? 'Archived' : ''].filter(Boolean).join(' · ')
+    const later = preparedLater(state, s.id)
+    const note = [later ? `Prepared for ${formatDay(later, state.today)}` : '', progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.learned ? 'Cantrip' : '', s.archived ? 'Archived' : ''].filter(Boolean).join(' · ')
     const branch = s.ward ? { id: 'ward', name: 'Ward' } : branchOf(s.catalogId)
     return (
       <div className="book-row" key={s.id}>
@@ -64,9 +70,9 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         ) : !isOpen(s) ? null : (
           <button
             className="btn small"
-            aria-label={`Prepare ${s.name} for today`}
+            aria-label={`Prepare ${s.name} for ${forTomorrow ? 'tomorrow' : 'today'}`}
             // With no slot free, the spell's own sheet offers a swap.
-            onClick={() => (free > 0 ? dispatch({ type: 'prepare', date: state.today, spellId: s.id }) : setOpened(s.id))}
+            onClick={() => (room > 0 ? dispatch({ type: 'prepare', date: forTomorrow ? tomorrow : state.today, spellId: s.id }) : setOpened(s.id))}
           >
             Prepare
           </button>
@@ -99,7 +105,13 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         <>
           <p className="day-sub">
             Everything you might want to do.{' '}
-            {free > 0 ? `Tap Prepare to do one today. ${free} slot${free === 1 ? '' : 's'} free.` : "Today's slots are full, so preparing one means swapping."}
+            {forTomorrow
+              ? room > 0
+                ? `Today's slots are used, so tap Prepare to do one tomorrow. ${slots}.`
+                : "Today's slots are used and tomorrow's are full, so preparing one means swapping."
+              : room > 0
+                ? `Tap Prepare to do one today. ${slots}.`
+                : "Today's slots are full, so preparing one means swapping."}
           </p>
           <button className="btn wide gap-top" onClick={() => setEditing('new')}>
             New spell or ward

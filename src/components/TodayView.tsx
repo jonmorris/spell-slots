@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatLong } from '../game/date'
-import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
+import { cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
 import { branchOf } from '../game/tree'
 import type { GameState, Item } from '../game/types'
@@ -128,6 +128,12 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
                 )}
               </div>
             ))}
+
+            {total > 0 && !hasCast(state) ? (
+              <p className="section-note block">
+                {day.items.every((i) => i.ward) ? 'If a ward holds all day, tap it to mark it held.' : 'When you’ve done a spell, tap it to cast it.'}
+              </p>
+            ) : null}
 
             <TierOffer />
 

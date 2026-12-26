@@ -81,7 +81,7 @@ function SpellButton({ node, name, onPick }: { node: SpellNode; name: string; on
   const { state } = useGame()
   const { status, needs, tier } = node
   const part = needs !== null && needs.done > 0
-  const note = status === 'open' ? (isEarned(state, node.entry.id) ? 'Earned, add it' : 'Add') : needs && !part ? `After ${needs.times} days` : null
+  const note = status === 'open' ? (isEarned(state, node.entry.id) ? 'Earned, add it' : 'Add') : needs && !part ? `${needs.times} days of tier ${tier - 1}` : null
   const said = status === 'added' ? 'in your Spellbook' : status === 'open' ? 'open to add' : part ? `${needs.done} of ${needs.times} days` : 'locked'
   return (
     <button className={`node is-${part ? 'part' : status}`} onClick={onPick}>

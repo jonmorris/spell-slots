@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { addDays } from '../game/date'
-import { freeSlots, getDay, isOpen, planLimit, spellNote, targetLabel } from '../game/state'
+import { addDays, formatDay } from '../game/date'
+import { canSwap, freeSlots, getDay, isOpen, preparedLater, spellNote, targetLabel } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -19,14 +19,18 @@ export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSh
   const { state, dispatch } = useGame()
   const about = [spell.ward ? 'Ward' : null, progress, targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · ')
   const usable = isOpen(spell)
+  const tomorrow = addDays(state.today, 1)
+  const later = preparedLater(state, spell.id)
+  const todayFits = freeSlots(state, state.today) > 0 || canSwap(state, state.today)
 
   return (
     <Sheet title={spell.name} subtitle={about || undefined} onClose={onClose}>
       {spell.notes ? <p className="block">{spell.notes}</p> : null}
       {usable ? (
         <>
-          <PrepareOn spell={spell} date={state.today} label="today" primary />
-          <PrepareOn spell={spell} date={addDays(state.today, 1)} label="tomorrow" />
+          <PrepareOn spell={spell} date={state.today} label="today" primary={todayFits} />
+          <PrepareOn spell={spell} date={tomorrow} label="tomorrow" primary={!todayFits} />
+          {later ? <PrepareOn spell={spell} date={later} label={formatDay(later, state.today)} /> : null}
         </>
       ) : (
         <p className="section-note block">
@@ -82,12 +86,11 @@ function PrepareOn({ spell, date, label, primary }: { spell: Spell; date: string
       </button>
     )
 
-  // Only an uncast spell can make room, and only when one swap is enough.
-  const canSwap = pending.length > 0 && day.items.length <= planLimit(state)
+  const swappable = canSwap(state, date)
   return (
     <div className="gap-top">
-      <button className={`btn wide${primary ? ' primary' : ''}`} disabled={!canSwap} aria-expanded={swapping} onClick={() => setSwapping(!swapping)}>
-        {canSwap ? `Swap in for ${label}` : `No slots left ${label}`}
+      <button className={`btn wide${primary ? ' primary' : ''}`} disabled={!swappable} aria-expanded={swapping} onClick={() => setSwapping(!swapping)}>
+        {swappable ? `Swap in for ${label}` : `No slots left ${label}`}
       </button>
       {swapping ? (
         <div role="group" aria-label={`Swap in for ${label}`}>

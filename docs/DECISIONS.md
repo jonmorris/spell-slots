@@ -832,3 +832,17 @@ look different, which "helps visually represent that they're nots".
 - The ones to start from are drafts, in `src/game/wards.ts`. None limits how much
   someone eats.
 - Setup doesn't mention wards, to keep the first screens about one idea.
+
+## Four confusing spots (2026-12-26)
+
+Simulated users stumbled on these. Asked whether to fix all four or some, the owner said yes.
+
+- Today says to tap a spell to cast it, until the first one is ever cast. Setup explains
+  it too, but setup can be skipped. With only wards it says how to mark one held.
+- A spell moved past tomorrow has no screen until its day comes, so the Spellbook shows
+  the day. Its sheet can also unprepare it.
+- Once everything today is cast there is nothing to swap, so Prepare in the Spellbook is
+  for tomorrow, and the line above the list says so.
+- The tree says "10 days of tier 2" instead of "After 10 days", which sounded like waiting.
+  "Do it on 10 days" was suggested first, but under a locked spell it seems to mean that
+  spell, not the one before it.
