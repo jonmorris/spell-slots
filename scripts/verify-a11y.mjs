@@ -421,6 +421,8 @@ async function campaigns() {
   await button(page, 'Close', true).click()
   await button(page, 'Open A calmer house').click()
   await scan(page, 'a plan under way')
+  await button(page, 'Day 5', true).click()
+  await scan(page, 'another day on the map')
   await button(page, 'End campaign').click()
   await scan(page, 'ending a campaign')
   await button(page, 'Done', true).click()

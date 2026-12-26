@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { openRuns, runDates } from '../game/campaigns'
+import { isMonth, nextDay, openRuns, planOf, runDates } from '../game/campaigns'
 import { challengeById } from '../game/challenges'
 import { formatDay } from '../game/date'
 import { challengeName } from '../game/longterm'
@@ -8,6 +8,7 @@ import { openQuests, tasksOf } from '../game/quests'
 import type { Campaign, Quest } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { CampaignLine } from './CampaignMap'
 import { CampaignSheet, NewCampaign } from './Campaigns'
 import { challengesOffered, NewChallenge } from './Challenges'
 import { KindRow, UnderWayRow } from './LongerWork'
@@ -68,7 +69,7 @@ export function QuestShelf() {
         {quests.length + runs.length + campaigns.length + challenges.length === 0 ? <p className="empty-note">The road is clear. Start one when something comes up.</p> : null}
         {quests.map(questRow)}
         {runs.map((r) => (
-          <UnderWayRow name={r.name} note={`Campaign · ${standing(state, r)}`} key={r.id}>
+          <UnderWayRow name={r.name} note={`Campaign · ${standing(state, r)}`} line={isMonth(r) ? undefined : <CampaignLine length={planOf(state, r).length} next={nextDay(state, r)?.day ?? planOf(state, r).length} />} key={r.id}>
             <button className="btn small" aria-label={`Open ${r.name}`} onClick={() => setOpenId(r.id)}>
               Open
             </button>
