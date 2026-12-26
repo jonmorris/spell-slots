@@ -405,7 +405,7 @@ spellbook and none is planned. No text field shows until "Add your own" is tappe
 so the keyboard never covers the choices. The first prepare opens the app's own prepare
 sheet, so onboarding can't drift from the real thing. Cantrips
 work the same way, as the owner asked: pick any number, then choose the ones to
-start with, and the rest wait in the Spellbook under Not in use. With no more
+start with, and the rest wait in the Spellbook, turned off. With no more
 picks than places, the choosing step is skipped. The first focus is worded
 as a choice for today only, since the owner wants switching to cost nothing. The
 planning question goes, because nothing uses its answer. The setting on the Character screen went
@@ -466,9 +466,13 @@ and planning tomorrow hid behind a button at the bottom of Today.
   challenges. Character has the character, with settings and saves beside it.
 - The edit form shows the name, how often and how much. The rest is under More
   options, which starts open when any of it is filled in.
-- Cantrips are listed as In use and Not in use, and one you stop using always lands
-  under Not in use. Every button is a word that says what it does, because the
-  owner couldn't tell Remove from ×.
+- Cantrips are one list with an on/off switch on each. On means it is on Today. The
+  owner found every button label tried here confusing (Remove, Stop using, Stop), so
+  the state is shown instead of an action. A row never moves when it is switched. At
+  the limit, turning one on asks which one to turn off. Removing one is rare, so it
+  is inside the cantrip.
+- A cantrip learned from a spell stays a cantrip while it is off. Turning it back
+  into a spell is inside it too.
 - A spell or cantrip has a second line only when it adds something to the name.
   "Teeth flossed" under "Floss" said nothing new.
 

@@ -4,7 +4,7 @@ import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, lastSpells, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, totals, waitingCantrips,
+  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, lastSpells, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, ownCantrips, totals,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -432,29 +432,45 @@ describe('swapping', () => {
   })
 })
 
-describe('cantrips kept for later', () => {
+describe("the player's list of cantrips", () => {
   const save = (cantripId: string, on = true): Action => ({ type: 'saveCantrip', cantripId, on })
+  const enroll = (cantripId: string): Action => ({ type: 'enroll', cantripId })
+  const off = (cantripId: string): Action => ({ type: 'unenroll', cantripId, keep: true })
+  const list = (s: GameState) => ownCantrips(s).map((c) => [c.id, c.on, c.tomorrow])
 
-  it('keeps any number without using a place or showing up today', () => {
+  it('keeps any number, off and not on Today', () => {
     const s = run(fresh(), save('bed'), save('counters'), save('stretch'), save('bed'), save('nonsense'))
-    expect(waitingCantrips(s)).toEqual(['counters', 'stretch', 'bed'])
-    expect(s.cantrips).toEqual([])
+    expect(list(s)).toEqual([['bed', false, null], ['counters', false, null], ['stretch', false, null]])
     expect(cantrips(s)).toEqual([])
   })
 
-  it('stops waiting while it is known, and waits again once swapped out', () => {
-    let s = run(fresh(), save('bed'), save('stretch'), { type: 'enroll', cantripId: 'bed' })
-    expect(waitingCantrips(s)).toEqual(['stretch'])
-    s = run(s, { type: 'unenroll', cantripId: 'bed' })
-    expect(waitingCantrips(s)).toEqual(['bed', 'stretch'])
-    expect(waitingCantrips(run(s, save('bed', false)))).toEqual(['stretch'])
+  it('keeps every one in its place as they are turned on and off', () => {
+    let s = run(fresh(), save('bed'), save('stretch'), enroll('stretch'), enroll('counters'))
+    expect(list(s)).toEqual([['bed', false, null], ['stretch', true, null], ['counters', true, null]])
+    s = run(s, off('stretch'), enroll('bed'))
+    expect(list(s)).toEqual([['bed', true, null], ['stretch', false, null], ['counters', true, null]])
+    expect(cantrips(s).map((c) => c.cantripId)).toEqual(['counters', 'bed'])
   })
 
-  it('loads a save from before they could be kept', () => {
-    const { savedCantrips: _, ...older } = run(fresh(), { type: 'enroll', cantripId: 'bed' })
-    const s = hydrate(older, NOW)
-    expect(s.savedCantrips).toEqual([])
-    expect(s.cantrips).toHaveLength(1)
+  it('says when a change waits for tomorrow', () => {
+    const s = run(fresh(), save('stretch'), enroll('bed'), enroll('counters'), { type: 'toggleCantrip', cantripId: 'bed' }, off('bed'), enroll('stretch'))
+    expect(list(s)).toEqual([['stretch', true, 'starts'], ['bed', false, 'stops'], ['counters', true, null]])
+  })
+
+  it('takes one off Today when it is removed', () => {
+    const s = run(fresh(), enroll('bed'), save('bed', false))
+    expect(list(s)).toEqual([])
+    expect(cantrips(s)).toEqual([])
+  })
+
+  it('remembers the choice made for one when it is turned on again', () => {
+    const s = run(fresh(), { type: 'enroll', cantripId: 'flashcards', option: '10 cards' }, off('flashcards'), enroll('flashcards'))
+    expect(cantrips(s).map((c) => c.name)).toEqual(['Review flashcards (10 cards)'])
+  })
+
+  it('lists the ones that were on in a save from before the list kept them', () => {
+    const { savedCantrips: _, ...older } = run(fresh(), enroll('bed'))
+    expect(list(hydrate(older, NOW))).toEqual([['bed', true, null]])
   })
 })
 
