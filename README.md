@@ -71,7 +71,8 @@ Bug reports go in GitHub issues.
 - **Intro quest.** On trial. After setup, “Learn the ropes” waits on Focus with eight things to try.
   Each step completes when you do it. You can set it aside or delete it.
 - **Ready-made campaigns.** On trial. A plan with a small job or two for each day, or a month of
-  one ward or spell. Start one on the Spellbook's Quests page and it is prepared for you each day.
+  one ward or spell. Twelve take a week, such as a kitchen reset or a budget week, and say how to do
+  each day. One plan and one month can be under way at a time. Start one on the Spellbook's Quests page and it is prepared for you each day.
 - **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest or a quest's task,
   for the first three of those in a day,
   2 each for the first three casts of a cantrip in a day,
@@ -238,8 +239,8 @@ src/game/      the rules: pure functions and a reducer, no React
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
   share.ts     what goes on a picture of a win
-  campaigns.ts ready-made campaigns and what they prepare each day
   intro.ts     the quest new players get, and what completes each step
+  campaigns.ts ready-made campaigns and what they prepare each day (the text is in campaign-*.ts)
   quests.ts    quests, their templates and doing their tasks
   sidequests.ts the day's suggestion and the one taken on
   storage.ts   localStorage, and carrying older saves over
