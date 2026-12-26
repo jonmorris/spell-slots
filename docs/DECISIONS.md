@@ -824,6 +824,24 @@ first set is small. The rest is a starting point too:
   to do. We will chunk the task down to manageable bits and give it to you." How to do it is
   under ⋯ on Focus, on the Concentrate screen, and beside the next day of the plan. The
   first two also give a smaller version for a hard day, which counts the same, as a spell's own does.
+- **Nine longer ones came after:** home, a loop of house jobs, letting things go, dinners, money,
+  sleep, phone, a first 5K and lifting. The owner asked for most of them, to "build these things
+  and test them for now maybe we currate and pull some back or put them into the level progression
+  later". The text is a draft, in `src/game/campaign-programs.ts`. It is in our own words, with
+  our own steps. No expert has checked the running, lifting, sleep or money ones, and nobody has
+  cooked the dinners.
+- **Runs and lifting sessions leave a day free after each,** whoever prepares it, because rest is
+  part of the plan. The lifting one never sets how many times to do a move.
+- **What you may need to look up is folded away,** such as recipes or how to do a squat. It opens
+  before starting, on the campaign and from ⋯ on Focus.
+- **The money one stops at day 14.** What to do with what is left over depends on yes and no
+  answers and on payday, and a plan can't ask or repeat yet.
+- **A quest board features three for the time of year.** The owner: "a sort of job board that gets
+  updated based on the time of year. Totally optional". It is at the bottom of Quests, since
+  choosing is management. Nothing on it runs out, no campaign is locked out of season, and
+  nothing announces a change. Seasons are flipped south of the equator, so a button there says
+  "It's summer where I am" instead of the app working out where someone is. That one choice is
+  kept with the settings. The picks are Claude's, in `src/game/board.ts`.
 - **One plan and one month at a time.** The owner: "We should probably limit what you can commit
   to in a week." The numbers are Claude's, in `RUN_LIMITS`. Starting another says which one it
   ends and does it in the same tap, so nobody is stuck with a choice. A plan that was ended can

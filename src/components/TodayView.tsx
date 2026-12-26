@@ -5,7 +5,7 @@ import { addDays, formatDay, formatLong } from '../game/date'
 import { canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
 import { questsToday } from '../game/quests'
-import { runLabel, stepOf } from '../game/campaigns'
+import { planFor, runLabel, stepOf } from '../game/campaigns'
 import { currentSideQuest } from '../game/sidequests'
 import type { Item } from '../game/types'
 import type { Place } from '../place'
@@ -19,6 +19,7 @@ import { MilestoneNote } from './MilestoneNote'
 import { Orb } from './Orb'
 import { dayName, PrepareSheet } from './PrepareSheet'
 import { Quests } from './Quests'
+import { Guide } from './ReadyCampaigns'
 import { RepeatPicker } from './RepeatPicker'
 import { RestButton, RestDay } from './RestDay'
 import { SessionSheet } from './SessionSheet'
@@ -417,6 +418,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
   const { state, dispatch } = useGame()
   const spell = state.spells.find((s) => s.id === item.spellId)
   const step = stepOf(state, item)
+  const run = step && state.runs.find((r) => r.id === item.runId)
   const smaller = spell?.fallback || step?.smaller
   const tiers = spell ? tiersOf(state, spell) : []
   const isToday = date === state.today
@@ -456,6 +458,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
       ) : null}
       <Checklist item={item} date={date} />
       {smaller ? <p className="section-note block">Smaller version: {smaller}</p> : null}
+      {run ? <Guide plan={planFor(run)} /> : null}
       {tiers.length > 0 ? (
         <TierPicker
           label={isToday ? 'How much today' : 'How much tomorrow'}
