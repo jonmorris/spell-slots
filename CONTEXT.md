@@ -154,7 +154,7 @@ Today, Spellbook and Character, along the bottom.
 _Avoid_: Nav bar, menu
 
 **Sub-tabs**:
-The pages of a tab, in a row under the level bar, such as Spells, Cantrips and Tree.
+The pages of a tab, in a row under the level bar, such as Spells, Cantrips and Skill tree.
 
 **Hint**:
 A line of small text that says what to do on a screen.
@@ -198,7 +198,7 @@ The two groups on Spells: what is in a slot for today or tomorrow, and the rest.
 One spell in either list.
 
 **Branch buttons**:
-The buttons on Tree that switch between branches.
+The buttons on the Skill tree page that switch between branches.
 
 **Node**:
 One spell on the skill tree, with its circle and name. A ward's is a shield. A **book
