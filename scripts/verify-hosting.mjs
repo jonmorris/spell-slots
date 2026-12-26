@@ -48,6 +48,7 @@ try {
   check('browsers keep to https', /max-age=\d{8}/.test(header('strict-transport-security')))
   check('the page is checked for a new version', /must-revalidate/.test(header('cache-control')))
   check('so is the service worker', /must-revalidate/.test((await fetch(`${ORIGIN}sw.js`)).headers.get('cache-control')))
+  check('Cloudflare can’t add its own scripts to the page', /no-transform/.test(header('cache-control')))
   const script = (await page.text()).match(/src="\/(assets\/[^"]+\.js)"/)?.[1]
   check('files with a version in their name are kept', (await fetch(ORIGIN + script)).headers.get('cache-control') === 'public, max-age=31536000, immutable')
   check('the headers file isn’t published', (await fetch(`${ORIGIN}_headers`)).status === 404)
