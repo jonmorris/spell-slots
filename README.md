@@ -45,9 +45,9 @@ Bug reports go in GitHub issues.
   yours for good.
 - **Cantrips.** Small repeatable actions picked from a set list, or learned from
   a spell you have mastered. They use no
-  slot and have their own count. Some, such as a glass of water, can be cast again and
-  again: Today shows how many, with no total to reach. Tap a cantrip in the Spellbook to
-  choose whether it repeats. Save as many as interest you and swap them in
+  slot and have their own count. Some, such as a glass of water, can be cast
+  several times a day, each up to a limit that suits it: 8 for water, 2 for flossing. Today
+  shows how many. Tap a cantrip in the Spellbook to change its limit. Save as many as interest you and swap them in
   when you like.
 - **Side quests.** On trial. Today offers one small optional thing, or you can write
   your own. It uses no slot, and there is one at a time and at most one done a day.

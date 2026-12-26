@@ -506,7 +506,7 @@ h1, h2, h3, b { font-weight: 500; }
 
 .cantrip.done .cantrip-name { color: var(--faint); text-decoration: line-through; }
 
-/* It can be cast again, so it never looks finished. */
+/* It can be cast again, so it doesn't look finished yet. */
 .cantrip.repeats .cantrip-box svg { color: var(--cantrip); }
 .cantrip.repeats.done .cantrip-box svg { color: var(--bg-deep); }
 .cantrip.repeats.done .cantrip-name { color: inherit; text-decoration: none; }

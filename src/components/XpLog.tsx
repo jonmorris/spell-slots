@@ -17,7 +17,7 @@ function rules(state: GameState): [string, number][] {
   const finish = FINISHABLE.filter(([id]) => abilityOn(state, id)).map(([, name]) => name)
   return [
     ['Spell or ward', XP.spell],
-    [`Cantrip, up to ${PAID_CASTS} times a day each`, XP.cantrip],
+    [`Cantrip, first ${PAID_CASTS} times a day each`, XP.cantrip],
     ['Side quest', XP.extra],
     ['Preparing for tomorrow, once a day', XP.ahead],
     ...(finish.length > 0 ? [[`Finishing a ${finish.join(', ').replace(/, (\w+)$/, ' or $1')}`, XP.finish] as [string, number]] : []),

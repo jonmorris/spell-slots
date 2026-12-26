@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
-import { canRepeat, canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf, timesCast } from '../game/state'
+import { castLimit, canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf, timesCast } from '../game/state'
 import { XP } from '../game/config'
 import type { CantripRecord, Item } from '../game/types'
 import type { Place } from '../place'
@@ -250,13 +250,14 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   )
 }
 
-/** A cantrip on Today. One that repeats counts up with each tap, with no total to reach. */
+/** A cantrip on Today. One that repeats counts up with each tap, until it is done for the day. */
 function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
   const { state, dispatch } = useGame()
   const times = timesCast(c)
   const cast = () => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
 
-  if (!canRepeat(state, c.cantripId))
+  const limit = castLimit(state, c.cantripId)
+  if (limit === 1)
     return (
       <div className={c.done ? 'cantrip done' : 'cantrip'}>
         <button className="cantrip-main" aria-pressed={c.done} onClick={cast}>
@@ -268,10 +269,12 @@ function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
       </div>
     )
 
+  const finished = times >= limit
   return (
-    <div className={times > 0 ? 'cantrip repeats done' : 'cantrip repeats'}>
-      <button className="cantrip-main" onClick={cast}>
-        <span className="cantrip-box"><PlusIcon /></span>
+    <div className={['cantrip', finished ? '' : 'repeats', times > 0 ? 'done' : ''].filter(Boolean).join(' ')}>
+      {/* Not `disabled`, which would drop the focus of someone using a keyboard. */}
+      <button className="cantrip-main" aria-disabled={finished} onClick={finished ? undefined : cast}>
+        <span className="cantrip-box">{finished ? <CheckIcon /> : <PlusIcon />}</span>
         <span className="cantrip-name">{c.name}</span>
         {times > 0 ? <span className="cantrip-times">{times} today</span> : null}
       </button>
