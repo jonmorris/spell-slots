@@ -1101,7 +1101,6 @@ async function quester(me) {
   const { page, button, check, tap, choose, section, top, sees, debug, shot } = me
   const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
   await tap('Get started')
-  await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
   await tap('Next')
