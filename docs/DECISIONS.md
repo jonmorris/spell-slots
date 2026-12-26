@@ -653,6 +653,14 @@ tree never showed cantrips at all, so the branches only sorted the Add list.
   So they are in five that open and close, in the Spellbook and in setup: Health, Self-care,
   Home, Mind and People. The names are a draft. They aren't the skill tree's branches,
   because half the cantrips would fall under Vitality and none under Strength or Wards.
+- The owner then said "we need to be sure our cantrips aren't actually skill sized tasks",
+  with doing the dishes as the example. So a cantrip takes a minute or two,
+  needs nothing first and is as small on a bad day. Six were bigger. Five minutes of
+  stretching, walking or tidying became one minute, two minutes and "Put one thing away".
+  The dishes, the counters and the plants became one of each. "Do the dishes" is now a
+  spell in Hearth. The test and the new names are proposed.
+- Anyone who has one of the six keeps it, with its limit and history. The small ones are new
+  cantrips, because renaming the old ones would change what was already done.
 - **Add your own** takes a name and a daily limit, and earns XP like any other. It opens a
   sheet, so the keyboard stays away until the name is tapped. This reopens the earlier
   choice of a curated catalog only.

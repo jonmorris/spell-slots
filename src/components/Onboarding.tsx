@@ -246,7 +246,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <div className="day-head">
             <h1 className="day-line">Any small habits to keep up?</h1>
             <p className="day-sub">
-              Pick as many cantrips as interest you. They come back every day.
+              Pick as many cantrips as interest you. Each takes a minute or two, and they come back every day.
             </p>
           </div>
           <PickList
