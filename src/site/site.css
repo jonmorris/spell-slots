@@ -82,7 +82,7 @@ main > section > .link, .words > .link { margin-top: 8px; }
 .demo-slot.charging .demo-orb::before { opacity: 0.85; transform: none; transition: transform 370ms 80ms linear, opacity 1ms 80ms; }
 .demo-orb svg { position: relative; width: 40%; color: var(--bg-deep); opacity: 0; }
 .demo-slot[aria-pressed='true'] { --accent: var(--gold); }
-.demo-slot[aria-pressed='true'] .demo-orb { background: radial-gradient(circle at 32% 28%, #fff 2%, var(--gold) 62%); box-shadow: 0 0 56px rgba(245, 194, 107, 0.4); }
+.demo-slot[aria-pressed='true'] .demo-orb { background: radial-gradient(circle at 32% 28%, #fff 2%, var(--gold) 62%) border-box; box-shadow: 0 0 56px rgba(245, 194, 107, 0.4); }
 .demo-slot[aria-pressed='true'] .demo-orb::before { opacity: 0; }
 .demo-slot[aria-pressed='true'] svg { opacity: 1; }
 /* Always this tall, so nothing below moves when the button comes. */
