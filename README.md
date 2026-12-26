@@ -48,7 +48,11 @@ Bug reports go in GitHub issues.
 - **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip or side quest,
   2 once a day for preparing at least one spell for tomorrow,
   20 for finishing a goal, challenge or campaign. Undoing something takes its XP
-  back. No streaks, and nothing is lost for a missed day.
+  back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
+  the XP log: everything that gave XP, by day.
+- **Progress.** A grid under Character: a row for each thing you've done, in its
+  branch's color, and a square for each day you did it. Days with nothing are plain
+  background, and nothing counts them.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
 
@@ -150,6 +154,7 @@ src/game/      the rules: pure functions and a reducer, no React
   catalog.ts   the starter books
   abilities.ts what each level offers
   interests.ts what each specialization offers
+  grid.ts      the Progress grid, worked out from the history
   longterm.ts  goals, challenges, campaigns and collections
   market.ts    skill points, and the books they open
   mastery.ts   when a spell can become a cantrip

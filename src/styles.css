@@ -173,7 +173,12 @@ h1, h2, h3, b { font-weight: 500; }
   .topbar { position: static; }
 }
 
+/* Covers the whole row, so the bar and its text can be tapped. */
+.xp-open { position: absolute; inset: -4px 0; padding: 0; border-radius: var(--radius-sm); }
+.xp-open::after { content: ''; position: absolute; right: 4px; bottom: 11px; width: 7px; height: 7px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+
 .topbar-row {
+  position: relative;
   display: flex;
   align-items: center;
   /* Grows with the crest, which reaches into it. */
@@ -230,10 +235,18 @@ h1, h2, h3, b { font-weight: 500; }
 
 .xp-text {
   margin-top: 4px;
+  padding-right: 20px;
   font-size: 0.8125rem;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
+
+.xp-day + .xp-day { margin-top: 24px; }
+.xp-day h3 { display: flex; justify-content: space-between; gap: 12px; font-size: 0.875rem; }
+.xp-day h3 span:last-child { flex: none; color: var(--gold); }
+.xp-day dt { min-width: 0; overflow-wrap: anywhere; }
+.xp-day dd { flex: none; }
+.xp-day { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ *
  * Day header
@@ -1022,6 +1035,26 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 [data-branch='craft'] { --branch: #b8d65c; }
 [data-branch='calm'] { --branch: #b6a0ff; }
 [data-branch='affairs'] { --branch: #b9c2d0; }
+[data-branch='own'] { --branch: var(--tier-2); }
+[data-branch='quests'] { --branch: var(--cantrip); }
+
+/* What was done each day. It reaches the edges of the screen, to fit more days. */
+.grid-scroll { position: relative; margin: 0 -16px; overflow-x: auto; overscroll-behavior-x: contain; }
+.grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; font-size: 0.8125rem; }
+.grid :is(th, td) { width: 1.6875rem; min-width: 1.6875rem; height: 2.25rem; padding: 0; border: solid var(--line); border-width: 0 0 1px 1px; font-weight: 400; }
+.grid .week { border-left-color: var(--faint); }
+.grid thead :is(th, td) { height: auto; color: var(--faint); }
+.grid thead tr:first-child :is(th, td) { padding: 4px 0; border-bottom: 0; white-space: nowrap; }
+.grid thead span { display: block; padding: 2px 0 4px; font-size: 0.75rem; line-height: 1.3; }
+.grid thead span b { display: block; color: var(--muted); }
+.grid .now span, .grid .now span b { color: var(--gold); }
+.grid td.on { background: var(--branch); border-color: var(--bg); }
+.grid td.on.week { border-left-color: var(--faint); }
+.grid .grid-name { position: sticky; left: 0; z-index: 1; width: min(9.25rem, 50vw); min-width: min(9.25rem, 50vw); padding: 0 8px 0 12px; border-left: 4px solid var(--branch, transparent); background: var(--bg); text-align: left; line-height: 1.2; }
+.grid .grid-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.grid .grid-group :is(th, td) { height: 1.75rem; }
+.grid .grid-group .grid-name { color: var(--branch); font-weight: 500; }
+
 /* A spell on Today. The outline and orb have the color, and casting it fills the card too. */
 .slot[data-branch] {
   --accent: var(--branch);

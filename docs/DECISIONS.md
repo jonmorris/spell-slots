@@ -393,6 +393,21 @@ tomorrow". The numbers are a starting point, not the owner's:
   take XP nobody was given, from a save made before this or a spell moved there days ago.
 - Level totals and saved XP don't change, so `CONFIG_VERSION` stays the same.
 
+### The XP log (2026-12-26)
+
+The owner said "We should have a log of what you got xp for". Tapping the XP bar at the
+top opens it. How it stays true:
+
+- What is paid and what is listed both come from `xpEntries`, so they can't disagree.
+  Nothing new is stored for each entry, and undoing something takes it off the list.
+- It always adds up to the player's XP. A save from the first balance was moved over as
+  one amount, so days before that can't be itemized. They are one line, "Other XP", and
+  so is XP from the debug buttons.
+- `xpFrom` in the save is the first day that can be itemized. Saves from before it was
+  kept use the day the current balance began. If the days since then come to more than
+  the XP, the oldest are left out, because they must have been paid the old way.
+- A future change to what things give has to set `xpFrom` again, as `rebalance` does.
+
 ## A warmer opening
 
 `status: proposed` on 2026-12-25. It is on the preview site for the owner to
@@ -761,6 +776,25 @@ Judgement calls made while building it:
 - A waiting mastery review comes first on Progress. It is counted on the Progress
   button, and the Character tab shows the same dot a new ability does. It still never
   pops up.
+
+## A grid of what was done (2026-12-26)
+
+`status: proposed`. The owner wanted progress to be more prominent, meaning "tracking
+consistency the data part". Shown a calendar, totals and a strip for Today, the owner
+sent a picture of a tracker instead and said "Try something like this for progress". So
+it is on trial, on Character's Progress page, in place of the History list.
+
+It has a row for each thing done, a column for each day, and a square where they meet.
+
+- It holds only what was done. Empty days are plain background, with no counts, rates or
+  weekly targets, because missed days don't count (see "Nothing repeats"). The gaps can
+  still be seen, which a strip of only practiced days would have avoided.
+- Something with nothing in the weeks shown has no row, so one-off spells drop away.
+- Each row is under its branch, in the branch's color and name. Spells with no branch
+  are under "Other spells". Side quests share one row, since each is only done once.
+- It opens on today and scrolls back 12 weeks, with a button for more.
+- The totals for the last 7 and 30 days went with the History list. The lifetime total
+  stays, and the XP log lists each day.
 
 ## Typed text is never dropped by the main button (2026-12-26)
 

@@ -224,6 +224,8 @@ export interface GameState {
   xp: number
   /** Which balance `xp` was earned under. */
   balance: number
+  /** First date whose record was paid under this balance. The XP log can't itemize anything before it. */
+  xpFrom: string
   /** Always the level `xp` reaches. Only undoing something from today can lower it. */
   level: number
   levelLog: { level: number; date: string }[]
