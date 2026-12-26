@@ -854,6 +854,12 @@ h1, h2, h3, b { font-weight: 500; }
   border-color: var(--gold);
 }
 
+.select { position: relative; }
+/* The browser's own arrow is small and sits against the edge. */
+.select select { appearance: none; -webkit-appearance: none; padding-right: 48px; text-overflow: ellipsis; cursor: pointer; }
+.select svg { position: absolute; top: 50%; right: 14px; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); stroke-width: 2; pointer-events: none; }
+.select select:focus + svg { color: var(--gold); }
+
 .switch-row {
   display: flex;
   align-items: center;
