@@ -1,18 +1,17 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { BOOKS, cantripById, type CatalogEntry } from '../game/catalog'
 import { addDays } from '../game/date'
 import { booksLeft, skillPoints } from '../game/market'
 import { branchOf } from '../game/tree'
 import { goalProgress } from '../game/longterm'
-import { cantripInfo, cantripLimit, freeSlots, getDay, isOpen, isRitual, knownCantrips, spellNote, waitingCantrips } from '../game/state'
+import { freeSlots, getDay, isOpen, isRitual, spellNote } from '../game/state'
 import type { Item, Spell } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Campaigns } from './Campaigns'
+import { CantripShelf } from './CantripShelf'
 import { ThemedSpells } from './Challenges'
 import { Collections } from './Collections'
-import { ShelfBook } from './ShelfBook'
 import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
@@ -30,9 +29,6 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   const [opened, setOpened] = useState<string | null>(null)
   const [text, setText] = useState('')
-  const known = knownCantrips(state)
-  const unused = waitingCantrips(state).flatMap((id) => cantripById(id) ?? [])
-  const full = known.length >= cantripLimit(state)
 
   const today = getDay(state, state.today)
   const next = getDay(state, addDays(state.today, 1))
@@ -143,63 +139,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         </>
       ) : null}
 
-      {shelf === 'cantrips' ? (
-        <>
-          <p className="day-sub">Small things you keep doing. They're on Today every day and don't use a slot.</p>
-      <section className="section" data-tier="0">
-        <div className="section-head">
-          <h2 className="section-title">In use</h2>
-          <span className="section-note">{known.length} of {cantripLimit(state)}</span>
-        </div>
-        {known.length === 0 ? <p className="empty-note">None yet. Pick some below.</p> : null}
-        {known.map((e) => {
-          const info = cantripInfo(state, e)
-          if (!info) return null
-          const learned = state.spells.some((s) => s.id === e.cantripId)
-          return (
-            <div className="known" key={e.cantripId}>
-              <div className="planned-row">
-                <b>{info.name}</b>
-                <button className="btn ghost small" onClick={() => {
-                  // It moves to Not in use. A learned one is a spell again instead.
-                  if (!learned) dispatch({ type: 'saveCantrip', cantripId: e.cantripId, on: true })
-                  dispatch({ type: 'unenroll', cantripId: e.cantripId })
-                }}>
-                  {learned ? 'Turn back into a spell' : 'Stop using'}
-                </button>
-              </div>
-              {info.finish ? <p className="section-note">{info.finish}</p> : null}
-              {e.startsOn > state.today ? <p className="section-note">Starts tomorrow</p> : null}
-            </div>
-          )
-        })}
-      </section>
-      {full ? <p className="section-note block">You're using as many as you can for now. Stop using one to make room.</p> : null}
-      {unused.length > 0 ? (
-        <section className="section" data-tier="0">
-          <div className="section-head">
-            <h2 className="section-title">Not in use</h2>
-          </div>
-          {unused.map((c) => (
-            <CantripOffer key={c.id} entry={c} full={full} saved />
-          ))}
-        </section>
-      ) : null}
-      <section className="section" data-tier="0">
-        <div className="section-head">
-          <h2 className="section-title">Add a cantrip</h2>
-        </div>
-        {BOOKS.map((book) => {
-          const left = book.cantrips.filter((c) => !known.some((e) => e.cantripId === c.id) && !unused.includes(c))
-          return left.length === 0 ? null : (
-            <ShelfBook key={book.id} shelf="cantrips" title={book.name} note={`${left.length} cantrip${left.length === 1 ? '' : 's'}`}>
-              {left.map((c) => <CantripOffer key={c.id} entry={c} full={full} />)}
-            </ShelfBook>
-          )
-        })}
-      </section>
-        </>
-      ) : null}
+      {shelf === 'cantrips' ? <CantripShelf /> : null}
 
       {shelf === 'tree' ? (
         <>
@@ -222,40 +162,6 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         />
       ) : null}
       {editing ? <SpellEditor spellId={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
-    </div>
-  )
-}
-
-/** A cantrip that could be used. A saved one can also be taken off the list. */
-function CantripOffer({ entry, full, saved }: { entry: CatalogEntry; full: boolean; saved?: boolean }) {
-  const { dispatch } = useGame()
-  return (
-    <div className="entry">
-      <span className="book-body">
-        <span className="book-name">{entry.name}</span>
-        {entry.finish ? <span className="section-note">{entry.finish}</span> : null}
-      </span>
-      {full
-        ? null
-        : (entry.options ?? [null]).map((option) => (
-            <button
-              className="btn small"
-              key={option ?? 'add'}
-              aria-label={`${saved ? 'Use' : 'Add'} ${entry.name}${option ? `, ${option}` : ''}`}
-              onClick={() => dispatch({ type: 'enroll', cantripId: entry.id, option })}
-            >
-              {option ?? (saved ? 'Use' : 'Add')}
-            </button>
-          ))}
-      {saved ? (
-        <button
-          className="btn ghost small"
-          aria-label={`Take off list: ${entry.name}`}
-          onClick={() => dispatch({ type: 'saveCantrip', cantripId: entry.id, on: false })}
-        >
-          Take off list
-        </button>
-      ) : null}
     </div>
   )
 }

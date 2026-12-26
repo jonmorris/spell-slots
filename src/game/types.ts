@@ -216,7 +216,7 @@ export interface GameState {
   enrolledOn: string
   spells: Spell[]
   cantrips: Enrollment[]
-  /** Catalog ids the player is interested in, whether or not they are known now. */
+  /** Catalog ids of the player's cantrips, on or off. Ones learned from a spell are kept on the spell. */
   savedCantrips: string[]
   days: Record<string, Day>
   xp: number
