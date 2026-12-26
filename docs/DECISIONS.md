@@ -716,6 +716,8 @@ Cantrips avoid the word, so it has one meaning.
 
 ## Nothing repeats, and missed days don't count (2026-12-25)
 
+*Partly reopened, on trial: see Repeats, as a small option, below.*
+
 The owner dropped repeat schedules. Setting one up is work, nobody can
 anticipate their weeks, and not doing a repeating spell feels bad. You plan every
 day anyway, so you add what you want to do today or tomorrow. The goal is to
@@ -747,6 +749,33 @@ Judgement calls made while building it:
   days are removed, and one-offs already finished are archived. A build from
   before this change can't open a save written after it, so going back needs a
   conversion rather than a plain revert.
+
+### Repeats, as a small option (2026-12-26)
+
+`status: proposed`. On trial on the preview site, with no log entry until the owner settles it.
+
+With a menu on each spell, the owner thought "maybe we should have the ability to just set up
+repetition in there", for "daily walks and not have to re-add it every day", without making it
+"a super prominent part of the interface". People who like choosing each day carry on as they
+were. The owner wants to compare the two ways. That needs usage counts, which don't exist yet.
+
+Judgement calls made while building it:
+
+- It is only in a spell's menu, folded. Setup, hints and the pickers never mention it.
+- All it does is prepare the spell, or ward, on its weekdays. One not done goes away with
+  its day. There are still no missed days, streaks or zeros.
+- It counts from tomorrow, so setting it never changes a day already under way.
+- Tomorrow is filled as today begins, so what is there can be seen while preparing. Each
+  date is filled once, so a spell taken off stays off. Nothing is filled in for missed days.
+- **Skip today** or **Skip tomorrow** takes it off one day and leaves the repeat alone.
+- It only takes free slots, and never the place of something picked. With no room it is left
+  out that day.
+- A repeat still to do counts towards finishing the day, like anything prepared. The slot says
+  Repeats, and skipping it can finish the day. Leaving repeats out of the count would have made
+  them pay more than choosing.
+- It gives no XP for preparing for tomorrow, since the player didn't. Preparing anything else
+  as well still does. That is 2 XP a day at most.
+- Moving up a tier moves the repeat to the harder spell. Otherwise both would turn up.
 
 ## Bringing spells to the next day
 
@@ -1145,6 +1174,28 @@ What it is, below, is `status: proposed`.
   spell was done on. It is "days" everywhere now, as on the skill tree.
 - The groups a player makes at level 16 were "Your spellbooks", the same word as the
   Spellbook tab. They are "Collections". Groups already made are kept.
+
+## Accessibility, security and privacy are checked on every change (2026-12-26)
+
+The owner asked for all three to be checked on our work. Scripts do what they can on
+each pull request, and `docs/CHECKS.md` lists what a person has to look at.
+
+`status: proposed` for the rest, which are judgement calls made while building it:
+
+- The published page has a content policy that lets it load from and talk to its own
+  address only. "Everything is saved on this device and nowhere else" is now held to by
+  the browser, not only by us. Accounts or usage counts will have to add their address
+  in `vite.config.ts`.
+- A backup is checked field by field before it replaces anything. One wrong field used
+  to get in and could stop a screen from opening. The save already on the device is
+  still repaired where possible and never turned away for this.
+- **Erase everything** also removes the copies kept in case something went wrong. A save
+  set aside by the Debug buttons stays, because Settings shows it and offers it back.
+- When a button goes away after being pressed, focus moves to what was around it. Before,
+  a screen reader lost its place in more than a dozen spots.
+- Packages with serious known problems fail the check. Milder ones in the build tools
+  don't, because they never reach the app and often have no fix yet.
+- The checks don't block merging. That is a setting on GitHub for the owner to turn on.
 
 ## Sharing a win as a picture (2026-12-26)
 

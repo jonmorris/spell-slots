@@ -16,8 +16,10 @@ const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const results = []
 const check = (name, ok, detail = '') => results.push([name, Boolean(ok), detail])
 
-// Not through npx, which would leave the server running when it is stopped.
-const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+// Not through npx, which would leave the server running when it is stopped. Its input
+// stays open, because the server stops itself when that closes, and the lock is off
+// so these checks can run side by side, each on a port of its own.
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: ['pipe', 'ignore', 'ignore'] })
 
 async function waitForServer(attempts = 40) {
   for (let i = 0; i < attempts; i++) {
@@ -63,9 +65,12 @@ function saveAt(level) {
 
 let browser
 
-/** Opens the app on the smallest phone it supports, with a save or as a new player. */
+/**
+ * Opens the app on the smallest phone it supports, with a save or as a new player.
+ * The page's own policy would keep the scanner out, so it is off here. verify-privacy.mjs checks it.
+ */
 async function open(save) {
-  const context = await browser.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' })
+  const context = await browser.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce', bypassCSP: true })
   if (save)
     await context.addInitScript((s) => {
       if (!localStorage.getItem('spell-slots/v2')) localStorage.setItem('spell-slots/v2', s)
@@ -131,6 +136,10 @@ async function screens(level) {
   await scan(page, at('Today with a side quest'))
   await button(page, 'Change Read five pages').click()
   await scan(page, at('a prepared spell'))
+  await button(page, 'Repeat', true).click()
+  await button(page, 'Monday').click()
+  await scan(page, at('choosing days to repeat'))
+  await button(page, 'Monday').click()
   await button(page, 'Edit spell').click()
   await page.getByText('More options').click()
   await scan(page, at('the spell editor'))
@@ -342,10 +351,37 @@ async function popups() {
   await page.context().close()
 }
 
+/** A button that goes away once pressed must not take a screen reader's place with it. */
+async function focusKept() {
+  const page = await open(saveAt(5))
+  const press = async (target) => {
+    await target.focus()
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(100)
+  }
+  const kept = async (name) => check(`focus stays near after ${name}`, !['BODY', 'HTML'].includes(await where(page)), await where(page))
+
+  await press(button(page, 'Accept quest'))
+  await kept('taking a side quest')
+  await press(button(page, 'Choose cantrips'))
+  await kept('going to another section')
+  await section(page, 'Spellbook').click()
+  await press(button(page, /^Call the dentist/).first())
+  await press(button(page, 'Archive'))
+  await kept('a pop-up closes and what opened it is gone')
+  await section(page, 'Character').click()
+  await button(page, 'Settings').click()
+  await press(button(page, 'Start over'))
+  await kept('Start over')
+  await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+  check('a backup that can’t be read is announced', await page.getByRole('alert').waitFor().then(() => true, () => false))
+  await page.context().close()
+}
+
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), wards(), sharing(), screens(5), screens(20)])
+  await Promise.all([setup(), popups(), focusKept(), wards(), sharing(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

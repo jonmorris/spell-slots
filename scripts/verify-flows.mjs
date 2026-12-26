@@ -16,8 +16,10 @@ const SHOTS = process.env.SHOTS
 
 const results = []
 
-// Not through npx, which would leave the server running when it is stopped.
-const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+// Not through npx, which would leave the server running when it is stopped. Its input
+// stays open, because the server stops itself when that closes, and the lock is off
+// so these checks can run side by side, each on a port of its own.
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: ['pipe', 'ignore', 'ignore'] })
 
 async function waitForServer(attempts = 40) {
   for (let i = 0; i < attempts; i++) {
@@ -664,6 +666,40 @@ async function sipper(me) {
   await shot('tier-log')
 }
 
+/** Sets a daily walk to repeat from its menu, then skips it on one busy day. */
+async function daily(me) {
+  const { page, check, tap, choose, top, line, sees, shot, button } = me
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap(/^Prepare a spell/)
+  await choose(/^Walk 10 minutes/)
+  await tap('Done')
+  await tap('Next')
+  await tap('Skip for now')
+  await me.levelUp()
+  check('nothing mentions repeating until the menu is opened', !(await page.getByText(/repeat/i).count()))
+  await tap('Change Walk 10 minutes')
+  await shot('menu')
+  await tap('Repeat')
+  await tap('Every day')
+  check('the menu says it repeats', await button('Repeats: every day').isVisible())
+  await shot('repeat')
+  await page.keyboard.press('Escape')
+  await top('Tomorrow')
+  check('tomorrow has it, without the XP for preparing', (await line()) === '1 spell ready' && !(await sees('+2 XP')))
+  await shot('tomorrow')
+  await me.debug('Next day')
+  await top('Today')
+  check('the next day has it too', (await line()) === '0 of 1 spell cast' && (await sees(/^Repeats/)))
+  await tap('Change Walk 10 minutes')
+  await tap('Skip today')
+  check('one tap skips a day', (await line()) === 'Your spellbook is open')
+  await me.debug('Next day')
+  await top('Today')
+  check('and it is back the day after', (await line()) === '0 of 1 spell cast')
+}
+
 /** Feels for a buzz on a phone that has them, then opens the app on ones that don't. */
 async function buzzed(me) {
   const { page, check, tap, choose, section, top, sees, shot } = me
@@ -707,7 +743,9 @@ async function buzzed(me) {
   await vibration.tap()
   await section('Today')
   await tap(/^Make the bed/)
-  check('turned off, it is silent', (await felt()) === '' && (await sees('+2 XP')))
+  // The XP shows a moment after the tap, so by then a buzz would have come too.
+  await page.locator('.xp-gain', { hasText: '+2 XP' }).waitFor()
+  check('turned off, it is silent', (await felt()) === '')
   await section('Character')
   await top('Settings')
   await vibration.tap()
@@ -810,6 +848,7 @@ try {
     person('keeper', keeper),
     person('sipper', sipper),
     person('sharer', sharer),
+    person('daily', daily),
     person('buzzed', buzzed),
     person('listener', listener),
     atDesk(),

@@ -429,6 +429,7 @@ gap. It is drawn on the phone, and the name can be taken off before it goes anyw
 | 2026-12-26 | 13 | Made a refresh keep your place and load the newest version |
 | 2026-12-26 | 13 | Shortened the levels and let cantrips repeat |
 | 2026-12-26 | 13 | Made levels wait for a button, with a small celebration |
+| 2026-12-26 | 13 | Checked accessibility, security and privacy on every change |
 | 2026-12-26 | 13 | Gave higher tiers more XP |
 | 2026-12-26 | 13 | Added pictures of a win to share |
 | 2026-12-26 | 13 | Added a balance check that plays the game as six kinds of player |
@@ -436,3 +437,4 @@ gap. It is drawn on the phone, and the name can be taken off before it goes anyw
 | 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |
 | 2026-12-26 | 13 | Added optional sounds, off to start, on the same moments as the buzz |
 | 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |
+| 2026-12-26 | 13 | Tried a small option to repeat a spell, inside its menu |

@@ -1092,6 +1092,8 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
  * Choosing spells
  * ------------------------------------------------------------------ */
 .scrim:focus { outline: none; }
+/* Focus is parked on these when the button that had it goes away. */
+[tabindex='-1']:focus { outline: none; }
 .segments { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--line); }
 .segments button { flex: 1 1 0; min-height: 44px; padding: 0 6px; white-space: nowrap; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
 .segments button[aria-pressed='true'] { background: var(--violet-deep); color: var(--text); }
@@ -1147,6 +1149,10 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .sheet:has(.pick-list) { height: 88vh; }
 .more { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; }
 .more > summary { font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+.repeat { margin-top: 16px; }
+.weekdays { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0; }
+.weekdays button { flex: 1 0 44px; min-height: 44px; border-radius: 8px; border: 1px solid var(--edge); font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+.weekdays button[aria-pressed='true'] { background: var(--violet-deep); border-color: var(--violet-line); color: var(--text); }
 .sheet-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .sheet-choices .btn { flex: 1; min-height: var(--tap); }
 

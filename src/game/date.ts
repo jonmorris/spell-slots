@@ -26,6 +26,16 @@ export function weekday(key: string): number {
   return keyToDate(key).getDay()
 }
 
+/** Weekdays in words: "Every day", or "Mon, Wed, Fri". */
+export function weekdaysInWords(days: number[]): string {
+  if (days.length === 7) return 'Every day'
+  return [...days].sort().map((d) => weekdayName(d, 'short')).join(', ')
+}
+
+/** The name of a weekday, 0 for Sunday. */
+export const weekdayName = (day: number, style: 'long' | 'short' | 'narrow') =>
+  new Date(2026, 1, 1 + day).toLocaleDateString(undefined, { weekday: style })
+
 export function msUntilNextDay(at: Date | number): number {
   const now = new Date(at)
   const next = new Date(now)

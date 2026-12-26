@@ -27,7 +27,8 @@ Bug reports go in GitHub issues.
   you untick any you don't want. If there isn't room for them all, you choose which.
   An empty Today offers the last day's spells the same way. The ⋯ on a cast spell
   prepares just that one for tomorrow.
-- **Nothing repeats.** You add what you want to do today or tomorrow, each day.
+- **You choose each day.** You add what you want to do today or tomorrow. On trial: a spell's
+  menu can set it to repeat, which prepares it for you on the weekdays you pick.
   Casting a spell leaves it in the Spellbook to prepare again; archive it when
   you are finished with it. Days you don't do something are never counted or
   shown.
@@ -131,10 +132,15 @@ that the concentration timer counts while the app is closed.
 on a phone-size screen: someone new, someone in a hurry, someone adding their own thing,
 someone back after a week, a regular, someone holding off from
 something, and someone who keeps refreshing. `SHOTS=some/folder` saves a picture of each step.
-It finds what breaks or gets lost, not whether anyone enjoys the app. Last comes
+It finds what breaks or gets lost, not whether anyone enjoys the app. Then comes
 `npm run verify:a11y`, which scans every screen for accessibility problems,
 small tap areas and text that doesn't fit at double size, and checks that
-pop-ups work from the keyboard.
+pop-ups work from the keyboard. Last, `npm run verify:privacy` checks that nothing
+you write leaves the device and that erasing leaves nothing behind.
+
+All of it runs on every pull request. What a script can't judge is in
+[`docs/CHECKS.md`](docs/CHECKS.md).
+
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Testing levels and days
