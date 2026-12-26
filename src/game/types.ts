@@ -63,6 +63,8 @@ export interface Item extends Done {
   tier: number | null
   /** The ritual's checklist for this occurrence. Absent on anything else. */
   checklist?: Tick[]
+  /** What casting it gave, so it stays the same if the numbers or its tier change. Absent on a cast from before tiers gave more. */
+  xp?: number
   /** The due date this cast met. Undoing the cast puts it back on the spell. */
   due?: string
   /** What a session of a multi-day spell added, in the goal's unit. */

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { PAID_CASTS, XP } from '../game/config'
+import { PAID_CASTS, TIER_XP, XP } from '../game/config'
 import { formatDay } from '../game/date'
 import { xpLog } from '../game/state'
+import { tierOf } from '../game/tiers'
 import type { AbilityId, GameState } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -12,11 +13,16 @@ const PAGE = 30
 
 const FINISHABLE: [AbilityId, string][] = [['goals', 'multi-day spell'], ['challenges', 'challenge'], ['campaigns', 'campaign']]
 
+/** Whether the player has any spell above tier 1 to cast, or has made tiers of their own. */
+const hasTiers = (state: GameState) =>
+  state.earned.length > 0 || state.bought.length > 0 || state.spells.some((s) => (s.tiers?.length ?? 0) > 1 || (s.catalogId && tierOf(s.catalogId) > 1))
+
 /** What gives XP and how much, leaving out what the player hasn't got yet. */
 function rules(state: GameState): [string, number][] {
   const finish = FINISHABLE.filter(([id]) => abilityOn(state, id)).map(([, name]) => name)
   return [
     ['Spell or ward', XP.spell],
+    ...(hasTiers(state) ? TIER_XP.slice(1).map((xp, i): [string, number] => [`At tier ${i + 2}${i + 2 === TIER_XP.length ? ' or higher' : ''}`, xp]) : []),
     [`Cantrip, first ${PAID_CASTS} times a day each`, XP.cantrip],
     ['Side quest', XP.extra],
     ['Preparing for tomorrow, once a day', XP.ahead],

@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, HIGHER } from './catalog'
-import { CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierXp } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
@@ -376,12 +376,21 @@ export interface XpEntry {
   xp: number
 }
 
+/** What a cast spell gave. Every one gave the same before tiers did. */
+const castXp = (item: Item): number => item.xp ?? XP.spell
+
+/** What casting a prepared spell gives now: for its tier on the skill tree or its own tier, whichever is higher. */
+export function xpToCast(state: GameState, item: Item): number {
+  const { catalogId = null } = state.spells.find((s) => s.id === item.spellId) ?? {}
+  return tierXp(Math.max(catalogId ? tierOf(catalogId) : 1, item.tier ?? 1))
+}
+
 /** Everything completed on a date, with what each is worth. The XP paid and the XP log both come from this. */
 export function xpEntries(state: GameState, date: string): XpEntry[] {
   const day = getDay(state, date)
   const finished = state.accomplishments.filter((a) => a.date === date && a.kind !== 'book')
   return [
-    ...day.items.filter((i) => i.done).map((i) => ({ id: i.id, name: [i.name, i.target].filter(Boolean).join(' · '), xp: XP.spell })),
+    ...day.items.filter((i) => i.done).map((i) => ({ id: i.id, name: [i.name, i.target].filter(Boolean).join(' · '), xp: castXp(i) })),
     ...day.cantrips.filter((c) => c.done).map((c) => {
       const times = timesCast(c)
       return { id: c.cantripId, name: times > 1 ? `${c.name} · ${times} times` : c.name, xp: XP.cantrip * Math.min(times, PAID_CASTS) }
@@ -450,7 +459,8 @@ function noteAhead(before: GameState, after: GameState): GameState {
 }
 
 /** XP from wards marked the day after. Nothing else about a day that is over can pay. */
-const lateXp = (state: GameState, date: string) => getDay(state, date).items.filter((i) => i.done && i.late).length * XP.spell
+const lateXp = (state: GameState, date: string) =>
+  getDay(state, date).items.reduce((total, i) => (i.done && i.late ? total + castXp(i) : total), 0)
 
 /** The XP an action gave, or took back when it is below 0. */
 export function xpChange(before: GameState, after: GameState): number {
@@ -833,6 +843,7 @@ function apply(state: GameState, action: Action): GameState {
         ...i,
         ...session,
         due: met,
+        xp: done ? xpToCast(state, i) : undefined,
         ...stamp(done, action.now ?? Date.now()),
       }))
       if (met) return patchSpell(next, item.spellId, { due: null })
@@ -844,6 +855,7 @@ function apply(state: GameState, action: Action): GameState {
       return mapItems(state, addDays(state.today, -1), action.itemId, (i) => ({
         ...i,
         late: !i.done || undefined,
+        xp: i.done ? undefined : xpToCast(state, i),
         ...stamp(!i.done, action.now ?? Date.now()),
       }))
     }
