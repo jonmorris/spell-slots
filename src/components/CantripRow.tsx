@@ -29,14 +29,34 @@ function useSpokenCount(times: number) {
   return spoken
 }
 
-/**
- * A cantrip on Today. One that can be cast again counts up with each tap, until it is done
- * for the day.
- */
+/** A cantrip on Today. */
 export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
   const { state, dispatch } = useGame()
-  const times = timesCast(c)
-  const limit = castLimit(state, c.cantripId)
+  return (
+    <CantripTally
+      id={c.cantripId}
+      name={c.name}
+      done={c.done}
+      times={timesCast(c)}
+      limit={castLimit(state, c.cantripId)}
+      onCast={() => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })}
+      onUndo={() => dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })}
+    />
+  )
+}
+
+interface CantripTallyProps {
+  id: string
+  name: string
+  done: boolean
+  times: number
+  limit: number
+  onCast: () => void
+  onUndo: () => void
+}
+
+/** The row itself, which setup also uses for practice. One that can be cast again counts up with each tap, until it is done for the day. */
+export function CantripTally({ id, name, done, times, limit, onCast, onUndo }: CantripTallyProps) {
   const spoken = useSpokenCount(times)
 
   /** Pictures from here on arrived while this was open, so they move. The rest are just there. */
@@ -44,23 +64,23 @@ export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
   settled.current = Math.min(settled.current, times)
   const picture = (i: number) => (
     <span className={['cantrip-picture', i < times ? 'on' : '', i < times && i >= settled.current ? 'fresh' : ''].filter(Boolean).join(' ')} key={i}>
-      <CantripPicture id={c.cantripId} />
+      <CantripPicture id={id} />
     </span>
   )
   /** Counts casts here, so each gives a small flash and opening the page gives none. */
   const [flash, setFlash] = useState(0)
   const spark = flash && !PICTURES_SHOWN ? <span className="flash" aria-hidden="true" key={flash} /> : null
   const cast = () => {
-    setFlash(limit === 1 && c.done ? 0 : flash + 1)
-    dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
+    setFlash(limit === 1 && done ? 0 : flash + 1)
+    onCast()
   }
 
   if (limit === 1)
     return (
-      <div className={c.done ? 'cantrip done' : 'cantrip'}>
-        <button className="cantrip-main" aria-pressed={c.done} onClick={cast}>
-          <span className="cantrip-box">{c.done ? <CheckIcon /> : null}{spark}</span>
-          <span className="cantrip-name">{c.name}</span>
+      <div className={done ? 'cantrip done' : 'cantrip'}>
+        <button className="cantrip-main" aria-pressed={done} onClick={cast}>
+          <span className="cantrip-box">{done ? <CheckIcon /> : null}{spark}</span>
+          <span className="cantrip-name">{name}</span>
           {/* Cast several times, then set to once a day. A tap takes one back. */}
           {times > 1 ? <span className="cantrip-times">{times} today</span> : null}
           {PICTURES_SHOWN ? picture(0) : null}
@@ -77,7 +97,7 @@ export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
         <span className="cantrip-box">{finished ? <CheckIcon /> : <PlusIcon />}{spark}</span>
         {PICTURES_SHOWN ? (
           <span className="cantrip-body">
-            <span className="cantrip-name">{c.name}</span>
+            <span className="cantrip-name">{name}</span>
             <span className="cantrip-tally">
               <span className="cantrip-pictures" style={{ '--most': most } as CSSProperties}>
                 {Array.from({ length: most }, (_, i) => picture(i))}
@@ -87,7 +107,7 @@ export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
           </span>
         ) : (
           <>
-            <span className="cantrip-name">{c.name}</span>
+            <span className="cantrip-name">{name}</span>
             {times > 0 ? <span className="cantrip-times">{times} today</span> : null}
           </>
         )}
@@ -96,10 +116,10 @@ export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
       <button
         className="cantrip-undo"
         style={times > 0 ? undefined : { visibility: 'hidden' }}
-        aria-label={`Undo one: ${c.name}`}
+        aria-label={`Undo one: ${name}`}
         onClick={() => {
           setFlash(0)
-          dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })
+          onUndo()
         }}
       >
         Undo

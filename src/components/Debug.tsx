@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { MAX_LEVEL, levelForXp } from '../game/config'
+import { LEVELS, MAX_LEVEL, levelForXp } from '../game/config'
 import { formatLong } from '../game/date'
 import type { Action } from '../game/state'
 import { hasSetAside, putBack, setAside } from '../game/storage'
 import { useGame } from '../store'
+import { Select } from '../ui/Select'
 
 /** For testing progression. The real save is set aside first, so it can always be put back. */
 export function Debug() {
@@ -34,9 +35,17 @@ export function Debug() {
       <p className="section-note block">
         {testing
           ? 'You are testing. Putting your save back undoes everything since you started, including spells you cast.'
-          : 'Gives enough XP for the next level, moves to the next day, or fills in enough days to be asked about a harder spell on Focus. Your save is set aside first, so you can put it back.'}
+          : 'Sets your level, gives enough XP for the next level, moves to the next day, or fills in enough days to be asked about a harder spell on Focus. Your save is set aside first, so you can put it back.'}
       </p>
       {state.debugDays ? <p className="section-note block">The app thinks today is {formatLong(state.today)}.</p> : null}
+      <div className="field">
+        <label htmlFor="debug-level">Level</label>
+        <Select id="debug-level" value={state.level} onChange={(e) => change({ type: 'debugSetLevel', level: Number(e.target.value) })}>
+          {LEVELS.map(({ level }) => (
+            <option key={level} value={level}>{level === MAX_LEVEL ? `${level} (max level)` : level}</option>
+          ))}
+        </Select>
+      </div>
       <div className="danger-zone">
         <button className="btn small" disabled={levelForXp(state.xp) >= MAX_LEVEL} onClick={() => change({ type: 'debugLevelUp' })}>Fill the XP bar</button>
         <button className="btn small" onClick={() => change({ type: 'debugNextDay', now: Date.now() })}>Next day</button>

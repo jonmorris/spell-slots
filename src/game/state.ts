@@ -1,7 +1,7 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cheerFor } from './cheers'
 import { cantripById, HIGHER, type CatalogEntry } from './catalog'
-import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, PAID_TASKS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
+import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_LEVEL, MAX_TIERS, PAID_CASTS, PAID_TASKS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
@@ -409,6 +409,8 @@ export type Action =
   | { type: 'claimLevel' }
   /** For testing: gives enough XP for the next level, which then waits to be claimed. */
   | { type: 'debugLevelUp' }
+  /** For testing: goes straight to a level, up or down, with nothing left to claim. */
+  | { type: 'debugSetLevel'; level: number }
   | { type: 'debugEarnTier' }
   /** For testing: moves to the next date and stays that far ahead of the real one. */
   | { type: 'debugNextDay'; now: number }
@@ -509,6 +511,23 @@ function setLevel(state: GameState, level: number): GameState {
 export function reachXp(state: GameState, xp: number): GameState {
   const reached = levelForXp(xp)
   return setLevel({ ...state, xp }, Math.min(reached, Math.max(state.level, state.seenLevel)))
+}
+
+/**
+ * For testing: goes straight to a level. What today gave stays on top of the level's own XP
+ * where it fits, so undoing a cast doesn't take the level back. Going down forgets the levels
+ * and abilities above, so they can be reached and offered again.
+ */
+function jumpToLevel(state: GameState, to: number): GameState {
+  const { level, xp } = levelInfo(to)
+  const room = level < MAX_LEVEL ? levelInfo(level + 1).xp - xp - 1 : Infinity
+  const above = new Set<string>(ABILITIES.filter((a) => a.level > level).map((a) => a.id))
+  return {
+    ...setLevel(state, level),
+    xp: xp + Math.min(room, xpEarned(state, state.today)),
+    seenLevel: level,
+    abilities: Object.fromEntries(Object.entries(state.abilities).filter(([id]) => !above.has(id))),
+  }
 }
 
 /** How much the player planned for a day, so not repeats. Choosing to rest counts, on top of anything it set aside. */
@@ -1120,6 +1139,9 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'debugLevelUp':
       return reachXp(state, Math.max(state.xp, levelInfo(levelForXp(state.xp) + 1).xp))
+
+    case 'debugSetLevel':
+      return jumpToLevel(state, action.level)
 
     case 'debugEarnTier':
       return earnNextTier(state)

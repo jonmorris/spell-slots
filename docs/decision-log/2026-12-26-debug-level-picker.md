@@ -1,0 +1,1 @@
+| 2026-12-26 | Engineering | The debug level picker goes straight to any level, up or down, and skips the level up screens; Fill the XP bar stays for testing those | README.md → Testing levels and days |

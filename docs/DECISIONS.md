@@ -681,16 +681,18 @@ every slot you unlock, the bonus for finishing everything you planned, how to ca
 spells, wards and cantrips are, a look at the skill tree, and what gives XP. How it is done
 is still a proposal:
 
-- **Learn, then choose, then look ahead.** The opening, the three kinds and a practice
-  cast come first. Picking and preparing follow, and the skill tree and XP come last.
-- **The practice cast is the button from Today**, so it teaches the real gesture. It is never
-  saved, uses no slot and gives no XP. It offers a tap after two that were let go early. It
+- **Learn, then choose, then look ahead.** The opening and the three kinds come
+  first. Picking and preparing follow, and the skill tree and XP come last.
+- **Each kind has one to try, on one screen.** The owner asked for a ward and a cantrip to
+  practice beside the spell, and to say that a cantrip can be done several times. They use the
+  buttons from Focus, so they teach the real gestures, and the cantrip counts up. Nothing is
+  saved, uses a slot or gives XP. It offers a tap after two holds that were let go early. It
   comes before picking so that people who skip picking see it too.
 - **The skill tree is the real screen**, faded and not tappable, so there is no picture to
   redo when it changes.
 - **The XP list is the one in the XP log**, so the two can't disagree.
 
-Setup is now eight screens, or nine for someone who picks more cantrips than they have
+Setup is now seven screens, or eight for someone who picks more cantrips than they have
 places for, so its length is the thing to watch. The opening
 also said slots stop at five, and they stop at six.
 

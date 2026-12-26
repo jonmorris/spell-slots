@@ -272,8 +272,6 @@ async function setup() {
   await scan(page, 'setup, the opening,')
   await button(page, 'Get started').click()
   await scan(page, 'setup, the three kinds,')
-  await button(page, 'Next').click()
-  await scan(page, 'setup, a practice cast,')
   await button(page, 'Skip for now').click()
   await scan(page, 'setup, spells,')
   await button(page, 'Do one load of laundry').click()
