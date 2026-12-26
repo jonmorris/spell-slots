@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { levelInfo } from './config'
-import { addDays } from './date'
+import { HIGHER } from './catalog'
+import { addDays, dayKey } from './date'
+import { daysTowards, isEarned } from './tiers'
 import { progressGrid } from './grid'
 import { isEligible } from './mastery'
 import { getDay, initialState, reducer, wardsToMark, xpLog, type Action } from './state'
@@ -102,5 +104,40 @@ describe('wards', () => {
     expect(loaded).toMatchObject({ xp: s.xp, level: s.level })
     expect(loaded.spells[0].ward).toBe(false)
     expect(loaded.days).toEqual(old.days)
+  })
+
+  it('is a ward when added from its branch, and holding it on enough days earns the harder one', () => {
+    let s = run(start(), { type: 'addFromBook', catalogId: 'no-alcohol' })
+    expect(s.spells[0].ward).toBe(true)
+    for (let n = 0; n < 5; n++) {
+      s = run(s, { type: 'tick', now: at(n * 2) }, { type: 'prepare', date: dayKey(at(n * 2)), spellId: s.spells[0].id })
+      if (n < 4) s = run(s, hold(s))
+    }
+    // The last one is marked the morning after, and can be taken back.
+    s = run(s, { type: 'tick', now: at(9) })
+    expect(isEarned(s, 'no-alcohol-out')).toBe(false)
+    const held = run(s, late(s))
+    expect(isEarned(held, 'no-alcohol-out')).toBe(true)
+    expect(isEarned(run(held, late(held)), 'no-alcohol-out')).toBe(false)
+    const up = run(held, { type: 'moveUp', catalogId: 'no-alcohol-out' })
+    expect(items(up, addDays(up.today, 1))[0]).toMatchObject({ name: 'No alcohol on a night out', ward: true })
+  })
+
+  it('joins one written before the tree had it, keeping its days', () => {
+    let s = ward(start(), 'No alcohol')
+    s = run(s, hold(s))
+    const old = JSON.parse(JSON.stringify(s))
+    old.spells[0].catalogId = null
+    old.spells.push({ ...old.spells[0], id: 'archived', archived: true })
+    old.spells.reverse()
+    const loaded = hydrate(old, NOW)
+    expect(loaded.spells.map((x) => [x.id === 'archived', x.catalogId])).toEqual([[true, null], [false, 'no-alcohol']])
+    expect(loaded).toMatchObject({ xp: s.xp, level: s.level })
+    expect(daysTowards(loaded, HIGHER.find((e) => e.id === 'no-alcohol-out')!)).toBe(1)
+  })
+
+  it('only joins wards with the same name', () => {
+    const s = run(ward(start(), 'No gossip'), { type: 'addSpell', spell: { name: 'No sugar' } })
+    expect(s.spells.map((x) => x.catalogId)).toEqual([null, null])
   })
 })
