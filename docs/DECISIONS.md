@@ -804,10 +804,11 @@ Judgement calls made while building it:
 
 ## A grid of what was done (2026-12-26)
 
-`status: proposed`. The owner wanted progress to be more prominent, meaning "tracking
+The owner wanted progress to be more prominent, meaning "tracking
 consistency the data part". Shown a calendar, totals and a strip for Today, the owner
-sent a picture of a tracker instead and said "Try something like this for progress". So
-it is on trial, on Character's Progress page, in place of the History list.
+sent a picture of a tracker instead and said "Try something like this for progress". It
+is on Character's Progress page, in place of the History list. After using it, the owner
+said it looks good.
 
 It has a row for each thing done, a column for each day, and a square where they meet.
 
