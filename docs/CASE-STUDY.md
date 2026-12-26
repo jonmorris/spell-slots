@@ -349,7 +349,7 @@ Levelling up used to open a pop-up over whatever was being ticked off. The owner
 for more fanfare and, at the same time, for less interruption. Both came from one change:
 a level now waits quietly beside the XP bar, and the celebration starts when the player
 presses **Level up**. The button first sat beside the bar, which shrank the bar at the moment
-it filled, so it moved behind it: the full bar turns into the button.
+it filled, so it moved behind it, and then behind the crest too.
 
 Weight lifting became the fifth branch. It suits a tree well: a push-up against a wall
 leads to one on a bench, then one on the floor.
@@ -498,3 +498,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Shrank the cantrips that were really spells |
 | 2026-12-26 | 13 | Stopped text that comes and goes from moving the page, with a check that measures it |
 | 2026-12-26 | 13 | Gave the full XP bar a small moment, and turned it into the Level up button |
+| 2026-12-26 | 13 | Made the whole level bar the Level up button |

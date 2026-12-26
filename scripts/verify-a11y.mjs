@@ -118,7 +118,7 @@ async function scan(page, name) {
     const wide = [...document.querySelectorAll('body *')].filter((el) => {
       const box = el.getBoundingClientRect()
       // The Progress grid and the Spellbook's filters scroll sideways. The Close button's tap area, an orb's ring, the level's frame and the Level up button hang over the edge on purpose.
-      return box.width > 1 && !el.closest('.sr-only, .level-frame, .badge-frame, .grid-scroll, .filters > *') && !el.matches('.sheet-head, .topbar-row.ready, .ready > .topbar-main, .node-orb, .filters, :has(> .grid-scroll)') && (box.right > innerWidth + 1 || box.left < -1 || (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline' && !el.matches('input, select, .switch, svg, svg *')))
+      return box.width > 1 && !el.closest('.sr-only, .level-frame, .badge-frame, .grid-scroll, .filters > *') && !el.matches('.sheet-head, .topbar-row.ready, .node-orb, .filters, :has(> .grid-scroll)') && (box.right > innerWidth + 1 || box.left < -1 || (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline' && !el.matches('input, select, .switch, svg, svg *')))
     })
     const names = [...new Set(wide.map((el) => `${el.tagName}.${el.getAttribute('class') ?? ''} "${el.textContent.slice(0, 20)}"`))]
     root.style.fontSize = ''
