@@ -29,12 +29,12 @@ export function sharedPart(part: string, path: string, base: string, preview: bo
 
   if (part === 'head') return HEAD
   if (part === 'header')
-    return `<a class="skip" href="#main">Skip to the page</a>
+    return `<a class="skip" href="#main">Skip to main content</a>
     ${preview ? '<aside class="preview-note" aria-label="Preview"><b>Preview</b> The real site is at dailyspellslots.com.</aside>' : ''}
     <header class="top">
       <a class="brand" href="${base}"${here === 'index' ? ' aria-current="page"' : ''}><img src="${base}favicon.svg" alt="" width="36" height="36" />${NAME}</a>
       <nav aria-label="Website">${LINKS.slice(0, 2).map(link).join('')}</nav>
-      <a class="button small" href="${base}app/">Open the app</a>
+      <a class="button small${here === 'index' ? ' second' : ''}" href="${base}app/">Open the app</a>
     </header>`
   return `<footer class="foot">
       <nav aria-label="More pages">${[...LINKS, ['privacy', 'Privacy'] as const].map(link).join('')}</nav>

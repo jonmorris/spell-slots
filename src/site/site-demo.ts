@@ -15,7 +15,7 @@ function show(slot: HTMLButtonElement, cast: boolean) {
   const left = slots.filter((s) => !isCast(s)).length
   say.textContent =
     left === 0 ? 'Done. Take a long rest.'
-    : left === slots.length ? 'Press and hold one to cast it.'
+    : left === slots.length ? 'Try it: press and hold a circle to cast a spell.'
     : `${left} to go`
   again.hidden = left > 0
 }

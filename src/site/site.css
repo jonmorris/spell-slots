@@ -25,7 +25,7 @@ h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; }
 img { display: block; max-width: 100%; height: auto; }
 h1, h2, .slot-word { font-family: Grenze, Georgia, serif; font-weight: 600; text-wrap: balance; }
-h1 { font-size: min(18vw, clamp(2.75rem, 1.6rem + 5.6vw, 5.5rem)); line-height: 0.98; letter-spacing: -0.01em; }
+h1 { font-size: min(18vw, clamp(2.75rem, 1.6rem + 5.6vw, 5.2rem)); line-height: 0.98; letter-spacing: -0.01em; }
 h2 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); line-height: 1.08; }
 h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
 p { max-width: 38rem; text-wrap: pretty; }
@@ -47,12 +47,14 @@ a { color: var(--tier-2); text-underline-offset: 0.2em; }
 .foot { margin-top: 112px; padding: 20px 0 calc(40px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-strong); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
 
-@media (max-width: 760px) { .top nav { order: 1; width: 100%; } }
+@media (max-width: 760px) { .top { column-gap: 12px; } .top nav { order: 1; width: 100%; } .top .button { padding-inline: 14px; } }
 
 /* The same violet button as the app's. */
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 28px; border: 0; border-radius: var(--control); background: var(--violet); color: #fff; font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
 .button:hover { background: #8a60ea; }
 .button.small { min-height: 48px; padding: 8px 18px; font-size: 0.9375rem; }
+.button.second { background: none; box-shadow: inset 0 0 0 1px var(--violet-line); }
+.button.second:hover { background: var(--surface-2); }
 .link { display: inline-flex; align-items: center; min-height: 48px; }
 
 .lede { font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem); color: var(--text); }
@@ -65,16 +67,14 @@ main > section > .link, .words > .link { margin-top: 8px; }
 
 /* ---------- the first screen ---------- */
 .hero { display: grid; gap: 28px 64px; padding-top: clamp(24px, 5vw, 64px); }
-.hero h1 { max-width: 12ch; }
 .hero .lede { max-width: 30rem; }
 .start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
 @media (min-width: 860px) {
-  .hero { grid-template-columns: 1.15fr 1fr; align-items: end; }
+  .hero { grid-template-columns: 1fr 1fr; align-items: center; }
 }
 
 /* Three slots, drawn as on the app's icon, big enough to hold. */
 .demo { position: relative; margin-top: clamp(20px, 4vw, 56px); padding-bottom: 8px; }
-.demo::before { content: ''; position: absolute; z-index: -1; inset: -8% 0 26%; background: radial-gradient(closest-side, rgba(124, 79, 224, 0.34), transparent); }
 .demo ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr)); gap: 12px; list-style: none; }
 .demo-slot { --accent: var(--tier-2); display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: 0; border-radius: var(--radius); background: none; color: var(--text); font: inherit; font-weight: 500; line-height: 1.3; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .demo-orb { position: relative; display: grid; place-items: center; width: clamp(80px, 17vw, 176px); aspect-ratio: 1; border-radius: 50%; border: clamp(4px, 0.7vw, 8px) solid var(--accent); background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 68%); }
@@ -87,7 +87,9 @@ main > section > .link, .words > .link { margin-top: 8px; }
 .demo-slot[aria-pressed='true'] svg { opacity: 1; }
 /* Always this tall, so nothing below moves when the button comes. */
 .demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; min-height: 56px; margin-top: 12px; }
-.demo-say { color: var(--muted); }
+.demo-say { max-width: none; min-height: 1.6em; margin-bottom: 20px; text-align: center; font-weight: 500; }
+/* Room for its longest line, so the circles stay put when it changes. */
+@media (max-width: 480px) { .demo-say { display: grid; align-items: end; min-height: 3.2em; } }
 .demo:not(.works) .demo-say { visibility: hidden; }
 .demo-again { min-height: 48px; padding: 0 12px; border: 0; background: none; color: var(--tier-2); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .demo-again[hidden] { display: none; }
@@ -99,20 +101,25 @@ main > section > .link, .words > .link { margin-top: 8px; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; }
   .side { grid-template-columns: 1fr 340px; }
   .side.flip { grid-template-columns: 340px 1fr; }
-  .side.flip .phone { order: -1; }
+  .side .phone { margin-inline: auto 0; }
+  .side.flip .phone { order: -1; margin-inline: 0 auto; }
 }
 
 /* A day, in order, so it is numbered by where it falls and not by decoration. */
 .day { display: grid; gap: 48px 40px; margin-top: 40px; list-style: none; }
 .day p { margin-top: 8px; color: var(--muted); }
-.day .phone { width: 100%; max-width: 320px; margin: 0 0 24px; border-radius: 24px; }
-@media (min-width: 760px) { .day { grid-template-columns: repeat(3, 1fr); } }
+.day .phone { width: 100%; max-width: 320px; margin: 0 auto 24px; border-radius: 24px; }
+@media (min-width: 760px) {
+  .day .phone { max-width: none; margin-inline: 0; }
+  .day { grid-template-columns: repeat(3, 1fr); }
+}
 
 /* How the slots add up as levels go by. */
-.levels { display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; gap: 4px; margin-top: 48px; list-style: none; }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr)); align-items: end; gap: 20px 4px; margin-top: 48px; list-style: none; }
 .levels li { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .levels i { width: clamp(24px, 5.4vw, 44px); aspect-ratio: 1; border: clamp(2px, 0.4vw, 4px) solid var(--tier-2); border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(167, 139, 250, 0.38), transparent 68%); }
 .levels span { margin-top: 8px; color: var(--muted); font-size: 0.875rem; line-height: 1.35; }
+@media (max-width: 480px) { .levels span { font-size: 0.75rem; } }
 .levels b { display: block; color: var(--text); font-weight: 600; }
 
 /* Short entries: a name, then what it is. */
@@ -129,14 +136,19 @@ main > section.end > p { margin: 0; }
 .read { padding-top: clamp(24px, 5vw, 56px); }
 .read h1 { max-width: 15ch; font-size: min(16vw, clamp(2.5rem, 1.8rem + 3.4vw, 4.25rem)); }
 .read .lede { margin-top: 20px; max-width: 38rem; }
+.article { max-width: 720px; }
 .article h2 { margin-top: 64px; font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem); }
 .article p, .article ol, .article .plain { margin-top: 16px; color: var(--muted); }
 .article .lede { color: var(--text); }
 .article ol, .article .plain { max-width: 38rem; padding-left: 1.4em; }
 .article li + li { margin-top: 10px; }
-.article li::marker { color: var(--gold); }
+.article li::marker { color: var(--muted); }
 .article .button { margin-top: 24px; }
-.article .phone { margin: 32px 0 0; }
+.article .phone { margin: 32px auto 0; }
+@media (min-width: 700px) {
+  .beside { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center; margin-top: 24px; }
+  .beside .phone, .beside .plain { margin-top: 0; }
+}
 table { width: 100%; max-width: 720px; margin-top: 24px; border-collapse: collapse; }
 th, td { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--line-strong); text-align: left; vertical-align: top; }
 thead th { color: var(--gold); font-weight: 600; }

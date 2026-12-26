@@ -45,7 +45,7 @@ const save = (items, more = {}) => ({
   milestones: { spells: 1000, days: 1000 }, settings: { reduceMotion: true }, ...more,
 })
 /** Without the earlier days, so nothing offers a harder spell over the day's own. */
-const fresh = (items) => save(items, { days: { [TODAY]: { date: TODAY, extras: [], items, cantrips: cantrips(true, 3) } } })
+const fresh = (items, xp = 760) => save(items, { xp, days: { [TODAY]: { date: TODAY, extras: [], items, cantrips: cantrips(true, 3) } } })
 const three = (...done) => ['walk', 'laundry', 'friend'].map((id, i) => prepare(TODAY, id, done[i]))
 const RUN = { id: 'k', campaignId: 'kitchen-reset', name: 'Kitchen reset', spellId: null, earlier: [], startsOn: day(5), endsOn: null, filledFor: TODAY, skipped: [], doneOn: null, leftOn: null }
 /** The first three days of it, done. */
@@ -57,25 +57,25 @@ const STEPS = Object.fromEntries([['empty-sink', 5], ['counters', 4], ['clean-st
 const tab = (page, name) => page.getByRole('navigation').getByRole('button', { name }).click()
 const button = (page, name, exact = true) => page.getByRole('button', { name, exact }).first().click()
 const PICTURES = [
-  ['prepare', 560, fresh(three(true, true, true)), async (page) => {
+  ['prepare', 548, fresh(three(true, true, true), 740), async (page) => {
     await button(page, 'Tomorrow')
     await button(page, /^Prepare a spell/)
     for (const name of [/^Walk 10 minutes/, /^Read 10 pages/]) await page.getByRole('dialog').getByRole('button', { name }).click()
     await page.locator('.sheet-scroll').evaluate((list) => list.scrollTo(0, 0)).catch(() => {})
   }],
-  ['cast', 560, fresh(three(true, false, false))],
-  ['rest', 560, fresh(three(true, true, true))],
-  ['tree', 700, save([]), async (page) => {
+  ['cast', 548, fresh(three(true, false, false), 752)],
+  ['rest', 548, fresh(three(true, true, true), 772)],
+  ['tree', 722, save([]), async (page) => {
     await tab(page, 'Spellbook')
     await button(page, 'Skill tree')
     await button(page, 'Knowledge')
   }],
-  ['progress', 560, save(three(true, false, false)), async (page) => {
+  ['progress', 534, save(three(true, false, false)), async (page) => {
     await tab(page, 'Character')
     await button(page, 'Progress')
   }],
-  ['focus', 780, fresh([prepare(TODAY, 'walk', true), prepare(TODAY, 'read', false), prepare(TODAY, 'alcohol', false)])],
-  ['character', 640, save(three(true, false, false)), async (page) => tab(page, 'Character')],
+  ['focus', 806, fresh([prepare(TODAY, 'walk', true), prepare(TODAY, 'read', false), prepare(TODAY, 'alcohol', false)])],
+  ['character', 618, save(three(true, false, false)), async (page) => tab(page, 'Character')],
   ['campaign', 640, save([], { runs: [RUN], days: { ...earlier, ...STEPS } }), async (page) => {
     await tab(page, 'Spellbook')
     await button(page, 'Quests')
@@ -99,7 +99,7 @@ try {
     await page.clock.setFixedTime(NOW)
     await page.goto(APP)
     await open?.(page)
-    await page.waitForTimeout(400)
+    await page.waitForTimeout(4000) // Until any XP just given is no longer shown.
     await page.screenshot({ path: `${OUT}/site-${name}.png` })
   }))
 } finally {
