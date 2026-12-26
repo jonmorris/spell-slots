@@ -62,7 +62,7 @@ const SAVE: Record<Exclude<keyof GameState, 'version' | MaybeField>, Shape> = {
       milestones: { list: { id: 'text', name: 'text', needed: 'number', spellIds: { list: 'text' }, doneOn: 'date?', byHand: 'flag' } },
     },
   },
-  accomplishments: { list: { id: 'text', kind: 'text', sourceId: 'text', name: 'text', date: 'date' } },
+  accomplishments: { list: { id: 'text', kind: 'text', sourceId: 'text', name: 'text', date: 'date', xp: 'number?' } },
   earned: { list: { catalogId: 'text', on: 'date', answered: 'flag' } },
   bought: { list: { bookId: 'text', price: 'number', points: 'number?', on: 'date' } },
 }

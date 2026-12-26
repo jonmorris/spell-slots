@@ -31,10 +31,19 @@ describe('XP by tier', () => {
     expect(gives(add(start(), 'No arguing online', { ward: true }))).toEqual([10, 0])
   })
 
-  it('follows custom tiers, up to the third', () => {
+  it('follows custom tiers up to the third, as far as they have been practiced', () => {
     const s = add({ ...start(), abilities: { ladders: 'on' } }, 'Practice scales', { tiers: ['1', '2', '3', '4'] })
-    const at = (tier: number) => gives(run(s, { type: 'resize', date: s.today, itemId: items(s)[0].id, tier }))
-    expect([at(1), at(2), at(3), at(4)]).toEqual([[10, 0], [12, 0], [15, 0], [15, 0]])
+    const after = (days: number): GameState => ({
+      ...s,
+      days: { ...s.days, ...Object.fromEntries(Array.from({ length: days }, (_, i) => {
+        const date = addDays(s.today, -1 - i)
+        return [date, { ...getDay(s, date), items: [{ ...items(s)[0], id: `past-${i}`, done: true }] }]
+      })) },
+    })
+    const at = (days: number) => [1, 2, 3, 4].map((tier) => gives(run(after(days), { type: 'resize', date: s.today, itemId: items(s)[0].id, tier })))
+    expect(at(4)).toEqual([[10, 0], [10, 0], [10, 0], [10, 0]])
+    expect(at(5)).toEqual([[10, 0], [12, 0], [12, 0], [12, 0]])
+    expect(at(15)).toEqual([[10, 0], [12, 0], [15, 0], [15, 0]])
   })
 
   it('pays a harder ward by its tier, even when it is marked the day after', () => {
@@ -66,7 +75,7 @@ describe('a level from when the later totals were lower', () => {
   it('is kept, and undoing today does not cost it', () => {
     const s = reload({ ...cast(add(start(20), 'A')), xp: 13510 })
     expect(s.level).toBe(20)
-    expect([cast(s).level, cast(s).xp]).toEqual([20, 17100])
+    expect([cast(s).level, cast(s).xp]).toEqual([20, levelInfo(20).xp])
     expect(reload(s)).toEqual(s)
   })
 

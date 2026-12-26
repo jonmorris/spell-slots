@@ -14,6 +14,9 @@ export const XP = { spell: 10, cantrip: 2, extra: 2, finish: 20, ahead: 2 }
 /** What a spell or ward gives at tiers 1, 2 and 3. Above that it stays at the last. */
 export const TIER_XP = [XP.spell, 12, 15]
 
+/** Different days a multi-day spell or a campaign has to be worked on before finishing it gives XP. */
+export const FINISH_DAYS = 5
+
 export const tierXp = (tier: number): number => TIER_XP[Math.min(Math.max(tier, 1), TIER_XP.length) - 1]
 
 /**
@@ -42,8 +45,8 @@ export interface Level {
 const ROWS: [number, number, number, number][] = [
   [1, 1, 2, 0], [2, 2, 2, 30], [3, 3, 2, 80], [4, 3, 3, 200], [5, 4, 3, 420],
   [6, 4, 3, 700], [7, 4, 3, 1050], [8, 4, 3, 1500], [9, 4, 3, 2050], [10, 5, 4, 2650],
-  [11, 5, 4, 3400], [12, 5, 4, 4200], [13, 5, 4, 5300], [14, 5, 4, 6600], [15, 5, 5, 8100],
-  [16, 5, 5, 9750], [17, 5, 5, 11550], [18, 5, 5, 13400], [19, 5, 5, 15250], [20, 5, 5, 17100],
+  [11, 5, 4, 3400], [12, 5, 4, 4200], [13, 5, 4, 5300], [14, 6, 4, 6600], [15, 6, 5, 8250],
+  [16, 6, 5, 10100], [17, 6, 5, 12100], [18, 6, 5, 14150], [19, 6, 5, 16250], [20, 6, 5, 18350],
 ]
 
 export const LEVELS: Level[] = ROWS.map(([level, slots, cantrips, xp]) => ({ level, slots, cantrips, xp }))
@@ -77,5 +80,8 @@ export const SUGGEST_AFTER = 3
 
 /** Days a starter spell is done on before the tier above it is earned: this many for tier 2, then for tier 3. */
 export const TIER_DAYS = { 2: 5, 3: 10 }
+
+/** The highest tier that pays for this many days of practice. Custom tiers use it, since anyone can write a hard one. */
+export const tierPracticed = (days: number): number => (days >= TIER_DAYS[2] + TIER_DAYS[3] ? 3 : days >= TIER_DAYS[2] ? 2 : 1)
 
 export const MAX_TIERS = 9

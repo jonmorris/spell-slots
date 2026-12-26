@@ -11,13 +11,13 @@ const run = (state: GameState, ...actions: Action[]) => actions.reduce(reducer, 
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...initialState(NOW), onboarded: true, ...over })
 
 describe('learning a cantrip in place of another', () => {
-  /** Level 7 with 3 cantrips on, one of them learned from a spell, and another spell ready to learn. */
+  /** Level 7 with 4 cantrips on, one of them learned from a spell, and another spell ready to learn. */
   const full = (doneToday = false) => {
     let s = fresh({ level: 7, xp: 1100, abilities: { mastery: 'on' } })
     s = run(s, { type: 'addSpell', id: 'a', spell: { name: 'Stretch' } }, { type: 'addSpell', id: 'b', spell: { name: 'Tidy' }, prepare: s.today })
     s = { ...s, spells: s.spells.map((x) => ({ ...x, eligibleOn: s.today })) }
     s = run(s, { type: 'learnCantrip', spellId: 'a', minimum: 'One stretch' })
-    s = run(s, { type: 'enroll', cantripId: 'water' }, { type: 'enroll', cantripId: 'bed' })
+    s = run(s, { type: 'enroll', cantripId: 'water' }, { type: 'enroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'floss' })
     return doneToday ? run(s, { type: 'toggleCantrip', cantripId: 'a' }) : s
   }
 

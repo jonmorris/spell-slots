@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { BONUS, PAID_CASTS, TIER_XP, XP } from '../game/config'
+import { BONUS, FINISH_DAYS, PAID_CASTS, TIER_XP, XP } from '../game/config'
 import { formatDay } from '../game/date'
 import { xpLog } from '../game/state'
 import { tierOf } from '../game/tiers'
@@ -11,7 +11,7 @@ import { Sheet } from '../ui/Sheet'
 /** Days listed at a time. A year of them at once would be slow to open. */
 const PAGE = 30
 
-const FINISHABLE: [AbilityId, string][] = [['goals', 'multi-day spell'], ['challenges', 'challenge'], ['campaigns', 'campaign']]
+const FINISHABLE: [AbilityId, string][] = [['goals', 'multi-day spell'], ['campaigns', 'campaign']]
 
 /** Whether the player has any spell above tier 1 to cast, or has made tiers of their own. */
 const hasTiers = (state: GameState) =>
@@ -28,7 +28,8 @@ function rules(state: GameState): [string, number][] {
     ['Preparing for tomorrow, once a day', XP.ahead],
     ['Doing everything you prepared for a day', BONUS.day],
     ['Every third day you do that, in a row or not', BONUS.third],
-    ...(finish.length > 0 ? [[`Finishing a ${finish.join(', ').replace(/, (\w+)$/, ' or $1')}`, XP.finish] as [string, number]] : []),
+    ...(finish.length > 0 ? [[`Finishing a ${finish.join(' or ')} you cast for on ${FINISH_DAYS} days or more`, XP.finish] as [string, number]] : []),
+    ...(abilityOn(state, 'challenges') || abilityOn(state, 'interest') ? [['Finishing a challenge', XP.finish] as [string, number]] : []),
   ]
 }
 

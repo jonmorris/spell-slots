@@ -1,5 +1,6 @@
 import { abilityOn } from './abilities'
 import { CHALLENGES, challengeById } from './challenges'
+import { FINISH_DAYS, XP } from './config'
 import { addDays, weekday } from './date'
 import { interestById } from './interests'
 import { ownedBooks } from './books'
@@ -104,13 +105,38 @@ const accomplish = (
   name: string,
 ): GameState => ({
   ...state,
-  accomplishments: [...state.accomplishments, { id: newId(), kind, sourceId, name, date: state.today }],
+  accomplishments: [...state.accomplishments, { id: newId(), kind, sourceId, name, date: state.today, ...(kind === 'goal' || kind === 'campaign' ? { xp: 0 } : {}) }],
 })
 
 const withdraw = (state: GameState, kind: Accomplishment['kind'], sourceId: string): GameState => ({
   ...state,
   accomplishments: state.accomplishments.filter((a) => a.kind !== kind || a.sourceId !== sourceId),
 })
+
+/**
+ * What finishing a multi-day spell or a campaign gives. It takes a few days of casting for it,
+ * and each day pays for one finish only, so quick ones can't be finished over and over.
+ */
+function finishXp(state: GameState, a: Accomplishment): number {
+  const campaign = state.campaigns.find((c) => c.id === a.sourceId)
+  const dates = a.kind === 'goal'
+    ? practiceDates(state, a.sourceId)
+    : completions(state, (campaign?.milestones ?? []).flatMap((m) => m.spellIds), campaign?.startedOn ?? state.today)
+  const paid = state.accomplishments
+    .filter((x) => x.id !== a.id && x.kind === a.kind && x.xp !== 0 && (a.kind === 'campaign' || x.sourceId === a.sourceId))
+    .map((x) => x.date)
+  return new Set(dates.filter((d) => paid.every((p) => d > p))).size >= FINISH_DAYS ? XP.finish : 0
+}
+
+/** Works out again what was finished today, since casting or undoing can still change it. */
+const settleFinishes = (state: GameState): GameState =>
+  state.accomplishments.reduce((s, a) => {
+    if (a.date !== s.today || a.xp === undefined) return s
+    const xp = finishXp(s, a)
+    // A campaign deleted since keeps what it gave.
+    if (xp === a.xp || (a.kind === 'campaign' && !s.campaigns.some((c) => c.id === a.sourceId))) return s
+    return { ...s, accomplishments: s.accomplishments.map((x) => (x.id === a.id ? { ...x, xp } : x)) }
+  }, state)
 
 /** Whether something is finished now. Only today's finish can be undone, by undoing the cast behind it. */
 const finished = (state: GameState, doneOn: string | null, reached: boolean) =>
@@ -152,7 +178,7 @@ export function settle(state: GameState): GameState {
     if (!doneOn && campaign.doneOn) next = withdraw(next, 'campaign', campaign.id)
   }
 
-  return next
+  return settleFinishes(next)
 }
 
 export function challengeName(state: GameState, run: ChallengeRun): string {
