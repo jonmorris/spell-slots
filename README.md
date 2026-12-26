@@ -174,13 +174,15 @@ src/game/      the rules: pure functions and a reducer, no React
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
-  storage.ts   localStorage, and carrying the first version's save over
+  sidequests.ts the day's suggestion and the one taken on
+  storage.ts   localStorage, and carrying older saves over
+  tree.ts      the skill tree, worked out from the catalog, tiers and books
 src/components/ the views
 scripts/       icon generation and the browser verification run
 ```
 
-**Days are records keyed by local date.** Each keeps its own plan and what was
-scheduled, so editing a spell or a schedule never rewrites the past.
+**Days are records keyed by local date.** Each keeps its own plan, so
+editing a spell never rewrites the past.
 
 **XP follows the day's record.** After every action, what today's record is worth
 is compared with what it was worth before, and the difference is paid. Undoing
@@ -191,7 +193,7 @@ the version in `config.ts` and carrying saves over in `storage.ts`.
 
 ## Your data
 
-Everything is in `localStorage` on the device. Nothing is uploaded. The
-character sheet has **Export backup** and **Import backup** — that is the only
+Everything is in `localStorage` on the device. Nothing is uploaded. **Character →
+Settings** has **Export backup** and **Import backup** — that is the only
 way to move your history to another device, and the only backup that exists, so
 clearing site data really does erase it.

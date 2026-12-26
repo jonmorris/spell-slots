@@ -5,9 +5,9 @@ import { levelInfo, rankFor, rankIndex } from '../game/config'
 import { totals } from '../game/state'
 import { useGame } from '../store'
 import { Modal } from '../ui/Modal'
+import { count } from '../ui/count'
 import { BadgeFrame, knownFrame } from './LevelFrame'
 
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 const article = (word: string) => (/^[AEIOU]/.test(word) ? 'an' : 'a')
 
 /** Rays standing around a point, each a thin flat triangle. */

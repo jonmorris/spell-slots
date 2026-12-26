@@ -1,17 +1,16 @@
 import { useState } from 'react'
 import { cantripById } from '../game/catalog'
-import { freeSlots, getDay, isOpen } from '../game/state'
+import { freeSlots, getDay, isOpen, knownCantrips } from '../game/state'
 import type { Collection } from '../game/types'
 import { useGame } from '../store'
-
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+import { count } from '../ui/count'
 
 /** A saved sequence, with what it costs. Any part of it can be left out. */
 export function CombinationOffer({ combination, date }: { combination: Collection; date: string }) {
   const { state, dispatch } = useGame()
   const free = freeSlots(state, date)
   const planned = new Set(getDay(state, date).items.map((i) => i.spellId))
-  const known = new Set(state.cantrips.filter((e) => e.endsOn === null).map((e) => e.cantripId))
+  const known = new Set(knownCantrips(state).map((e) => e.cantripId))
 
   const members = combination.members.flatMap((m) => {
     const spell = state.spells.find((s) => s.id === m.id)

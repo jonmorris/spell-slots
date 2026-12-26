@@ -19,10 +19,7 @@
   --faint: #958cb0;
 
   --cantrip: #5eead4;
-  --tier-1: #7dd3fc;
   --tier-2: #a78bfa;
-  --tier-3: #f472b6;
-  --tier-4: #fbbf24;
   --gold: #f5c26b;
   --danger: #fb7185;
 
@@ -39,10 +36,7 @@
 
 /* Per-tier accent, set on any element with a data-tier attribute. */
 [data-tier='0'] { --accent: var(--cantrip); }
-[data-tier='1'] { --accent: var(--tier-1); }
 [data-tier='2'] { --accent: var(--tier-2); }
-[data-tier='3'] { --accent: var(--tier-3); }
-[data-tier='4'] { --accent: var(--tier-4); }
 
 * { box-sizing: border-box; }
 
@@ -782,11 +776,9 @@ h1, h2, h3, b { font-weight: 500; }
 
 .book-entry + .book-entry { margin-top: 8px; }
 .book-entry:hover { border-color: var(--line-strong); }
-.book-entry.archived { opacity: 0.5; }
 
 .book-body { flex: 1; min-width: 0; }
 .book-name { display: block; font-weight: 500; overflow-wrap: anywhere; }
-.book-meta { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
 
 /* ------------------------------------------------------------------ *
  * Character sheet
@@ -827,8 +819,6 @@ h1, h2, h3, b { font-weight: 500; }
 .hero-level { font-size: 2.5rem; font-weight: 500; line-height: 1; }
 .hero-title { margin-top: 4px; color: var(--gold); font-weight: 500; }
 .hero-xp { margin-top: 4px; font-size: 0.8125rem; color: #cabff0; font-variant-numeric: tabular-nums; }
-
-/* Slots the next level will bring: outlined, not yet yours. */
 
 .danger-zone { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -938,8 +928,6 @@ h1, h2, h3, b { font-weight: 500; }
   font-size: 0.875rem;
 }
 
-.gain .orb { width: 22px; height: 22px; }
-
 /* ------------------------------------------------------------------ *
  * Tab bar
  * ------------------------------------------------------------------ */
@@ -1036,11 +1024,7 @@ h1, h2, h3, b { font-weight: 500; }
 .entry .book-name { white-space: normal; }
 .offer + .offer { margin-top: 8px; }
 .offer-next { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.book-entry:disabled { opacity: 0.45; cursor: not-allowed; }
-.book-entry[aria-pressed='true'] { border-color: var(--cantrip); }
 .book-entry { margin-top: 8px; }
-.chip { min-width: 44px; min-height: 44px; border-radius: 8px; border: 1px solid var(--edge); font-size: 0.875rem; color: var(--faint); }
-.chip[aria-pressed='true'] { color: var(--text); background: var(--violet-deep); border-color: var(--violet-line); }
 details > summary { cursor: pointer; min-height: var(--tap); padding: 12px 0; }
 .facts { margin: 0; }
 .facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; }

@@ -2,8 +2,7 @@ import { abilityOn } from '../game/abilities'
 import { activityRecords } from '../game/practice'
 import { useGame } from '../store'
 import { masteryNote } from './Mastery'
-
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+import { count } from '../ui/count'
 
 export function Records() {
   const { state } = useGame()
