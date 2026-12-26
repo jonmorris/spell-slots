@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS, MAX_CASTS, XP, levelForXp, levelInfo } from './config'
+import { LEVELS, PAID_CASTS, XP, levelForXp, levelInfo } from './config'
 import { skillPoints } from './books'
 import { progressGrid } from './grid'
 import { activityRecords } from './practice'
-import { canRepeat, getDay, initialState, levelReady, reducer, timesCast, totals, xpLog, type Action } from './state'
+import { castLimit, getDay, initialState, levelReady, reducer, timesCast, totals, xpLog, type Action } from './state'
 import { hydrate } from './storage'
 import type { GameState } from './types'
 
@@ -16,14 +16,14 @@ const times = (s: GameState, id = 'water') => timesCast(getDay(s, s.today).cantr
 const reload = (s: GameState) => hydrate(JSON.parse(JSON.stringify(s)), NOW)
 
 describe('cantrips cast more than once a day', () => {
-  it('counts and pays for every cast, up to three', () => {
+  it('counts up to its own limit and pays for the first three', () => {
     let s = start()
-    const seen = [1, 2, 3, 4, 5].map(() => {
+    const seen = Array.from({ length: 9 }, () => {
       s = run(s, tap('water'))
       return [times(s), s.xp]
     })
-    expect(seen).toEqual([[1, 2], [2, 4], [3, 6], [3, 6], [3, 6]])
-    expect([totals(s).cantrips, times(reload(s))]).toEqual([3, 3])
+    expect(seen).toEqual([[1, 2], [2, 4], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [8, 6]])
+    expect([totals(s).cantrips, times(reload(s))]).toEqual([8, 8])
   })
 
   it('undoes one at a time and takes back only what that one gave', () => {
@@ -42,26 +42,30 @@ describe('cantrips cast more than once a day', () => {
     expect([times(run(s, tap('bed')), 'bed'), run(s, tap('bed')).xp]).toEqual([0, 0])
   })
 
-  it('lets the player choose for each, and keeps what was already cast', () => {
-    let s = run(start(), { type: 'setRepeats', cantripId: 'bed', on: true }, tap('bed'), tap('bed'), tap('water'), tap('water'))
-    s = run(s, { type: 'setRepeats', cantripId: 'water', on: false })
-    expect([times(s, 'bed'), times(s), s.xp]).toEqual([2, 2, 8])
-    expect(times(run(s, tap('water')))).toBe(1)
-    expect([canRepeat(reload(s), 'bed'), canRepeat(reload(s), 'water')]).toEqual([true, false])
+  it('lets the player set the limit for each, and keeps what was already cast', () => {
+    const limit = (cantripId: string, n: number): Action => ({ type: 'setCastLimit', cantripId, limit: n })
+    let s = run(start(), limit('bed', 2), tap('bed'), tap('bed'), tap('bed'), tap('water'), tap('water'), tap('water'), limit('water', 2))
+    expect([times(s, 'bed'), times(s), s.xp]).toEqual([2, 3, 10])
+    // Over the limit, a tap adds nothing and undo still works.
+    expect([times(run(s, tap('water'))), times(run(s, back('water')))]).toEqual([3, 2])
+    s = run(s, limit('water', 1))
+    expect(times(run(s, tap('water')))).toBe(2)
+    expect([castLimit(reload(s), 'bed'), castLimit(reload(s), 'water')]).toEqual([2, 1])
+    expect([castLimit(run(s, limit('bed', 0)), 'bed'), castLimit(run(s, limit('bed', 99)), 'bed')]).toEqual([1, 10])
+  })
+
+  it('keeps what was chosen with the switch, from before each had a limit', () => {
+    const { castLimits: _, ...old } = start()
+    const s = reload({ ...old, repeats: { bed: true, floss: true, water: true, dishes: false } } as unknown as GameState)
+    expect(['bed', 'floss', 'water', 'dishes', 'stretch'].map((id) => castLimit(s, id))).toEqual([3, 3, 8, 1, 3])
+    expect('repeats' in s).toBe(false)
+    expect(reload(s)).toEqual(s)
   })
 
   it('counts as one day of practice, in the records and on the grid', () => {
     const s = run(start(), tap('water'), tap('water'), tap('water'))
     expect(activityRecords(s)).toMatchObject([{ id: 'water', times: 1 }])
     expect(progressGrid(s, 4).groups[0].rows[0].dates.size).toBe(1)
-  })
-
-  it('keeps a day that had more from before there was a limit', () => {
-    let s = run(start(), tap('water'), tap('water'), tap('water'))
-    const day = getDay(s, s.today)
-    s = reload({ ...s, days: { ...s.days, [s.today]: { ...day, cantrips: day.cantrips.map((c) => (c.done ? { ...c, times: 5 } : c)) } } })
-    const seen = [tap('water'), back('water'), back('water'), back('water')].map((a) => [times((s = run(s, a))), s.xp])
-    expect(seen).toEqual([[5, 6], [4, 6], [3, 6], [2, 4]])
   })
 
   it('is one line in the XP log, with how many times', () => {
@@ -71,9 +75,9 @@ describe('cantrips cast more than once a day', () => {
   })
 
   it('reads a save from before, where one done was cast once', () => {
-    const { repeats: _, ...old } = run(start(), tap('water'))
+    const { castLimits: _, ...old } = run(start(), tap('water'))
     const s = hydrate(JSON.parse(JSON.stringify(old)), NOW)
-    expect([times(s), s.xp, canRepeat(s, 'water'), canRepeat(s, 'bed')]).toEqual([1, 2, true, false])
+    expect([times(s), s.xp, castLimit(s, 'water'), castLimit(s, 'bed')]).toEqual([1, 2, 8, 1])
   })
 })
 
@@ -84,7 +88,7 @@ describe('how fast levels come', () => {
     let day = 0
     for (; levelForXp(xp) < 20; day++) {
       const { slots, cantrips } = levelInfo(levelForXp(xp))
-      xp += share * (slots * XP.spell + cantrips * MAX_CASTS * XP.cantrip + XP.extra + XP.ahead)
+      xp += share * (slots * XP.spell + cantrips * PAID_CASTS * XP.cantrip + XP.extra + XP.ahead)
     }
     return day
   }

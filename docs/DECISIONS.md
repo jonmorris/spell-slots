@@ -514,19 +514,20 @@ feels slow", and agreed to the pace below. The exact totals are `status: propose
 The owner said "maybe cantrips can be done multiple times", because "like water needs that
 it's not just once", and agreed to this. The defaults are `status: proposed`:
 
-- Each cantrip either repeats or is once a day, and a switch inside it changes that. Water,
-  stretching, walking, dishes, reading a page and texting a friend start out repeating.
-  Making the bed, flossing, the phone and one good thing don't. Nor does a cantrip learned
-  from a spell.
 - Today says "3 today", never "3 of 8". There is no target to fall short of.
-- The owner then said there should be a maximum. It is three casts a day for each cantrip,
-  2 XP each, so tapping can't level anyone up. At first, casts after the third counted
-  without XP; now no cast counts for nothing. Three is `status: proposed`, and is
-  `MAX_CASTS` in the config. A day that already had more keeps its count.
+- The owner then said there should be a maximum, and that each starter cantrip should have
+  a range that makes sense for it. Water is 8, reading a page 5, flossing 2, making the bed
+  and keeping the phone out of bed 1, and the rest 3. They are in the catalog as `limit`.
+- A cantrip learned from a spell starts at once a day. **Most you can cast it in a day**,
+  inside each cantrip, changes any of them, up to 10. It replaced an on/off switch: off
+  became once a day, and on became three or the cantrip's own limit, whichever is more.
+- The first three casts a day give 2 XP each. Later ones count without XP, so water can't
+  earn more than a spell, and a higher limit never changes how fast levels come.
+- Lowering a limit keeps what was already cast that day.
 - A tap always adds one, so a mis-tap needs its own **Undo** beside the count. It takes
   back one cast and any XP that cast gave. Its place is kept free, so nothing moves.
 - Practice, mastery and the Progress grid count days, so repeats don't speed them up.
-- A repeating cantrip has a plus until its third cast. Then it gets the check and line of
+- A cantrip that can be cast again has a plus. At its limit it gets the check and line of
   any finished one, and only **Undo** still works. Nothing says how many are left.
 
 ## A warmer opening

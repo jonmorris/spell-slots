@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { BOOKS } from '../game/catalog'
-import { MAX_CASTS } from '../game/config'
-import { canRepeat, cantripLimit, knownCantrips, ownCantrips, type OwnCantrip } from '../game/state'
+import { HIGHEST_LIMIT, PAID_CASTS } from '../game/config'
+import { castLimit, cantripLimit, knownCantrips, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
-import { Switch } from '../ui/Switch'
 import { ShelfBook } from './ShelfBook'
+import { TierPicker } from './TierPicker'
+
+const TIMES = Array.from({ length: HIGHEST_LIMIT }, (_, i) => (i === 0 ? 'Once' : `${i + 1} times`))
 
 /** The player's cantrips, each with a switch, and the books to add more from. */
 export function CantripShelf() {
@@ -123,12 +125,13 @@ function CantripActions({ cantrip, onClose }: { cantrip: OwnCantrip; onClose: ()
   const learned = state.spells.some((s) => s.id === cantrip.id)
   return (
     <>
-      <Switch
-        label="More than once a day"
-        note={`Up to ${MAX_CASTS} times, one for each tap on Today`}
-        on={canRepeat(state, cantrip.id)}
-        onChange={(on) => dispatch({ type: 'setRepeats', cantripId: cantrip.id, on })}
+      <TierPicker
+        label="Most you can cast it in a day"
+        tiers={TIMES}
+        value={castLimit(state, cantrip.id)}
+        onChange={(limit) => dispatch({ type: 'setCastLimit', cantripId: cantrip.id, limit })}
       />
+      <p className="section-note block">The first {PAID_CASTS} each day give XP.</p>
       <p className="section-note block">
         {learned ? 'You learned this from a spell. As a spell, it needs a slot again.' : 'You can add it again any time.'}
       </p>

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
-import { canRepeat, canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf, timesCast } from '../game/state'
-import { MAX_CASTS, XP } from '../game/config'
+import { castLimit, canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf, timesCast } from '../game/state'
+import { XP } from '../game/config'
 import type { CantripRecord, Item } from '../game/types'
 import type { Place } from '../place'
 import { useGame } from '../store'
@@ -256,7 +256,8 @@ function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
   const times = timesCast(c)
   const cast = () => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
 
-  if (!canRepeat(state, c.cantripId))
+  const limit = castLimit(state, c.cantripId)
+  if (limit === 1)
     return (
       <div className={c.done ? 'cantrip done' : 'cantrip'}>
         <button className="cantrip-main" aria-pressed={c.done} onClick={cast}>
@@ -268,7 +269,7 @@ function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
       </div>
     )
 
-  const finished = times >= MAX_CASTS
+  const finished = times >= limit
   return (
     <div className={['cantrip', finished ? '' : 'repeats', times > 0 ? 'done' : ''].filter(Boolean).join(' ')}>
       {/* Not `disabled`, which would drop the focus of someone using a keyboard. */}

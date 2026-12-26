@@ -283,11 +283,22 @@ function dropPlanWhen(saved: GameState & { planWhen?: unknown }): GameState {
   return state
 }
 
+/**
+ * Turns the choice of whether a cantrip repeats into a daily limit. Off was once a day. On
+ * was up to three, so it never allows fewer than that now.
+ */
+function followSwitch(saved: GameState & { repeats?: Record<string, boolean> }): GameState {
+  const { repeats, ...state } = saved
+  if (!repeats) return state
+  const limits = Object.entries(repeats).map(([id, on]) => [id, on ? Math.max(3, cantripById(id)?.limit ?? 1) : 1])
+  return { ...state, castLimits: { ...state.castLimits, ...Object.fromEntries(limits) } }
+}
+
 /** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
   if (!looksLikeSave(raw)) return initialState(now)
   if ((raw as { version?: number }).version !== 2) return listCantrips(rebalance(migrate(raw as OldSave, now)))
-  const data = dropPlanWhen(dropWeek(raw as GameState))
+  const data = followSwitch(dropPlanWhen(dropWeek(raw as GameState)))
   const fresh = initialState(now)
   // Fields added since a save was written start at their defaults.
   const spells = data.spells.map((s) => dropRepeatedNote(makeSpell(dropSchedule(s, data.today))))
