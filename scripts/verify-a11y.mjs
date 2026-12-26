@@ -244,6 +244,10 @@ async function setup() {
   const page = await open()
   await scan(page, 'setup, the opening,')
   await button(page, 'Get started').click()
+  await scan(page, 'setup, the three kinds,')
+  await button(page, 'Next').click()
+  await scan(page, 'setup, a practice cast,')
+  await button(page, 'Skip for now').click()
   await scan(page, 'setup, spells,')
   await button(page, 'Do one load of laundry').click()
   await button(page, 'Next').click()
@@ -252,6 +256,10 @@ async function setup() {
   await scan(page, 'setup, cantrips,')
   await button(page, /^Home/).click()
   await scan(page, 'setup, an open category,')
+  await button(page, 'Skip for now').click()
+  await scan(page, 'setup, the spellbook,')
+  await button(page, 'Next').click()
+  await scan(page, 'setup, what earns XP,')
   await page.context().close()
 }
 
