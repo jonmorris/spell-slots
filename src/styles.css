@@ -185,14 +185,13 @@ h1, h2, h3, b { font-weight: 500; }
   align-content: center;
   gap: 4px;
   place-items: center;
-  width: clamp(48px, 3rem, 72px);
-  height: clamp(48px, 3rem, 72px);
+  width: clamp(48px, 3rem, 96px);
+  height: clamp(48px, 3rem, 96px);
   flex: none;
-  border-radius: var(--control);
+  border-radius: 20%;
   background: var(--violet-deep);
 }
-/* A ring has less room inside, so it grows further with large text. */
-.level-badge[data-frame='astrolabe'] { gap: 1px; width: clamp(48px, 3rem, 96px); height: clamp(48px, 3rem, 96px); border-radius: 50%; }
+.level-badge[data-frame='astrolabe'] { gap: 1px; border-radius: 50%; }
 
 /* It reaches a little past the badge, into the bar's own padding. */
 .badge-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -719,24 +718,18 @@ h1, h2, h3, b { font-weight: 500; }
  * ------------------------------------------------------------------ */
 .hero {
   position: relative;
-  /* Room for the frame's corners, which reach past the card. */
-  margin: 28px 8px 0;
-  padding: 32px 16px 28px;
+  /* The same for every frame and level, with room for the tallest, so the card
+     never moves. The top and bottom padding add up to 5.5rem in each frame. */
+  margin: 48px 8px 40px;
+  padding: 2.75rem 36px;
   border-radius: 12px;
   background: var(--violet-deep);
   text-align: center;
 }
 
-/* Room for what stands on the metal frame. */
-.hero[data-frame='metal'][data-rank='1'] { margin-top: 36px; }
-.hero[data-frame='metal'][data-rank='2'] { margin-top: 52px; }
-.hero[data-frame='metal'][data-rank='3'] { margin-top: 68px; margin-bottom: 44px; }
-.hero[data-frame='book'] { padding: 44px 36px; }
-.hero[data-frame='astrolabe'] { margin-top: 36px; padding-top: 1.625rem; }
-.hero[data-frame='astrolabe'][data-rank='1'] { margin-top: 44px; }
-.hero[data-frame='astrolabe'][data-rank='2'] { margin-top: 48px; }
-.hero[data-frame='astrolabe'][data-rank='3'] { margin-top: 60px; }
-.hero[data-frame='astrolabe'] .hero-title { margin-top: 2.5rem; }
+/* The ring takes 2.25rem of its padding to fit between the number and the rank. */
+.hero[data-frame='astrolabe'] { padding-block: 1.625rem; }
+.hero[data-frame='astrolabe'] .hero-title { margin-top: calc(4px + 2.25rem); }
 
 .level-frame, .level-frame > * { position: absolute; inset: 0; }
 .level-frame { pointer-events: none; }
@@ -752,7 +745,7 @@ h1, h2, h3, b { font-weight: 500; }
   overflow: visible;
 }
 /* Half of the number's line, down from the card's padding. */
-.hero[data-frame='book'] .around-number svg { top: calc(44px + 1.25rem); }
+.hero[data-frame='book'] .around-number svg { top: 4rem; }
 .hero[data-frame='astrolabe'] .around-number svg { top: 2.875rem; }
 .frame-shape { stroke: var(--bg-deep); stroke-width: 1; stroke-linejoin: round; }
 .hero > :not(.level-frame) { position: relative; }
@@ -1004,7 +997,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .book-row .btn { flex: none; }
 .on-today { display: flex; align-items: center; gap: 4px; flex: none; font-size: 0.8125rem; font-weight: 500; color: var(--tier-2); }
 .on-today svg { width: 16px; height: 16px; stroke-width: 2.5; }
-.prepared-on { min-height: 48px; margin-top: 16px; padding: 0 8px 0 16px; border-radius: var(--control); background: var(--violet-deep); border: 1px solid var(--violet-line); }
+.prepared-on { flex-wrap: wrap; min-height: 48px; margin-top: 16px; padding: 0 8px 0 16px; border-radius: var(--control); background: var(--violet-deep); border: 1px solid var(--violet-line); }
 
 .field-label { display: block; margin-bottom: 8px; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
 .stepper { display: flex; align-items: center; gap: 12px; }

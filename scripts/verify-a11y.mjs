@@ -133,9 +133,24 @@ async function screens(level) {
   await page.keyboard.press('Escape')
   await button(page, 'Tomorrow').click()
   await scan(page, at('Tomorrow'))
-  await button(page, /^Prepare a spell/).click()
-  await scan(page, at('preparing'))
+  await button(page, 'Same spells as today').click()
+  await scan(page, at('bringing spells to tomorrow'))
   await page.keyboard.press('Escape')
+  check(`${at('Tomorrow')} has what today has`, await page.locator('.slot:not(.empty)').count() === (level > 1 ? 2 : 1))
+  await page.locator('.segments').first().getByRole('button', { name: 'Today' }).click()
+  if (level > 1) {
+    await button(page, 'More for Walk 10 minutes').click()
+    await scan(page, at('a cast spell'))
+    await button(page, 'Unprepare').click()
+    await page.keyboard.press('Escape')
+  }
+  await button(page, 'Tomorrow').click()
+  // At level 1 today's one spell has filled tomorrow.
+  if (level > 1) {
+    await button(page, /^Prepare a spell/).click()
+    await scan(page, at('preparing'))
+    await page.keyboard.press('Escape')
+  }
 
   await section(page, 'Spellbook').click()
   for (const shelf of await page.locator('.segments').first().getByRole('button').allTextContents()) {
@@ -151,10 +166,16 @@ async function screens(level) {
   await page.keyboard.press('Escape')
 
   await section(page, 'Character').click()
+  const places = new Set()
   for (const frame of ['Metal', 'Book cover', 'Astrolabe']) {
     await button(page, frame).click()
+    places.add(await page.evaluate(() => ['.hero', '.topbar'].map((s) => {
+      const el = document.querySelector(s)
+      return `${s} ${el.offsetTop} ${el.offsetHeight}`
+    }).join(', ')))
     await scan(page, at(`Character, ${frame},`))
   }
+  check(at('changing the frame moves nothing'), places.size === 1, [...places].join(' | '))
   await button(page, /^Progress/).click()
   await scan(page, at('Progress'))
   if (level === 20) {

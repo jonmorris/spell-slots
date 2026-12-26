@@ -109,6 +109,8 @@ for now; selling some of them is only an idea.
   level, so they are not used for buttons.
 - **The badge at the top matches, with fewer parts.** It is on every screen, so
   it stays inside the bar's own padding and the bar is no taller.
+- **It never moves the card.** Every frame takes the same space at every level, so
+  switching or levelling up shifts nothing below it.
 - **It is drawn in code, not images,** so it fits any width and text size.
 
 ## History is capped
@@ -443,6 +445,9 @@ and planning tomorrow hid behind a button at the bottom of Today.
   branch at a time, since a list of every suggestion was too long to scan.
 - Today and Tomorrow are two sides of one screen, laid out the same way.
 - Swapping happens in one step, so backing out never leaves a slot empty.
+- The owner then asked for swapping to be easy. It was a small button at the bottom
+  of a prepared spell's sheet and is now near the top, today and tomorrow alike. The
+  new spell takes the old one's place in the list.
 - *Changed the same day: see Progress is in one place.* Everything about spells is in the Spellbook, including mastery, records and
   challenges. Character has the character, with settings and saves beside it.
 - The edit form shows the name, how often and how much. The rest is under More
@@ -490,6 +495,27 @@ Judgement calls made while building it:
   days are removed, and one-offs already finished are archived. A build from
   before this change can't open a save written after it, so going back needs a
   conversion rather than a plain revert.
+
+## Bringing spells to the next day
+
+`status: proposed` on 2026-12-25. It is on the preview site for the owner to judge,
+and has no log entry until they settle it.
+
+The owner asked for an easy way to carry spells over to the next day. The rest are
+judgement calls made while building it:
+
+- Nothing carries over by itself. That would be a repeat schedule again, so it is a
+  button each time, on Tomorrow and on a Today with nothing prepared.
+- One tap fills the slots and opens the list with those spells ticked, because
+  unticking one is quicker than ticking five.
+- With fewer free slots than spells, nothing is ticked and the button says Choose.
+  Filling the slots in order would be the app deciding what matters.
+- Cast and uncast spells come over alike, in the day's order. Before, the picker put
+  only the uncast ones first, which quietly made a list of what wasn't done.
+- Only today and yesterday are named. Anything earlier is "last time", so a gap is
+  never pointed out.
+- When to do it comes along. The day's tier doesn't, since that was a choice for one
+  day, and a checklist starts fresh.
 
 ## Walking and reading are plain spells (2026-12-25)
 

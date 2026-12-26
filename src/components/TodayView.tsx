@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatLong } from '../game/date'
-import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, planLimit, tiersOf } from '../game/state'
+import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
@@ -11,10 +11,11 @@ import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
 import { Emblem } from './Emblem'
-import { PrepareSheet } from './PrepareSheet'
+import { dayName, PrepareSheet } from './PrepareSheet'
 import { SessionSheet } from './SessionSheet'
 import { SideQuest } from './SideQuest'
 import { SpellEditor } from './SpellEditor'
+import { SpellSheet } from './SpellSheet'
 import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
 
@@ -33,6 +34,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
   const [declined, setDeclined] = useState<string[]>([])
   const [focusing, setFocusing] = useState(false)
   const [managing, setManaging] = useState<string | null>(null)
+  const [again, setAgain] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
 
   const total = day.items.length
@@ -41,6 +43,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
   const planned = getDay(state, tomorrow)
   const date = ahead ? tomorrow : state.today
   const managed = getDay(state, date).items.find((i) => i.id === managing)
+  const castSpell = state.spells.find((s) => s.id === again)
   const cantripsDone = day.cantrips.filter((c) => c.done).length
 
   const focus = concentratingOn(state)
@@ -99,8 +102,12 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
                     <span className="slot-meta">{[item.done ? (signature?.spellId === item.spellId ? 'Signature cast' : 'Cast') : item === focus ? 'Concentrating' : 'Prepared', item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
                   </span>
                 </button>
-                {item.done ? null : (
-                  <button className="slot-drop" aria-label={`Change ${item.name}`} onClick={() => setManaging(item.id)}>
+                {item.done && !spellOf(item) ? null : (
+                  <button
+                    className="slot-drop"
+                    aria-label={item.done ? `More for ${item.name}` : `Change ${item.name}`}
+                    onClick={() => (item.done ? setAgain(item.spellId) : setManaging(item.id))}
+                  >
                     ⋯
                   </button>
                 )}
@@ -137,6 +144,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
             ) : null}
 
             <EmptySlot free={free} onClick={() => setPreparing(true)} />
+            {total === 0 ? <CarryOver date={state.today} onOpen={() => setPreparing(true)} /> : null}
             <TierOffer />
           </section>
 
@@ -182,6 +190,16 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
         />
       ) : null}
       {editing ? <SpellEditor spellId={editing} onClose={() => setEditing(null)} /> : null}
+      {castSpell ? (
+        <SpellSheet
+          spell={castSpell}
+          onEdit={() => {
+            setAgain(null)
+            setEditing(castSpell.id)
+          }}
+          onClose={() => setAgain(null)}
+        />
+      ) : null}
       {managed ? (
         <ItemSheet
           item={managed}
@@ -220,6 +238,32 @@ function EmptySlot({ free, onClick }: { free: number; onClick: () => void }) {
   )
 }
 
+/**
+ * Fills a day with what the last one had, then opens the list so any can be unticked.
+ * With less room than spells, it leaves the choice to the player.
+ */
+function CarryOver({ date, onOpen }: { date: string; onOpen: () => void }) {
+  const { state, dispatch } = useGame()
+  const last = lastSpells(state, date)
+  const { items } = getDay(state, date)
+  const spells = last?.spells.filter((s) => !items.some((i) => i.spellId === s.id)) ?? []
+  const free = freeSlots(state, date)
+  if (!last || spells.length === 0 || free === 0) return null
+  const fits = spells.length <= free
+  const from = dayName(last.from, state.today)
+  return (
+    <button
+      className="btn wide gap-top"
+      onClick={() => {
+        if (fits) dispatch({ type: 'carryOver', date, spellIds: spells.map((s) => s.id) })
+        onOpen()
+      }}
+    >
+      {fits ? `Same spells as ${from}` : `Choose spells from ${from}`}
+    </button>
+  )
+}
+
 /** Tomorrow's plan, laid out like today's. Nothing in it can be cast yet. */
 function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () => void; onManage: (itemId: string) => void }) {
   const { state } = useGame()
@@ -244,6 +288,7 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
           </button>
         ))}
         <EmptySlot free={freeSlots(state, date)} onClick={onPrepare} />
+        <CarryOver date={date} onOpen={onPrepare} />
       </section>
     </>
   )
@@ -276,6 +321,11 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
       {isToday ? (
         <button className="btn primary wide" onClick={onConcentrate}>
           Concentrate on this
+        </button>
+      ) : null}
+      {getDay(state, date).items.length <= planLimit(state) ? (
+        <button className={isToday ? 'btn wide gap-top' : 'btn wide'} onClick={onSwap}>
+          Swap for another spell
         </button>
       ) : null}
       <Checklist item={item} date={date} />
@@ -317,9 +367,6 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
         </div>
       ) : null}
       <div className="sheet-choices">
-        {getDay(state, date).items.length <= planLimit(state) ? (
-          <button className="btn small" onClick={onSwap}>Swap</button>
-        ) : null}
         {spell ? <button className="btn small" onClick={onEdit}>Edit spell</button> : null}
         <button
           className="btn small"
@@ -328,7 +375,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
             onClose()
           }}
         >
-          Remove
+          Unprepare
         </button>
       </div>
     </Sheet>

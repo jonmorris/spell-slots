@@ -4,7 +4,7 @@ import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, totals, waitingCantrips,
+  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, lastSpells, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, totals, waitingCantrips,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -124,14 +124,14 @@ describe('dates', () => {
     s = run(s, { type: 'tick', now: at(7) })
     expect(s.xp).toBe(xp)
     expect(getDay(s, s.today)).toEqual(emptyDay(s.today))
-    expect(suggestions(s, s.today).due.map((x) => x.name)).toEqual(['Pay rent'])
+    expect(suggestions(s, s.today).last).toMatchObject([{ name: 'Pay rent' }])
   })
 
   it('keeps a cast spell to prepare again, and puts nothing on a day by itself', () => {
     let s = add(add(cast(add(fresh(), 'Read')), 'Walk', false), 'Sketch', false)
     s = run(s, { type: 'tick', now: at(1) })
     expect(items(s)).toEqual([])
-    expect(suggestions(s, s.today).rest.map((x) => x.name)).toEqual(['Read', 'Walk', 'Sketch'])
+    expect(Object.values(suggestions(s, s.today)).flat().map((x) => x.name)).toEqual(['Read', 'Walk', 'Sketch'])
   })
 
   it('meets a due date by casting, and undo puts it back', () => {
@@ -468,6 +468,64 @@ describe('starter suggestions', () => {
   it('never uses an id twice', () => {
     const ids = [...CANTRIPS, ...RETIRED_CANTRIPS, ...SPELLS, ...VARIATIONS].map((e) => e.id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe('bringing spells to the next day', () => {
+  const tomorrow = (s: GameState) => addDays(s.today, 1)
+  const names = (s: GameState, date: string) => items(s, date).map((i) => i.name)
+  const ids = (s: GameState, date: string) => lastSpells(s, date)?.spells.map((x) => x.id) ?? []
+
+  it('brings cast and uncast spells alike, uncast again and with when to do them', () => {
+    let s = add(add(atLevel(10), 'Read', true, { checklist: ['Find the book'] }), 'Walk')
+    s = run(s, { type: 'setCue', date: s.today, itemId: items(s)[0].id, cue: 'After dinner' })
+    s = run(s, { type: 'tickItem', date: s.today, itemId: items(s)[0].id, index: 0 })
+    s = cast(s)
+    const xp = s.xp
+    s = run(s, { type: 'carryOver', date: tomorrow(s), spellIds: ids(s, tomorrow(s)) })
+    expect(names(s, tomorrow(s))).toEqual(['Read', 'Walk'])
+    expect(items(s, tomorrow(s))[0]).toMatchObject({ done: false, cue: 'After dinner', checklist: [{ done: false }] })
+    expect(items(s)).toHaveLength(2)
+    expect(s.xp).toBe(xp)
+  })
+
+  it('never brings anything by itself, and offers the last day with spells', () => {
+    let s = add(atLevel(10), 'Read')
+    const from = s.today
+    s = run(s, { type: 'tick', now: at(3) })
+    expect(items(s)).toEqual([])
+    expect(lastSpells(s, s.today)).toMatchObject({ from, spells: [{ name: 'Read' }] })
+  })
+
+  it('leaves out archived spells, and does not go past the slots or add one twice', () => {
+    let s = add(add(atLevel(10), 'Read'), 'Walk')
+    s = cast(s)
+    s = run(s, { type: 'updateSpell', id: s.spells[0].id, patch: { archived: true } })
+    expect(lastSpells(s, tomorrow(s))?.spells.map((x) => x.name)).toEqual(['Walk'])
+
+    let full = run(add(add(add(atLevel(10), 'A'), 'B'), 'C'), { type: 'setLimit', limit: 2 })
+    full = run(full, { type: 'carryOver', date: tomorrow(full), spellIds: ids(full, tomorrow(full)) })
+    full = run(full, { type: 'carryOver', date: tomorrow(full), spellIds: ids(full, tomorrow(full)) })
+    expect(names(full, tomorrow(full))).toEqual(['A', 'B'])
+  })
+
+  it('puts them first in the picker, without a separate place for the uncast', () => {
+    let s = add(add(add(atLevel(10), 'Read'), 'Walk'), 'Sketch', false)
+    s = cast(s)
+    const offered = suggestions(s, tomorrow(s))
+    expect(offered.last.map((x) => x.name)).toEqual(['Read', 'Walk'])
+    expect(offered.rest.map((x) => x.name)).toEqual(['Sketch'])
+  })
+})
+
+describe('swapping', () => {
+  it('puts the new spell where the old one was', () => {
+    let s = add(add(add(add(atLevel(10), 'A'), 'B'), 'C'), 'New', false)
+    const id = s.spells.find((x) => x.name === 'New')!.id
+    s = run(s, { type: 'swap', date: s.today, itemId: items(s)[1].id, spellId: id })
+    expect(items(s).map((i) => i.name)).toEqual(['A', 'New', 'C'])
+    s = run(s, { type: 'addFromBook', catalogId: 'walk', prepare: s.today, replace: items(s)[0].id })
+    expect(items(s).map((i) => i.name)).toEqual(['Walk 10 minutes', 'New', 'C'])
   })
 })
 

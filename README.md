@@ -16,8 +16,12 @@ Bug reports go in GitHub issues.
   everything about you is under Character, with your progress and the settings
   beside it.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
-  spends it; a pending one can be swapped, moved or removed at no cost. Today
+  spends it; tap ⋯ on a pending one to swap, move or unprepare it at no cost. Today
   and tomorrow sit side by side on the Today screen.
+- **Same spells again.** One button on Tomorrow fills it with today's spells, and
+  you untick any you don't want. If there isn't room for them all, you choose which.
+  An empty Today offers the last day's spells the same way. The ⋯ on a cast spell
+  prepares just that one for tomorrow.
 - **Nothing repeats.** You add what you want to do today or tomorrow, each day.
   Casting a spell leaves it in the Spellbook to prepare again; archive it when
   you are finished with it. Days you don't do something are never counted or

@@ -125,11 +125,24 @@ export const spellNote = (spell: Spell, today: string) =>
     ? `${spell.due < today ? 'Was due' : 'Due'} ${formatDay(spell.due, today).replace(/^(Today|Tomorrow|Yesterday)$/, (d: string) => d.toLowerCase())}`
     : ''
 
+/** The last day before a date that had spells, and which of them can be prepared again, cast or not. */
+export function lastSpells(state: GameState, date: string): { from: string; spells: Spell[] } | null {
+  const from = Object.keys(state.days)
+    .filter((d) => d < date && state.days[d].items.length > 0)
+    .sort()
+    .pop()
+  if (!from) return null
+  const { cantrips } = getDay(state, date)
+  const spells = state.days[from].items.flatMap((i) => state.spells.find((s) => s.id === i.spellId && isOpen(s)) ?? [])
+  return { from, spells: spells.filter((s) => !cantrips.some((c) => c.cantripId === s.id || c.cantripId === s.catalogId)) }
+}
+
 export interface Suggestions {
+  /** What the last day had, in its order. */
+  last: Spell[]
   /** The next step of each campaign. */
   campaigns: Spell[]
   due: Spell[]
-  unfinished: Spell[]
   /** Everything else, what was prepared most recently first. */
   rest: Spell[]
 }
@@ -137,20 +150,13 @@ export interface Suggestions {
 /** What to offer while preparing a date. Each spell appears once. */
 export function suggestions(state: GameState, date: string): Suggestions {
   const planned = new Set(getDay(state, date).items.map((i) => i.spellId))
-  const lastDate = Object.keys(state.days)
-    .filter((d) => d < date && state.days[d].items.length > 0)
-    .sort()
-    .pop()
-  const carried = new Set(
-    lastDate ? state.days[lastDate].items.filter((i) => !i.done).map((i) => i.spellId) : [],
-  )
+  const again = (lastSpells(state, date)?.spells ?? []).filter((s) => !planned.has(s.id))
   const steps = new Set(nextSteps(state))
-  const out: Suggestions = { campaigns: [], due: [], unfinished: [], rest: [] }
+  const out: Suggestions = { last: again, campaigns: [], due: [], rest: [] }
   for (const spell of state.spells) {
-    if (!isOpen(spell) || planned.has(spell.id)) continue
+    if (!isOpen(spell) || planned.has(spell.id) || again.includes(spell)) continue
     if (steps.has(spell.id)) out.campaigns.push(spell)
     else if (spell.due && spell.due <= date) out.due.push(spell)
-    else if (carried.has(spell.id)) out.unfinished.push(spell)
     else out.rest.push(spell)
   }
   const last = new Map<string, string>()
@@ -243,10 +249,13 @@ export type Action =
   | SideQuestAction
   /** Prepares several in order, as far as the slots go. */
   | { type: 'prepareAll'; date: string; spellIds: string[] }
+  /** Prepares spells from the last day that had any, as far as the slots go. */
+  | { type: 'carryOver'; date: string; spellIds: string[] }
   | { type: 'tick'; now: number }
   | { type: 'finishSetup' }
   | { type: 'addSpell'; spell: SpellDraft; prepare?: string; id?: string }
-  | { type: 'addFromBook'; catalogId: string; prepare?: string }
+  /** `replace` is the prepared item that gives up its slot for it. */
+  | { type: 'addFromBook'; catalogId: string; prepare?: string; replace?: string }
   /** Leaves an earned tier on the skill tree for later. */
   | { type: 'declineTier'; catalogId: string }
   | { type: 'buyBook'; bookId: string }
@@ -459,6 +468,11 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'addFromBook': {
+      if (action.prepare && action.replace) {
+        const added = apply(state, { type: 'addFromBook', catalogId: action.catalogId })
+        const spell = added.spells.find((s) => s.catalogId === action.catalogId && !s.archived)
+        return spell ? apply(added, { type: 'swap', date: action.prepare, itemId: action.replace, spellId: spell.id }) : state
+      }
       const had = putAway(state, action.catalogId)
       if (had && !isAdded(state, action.catalogId)) {
         const back = apply(state, { type: 'updateSpell', id: had.id, patch: { archived: false } })
@@ -531,6 +545,18 @@ function apply(state: GameState, action: Action): GameState {
     case 'prepareAll':
       return action.spellIds.reduce((s, id) => prepare(s, action.date, id), state)
 
+    case 'carryOver': {
+      const from = lastSpells(state, action.date)?.from
+      if (!from) return state
+      return action.spellIds.reduce((s, id) => {
+        const next = prepare(s, action.date, id)
+        const before = getDay(state, from).items.find((i) => i.spellId === id)
+        const item = getDay(next, action.date).items.find((i) => i.spellId === id)
+        // When to do it comes along. How much goes back to the spell's own amount.
+        return next === s || !before || !item ? next : mapItems(next, action.date, item.id, (i) => ({ ...i, cue: before.cue }))
+      }, state)
+    }
+
     case 'prepare':
       return prepare(state, action.date, action.spellId)
 
@@ -539,10 +565,16 @@ function apply(state: GameState, action: Action): GameState {
       return mapItems(state, action.date, action.itemId, (i) => (i.done ? i : null))
 
     case 'swap': {
-      if (getDay(state, action.date).items.find((i) => i.id === action.itemId)?.done !== false) return state
+      const place = getDay(state, action.date).items.findIndex((i) => i.id === action.itemId)
+      if (getDay(state, action.date).items[place]?.done !== false) return state
       const removed = mapItems(state, action.date, action.itemId, () => null)
       const next = prepare(removed, action.date, action.spellId)
-      return next === removed ? state : next
+      if (next === removed) return state
+      // The new spell goes where the old one was, so nothing else moves.
+      const day = getDay(next, action.date)
+      const items = day.items.slice(0, -1)
+      items.splice(place, 0, day.items[day.items.length - 1])
+      return putDay(next, { ...day, items })
     }
 
     case 'setCue':
