@@ -564,6 +564,9 @@ and planning tomorrow hid behind a button at the bottom of Today.
   branch at a time, since a list of every suggestion was too long to scan.
 - Today and Tomorrow are two sides of one screen, laid out the same way.
 - Swapping happens in one step, so backing out never leaves a slot empty.
+- *Proposed 2026-12-26, not confirmed by the owner:* moving a spell to a full day asks
+  which one it should replace. It used to leave Today, go back to the Spellbook and
+  become due that day without saying so, which looked like it had vanished.
 - The owner then asked for swapping to be easy. It was a small button at the bottom
   of a prepared spell's sheet and is now near the top, today and tomorrow alike. The
   new spell takes the old one's place in the list.

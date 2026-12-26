@@ -449,6 +449,23 @@ async function keeper(me) {
   await page.getByRole('button', { name: 'Drop quest' }).waitFor()
   check('what was done in another tab shows up here', (await stored()).sideQuest !== null)
 
+  await tap(/^Prepare a spell/)
+  await tap('New spell')
+  await page.getByLabel('Name your new spell').fill('Water the plants')
+  await tap('Done')
+  await me.top(/^Tomorrow/)
+  await tap(/^Prepare a spell/)
+  await tap('New spell')
+  await page.getByLabel('Name your new spell').fill('Return the books')
+  await tap('Done')
+  await me.top(/^Today/)
+  await tap('Change Water the plants')
+  await tap('Move to tomorrow')
+  await shot('full-tomorrow')
+  await choose('Return the books')
+  await me.top(/^Tomorrow/)
+  check('moving a spell to a full day swaps it in', (await sees('Water the plants')) && !(await page.locator('main').innerText()).includes('Return the books'))
+
   // Level 11, with a goal that reached its total yesterday and was left at that.
   const save = await stored()
   const yesterday = new Date(Date.now() - 86400000)

@@ -6,6 +6,7 @@ import { canSwap, freeSlots, getDay, isOpen, preparedLater, spellNote, targetLab
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { SwapChoice } from './SwapChoice'
 
 interface SpellSheetProps {
   spell: Spell
@@ -76,7 +77,6 @@ function PrepareOn({ spell, date, label, primary }: { spell: Spell; date: string
   const [swapping, setSwapping] = useState(false)
   const day = getDay(state, date)
   const item = day.items.find((i) => i.spellId === spell.id)
-  const pending = day.items.filter((i) => !i.done)
 
   if (item)
     return (
@@ -107,21 +107,14 @@ function PrepareOn({ spell, date, label, primary }: { spell: Spell; date: string
         {swappable ? `Swap in for ${label}` : `No slots left ${label}`}
       </button>
       {swapping ? (
-        <div role="group" aria-label={`Swap in for ${label}`}>
-          <p className="section-note block">{label === 'today' ? 'Today' : 'Tomorrow'} is full. Which one should it replace?</p>
-          {pending.map((i) => (
-            <button
-              className="pick-row"
-              key={i.id}
-              onClick={() => {
-                dispatch({ type: 'swap', date, itemId: i.id, spellId: spell.id })
-                setSwapping(false)
-              }}
-            >
-              <span className="book-body">{i.name}</span>
-            </button>
-          ))}
-        </div>
+        <SwapChoice
+          date={date}
+          label={label}
+          onPick={(itemId) => {
+            dispatch({ type: 'swap', date, itemId, spellId: spell.id })
+            setSwapping(false)
+          }}
+        />
       ) : null}
     </div>
   )

@@ -21,6 +21,7 @@ const cantrips = (s: GameState) => getDay(s, s.today).cantrips
 const add = (s: GameState, name: string, prepare: boolean | string = true, extra = {}) =>
   run(s, { type: 'addSpell', spell: { name, ...extra }, prepare: prepare === true ? s.today : prepare || undefined })
 const cast = (s: GameState, i = 0) => run(s, { type: 'toggleItem', itemId: items(s)[i].id })
+const tomorrow = (s: GameState) => addDays(s.today, 1)
 const atLevel = (level: number): GameState => ({ ...fresh(), level, xp: levelInfo(level).xp })
 
 describe('levels', () => {
@@ -504,7 +505,6 @@ describe('starter suggestions', () => {
 })
 
 describe('bringing spells to the next day', () => {
-  const tomorrow = (s: GameState) => addDays(s.today, 1)
   const names = (s: GameState, date: string) => items(s, date).map((i) => i.name)
   const ids = (s: GameState, date: string) => lastSpells(s, date)?.spells.map((x) => x.id) ?? []
 
@@ -582,7 +582,6 @@ it('drops the planning time from a save that has one, and keeps the rest', () =>
 })
 
 describe('XP for preparing for tomorrow', () => {
-  const tomorrow = (s: GameState) => addDays(s.today, 1)
 
   it('gives 2 XP once, and takes it back when nothing is left there', () => {
     let s = add(add(atLevel(10), 'A', false), 'B', false)
@@ -631,6 +630,27 @@ describe('XP for preparing for tomorrow', () => {
     expect(loaded).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
     const cleared = run(loaded, { type: 'unprepare', date: tomorrow(loaded), itemId: items(loaded, tomorrow(loaded))[0].id })
     expect(cleared).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
+  })
+})
+
+describe('moving a spell to a full day', () => {
+  const full = () => {
+    const s = add(fresh(), 'A', true, { due: '2026-03-05', cue: 'After dinner' })
+    return add(s, 'B', tomorrow(s))
+  }
+
+  it('changes nothing until something makes way', () => {
+    const s = full()
+    expect(run(s, { type: 'reschedule', itemId: items(s)[0].id, to: tomorrow(s) })).toBe(s)
+  })
+
+  it('takes the place of the one chosen, and keeps its due date and time', () => {
+    const s = full()
+    const moved = run(s, { type: 'reschedule', itemId: items(s)[0].id, to: tomorrow(s), replace: items(s, tomorrow(s))[0].id })
+    expect(items(moved)).toHaveLength(0)
+    expect(items(moved, tomorrow(s))).toMatchObject([{ name: 'A', cue: 'After dinner' }])
+    expect(moved.spells.map((x) => [x.name, x.due])).toEqual([['A', '2026-03-05'], ['B', null]])
+    expect(moved.xp).toBe(s.xp)
   })
 })
 
