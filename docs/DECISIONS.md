@@ -86,15 +86,34 @@ and left neutral grey, with colour only on the orbs. That was clearer, but it
 lost character.
 
 So the purple came back as flat colour: dark violet surfaces, violet main
-buttons, and a deep purple character card, level badge and cast spells. Gold is
-still for progress and switches, and for the level's frame (below). There are no gradients or washes behind
-content, and a cast orb is the only thing that glows.
+buttons, and a deep purple character card, level badge and cast spells. There are
+no gradients or washes behind content, and a cast orb is the only thing that glows.
+Gold was for progress and switches, and for the level's frame (below). It has since
+grown: see "Gold for what you've done".
 
 Spacing sits on a 4px grid, text comes in a short set of sizes with two weights,
 and labels are in sentence case. Text keeps at least 4.5 to 1 contrast.
 
 The review used [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky
 (CC BY 4.0).
+
+## Gold for what you've done (2026-12-26)
+
+The owner wanted more gold: "Purple and gold is a solid combo". Three amounts were
+drawn on the real screens, each adding to the one before: gold for where you are,
+gold for what you've done, and gold for buttons. The owner picked the second.
+
+- **Where you are is gold:** the open tab and sub-tab, the chosen skill tree branch,
+  section headings and your rank.
+- **What you've done is gold:** cast spells, held wards, the squares on Progress, days
+  done in a campaign, and practice and added spells on the skill tree. A spell turns
+  from purple to gold as it is cast, so gold is something you did.
+- **What you can still do is purple:** main buttons, prepared spells, and spells you
+  could add. Gold buttons were turned down, which also keeps the frame's rule below.
+- **Cantrips keep their own color,** so they still look different from spells.
+- **An interest or signature spell keeps its color as a tint** on the row once it is
+  cast, but its orb and edge turn gold like the rest. An interest still colors
+  everything waiting to be done.
 
 ## The level's frame grows with you (2026-12-25)
 
@@ -1236,7 +1255,7 @@ It has a row for each thing done, a column for each day, and a square where they
   weekly targets, because missed days don't count (see "Nothing repeats"). The gaps can
   still be seen, which a strip of only practiced days would have avoided.
 - Something with nothing in the weeks shown has no row, so one-off spells drop away.
-- Each row is under its branch's name. The squares are all purple: they first had branch
+- Each row is under its branch's name. The squares are all one color, now gold: they first had branch
   colors, and the owner then said "I might take back the multi color skill trees
   everywhere it's a little busy". Spells with
   no branch are under "Other spells". Side quests share one row, since each is only done once.
