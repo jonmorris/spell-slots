@@ -911,3 +911,22 @@ Simulated users stumbled on these. Asked whether to fix all four or some, the ow
 - The tree says "10 days of tier 2" instead of "After 10 days", which sounded like waiting.
   "Do it on 10 days" was suggested first, but under a locked spell it seems to mean that
   spell, not the one before it.
+
+## A refresh keeps your place (2026-12-26)
+
+The owner said refreshing "doesn't reliably react": it landed partway down, or jumped
+from another section to Today. Two things caused it. The section was only held in memory,
+so every refresh went back to Today, and the browser then put the old section's scroll
+position back on Today.
+
+- A refresh stays on the same section and sub-tab, and starts at the top. The place is in
+  `src/place.ts`, stored for that visit only.
+- Opening the app any other way still starts on Today, and tapping a section still opens
+  its first sub-tab.
+- A refresh also shows the newest version. The saved copy opens at once, so the app works
+  offline, and the new one used to appear only on the refresh after that. Now it loads as
+  soon as it arrives, unless someone has already tapped or typed. Then it waits for the
+  next refresh, because loading it could lose what they were typing.
+- Pulling down refreshes, as in other Android apps. A rule meant to stop it was set where
+  Chrome 140 and later ignore it, so it worked by accident. It stays off while a pop-up is
+  open, for the same reason as above.
