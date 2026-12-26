@@ -1175,8 +1175,8 @@ did with cantrips". It is in `src/game/balance/`, and the app never loads it.
   to XP, levels or bonuses counts here without copying any numbers.
 - `npm test` fails only on clear breaks: a catalog that contradicts itself, level 20 far
   from the agreed 6 and 9 months, an ability or specialization that does nothing or points
-  to something removed, casting more that gives less, a big unfinished plan that
-  beats a small finished one, or a trick that pays better than ordinary days.
+  to something removed, casting more that gives less, a small finished plan
+  that pays no more than part of a big one, or a trick that pays better than ordinary days.
 - `npm run balance` prints the rest, worst first. A thin branch or an empty level isn't a
   failure, because the skills are still a draft.
 - `.github/workflows/balance.yml` runs both on every pull request, with the report on the
