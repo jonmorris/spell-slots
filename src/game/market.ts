@@ -91,6 +91,21 @@ export const MARKET: MarketBook[] = [
     ],
     higher: [],
   },
+  {
+    id: 'quiet',
+    name: 'Quiet',
+    branch: 'ward',
+    points: 1,
+    level: 1,
+    tier: 2,
+    cantrips: [],
+    spells: [
+      { id: 'no-phone-early', name: 'No phone before breakfast' },
+      { id: 'no-work-late', name: 'No work after dinner' },
+      { id: 'no-news', name: 'No news' },
+    ],
+    higher: [],
+  },
 ]
 
 export const isBought = (state: GameState, bookId: string) => state.bought.some((b) => b.bookId === bookId)

@@ -854,9 +854,26 @@ look different, which "helps visually represent that they're nots".
 - It can't be concentrated on and has no due date, checklist or tiers. Those are for
   something you do. Changing a spell into a ward clears them.
 - Wards don't become cantrips yet. The days held are kept, so they could later.
-- The ones to start from are drafts, in `src/game/wards.ts`. None limits how much
-  someone eats.
 - Setup doesn't mention wards, to keep the first screens about one idea.
+
+### Wards are on the skill tree (2026-12-26)
+
+The first version only had wards the player wrote. The owner said "Wards should work like
+spells. Either in a tree or they should have their own tree."
+
+`status: proposed` for the rest, which are judgement calls made while building it:
+
+- They have a branch of their own beside the others. Most wards don't belong to one of
+  the other branches, and this keeps the "nots" together.
+- The rules are the same as for spells: 5 days held earns tier 2, 10 days of that earns
+  tier 3, and a skill point opens the book Quiet. The days never have to be in a row.
+- A harder ward rules out more, or holds in a harder place. It never lasts longer, which
+  would be a streak. "No sugar" has no harder version, and none limits how much someone eats.
+- The branch and the book are drafts, in `src/game/catalog.ts` and `market.ts`, kept small
+  because the details of skills and progression are deferred.
+- A ward the player wrote joins the one on the tree with the same name, so its days count
+  there. Everything else they wrote stays as it is.
+- On the tree wards are shields, the same as on Today.
 
 ## Four confusing spots (2026-12-26)
 
