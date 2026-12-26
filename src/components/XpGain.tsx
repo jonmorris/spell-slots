@@ -14,12 +14,12 @@ interface Shown {
   top: number
 }
 
-/** The top right corner of what was tapped or, if that has gone, of the XP bar's text. */
+/** On the top edge of what was tapped or, if that has gone, over the XP bar beside the rank. */
 function placeBy(tapped: Element | null): { left: number; top: number } | null {
-  const el = tapped?.isConnected ? tapped : document.querySelector('.topbar-main .xp-text')
-  if (!el) return null
-  const box = el.getBoundingClientRect()
-  return { left: box.right + window.scrollX - 8, top: box.top + window.scrollY }
+  const there = tapped?.isConnected
+  const box = (there ? tapped : document.querySelector('.topbar-title'))?.getBoundingClientRect()
+  if (!box) return null
+  return { left: box.right + window.scrollX - 8, top: (there ? box.top : box.top + box.height / 2) + window.scrollY }
 }
 
 /**

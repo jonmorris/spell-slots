@@ -1,4 +1,4 @@
-import { AroundNumber, At, Corners, Crown, Diamond, GOLD, Line, Sides, Star, both, flipped } from './parts'
+import { AroundNumber, At, Corners, Crown, Diamond, GOLD, SOFT_GOLD, Line, Sides, Star, both, flipped } from './parts'
 
 const NOTCH = 11
 
@@ -42,7 +42,7 @@ function NotchedLine({ inset, color, width }: { inset: number; color: string; wi
 function Corner({ level, color, inset }: { level: number; color: string; inset: number }) {
   const at = inset + 13
   const dot = inset + (level >= 4 ? 2 : 6)
-  const stroke = { fill: 'none', stroke: color, strokeWidth: 1.5, strokeLinecap: 'round' } as const
+  const stroke = { fill: 'none', stroke: color, strokeWidth: 1.1, strokeLinecap: 'round' } as const
   return (
     <>
       <circle cx={dot} cy={dot} r={level >= 11 ? 2.5 : 2} fill={color} />
@@ -68,7 +68,7 @@ function Corner({ level, color, inset }: { level: number; color: string; inset: 
         ) : null}
         {level >= 11
           ? [0, 1, 2, 3, 4].map((i) => (
-              <Leaf key={i} x={5} y={5} length={i === 2 ? 33 : 27} angle={11 + i * 17} width={3.4} fill={i % 2 ? GOLD.light : color} />
+              <Leaf key={i} x={5} y={5} length={i === 2 ? 33 : 27} angle={11 + i * 17} width={3.4} fill={i % 2 ? SOFT_GOLD.light : color} />
             ))
           : null}
         {level >= 12
@@ -83,13 +83,13 @@ function Corner({ level, color, inset }: { level: number; color: string; inset: 
 function Middle({ level, spray, color }: { level: number; spray: boolean; color: string }) {
   if (level < 8) return null
   if (!spray) return <Diamond width={level >= 11 ? 6 : 4} height={level >= 11 ? 6 : 4} fill={color} />
-  const stroke = { fill: 'none', stroke: color, strokeWidth: 1.5, strokeLinecap: 'round' } as const
+  const stroke = { fill: 'none', stroke: color, strokeWidth: 1.1, strokeLinecap: 'round' } as const
   return (
     <>
       {both(
         <>
           <Leaf x={0} y={1} length={16} angle={40} width={3.5} fill={color} />
-          <Leaf x={16} y={4} length={12} angle={65} width={3} fill={GOLD.light} />
+          <Leaf x={16} y={4} length={12} angle={65} width={3} fill={SOFT_GOLD.light} />
           <path {...stroke} d="M4 0C12 4 18 6 26 2" />
           <path {...stroke} d={curl(26, 7, 5, -Math.PI / 2, 1.15)} />
           <path {...stroke} strokeWidth={1.25} d="M30 1C38 -1 44 3 52 0" />
@@ -101,7 +101,7 @@ function Middle({ level, spray, color }: { level: number; spray: boolean; color:
       {level >= 15
         ? Array.from({ length: 13 }, (_, i) => {
             const x = (i - 6) * 9.6
-            return <circle key={i} cx={x} cy={21 - 13 * (x / 58) ** 2} r={1.2} fill={GOLD.light} />
+            return <circle key={i} cx={x} cy={21 - 13 * (x / 58) ** 2} r={1.2} fill={SOFT_GOLD.light} />
           })
         : null}
     </>
@@ -125,30 +125,12 @@ function Side({ level, color }: { level: number; color: string }) {
   )
 }
 
-/** The gold band round the outside, from Archmage. */
-function Band({ level }: { level: number }) {
-  const across = [13, 17, 21, 25, 29, 33, 37]
-  const down = [22, 28, 34]
-  const ends = (list: number[]) => [...list, ...list.map((n) => 100 - n)]
+/** A second line round the outside, from Archmage. */
+function Border({ level }: { level: number }) {
   return (
     <>
-      <Line inset={3.5} radius={9} stroke={GOLD.main} width={7} />
-      {level >= 18 ? (
-        <>
-          {ends(across).map((n) => (
-            <g key={n}>
-              <At x={`${n}%`} y="0"><Diamond y={3.5} width={3.6} height={2} fill="var(--violet-deep)" /></At>
-              <At x={`${n}%`} y="100%"><Diamond y={-3.5} width={3.6} height={2} fill="var(--violet-deep)" /></At>
-            </g>
-          ))}
-          {ends(down).map((n) => (
-            <g key={n}>
-              <At x="0" y={`${n}%`}><Diamond x={3.5} width={2} height={3.6} fill="var(--violet-deep)" /></At>
-              <At x="100%" y={`${n}%`}><Diamond x={-3.5} width={2} height={3.6} fill="var(--violet-deep)" /></At>
-            </g>
-          ))}
-        </>
-      ) : null}
+      <Line inset={1} radius={11} stroke={SOFT_GOLD.main} width={2} />
+      {level >= 18 ? <Line inset={4.5} radius={8} stroke={SOFT_GOLD.dark} width={0.75} /> : null}
     </>
   )
 }
@@ -159,14 +141,14 @@ const LAUREL: [number, number, number, number][] = [
 
 /** Gold pressed into a spellbook's cover. It starts blank, and every level adds a line, a leaf or a flourish. */
 export function BookFrame({ level }: { level: number }) {
-  const color = level >= 5 ? GOLD.main : '#8f78d8'
-  const inset = level >= 17 ? 14 : 9
+  const color = level >= 5 ? SOFT_GOLD.main : '#8f78d8'
+  const inset = level >= 17 ? 11 : 9
   return (
     <>
       <svg className="frame-edge">
         <Line inset={0.5} radius={12} stroke="var(--violet-line)" width={1} />
-        {level >= 17 ? <Band level={level} /> : null}
-        {level >= 4 ? <NotchedLine inset={inset} color={color} width={level >= 15 ? 3 : 1.5} /> : level >= 2 ? <Line inset={inset} radius={8} stroke={color} width={1.5} /> : null}
+        {level >= 17 ? <Border level={level} /> : null}
+        {level >= 4 ? <NotchedLine inset={inset} color={color} width={level >= 15 ? 2 : 1.25} /> : level >= 2 ? <Line inset={inset} radius={8} stroke={color} width={1.5} /> : null}
         {level >= 6 ? <NotchedLine inset={inset + 4} color={color} width={0.75} /> : null}
         {level >= 3 ? <Corners><Corner level={level} color={color} inset={inset} /></Corners> : null}
         <At x="50%" y="0"><g transform={`translate(0 ${inset + (level >= 13 ? 6 : 2)})`}><Middle level={level} spray={level >= 13} color={color} /></g></At>
@@ -175,10 +157,9 @@ export function BookFrame({ level }: { level: number }) {
         {level >= 20 ? (
           <>
             <Corners>
-              <path d="M0 12V34L9 28L28 9L34 0H12A12 12 0 0 0 0 12Z" fill={GOLD.light} />
-              <Star x={12} y={12} size={7} fill="var(--violet-deep)" />
+              <path d="M0 12V22L22 0H12A12 12 0 0 0 0 12Z" fill={SOFT_GOLD.main} />
             </Corners>
-            <At x="50%" y="0"><Crown /></At>
+            <At x="50%" y="0"><g transform="scale(0.75)"><Crown gold={SOFT_GOLD} /></g></At>
           </>
         ) : null}
       </svg>
@@ -188,13 +169,13 @@ export function BookFrame({ level }: { level: number }) {
             <>
               <path d="M36 22C46 20 50 8 46 -8" fill="none" stroke={color} strokeWidth={1.25} strokeLinecap="round" />
               {LAUREL.map(([x, y, length, angle], i) => (
-                <Leaf key={i} x={x} y={y} length={length} angle={angle} width={3} fill={i < 5 ? GOLD.light : color} />
+                <Leaf key={i} x={x} y={y} length={length} angle={angle} width={3} fill={i < 5 ? SOFT_GOLD.light : color} />
               ))}
               {level >= 19 ? (
                 <>
-                  <Star x={78} y={-14} size={5} fill={GOLD.light} />
-                  <Star x={92} y={4} size={3} fill={GOLD.light} />
-                  <Star x={74} y={18} size={3} fill={GOLD.light} />
+                  <Star x={78} y={-14} size={5} fill={SOFT_GOLD.light} />
+                  <Star x={92} y={4} size={3} fill={SOFT_GOLD.light} />
+                  <Star x={74} y={18} size={3} fill={SOFT_GOLD.light} />
                 </>
               ) : null}
             </>,

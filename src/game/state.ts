@@ -145,6 +145,24 @@ export const spellNote = (spell: Spell, today: string) =>
     ? `${spell.due < today ? 'Was due' : 'Due'} ${formatDay(spell.due, today).replace(/^(Today|Tomorrow|Yesterday)$/, (d: string) => d.toLowerCase())}`
     : ''
 
+/** The next day after tomorrow a spell is prepared for, since only today and tomorrow have a screen. */
+export function preparedLater(state: GameState, spellId: string): string | null {
+  const tomorrow = addDays(state.today, 1)
+  return Object.keys(state.days)
+    .filter((d) => d > tomorrow && state.days[d].items.some((i) => i.spellId === spellId))
+    .sort()[0] ?? null
+}
+
+/** Only an uncast spell can make room, and only when one swap is enough. */
+export function canSwap(state: GameState, date: string): boolean {
+  const { items } = getDay(state, date)
+  return items.some((i) => !i.done) && items.length <= planLimit(state)
+}
+
+/** Whether anything has ever been cast or held. */
+export const hasCast = (state: GameState): boolean =>
+  Object.values(state.days).some((d) => d.items.some((i) => i.done))
+
 /** The last day before a date that had spells, and which of them can be prepared again, cast or not. */
 export function lastSpells(state: GameState, date: string): { from: string; spells: Spell[] } | null {
   const from = Object.keys(state.days)

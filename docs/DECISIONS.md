@@ -105,6 +105,14 @@ for now; selling some of them is only an idea.
   screen readers skip the frame.
 - **It stays flat.** Lit and shaded sides are two flat colours, so there are no
   gradients and nothing glows.
+- **It stays behind the number.** The first frames were thick, bright and outlined
+  in black, and the owner found them a little too prominent. Now the lines are
+  thin, the gold on the card is duller than the gold in the text, and the parts lie
+  close to the edge. The step from one rank to the next is still a new metal or a
+  new shape.
+- **The metal frame is lit from one side.** Every piece is bevelled, and its faces
+  take their shade from a light at the top left. Pieces are turned over by moving
+  their points, because a mirrored drawing would mirror its light too.
 - **It adds gold and metals.** Those colours belong to the frame and mean the
   level, so they are not used for buttons.
 - **The level at the top is a crest that changes shape with each rank.** A thin
@@ -843,3 +851,17 @@ look different, which "helps visually represent that they're nots".
 - The ones to start from are drafts, in `src/game/wards.ts`. None limits how much
   someone eats.
 - Setup doesn't mention wards, to keep the first screens about one idea.
+
+## Four confusing spots (2026-12-26)
+
+Simulated users stumbled on these. Asked whether to fix all four or some, the owner said yes.
+
+- Today says to tap a spell to cast it, until the first one is ever cast. Setup explains
+  it too, but setup can be skipped. With only wards it says how to mark one held.
+- A spell moved past tomorrow has no screen until its day comes, so the Spellbook shows
+  the day. Its sheet can also unprepare it.
+- Once everything today is cast there is nothing to swap, so Prepare in the Spellbook is
+  for tomorrow, and the line above the list says so.
+- The tree says "10 days of tier 2" instead of "After 10 days", which sounded like waiting.
+  "Do it on 10 days" was suggested first, but under a locked spell it seems to mean that
+  spell, not the one before it.
