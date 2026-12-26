@@ -39,7 +39,7 @@ a mastered spell. Starter cantrips are sorted into categories, which aren't bran
 The first one learned from a spell has a **place** of its own beside the ones the level gives.
 
 **Side quest**:
-One small optional thing, suggested on Today or written by the player. No slot, and one
+One small optional thing, suggested on Focus or written by the player. No slot, and one
 at a time. The player **accepts** it, then does it or **drops** it.
 
 **Activity**:
@@ -51,7 +51,7 @@ _Avoid_: Routine group, combination
 
 **Concentration**:
 Focusing on one prepared spell, with an optional timer that counts up.
-_Avoid_: Focus mode
+_Avoid_: Focus mode, and Focus alone, which is the tab
 
 **Spellbook**:
 Everything the player has saved.
@@ -172,7 +172,8 @@ The thin line in the level bar that fills towards the next level. Gaps split it 
 ten even **steps**.
 
 **Tabs**:
-Today, Spellbook and Character, along the bottom.
+Focus, Spellbook and Character, along the bottom. **Focus** is where the day's spells are
+cast. Its sub-tabs are Today and Tomorrow.
 _Avoid_: Nav bar, menu
 
 **Sub-tabs**:
@@ -182,14 +183,14 @@ The pages of a tab, in a row under the level bar, such as Spells, Cantrips and S
 A line of small text that says what to do on a screen.
 
 **Offer**:
-A card that asks something the player can turn down, such as a stronger spell on Today
+A card that asks something the player can turn down, such as a stronger spell on Focus
 or a new ability on Character.
 
 **Sheet**:
 A panel that slides up from the bottom, with a close button at its top right.
 _Avoid_: Modal, dialog
 
-#### Today
+#### Focus
 
 **Day heading**:
 The date and the large line under it, such as "1 of 3 spells cast".

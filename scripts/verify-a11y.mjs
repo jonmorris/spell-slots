@@ -288,7 +288,7 @@ async function wards() {
   await button(page, /^No alcohol on a night out/).click()
   await scan(page, 'a harder ward')
   await page.keyboard.press('Escape')
-  await section(page, 'Today').click()
+  await section(page, 'Focus').click()
   await button(page, 'Prepare another').click()
   await button(page, 'New spell').click()
   await button(page, 'Ward', true).click()

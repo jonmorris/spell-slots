@@ -75,7 +75,7 @@ async function setUp(page) {
   await page.getByRole('button', { name: 'Make the bed' }).click()
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Next' }).click()
-  await page.getByRole('button', { name: 'Go to Today' }).click()
+  await page.getByRole('button', { name: 'Go to Focus' }).click()
 }
 
 let browser
@@ -169,22 +169,22 @@ try {
     }
   }
 
-  /* ---------- setup always ends on Today ---------- */
+  /* ---------- setup always ends on Focus ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
     const page = await context.newPage()
     const onToday = async () =>
-      (await section(page, 'Today').getAttribute('aria-current')) === 'page' &&
+      (await section(page, 'Focus').getAttribute('aria-current')) === 'page' &&
       (await page.getByRole('region', { name: 'Prepared spells' }).isVisible())
     await page.goto(ORIGIN, { waitUntil: 'networkidle' })
     await setUp(page)
-    check('first setup ends on Today', await onToday())
+    check('first setup ends on Focus', await onToday())
     await section(page, 'Character').click()
     await page.getByRole('button', { name: 'Settings' }).click()
     await page.getByRole('button', { name: 'Start over' }).click()
     await page.getByRole('button', { name: 'Erase everything' }).click()
     await setUp(page)
-    check('setup after starting over ends on Today', await onToday())
+    check('setup after starting over ends on Focus', await onToday())
     await context.close()
   }
 
@@ -291,7 +291,7 @@ try {
     await page.reload({ waitUntil: 'networkidle' })
     const ahead = await read(page)
     check('two debug days stay ahead of the real date', Math.round((Date.parse(ahead.today) - Date.parse(before.today)) / 864e5) === 2)
-    await section(page, 'Today').click()
+    await section(page, 'Focus').click()
     check('Today is empty again on the new day', await page.getByText('Your spellbook is open').isVisible())
     await page.getByRole('button', { name: /^Same as/ }).first().click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
@@ -330,7 +330,7 @@ try {
     await page.getByLabel('Done so far').fill('300')
     await page.getByLabel('Each session').fill('20')
     await page.locator('.sheet-actions .btn.primary').click()
-    await section(page, 'Today').click()
+    await section(page, 'Focus').click()
     await page.getByRole('button', { name: /^Prepare a spell/ }).click()
     await page.getByRole('dialog').getByRole('button', { name: /Read a novel/ }).click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
@@ -375,7 +375,7 @@ try {
     saved.days[saved.today].items = [item('now', false)]
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
-    await section(page, 'Today').click()
+    await section(page, 'Focus').click()
     const offer = page.getByRole('group', { name: 'Ready for Walk 20 minutes?' })
     check('four days are not enough', (await offer.count()) === 0)
     await page.getByRole('button', { name: /^Walk 10 minutes/ }).click(HOLD)
