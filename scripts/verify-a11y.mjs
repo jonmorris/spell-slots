@@ -9,7 +9,8 @@ import { chromium } from 'playwright'
 
 const PORT = 4181
 const BASE = process.env.BASE_PATH ?? '/'
-const ORIGIN = `http://localhost:${PORT}${BASE}`
+const SITE = `http://localhost:${PORT}${BASE}`
+const ORIGIN = `${SITE}app/`
 const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 
@@ -328,8 +329,18 @@ async function otherPages() {
   await page.getByRole('link', { name: 'Privacy' }).click()
   await page.getByRole('heading', { name: 'Privacy' }).waitFor()
   await scan(page, 'the privacy page')
-  await page.goto(`${ORIGIN}404.html`)
-  await scan(page, 'a wrong address')
+  for (const [path, name] of [['404.html', 'a wrong address'], ['', 'the website’s first page'], ['features', 'the features page'], ['spell-slots', 'the page about spell slots'], ['habit-tracker-without-streaks', 'the page about streaks']]) {
+    await page.goto(SITE + path)
+    await scan(page, name)
+  }
+  // The three spells on the first page, from the keyboard.
+  await page.goto(SITE)
+  for (const name of ['Walk 10 minutes', 'Do one load of laundry', 'Call a friend to catch up']) {
+    await button(page, name).focus()
+    await page.keyboard.press('Enter')
+  }
+  check('the website’s spells can be cast from the keyboard', (await page.getByRole('status').textContent()) === 'Done. Take a long rest.')
+  await scan(page, 'the website’s first page with its spells cast')
   await page.context().close()
 }
 

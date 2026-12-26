@@ -1822,7 +1822,7 @@ The owner registered dailyspellslots.com and dailyspellslots.app. How they are u
 - A release moves a `release` branch, and Cloudflare builds that branch itself. No
   Cloudflare key is stored on GitHub, so there is none to leak or renew. The branch is
   never forced, so a release is always something that was merged.
-- The app is served at dailyspellslots.com and nowhere else. A browser keeps saves per
+- The app is served at dailyspellslots.com/app/ and nowhere else (see *The website and the app* below). A browser keeps saves per
   address, so a second address that also worked would look like a lost character. The
   .app and the www addresses redirect, and Cloudflare's own workers.dev address is off.
 - The preview's address stays as it is. It isn't redirected, because that would strand
@@ -1847,6 +1847,39 @@ The owner registered dailyspellslots.com and dailyspellslots.app. How they are u
   question to the player, so it isn't asked there. A backup is still the only sure copy.
 - Wrangler, Cloudflare's tool, is a development package so that its version is pinned
   and the headers can be tested before a release. None of it reaches the app.
+
+## The website and the app (2026-12-26)
+
+The owner asked for a website at the .com that explains the app and can be found in search,
+with the app behind it, and left open whether the app should be on a subdomain. The pages, their
+words and their look are `status: proposed`. So is the address:
+
+- **The app is at dailyspellslots.com/app/, not app.dailyspellslots.com.** Browsers keep saves
+  per address, and a path is the same address. Every character stays where it is, and there
+  is nothing to set up on Cloudflare. A subdomain would mean moving each save by hand.
+- **The price is that the website could read saves.** So its pages have the app's content
+  policy (plus a font), and no outside scripts, embeds or analytics may go on them. If the website ever
+  needs those, one of the two has to move to another address first.
+- **Copies installed earlier open the first page.** `public/open-app.js` sends them on to
+  the app before anything is drawn. Offline, the service worker gives them the app right
+  there. That is why the worker still covers the whole site, and why the app's identity
+  (`id` in the manifest) is still the first page: phones see one app, not two.
+- **The worker never keeps the website's pages,** except privacy, so they are always up to date, and
+  visiting the website stores nothing. It only answers for `/app/` and the first page, which leaves
+  room for other paths, such as `/api/`.
+- **The app asks search engines not to list it.** They should find the page that explains it.
+- **The website uses the name of the domain, Daily Spell Slots.** Searches for "spell slots" alone are
+  about D&D rules. The app's own name is unchanged and still open.
+
+What the pages aim at, from looking at what comes up in search: a gamified or RPG to-do list,
+planners that limit you to a few tasks, habit trackers without streaks, and spell slots
+with spoon theory. Each page answers one of those for someone who asked, and works
+without the app: the spell slots page explains how to do it on paper. There are no pages made only to
+rank. They say only what the app does today: no stores, prices, reviews or numbers of players.
+
+The look is the app's own: violet for what you can do, gold for what is done. The headings use Grenze, a typeface partway
+between a book face and blackletter, and the three circles on the app's icon are the first thing you
+can try. The pictures are taken from the real app by `npm run website-pictures`.
 
 ## Nothing moves by itself (2026-12-26)
 

@@ -1,31 +1,135 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#14111f" />
-    <meta name="description" content="Even wizards run out of spells. A daily planner with a limit: you get a few slots a day. Put one thing that matters in each." />
-    <!-- What people see when the link is shared. The picture comes from scripts/link-picture.mjs. -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Spell Slots" />
-    <meta property="og:title" content="Spell Slots: a daily planner with a limit" />
+    <!-- head -->
+    <title>Daily Spell Slots: a gamified daily planner with a limit</title>
+    <meta name="description" content="A to-do list that plays like an RPG. You get a few spell slots a day, put one thing that matters in each, and level up as you follow through." />
+    <meta property="og:title" content="Daily Spell Slots: a daily planner with a limit" />
     <meta property="og:description" content="You get a few slots a day. Put one thing that matters in each, and leave the rest for another day." />
     <meta property="og:url" content="https://dailyspellslots.com/" />
-    <meta property="og:image" content="https://dailyspellslots.com/link-picture.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Even wizards run out of spells. Two glowing spell slots and an empty one." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Spell Slots" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>Spell Slots: a daily planner with a limit</title>
+    <script src="%BASE_URL%open-app.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "WebSite", "name": "Daily Spell Slots", "url": "https://dailyspellslots.com/" },
+          {
+            "@type": "WebApplication",
+            "name": "Daily Spell Slots",
+            "url": "https://dailyspellslots.com/app/",
+            "description": "A daily planner that gives you a few spell slots a day, one for each thing that matters, and levels up as you follow through.",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>Spell Slots needs JavaScript. Turn it on in your browser’s settings, then reload this page.</noscript>
-    <script type="module" src="/src/main.tsx"></script>
+    <!-- header -->
+    <main id="main">
+      <div class="hero">
+        <h1>Even wizards run out of spells</h1>
+        <div>
+          <p class="lede">Daily Spell Slots is a daily planner with a limit. You get a few slots a day. Put one thing that matters in each, and leave the rest for another day.</p>
+          <div class="start">
+            <a class="button" href="%BASE_URL%app/">Open the app</a>
+            <p class="quiet">Works in your browser, with no account.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo" role="group" aria-label="Try casting a spell">
+        <p class="demo-say" role="status">Try it: press and hold a circle to cast a spell.</p>
+        <ul>
+          <li><button class="demo-slot" type="button" aria-pressed="false"><span class="demo-orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>Walk 10 minutes</button></li>
+          <li><button class="demo-slot" type="button" aria-pressed="false"><span class="demo-orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>Do one load of laundry</button></li>
+          <li><button class="demo-slot" type="button" aria-pressed="false"><span class="demo-orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>Call a friend to catch up</button></li>
+        </ul>
+        <div class="demo-foot">
+          <button class="demo-again" type="button" hidden>Start a new day</button>
+        </div>
+      </div>
+
+      <section class="split">
+        <h2>A to-do list that knows when to stop</h2>
+        <div class="words">
+          <p>An ordinary list will let you plan 40 things for one Tuesday. This one gives you a few slots, and you decide what goes in them. Once they’re full, the day is planned and you can get on with it.</p>
+          <p>Each thing you do is called a spell, after the wizards in fantasy games. They know plenty of spells, but can only cast so many before they need to sleep.</p>
+          <a class="link" href="%BASE_URL%spell-slots">What are spell slots?</a>
+        </div>
+      </section>
+
+      <section>
+        <h2>How a day goes</h2>
+        <ol class="day">
+          <li>
+            <img class="phone" src="/src/site/img/site-prepare.png" alt="Choosing spells for tomorrow from a list, with two already picked." width="390" height="548" loading="lazy" />
+            <h3>Prepare</h3>
+            <p>In the morning or the night before, pick a few spells from your spellbook. That’s where you keep everything you’d like to do.</p>
+          </li>
+          <li>
+            <img class="phone" src="/src/site/img/site-cast.png" alt="A day with one spell cast, shown in gold, and two still to do." width="390" height="548" loading="lazy" />
+            <h3>Cast</h3>
+            <p>Finished one? Press and hold to cast it. The slot turns gold and you earn XP.</p>
+          </li>
+          <li>
+            <img class="phone" src="/src/site/img/site-rest.png" alt="Every spell cast, under the words: Done. Take a long rest." width="390" height="548" loading="lazy" />
+            <h3>Rest</h3>
+            <p>When everything you prepared is cast, you’re done for the day. You can take a whole day off, too.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Start with one slot</h2>
+        <p>On your first day you choose one thing. Doing what you planned earns XP, and higher levels give you more slots, up to six a day.</p>
+        <ul class="levels">
+          <li><i></i><span><b>1 slot</b> Level 1</span></li>
+          <li><i></i><i></i><span><b>2 slots</b> Level 2</span></li>
+          <li><i></i><i></i><i></i><span><b>3 slots</b> Level 3</span></li>
+          <li><i></i><i></i><i></i><i></i><span><b>4 slots</b> Level 5</span></li>
+          <li><i></i><i></i><i></i><i></i><i></i><span><b>5 slots</b> Level 10</span></li>
+          <li><i></i><i></i><i></i><i></i><i></i><i></i><span><b>6 slots</b> Level 14</span></li>
+        </ul>
+      </section>
+
+      <section class="side">
+        <div class="words">
+          <h2>Get better at the things you like</h2>
+          <p>Walk for 10 minutes on 5 different days and you earn a harder spell: walk for 20. The skill tree has things to try for your body, your home, your friends and your money, and each level gives you a point to open more of it.</p>
+          <p>You can also write your own spells, for whatever your days are made of.</p>
+          <a class="link" href="%BASE_URL%features">See all the features</a>
+        </div>
+        <img class="phone" src="/src/site/img/site-tree.png" alt="Part of the skill tree, where reading 10 pages leads to 20 and then 40." width="390" height="722" loading="lazy" />
+      </section>
+
+      <section class="side flip">
+        <div class="words">
+          <h2>No streaks to protect</h2>
+          <p>Take a day off, or a month. The app never takes away your level, your XP or anything you’ve done. Your progress page shows the days you did something and leaves the others alone.</p>
+          <a class="link" href="%BASE_URL%habit-tracker-without-streaks">Why there are no streaks</a>
+        </div>
+        <img class="phone" src="/src/site/img/site-progress.png" alt="The progress page, with a gold square for each day something was done." width="390" height="525" loading="lazy" />
+      </section>
+
+      <section>
+        <h2>Questions</h2>
+        <dl class="terms">
+          <div><dt>Do I need to know Dungeons &amp; Dragons?</dt><dd>No. The app explains its few special words as you meet them. If you do play, you’ll feel at home.</dd></div>
+          <div><dt>Does it work on my phone?</dt><dd>Yes, and on a computer. It opens in your browser. To put it on your home screen, open the app, then use the browser’s menu. On an iPhone, do that before you start, because what you do in the browser doesn’t carry over.</dd></div>
+          <div><dt>Does it work offline?</dt><dd>Yes, once you’ve opened it on that device.</dd></div>
+          <div><dt>Where is what I write kept?</dt><dd>On your device, and nowhere else. To move to another device, save a backup file and open it there. Some browsers clear a site’s data if you don’t visit for a while, so save a backup now and then. <a href="%BASE_URL%privacy">More about privacy</a></dd></div>
+        </dl>
+      </section>
+
+      <section class="end">
+        <h2>What would you put in your first slot?</h2>
+        <a class="button" href="%BASE_URL%app/">Open the app</a>
+      </section>
+    </main>
+    <!-- footer -->
+    <script type="module" src="/src/site/site-demo.ts"></script>
   </body>
 </html>

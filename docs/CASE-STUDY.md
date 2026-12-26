@@ -253,6 +253,12 @@ preview, and the real site moves only when someone presses release. Saves belong
 one web address, which shaped the rest: every other address redirects, and the old one
 was left alone until characters could be carried over with a backup.
 
+Then the front page became a website and the app moved behind it. A subdomain was the obvious
+place, but it would have stranded every save, so the app went to a path on the same address. The
+first try had a mistake no unit test could see: anyone who already had the app would have
+stayed on the old version for good. Opening the live version and then swapping in the new one
+showed it.
+
 ## 10. Working with an AI collaborator
 
 *Optional [process, AI-curious audiences]. **Evidence:** `[ ]` a representative commit message; `[ ]` this file and the decision log as artefacts of the practice.*
@@ -503,3 +509,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Moved the simulated people to a weekly run, and kept every other check on every change |
 | 2026-12-26 | 9 | Got the live site ready to share: a privacy page, a link picture, and debug buttons only on the preview |
 | 2026-12-26 | 9 | Gave crashes a calm screen that keeps the save, and people a way to report a problem that shows everything it includes |
+| 2026-12-26 | 9 | Gave the app a website, and moved the app behind it without moving anyone's save |

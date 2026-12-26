@@ -1,39 +1,4 @@
-/* ------------------------------------------------------------------ *
- * Tokens
- * ------------------------------------------------------------------ */
-:root {
-  --bg: #14111f;
-  --bg-deep: #0f0c18;
-  --surface: #1c1829;
-  --surface-2: #282239;
-  --surface-3: #342c4b;
-  --violet: #7c4fe0;
-  --violet-deep: #35246b;
-  --violet-line: #54409a;
-  --line: rgba(230, 222, 255, 0.09);
-  --line-strong: rgba(230, 222, 255, 0.16);
-  /* The outline of anything you tick, type in or fill. At least 3 to 1 on every surface. */
-  --edge: #7668a5;
-  --text: #f0edf9;
-  --muted: #aca4c4;
-  --faint: #958cb0;
-
-  --cantrip: #5eead4;
-  --tier-2: #a78bfa;
-  /* Where you are and what you've done. Violet is for what you can still do. */
-  --gold: #f5c26b;
-  --danger: #fb7185;
-
-  --radius: 16px;
-  --radius-sm: 10px;
-  --control: 10px;
-  --shell: 560px;
-  /* Google's size for anything tapped. Small buttons use 44px, Apple's. */
-  --tap: 48px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  color-scheme: dark;
-}
+@import './tokens.css';
 
 /* Per-tier accent, set on any element with a data-tier attribute. */
 [data-tier='0'] { --accent: var(--cantrip); }
