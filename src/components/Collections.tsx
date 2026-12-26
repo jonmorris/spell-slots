@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { cantripById } from '../game/catalog'
 import { collectionMastery, type BookMastery } from '../game/longterm'
-import { cantripInfo, knownCantrips, newId } from '../game/state'
+import { cantripInfo, findCantrip, knownCantrips, newId } from '../game/state'
 import { abilityOn } from '../game/abilities'
 import type { Collection, Member } from '../game/types'
 import { useGame } from '../store'
@@ -41,7 +40,7 @@ export function Collections({ list, onOpen }: CollectionsProps) {
           {list === 'books' && abilityOn(state, 'campaigns') ? <MasteredCount {...collectionMastery(state, c)} /> : null}
           {c.members.map((m) => {
             const spell = state.spells.find((s) => s.id === m.id)
-            const name = spell?.name ?? cantripById(m.id)?.name
+            const name = spell?.name ?? findCantrip(state, m.id)?.name
             if (!name) return null
             return spell && onOpen ? (
               <button className="book-entry" key={m.id} onClick={() => onOpen(m.id)}>{name}</button>
@@ -71,7 +70,7 @@ function CollectionEditor({ list, collection, onClose }: { list: 'combinations' 
     ...state.spells.filter((s) => !s.archived).map((s) => ({ kind: 'spell' as const, id: s.id, name: s.name, cantrip: s.learned !== null })),
     // Only cantrips already known. Listing one here never adds it.
     ...knownCantrips(state)
-      .filter((e) => cantripById(e.cantripId))
+      .filter((e) => findCantrip(state, e.cantripId))
       .map((e) => ({ kind: 'cantrip' as const, id: e.cantripId, name: cantripInfo(state, e)?.name ?? '', cantrip: true })),
   ]
   const toggle = ({ kind, id }: Member) =>

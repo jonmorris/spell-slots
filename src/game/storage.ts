@@ -1,7 +1,7 @@
 import { cantripById, CANTRIPS, RETIRED_CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
-import { emptyDay, initialState, knownCantrips, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
+import { emptyDay, findCantrip, initialState, knownCantrips, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
 import { matchTier } from './tiers'
 import { matchWards } from './tree'
 import type { Day, Enrollment, GameState, Spell } from './types'
@@ -282,7 +282,7 @@ function dropWeek(saved: GameState & { tentative?: unknown }): GameState {
 
 /** Lists the cantrips that were on before the list kept them too. */
 function listCantrips(state: GameState): GameState {
-  const on = knownCantrips(state).map((e) => e.cantripId).filter((id) => cantripById(id) && !state.savedCantrips.includes(id))
+  const on = knownCantrips(state).map((e) => e.cantripId).filter((id) => findCantrip(state, id) && !state.savedCantrips.includes(id))
   return on.length === 0 ? state : { ...state, savedCantrips: [...on, ...state.savedCantrips] }
 }
 

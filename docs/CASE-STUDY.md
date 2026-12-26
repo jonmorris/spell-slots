@@ -367,7 +367,8 @@ They stand in for clumsy fingers, not for real people's opinions.
 
 At level 10 the owner found the climb slow. The numbers agreed: a level there took about four weeks. The totals came
 down to reach level 20 in about six months, and nobody lost a level. Cantrips such as a
-glass of water became repeatable at the same time, with a count but no target.
+glass of water became repeatable at the same time, with a count but no target. Soon after,
+cantrips left the skill tree they never appeared on: now 20 in one list, plus your own.
 
 Things to avoid didn't fit "cast a spell when you've done it", because "No alcohol" isn't
 finished until the day is. The first idea kept them outside the slots, as costing no time.
@@ -420,3 +421,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Shortened the levels and let cantrips repeat |
 | 2026-12-26 | 13 | Made levels wait for a button, with a small celebration |
 | 2026-12-26 | 13 | Gave higher tiers more XP |
+| 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |
