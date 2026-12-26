@@ -826,6 +826,8 @@ The owner asked for a skill tree and progression. Tiers, books, gold and levels 
 worked, but nothing showed them together. The owner was shown a drawing and a plan
 and chose "Build it, stop at tier 3".
 
+- The page in Spellbook was called "Tree". The owner said that is "not a good enough label
+  for that tab", so it is "Skill tree", the name the owner already used for it.
 - The four branches are the four starter books, shown one at a time so the tree fits
   a phone. Each spell grows left to right into its harder tiers. One with no harder
   version stands alone.

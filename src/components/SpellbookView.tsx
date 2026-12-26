@@ -22,7 +22,7 @@ type Shelf = Place['shelf']
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],
   ['cantrips', 'Cantrips'],
-  ['tree', 'Tree'],
+  ['tree', 'Skill tree'],
 ]
 
 export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shelf: Shelf) => void }) {
@@ -109,7 +109,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
             <input className="pick-search gap-top" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a spell" aria-label="Find a spell" />
           ) : null}
           {state.spells.length === 0 ? (
-            <p className="empty-note gap-top">Blank pages. Write a spell of your own, or add some from the Tree.</p>
+            <p className="empty-note gap-top">Blank pages. Write a spell of your own, or add some from the Skill tree.</p>
           ) : (
             <>
               <section className="section">

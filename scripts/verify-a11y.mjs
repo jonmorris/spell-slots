@@ -163,7 +163,7 @@ async function screens(level) {
     await page.locator('.segments').first().getByRole('button', { name: shelf, exact: true }).click()
     await scan(page, at(`Spellbook, ${shelf},`))
   }
-  await page.locator('.segments').first().getByRole('button', { name: 'Tree' }).click()
+  await page.locator('.segments').first().getByRole('button', { name: 'Skill tree' }).click()
   await button(page, /^Walk 20 minutes/).click()
   await scan(page, at('a skill tree spell'))
   await page.keyboard.press('Escape')
@@ -242,7 +242,7 @@ async function wards() {
   await button(page, 'Ward', true).click()
   await scan(page, 'a new ward')
   await page.keyboard.press('Escape')
-  await page.locator('.segments').first().getByRole('button', { name: 'Tree' }).click()
+  await page.locator('.segments').first().getByRole('button', { name: 'Skill tree' }).click()
   await button(page, 'Wards').click()
   await scan(page, 'the Wards branch')
   await button(page, /^No alcohol on a night out/).click()
