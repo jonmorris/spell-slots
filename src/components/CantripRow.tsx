@@ -1,0 +1,88 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { castLimit, timesCast } from '../game/state'
+import type { CantripRecord } from '../game/types'
+import { useGame } from '../store'
+import { CheckIcon, PlusIcon } from '../ui/icons'
+import { CantripPicture } from './CantripPicture'
+
+/** Several taps in a row are read out as one count, once they stop. */
+const READ_AFTER = 700
+
+/** What a screen reader hears after a tap. The pictures say nothing, and later casts give no XP to announce. */
+function useSpokenCount(times: number) {
+  const [spoken, setSpoken] = useState('')
+  const last = useRef(times)
+  useEffect(() => {
+    if (times === last.current) return
+    const id = window.setTimeout(() => {
+      last.current = times
+      setSpoken(times === 0 ? 'Not cast' : times === 1 ? 'Cast once today' : `Cast ${times} times today`)
+    }, READ_AFTER)
+    return () => window.clearTimeout(id)
+  }, [times])
+  return spoken
+}
+
+/**
+ * A cantrip on Today. Each cast leaves a small picture, which is the count. One that can be
+ * cast again keeps taking taps until it is done for the day.
+ */
+export function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
+  const { state, dispatch } = useGame()
+  const times = timesCast(c)
+  const limit = castLimit(state, c.cantripId)
+  const spoken = useSpokenCount(times)
+
+  /** Pictures from here on arrived while this was open, so they move. The rest are just there. */
+  const settled = useRef(times)
+  settled.current = Math.min(settled.current, times)
+  const picture = (i: number) => (
+    <span className={['cantrip-picture', i < times ? 'on' : '', i < times && i >= settled.current ? 'fresh' : ''].filter(Boolean).join(' ')} key={i}>
+      <CantripPicture id={c.cantripId} />
+    </span>
+  )
+  const cast = () => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
+
+  if (limit === 1)
+    return (
+      <div className={c.done ? 'cantrip done' : 'cantrip'}>
+        <button className="cantrip-main" aria-pressed={c.done} onClick={cast}>
+          <span className="cantrip-box">{c.done ? <CheckIcon /> : null}</span>
+          <span className="cantrip-name">{c.name}</span>
+          {/* Cast several times, then set to once a day. A tap takes one back. */}
+          {times > 1 ? <span className="cantrip-times">{times} today</span> : null}
+          {picture(0)}
+        </button>
+      </div>
+    )
+
+  const finished = times >= limit
+  const most = Math.max(limit, times)
+  return (
+    <div className={['cantrip', finished ? '' : 'repeats', times > 0 ? 'done' : ''].filter(Boolean).join(' ')}>
+      {/* Not `disabled`, which would drop the focus of someone using a keyboard. */}
+      <button className="cantrip-main" aria-disabled={finished} onClick={finished ? undefined : cast}>
+        <span className="cantrip-box">{finished ? <CheckIcon /> : <PlusIcon />}</span>
+        <span className="cantrip-body">
+          <span className="cantrip-name">{c.name}</span>
+          <span className="cantrip-tally">
+            <span className="cantrip-pictures" style={{ '--most': most } as CSSProperties}>
+              {Array.from({ length: most }, (_, i) => picture(i))}
+            </span>
+            <span className="cantrip-times">{times > 0 ? `${times} today` : null}</span>
+          </span>
+        </span>
+      </button>
+      {/* Its place is kept while there is nothing to undo, so the first tap moves nothing. */}
+      <button
+        className="cantrip-undo"
+        style={times > 0 ? undefined : { visibility: 'hidden' }}
+        aria-label={`Undo one: ${c.name}`}
+        onClick={() => dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })}
+      >
+        Undo
+      </button>
+      <span className="sr-only" aria-live="polite">{spoken}</span>
+    </div>
+  )
+}
