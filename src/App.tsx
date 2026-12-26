@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { offeredAbility } from './game/abilities'
 import { CharacterView } from './components/CharacterView'
 import { LevelUpModal } from './components/LevelUpModal'
@@ -22,6 +22,10 @@ export default function App() {
   const { state } = useGame()
   const [tab, setTab] = useState<Tab>('today')
   const [shelf, setShelf] = useState<Shelf>('spells')
+
+  // A section opens at its top, however far down the last one was.
+  // Newer browsers return a promise from scrollTo, which React would take for a cleanup.
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [tab])
 
   const news = [offeredAbility(state) ? 'New ability' : '', masteryReviews(state).length > 0 ? 'Spell to review' : ''].filter(Boolean).join(', ')
 

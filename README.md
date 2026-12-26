@@ -97,7 +97,12 @@ npm run icons     # regenerate the app icons
 preview server and uses Playwright to check the things unit tests can't: that
 the service worker takes control, that the app renders with the network
 switched off, that it moves to the next date, that older saves carry over, and
-that the concentration timer counts while the app is closed. It then runs
+that the concentration timer counts while the app is closed.
+
+`npm run verify:flows` runs next. It goes through the app as five different people would,
+on a phone-size screen: someone new, someone in a hurry, someone adding their own thing,
+someone back after a week, and a regular. `SHOTS=some/folder` saves a picture of each step.
+It finds what breaks or gets lost, not whether anyone enjoys the app. Last comes
 `npm run verify:a11y`, which scans every screen for accessibility problems,
 small tap areas and text that doesn't fit at double size, and checks that
 pop-ups work from the keyboard.

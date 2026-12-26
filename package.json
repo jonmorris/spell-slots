@@ -13,7 +13,8 @@
     "decision-log": "node scripts/decision-log.mjs",
     "test:watch": "vitest",
     "icons": "node scripts/gen-icons.mjs",
-    "verify": "node scripts/verify-pwa.mjs && npm run verify:a11y",
+    "verify": "node scripts/verify-pwa.mjs && npm run verify:flows && npm run verify:a11y",
+    "verify:flows": "node scripts/verify-flows.mjs",
     "verify:a11y": "node scripts/verify-a11y.mjs"
   },
   "dependencies": {
