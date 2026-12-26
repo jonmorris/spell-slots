@@ -9,7 +9,7 @@ import type { Item, Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { CombinationOffer } from './CombinationOffer'
-import { PickList, type PickRow } from './PickList'
+import { PickList, unsaved, type PickGroup, type PickRow } from './PickList'
 
 interface PrepareSheetProps {
   date: string
@@ -37,6 +37,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   // Fixed while the sheet is open, so an idea doesn't jump to another group once it is ticked.
   const [ideas] = useState(() => [...tiersToAdd(state), ...openSpells(state).filter((e) => !isAdded(state, e.id))])
   const [adding, setAdding] = useState(false)
+  const [text, setText] = useState('')
   const full = free === 0 && !replacing
 
   // Worked out as if nothing were prepared yet, so what is ticked keeps its place.
@@ -119,6 +120,30 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
     }
   })
 
+  const groups: PickGroup[] = [
+    { title: from ? `From ${dayName(from, state.today)}` : undefined, rows: last },
+    ...(few
+      ? [{ title: last.length > 0 ? 'The rest of your spellbook' : 'Your spells', rows: [...others, ...suggested, ...rest] }]
+      : [
+          { title: `Suggested for ${when}`, rows: [...others, ...suggested] },
+          { title: 'The rest of your spellbook', rows: rest },
+        ]),
+    { title: 'Add from the skill tree', rows: ownOnly ? [] : books, folded: listed.size > 0 },
+  ]
+
+  const create = (name: string) => {
+    setAdding(false)
+    const id = newId()
+    dispatch({ type: 'addSpell', id, spell: { name }, prepare: full || replacing ? undefined : date })
+    if (replacing) place(id)
+  }
+
+  const done = () => {
+    const name = adding && !replacing ? unsaved(text, groups) : null
+    if (name) create(name)
+    onClose()
+  }
+
   return (
     <Sheet
       title={replacing ? `Swap ${replacing.name}` : `Prepare ${when}`}
@@ -133,7 +158,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
       footer={
         <div className="sheet-actions">
           <button className="btn" onClick={() => setAdding(!adding)}>{adding ? 'Back to list' : 'New spell'}</button>
-          <button className={replacing ? 'btn grow' : 'btn primary grow'} onClick={onClose}>{replacing ? 'Cancel' : 'Done'}</button>
+          <button className={replacing ? 'btn grow' : 'btn primary grow'} onClick={done}>{replacing ? 'Cancel' : 'Done'}</button>
         </div>
       }
     >
@@ -146,25 +171,13 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
       )}
       <PickList
         label="Name your new spell"
-        groups={[
-          { title: from ? `From ${dayName(from, state.today)}` : undefined, rows: last },
-          ...(few
-            ? [{ title: last.length > 0 ? 'The rest of your spellbook' : 'Your spells', rows: [...others, ...suggested, ...rest] }]
-            : [
-                { title: `Suggested for ${when}`, rows: [...others, ...suggested] },
-                { title: 'The rest of your spellbook', rows: rest },
-              ]),
-          { title: 'Add from the skill tree', rows: ownOnly ? [] : books, folded: listed.size > 0 },
-        ]}
+        groups={groups}
         create={{
           open: adding,
+          text,
+          onText: setText,
           label: (name) => (full ? `Save “${name}” for later` : `Add “${name}”`),
-          onCreate: (name) => {
-            setAdding(false)
-            const id = newId()
-            dispatch({ type: 'addSpell', id, spell: { name }, prepare: full || replacing ? undefined : date })
-            if (replacing) place(id)
-          },
+          onCreate: create,
         }}
       />
       {!replacing && abilityOn(state, 'combinations') && state.combinations.length > 0 ? (

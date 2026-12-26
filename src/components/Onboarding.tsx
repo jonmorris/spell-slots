@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { CANTRIPS, FIRST_SPELLS } from '../game/catalog'
 import { cantripLimit, getDay, knownCantrips, newId } from '../game/state'
 import { useGame } from '../store'
 import { Orb } from './Orb'
-import { PickList } from './PickList'
+import { PickList, unsaved } from './PickList'
 import { PrepareSheet } from './PrepareSheet'
 
 export function Onboarding({ onFinish }: { onFinish: () => void }) {
@@ -11,6 +11,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const [first] = getDay(state, state.today).items
   const [step, setStep] = useState(0)
   const [adding, setAdding] = useState(false)
+  const [text, setText] = useState('')
   const [preparing, setPreparing] = useState(false)
   const known = knownCantrips(state)
   const limit = cantripLimit(state)
@@ -18,6 +19,35 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const habits = CANTRIPS.filter((c) => state.savedCantrips.includes(c.id))
   const own = state.spells.filter((s) => !s.catalogId)
   const waiting = state.spells.filter((s) => s.id !== first?.spellId).length
+
+  const choices = [
+    {
+      rows: [
+        ...own.map((s) => ({ id: s.id, name: s.name, on: true, onPick: () => dispatch({ type: 'deleteSpell', id: s.id }) })),
+        ...FIRST_SPELLS.map((entry) => {
+          const picked = state.spells.find((s) => s.catalogId === entry.id)
+          return {
+            id: entry.id,
+            name: entry.name,
+            on: Boolean(picked),
+            onPick: () =>
+              dispatch(picked ? { type: 'deleteSpell', id: picked.id } : { type: 'addFromBook', catalogId: entry.id }),
+          }
+        }),
+      ],
+    },
+  ]
+  const typed = adding ? unsaved(text, choices) : null
+  const picked = state.spells.length > 0 || typed !== null
+
+  // A new step starts at its top, however far down the last one was.
+  // Newer browsers return a promise from scrollTo, which React would take for a cleanup.
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [step])
+
+  const create = (name: string) => {
+    setAdding(false)
+    dispatch({ type: 'addSpell', id: newId(), spell: { name } })
+  }
 
   const finish = () => {
     dispatch({ type: 'finishSetup' })
@@ -62,30 +92,13 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           </div>
           <PickList
             label="Name something you’d like to do"
-            groups={[
-              {
-                rows: [
-                  ...own.map((s) => ({ id: s.id, name: s.name, on: true, onPick: () => dispatch({ type: 'deleteSpell', id: s.id }) })),
-                  ...FIRST_SPELLS.map((entry) => {
-                    const picked = state.spells.find((s) => s.catalogId === entry.id)
-                    return {
-                      id: entry.id,
-                      name: entry.name,
-                      on: Boolean(picked),
-                      onPick: () =>
-                        dispatch(picked ? { type: 'deleteSpell', id: picked.id } : { type: 'addFromBook', catalogId: entry.id }),
-                    }
-                  }),
-                ],
-              },
-            ]}
+            groups={choices}
             create={{
               open: adding,
+              text,
+              onText: setText,
               label: (name) => `Add “${name}”`,
-              onCreate: (name) => {
-                setAdding(false)
-                dispatch({ type: 'addSpell', id: newId(), spell: { name } })
-              },
+              onCreate: create,
             }}
           />
           <div className="sheet-actions pinned">
@@ -93,10 +106,13 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               {adding ? 'Back to list' : 'Add your own'}
             </button>
             <button
-              className={`btn grow ${state.spells.length > 0 ? 'primary' : 'ghost'}`}
-              onClick={() => setStep(state.spells.length > 0 ? 2 : 3)}
+              className={`btn grow ${picked ? 'primary' : 'ghost'}`}
+              onClick={() => {
+                if (typed) create(typed)
+                setStep(picked ? 2 : 3)
+              }}
             >
-              {state.spells.length > 0 ? 'Next' : 'Skip for now'}
+              {picked ? 'Next' : 'Skip for now'}
             </button>
           </div>
         </>

@@ -761,3 +761,14 @@ Judgement calls made while building it:
 - A waiting mastery review comes first on Progress. It is counted on the Progress
   button, and the Character tab shows the same dot a new ability does. It still never
   pops up.
+
+## Typed text is never dropped by the main button (2026-12-26)
+
+`status: proposed`. Found by going through the app as someone in a hurry: they typed a new
+spell, tapped the big Done button instead of the small "Add" row, and the spell was gone
+without a word. Setup's "Skip for now" did the same.
+
+- Done, and Next in setup, now add what was typed, as the "Add" row would.
+- The same box also searches the list. Text that matches something already listed adds
+  nothing, because it may only have been a search.
+- "Back to list", the Close button and a tap outside still leave without adding.
