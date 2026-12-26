@@ -1,11 +1,12 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, HIGHER, type CatalogEntry } from './catalog'
-import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierXp } from './config'
+import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { openBook, openSpells } from './books'
+import { practiceDates } from './practice'
 import { fillRepeats, setRepeat } from './repeats'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
@@ -88,7 +89,15 @@ export const isOpen = (spell: Spell) => !spell.archived && !spell.learned && !sp
 export const getDay = (state: GameState, date: string): Day => state.days[date] ?? emptyDay(date)
 
 export const capacity = (state: GameState) => levelInfo(state.level).slots
-export const cantripLimit = (state: GameState) => levelInfo(state.level).cantrips
+
+/** How many cantrips can be on. One learned from a mastered spell brings a place of its own, but only one does. */
+export const cantripLimit = (state: GameState, withLearned = hasLearned(state, knownCantrips(state).map((e) => e.cantripId))) =>
+  levelInfo(state.level).cantrips + (withLearned ? 1 : 0)
+
+const hasLearned = (state: GameState, cantripIds: string[]) => state.spells.some((s) => s.learned && cantripIds.includes(s.id))
+
+/** Whether these cantrips can all be on together. */
+export const cantripsFit = (state: GameState, ids: string[]) => ids.length <= cantripLimit(state, hasLearned(state, ids))
 export const planLimit = (state: GameState) =>
   Math.min(capacity(state), state.preferredLimit ?? capacity(state))
 
@@ -404,10 +413,14 @@ export interface XpEntry {
 /** What a cast spell gave. Every one gave the same before tiers did. */
 const castXp = (item: Item): number => item.xp ?? XP.spell
 
-/** What casting a prepared spell gives now: for its tier on the skill tree or its own tier, whichever is higher. */
+/**
+ * What casting a prepared spell gives now: for its tier on the skill tree or its own tier,
+ * whichever is higher. One of its own pays as high as it has been practiced for before today.
+ */
 export function xpToCast(state: GameState, item: Item): number {
   const { catalogId = null } = state.spells.find((s) => s.id === item.spellId) ?? {}
-  return tierXp(Math.max(catalogId ? tierOf(catalogId) : 1, item.tier ?? 1))
+  const own = item.tier && item.tier > 1 ? Math.min(item.tier, tierPracticed(practiceDates(state, item.spellId).filter((d) => d < state.today).length)) : 1
+  return tierXp(Math.max(catalogId ? tierOf(catalogId) : 1, own))
 }
 
 /** Whether everything prepared for a day was done, going by what was prepared when it first was. */
@@ -426,7 +439,7 @@ function bonuses(state: GameState, date: string): XpEntry[] {
 /** Everything completed on a date, with what each is worth. The XP paid and the XP log both come from this. */
 export function xpEntries(state: GameState, date: string): XpEntry[] {
   const day = getDay(state, date)
-  const finished = state.accomplishments.filter((a) => a.date === date && a.kind !== 'book')
+  const finished = state.accomplishments.filter((a) => a.date === date && a.kind !== 'book' && a.xp !== 0)
   return [
     ...day.items.filter((i) => i.done).map((i) => ({ id: i.id, name: [i.name, i.target].filter(Boolean).join(' · '), xp: castXp(i) })),
     ...day.cantrips.filter((c) => c.done).map((c) => {
@@ -434,7 +447,7 @@ export function xpEntries(state: GameState, date: string): XpEntry[] {
       return { id: c.cantripId, name: times > 1 ? `${c.name} · ${times} times` : c.name, xp: XP.cantrip * Math.min(times, PAID_CASTS) }
     }),
     ...day.extras.map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
-    ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: XP.finish })),
+    ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: a.xp ?? XP.finish })),
     ...(day.ahead ? [{ id: 'ahead', name: 'Prepared for tomorrow', xp: XP.ahead }] : []),
     ...bonuses(state, date),
   ]
@@ -642,7 +655,8 @@ function enroll(
   const tomorrow = addDays(state.today, 1)
   const current = state.cantrips.find((e) => e.cantripId === cantripId)
   if (current?.endsOn === null) return state
-  if (knownCantrips(state).length >= cantripLimit(state)) return state
+  const limit = cantripLimit(state, hasLearned(state, [...knownCantrips(state).map((e) => e.cantripId), cantripId]))
+  if (knownCantrips(state).length >= limit) return state
   if (findCantrip(state, cantripId)) state = keepCantrip(state, cantripId)
   if (current && current.endsOn === tomorrow) {
     const cantrips = state.cantrips.map((e) => (e === current ? { ...e, endsOn: null } : e))
@@ -650,7 +664,7 @@ function enroll(
   }
   // A place freed by a finished cantrip opens tomorrow.
   const occupied = state.cantrips.filter((e) => e.endsOn === null || e.endsOn > state.today).length
-  const startsOn = notToday || occupied >= cantripLimit(state) ? tomorrow : state.today
+  const startsOn = notToday || occupied >= limit ? tomorrow : state.today
   const cantrips = [
     ...state.cantrips.filter((e) => e.cantripId !== cantripId),
     { cantripId, option, startsOn, endsOn: null },
@@ -663,7 +677,7 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
   const spell = state.spells.find((s) => s.id === spellId)
   if (!abilityOn(state, 'mastery') || !spell || !minimum || !isEligible(state, spell)) return state
   const roomy = replace ? apply(state, { type: 'unenroll', cantripId: replace, keep: true }) : state
-  if (knownCantrips(roomy).length >= cantripLimit(roomy)) return state
+  if (knownCantrips(roomy).length >= cantripLimit(roomy, true)) return state
 
   // If today was already cast as a spell, today stays a spell and the cantrip starts tomorrow.
   const today = getDay(roomy, roomy.today)
