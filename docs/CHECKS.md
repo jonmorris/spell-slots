@@ -1,4 +1,4 @@
-# Accessibility, security, privacy and copy checks
+# Checks before merging
 
 Do these before merging. Match the depth to the change: a wording fix needs the
 automatic checks and a glance at the lists, a new screen needs all of it.
@@ -58,6 +58,11 @@ GitHub also blocks pushes that contain passwords or keys it recognizes.
 - Did the change add or reword text a player sees or hears? Then a fresh subagent reads
   it before the merge: `docs/agents/copy-review.md`. One reworded line needs a quick pass,
   a new screen a full one with a picture.
+
+**Design**
+
+- Did the change alter how a screen looks? Then a fresh subagent compares pictures from
+  before and after: `docs/agents/design-review.md`. This one is proposed, on trial.
 
 ## Before release
 

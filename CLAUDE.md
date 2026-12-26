@@ -46,6 +46,8 @@ gets a new `Reversed` row; the old row stays.
 - Before merging new or reworded text that a player sees or hears, have a fresh subagent
   review it: `docs/agents/copy-review.md`. This is a standing request from the owner, so
   no need to ask first.
+- Before merging a change to how a screen looks, have a fresh subagent look at before and
+  after pictures: `docs/agents/design-review.md` (proposed, on trial).
 - Before merging, go through `docs/CHECKS.md` for accessibility, security and
   privacy, as deeply as the change needs.
 - `src/game/` is pure logic with no React — keep it that way, and test it
