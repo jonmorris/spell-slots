@@ -1,7 +1,7 @@
 import { BOOKS } from './catalog'
 import { addDays, weekday } from './date'
 import { branchOf } from './tree'
-import type { GameState } from './types'
+import type { GameState, Item } from './types'
 
 /* The Progress grid: what was done on which day. It is worked out from the history,
    and holds only what was done, so a day or activity with nothing says nothing. */
@@ -41,12 +41,15 @@ function done(state: GameState): { group: string; name: string; date: string }[]
     if (spell?.ward ?? ward) return { group: 'ward', name: spell?.name ?? name }
     return { group: branchOf(spell?.catalogId ?? null)?.id ?? 'own', name: spell?.name ?? name }
   }
+  // Each step of a campaign's plan is done once, so they share a row.
+  const forItem = (i: Item) =>
+    i.step ? { group: 'own', name: state.runs.find((r) => r.id === i.runId)?.name ?? 'Campaign' } : forSpell(i.spellId, i.name, i.ward)
   // One learned from a spell stays in that spell's row.
   const forCantrip = (id: string, name: string) =>
     state.spells.some((s) => s.id === id) ? forSpell(id, name) : { group: 'cantrips', name: state.writtenCantrips.find((c) => c.id === id)?.name ?? name }
   const questRow = (id?: string) => (id ? (state.quests.find((q) => q.id === id)?.name ?? 'Other quests') : 'Side quests')
   return Object.values(state.days).flatMap(({ date, items, cantrips, extras, rest }) => [
-    ...items.filter((i) => i.done).map((i) => ({ ...forSpell(i.spellId, i.name, i.ward), date })),
+    ...items.filter((i) => i.done).map((i) => ({ ...forItem(i), date })),
     ...cantrips.filter((c) => c.done).map((c) => ({ ...forCantrip(c.cantripId, c.name), date })),
     // Each side quest is done once, so they share a row. A quest's tasks share the quest's.
     ...extras.map((x) => ({ ...(x.spellId ? forSpell(x.spellId, x.name) : { group: 'quests', name: questRow(x.questId) }), date })),

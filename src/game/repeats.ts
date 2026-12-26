@@ -40,7 +40,7 @@ export function setRepeat(state: GameState, spellId: string, weekdays: number[])
   if (repeatsOn(spell, tomorrow)) return onPlan(next, tomorrow, (s) => place(s, tomorrow, spell))
   return onPlan(next, tomorrow, (s) => {
     const day = getDay(s, tomorrow)
-    const items = day.items.filter((i) => i.spellId !== spellId || !i.repeat)
+    const items = day.items.filter((i) => i.spellId !== spellId || !i.repeat || i.runId)
     return { ...s, days: { ...s.days, [tomorrow]: { ...day, items } } }
   })
 }

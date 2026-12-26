@@ -5,6 +5,7 @@ import { addDays, formatDay, formatLong } from '../game/date'
 import { canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
 import { questsToday } from '../game/quests'
+import { runLabel } from '../game/campaigns'
 import { currentSideQuest } from '../game/sidequests'
 import type { Item } from '../game/types'
 import type { Place } from '../place'
@@ -35,7 +36,7 @@ const ready = (item: Item) =>
 /** What a prepared spell is up to, in a word. */
 const status = (item: Item, focused: boolean, signature: boolean) => {
   if (item.done) return `${signature ? 'Signature ' : ''}${item.ward ? 'held' : 'cast'}`.replace(/^./, (c) => c.toUpperCase())
-  return focused ? 'Concentrating' : item.repeat ? 'Repeats' : item.ward ? null : 'Prepared'
+  return focused ? 'Concentrating' : item.runId ? null : item.repeat ? 'Repeats' : item.ward ? null : 'Prepared'
 }
 
 /** The heading: an open book, then a count, then permission to stop. */
@@ -165,7 +166,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
                   onShort={() => setShorts(shorts + 1)}
                   meta={(
                     <Cheered item={item}>
-                      {[status(item, item === focus, signature?.spellId === item.spellId), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}
+                      {[status(item, item === focus, signature?.spellId === item.spellId), runLabel(state, item), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}
                     </Cheered>
                   )}
                 />
@@ -382,7 +383,7 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
             <Orb state="ready" ward={item.ward} />
             <span className="slot-body">
               <span className="slot-name">{item.name}</span>
-              <span className="slot-meta">{[item.repeat ? 'Repeats' : 'Prepared', item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+              <span className="slot-meta">{[runLabel(state, item) ?? (item.repeat ? 'Repeats' : 'Prepared'), item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
             </span>
             <MoreDots />
           </button>
@@ -501,7 +502,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
             onClose()
           }}
         >
-          {!spell ? 'Remove' : spell.repeat.length > 0 ? `Skip ${isToday ? 'today' : 'tomorrow'}` : 'Put back in Spellbook'}
+          {item.runId || (spell && spell.repeat.length > 0) ? `Skip ${isToday ? 'today' : 'tomorrow'}` : spell ? 'Put back in Spellbook' : 'Remove'}
         </button>
       </div>
     </Sheet>

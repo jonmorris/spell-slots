@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
+import { openRuns, runDates } from '../game/campaigns'
 import { challengeById } from '../game/challenges'
 import { formatDay } from '../game/date'
 import { challengeName } from '../game/longterm'
@@ -12,9 +13,10 @@ import { challengesOffered, NewChallenge } from './Challenges'
 import { KindRow, UnderWayRow } from './LongerWork'
 import { NewQuest } from './NewQuest'
 import { QuestEditor } from './QuestEditor'
+import { ChooseCampaign, RunSheet, standing } from './ReadyCampaigns'
 import { tally, TaskList } from './Quests'
 
-type Kind = 'quest' | 'campaign' | 'challenge'
+type Kind = 'quest' | 'ready' | 'campaign' | 'challenge'
 
 /** Where anything longer than a day is started, changed and kept. It is only ever done on Focus. */
 export function QuestShelf() {
@@ -26,10 +28,13 @@ export function QuestShelf() {
   const challenges = abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? state.challenges.filter((r) => !r.doneOn) : []
   const shownCampaigns = abilityOn(state, 'campaigns') ? state.campaigns : []
   const campaigns = shownCampaigns.filter((c) => !c.doneOn)
+  const runs = openRuns(state)
   const aside = state.quests.filter((q) => q.aside && !q.doneOn)
-  const finished = [...state.quests, ...shownCampaigns].filter((q) => q.doneOn).sort((a, b) => b.doneOn!.localeCompare(a.doneOn!))
+  // A month nothing was done in just ends, so it isn't listed.
+  const finished = [...state.quests, ...state.runs.filter((r) => runDates(state, r).length > 0), ...shownCampaigns].filter((q) => q.doneOn).sort((a, b) => b.doneOn!.localeCompare(a.doneOn!))
   const quest = state.quests.find((q) => q.id === openId)
   const campaign = state.campaigns.find((c) => c.id === openId)
+  const run = state.runs.find((r) => r.id === openId && !r.leftOn)
 
   const close = () => setOpenId(null)
   const changeable = (q: Quest) => !q.doneOn || q.doneOn === state.today
@@ -45,8 +50,11 @@ export function QuestShelf() {
   const campaignRow = (c: Campaign) =>
     row(c.id, c.name, `Campaign · ${c.milestones.filter((m) => m.doneOn).length} of ${c.milestones.length} milestones`)
 
-  const ways: [Kind, string, string][] = [['quest', 'Quest', 'A list of tasks you do once, such as for a trip']]
-  if (abilityOn(state, 'campaigns')) ways.push(['campaign', 'Campaign', 'Milestones, reached by casting spells'])
+  const ways: [Kind, string, string][] = [
+    ['quest', 'Quest', 'A list of tasks you do once, such as for a trip'],
+    ['ready', 'Campaign', 'A ready-made plan, put in your slots a day at a time'],
+  ]
+  if (abilityOn(state, 'campaigns')) ways.push(['campaign', 'Your own campaign', 'Milestones, reached by casting spells'])
   if (challengesOffered(state).length > 0) ways.push(['challenge', 'Challenge', 'A number of casts to reach, with no deadline'])
 
   return (
@@ -56,8 +64,15 @@ export function QuestShelf() {
         <div className="section-head">
           <h2 className="section-title">Under way</h2>
         </div>
-        {quests.length + campaigns.length + challenges.length === 0 ? <p className="empty-note">The quest board is clear. Start one when something comes up.</p> : null}
+        {quests.length + runs.length + campaigns.length + challenges.length === 0 ? <p className="empty-note">The quest board is clear. Start one when something comes up.</p> : null}
         {quests.map(questRow)}
+        {runs.map((r) => (
+          <UnderWayRow name={r.name} note={`Campaign · ${standing(state, r)}`} key={r.id}>
+            <button className="btn small" aria-label={`Open ${r.name}`} onClick={() => setOpenId(r.id)}>
+              Open
+            </button>
+          </UnderWayRow>
+        ))}
         {campaigns.map(campaignRow)}
         {challenges.map((run) => {
           const spell = state.spells.find((s) => s.id === run.spellId)
@@ -71,21 +86,14 @@ export function QuestShelf() {
         })}
       </section>
 
-      {/* A list with one choice in it would only be a longer way to press a button. */}
-      {ways.length === 1 ? (
-        <button className="btn wide gap-top" onClick={() => setStarting('quest')}>
-          New quest
-        </button>
-      ) : (
-        <section className="section">
-          <div className="section-head">
-            <h2 className="section-title">Start something</h2>
-          </div>
-          {ways.map(([kind, name, about]) => (
-            <KindRow name={name} about={about} onPick={() => setStarting(kind)} key={kind} />
-          ))}
-        </section>
-      )}
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">Start something</h2>
+        </div>
+        {ways.map(([kind, name, about]) => (
+          <KindRow name={name} about={about} onPick={() => setStarting(kind)} key={kind} />
+        ))}
+      </section>
 
       {aside.length > 0 ? (
         <section className="section">
@@ -110,6 +118,8 @@ export function QuestShelf() {
       ) : null}
 
       {starting === 'quest' ? <NewQuest onClose={() => setStarting(null)} /> : null}
+      {starting === 'ready' ? <ChooseCampaign onClose={() => setStarting(null)} /> : null}
+      {run ? <RunSheet run={run} onClose={close} /> : null}
       {starting === 'challenge' ? <NewChallenge onClose={() => setStarting(null)} /> : null}
       {starting === 'campaign' ? (
         <NewCampaign

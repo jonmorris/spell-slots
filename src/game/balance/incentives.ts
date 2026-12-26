@@ -2,6 +2,7 @@ import { ABILITIES } from '../abilities'
 import { BOOKS, CANTRIPS } from '../catalog'
 import { FINISH_DAYS, HIGHEST_LIMIT, MAX_LEVEL, PAID_CASTS, PAID_TASKS, levelInfo } from '../config'
 import { addDays } from '../date'
+import { openRuns, planOf } from '../campaigns'
 import { fromTemplate, TEMPLATES, tasksOf } from '../quests'
 import { suggestedSideQuest } from '../sidequests'
 import { capacity, getDay, newId, type Action } from '../state'
@@ -72,6 +73,24 @@ function tickQuest(state: GameState, tasks: number, ticked = tasks): GameState {
   const quest = fromTemplate(TEMPLATES[1], [], Array.from({ length: tasks }, (_, i) => `Task ${i}`))
   const s = run(state, { type: 'saveQuest', quest })
   return run(s, ...tasksOf(s.quests[s.quests.length - 1]).slice(0, ticked).map((t): Action => ({ type: 'toggleTask', questId: quest.id, taskId: t.id })))
+}
+
+/** Runs the ready-made plan, leaving out all but the fewest steps that pay for finishing it. */
+function shortPlan(state: GameState): GameState {
+  let s = state
+  if (openRuns(s).length === 0) {
+    s = run(s, { type: 'startRun', campaignId: 'calmer-house' })
+    const [open] = openRuns(s)
+    const steps = planOf(s, open).flatMap((d) => d.steps)
+    s = run(s, ...steps.slice(FINISH_DAYS).map((x): Action => ({ type: 'skipStep', runId: open.id, stepId: x.id })))
+  }
+  return castSpells(s)
+}
+
+/** Casts the same spells every day, with a month going for some of them. */
+function months(state: GameState, count: number): GameState {
+  const s = ownSpells(state, capacity(state))
+  return castSpells(run(s, ...s.spells.slice(0, count).map((x): Action => ({ type: 'startRun', campaignId: 'own-month', spellId: x.id }))))
 }
 
 /** Ticks one task in each open quest a day. Each has a task for every day it needs before finishing pays. */
@@ -234,6 +253,17 @@ export function tricks(): Trick[] {
       id: 'stacked-quests', name: 'Keep ten quests going at once and finish them all on the same day', level: MAX_LEVEL,
       ordinary: monthOf(MAX_LEVEL, (s) => tickEach(s, PAID_TASKS)),
       trick: monthOf(MAX_LEVEL, (s) => tickEach(s, 10)),
+    },
+    {
+      id: 'short-plan', name: 'Start a ready-made campaign and leave out nearly all of it, again and again', level: MAX_LEVEL,
+      // A spell a day and a small quest, which finishes as often.
+      ordinary: monthOf(MAX_LEVEL, (s) => tickEach(castSpells(ownSpells(s, 1)), 1)),
+      trick: monthOf(MAX_LEVEL, shortPlan),
+    },
+    {
+      id: 'stacked-months', name: 'Run a month for every spell at once', level: MAX_LEVEL,
+      ordinary: monthOf(MAX_LEVEL, (s) => months(s, 1)),
+      trick: monthOf(MAX_LEVEL, (s) => months(s, 99)),
     },
     {
       id: 'side-quests', name: 'Do one side quest after another', level: MAX_LEVEL, ordinary: monthOf(MAX_LEVEL, oneQuest),
