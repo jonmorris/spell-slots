@@ -19,6 +19,16 @@ interface Base {
 }
 export interface CampaignPlan extends Base {
   kind: 'plan'
+  /** What to know before starting, such as when to see a doctor. */
+  note?: string
+  /** What each day of it is called. Day, if left out. */
+  unit?: 'Day' | 'Run' | 'Session' | 'Step'
+  /** Days to leave free after one is done, such as between runs. */
+  gap?: number
+  /** Named stretches of it, each from the day it starts on, counted from 1. */
+  parts?: { name: string; from: number; needs?: string }[]
+  /** Things to look up along the way. A line can start with a name of its own. */
+  guide?: { title: string; lines: (string | [string, string])[] }[]
   days: CampaignStep[][]
 }
 export interface CampaignMonth extends Base {

@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { hasSpell, inTheWay, isMonth, nextDay, nextFirst, notNow, planOf, prepareDate, readyCampaign, runDates, toResume } from '../game/campaigns'
-import type { ReadyCampaign } from '../game/campaign-kinds'
+import { hasSpell, inTheWay, isMonth, nextDate, nextDay, nextFirst, notNow, planFor, planOf, prepareDate, readyCampaign, runDates, toResume, unitOf } from '../game/campaigns'
+import type { CampaignPlan, ReadyCampaign } from '../game/campaign-kinds'
 import { CAMPAIGN_GROUPS } from '../game/campaign-list'
-import { formatDate, formatDay } from '../game/date'
+import { addDays, formatDate, formatDay } from '../game/date'
 import { isOpen } from '../game/state'
 import type { CampaignRun, GameState } from '../game/types'
 import { useGame } from '../store'
@@ -20,7 +20,10 @@ const daysSoFar = (state: GameState, run: CampaignRun) =>
 /** Where a campaign stands. It says what is next and what was done, never what wasn't. */
 export function standing(state: GameState, run: CampaignRun): string {
   if (run.doneOn) return daysSoFar(state, run)
-  if (!isMonth(run)) return `Day ${nextDay(state, run)?.day ?? 1} of ${planOf(state, run).length} is next`
+  if (!isMonth(run)) {
+    const from = nextDate(state, run)
+    return `${unitOf(planFor(run))} ${nextDay(state, run)?.day ?? 1} of ${planOf(state, run).length} is next${from > addDays(state.today, 1) ? `, from ${formatDate(from)}` : ''}`
+  }
   if (run.startsOn > state.today) return `Starts ${formatDate(run.startsOn)}`
   const until = `Until ${formatDate(run.endsOn!)}`
   return runDates(state, run).length > 0 ? `${daysSoFar(state, run)} · ${until}` : until
@@ -42,7 +45,7 @@ export function ChooseCampaign({ onClose }: { onClose: () => void }) {
               <button className="book-open with-chevron" disabled={Boolean(why(c))} onClick={() => setPicked(c)}>
                 <span>
                   <span className="pick-name">{c.name}</span>
-                  <span className="section-note">{why(c) ?? (c.kind === 'plan' && c.days.length > 7 ? `${count(c.days.length, 'day')}. ${c.about}` : c.about)}</span>
+                  <span className="section-note">{why(c) ?? (c.kind === 'plan' && c.days.length > 7 ? `${count(c.days.length, unitOf(c).toLowerCase())}. ${c.about}` : c.about)}</span>
                 </span>
                 <ChevronRightIcon />
               </button>
@@ -87,7 +90,7 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
               What you did counts{campaign.kind === 'plan' ? ', and you can pick it up again later' : ''}.
             </p>
           ) : null}
-          {old ? <button className="btn primary wide gap-top" onClick={() => start(undefined, true)}>Go on from day {nextDay(state, old)?.day}</button> : null}
+          {old ? <button className="btn primary wide gap-top" onClick={() => start(undefined, true)}>Go on from {unitOf(planFor(old)).toLowerCase()} {nextDay(state, old)?.day}</button> : null}
           <button className={old ? 'btn wide gap-top' : 'btn primary wide gap-top'} onClick={() => start()}>{old ? 'Start over' : 'Start today'}</button>
           {campaign.kind === 'month' ? <button className="btn wide gap-top" onClick={() => start(first)}>Start on {formatDate(first)}</button> : null}
           <button className="btn ghost wide gap-top" onClick={onBack}>Back</button>
@@ -97,8 +100,10 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
       {campaign.kind === 'plan' && campaign.days.flat().some((s) => s.how) ? (
         <p className="day-sub">The ⋯ on Focus shows how to do each one, and a smaller version that counts the same.</p>
       ) : null}
+      {campaign.kind === 'plan' && campaign.note ? <p className="day-sub">{campaign.note}</p> : null}
+      {campaign.kind === 'plan' ? <Guide plan={campaign} /> : null}
       {campaign.kind === 'plan' ? (
-        <PlanDays days={campaign.days.map((steps, i) => ({ day: i + 1, steps: steps.map((s) => ({ ...s, done: false, skipped: false })) }))} />
+        <PlanDays plan={campaign} days={campaign.days.map((steps, i) => ({ day: i + 1, steps: steps.map((s) => ({ ...s, done: false, skipped: false })) }))} />
       ) : (
         <p className="day-sub">It uses 1 slot a day for a month. Only the days you {campaign.catalogId ? 'hold' : 'do'} it are counted.</p>
       )}
@@ -112,7 +117,23 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
   )
 }
 
+/** What a plan has to look up, folded away until it is wanted. */
+export function Guide({ plan }: { plan: CampaignPlan | undefined }) {
+  if (!plan?.guide) return null
+  return (
+    <div className="guide">
+      {plan.guide.map(({ title, lines }) => (
+        <details key={title}>
+          <summary>{title}</summary>
+          {lines.map((line) => (typeof line === 'string' ? <p key={line}>{line}</p> : <p key={line[0]}><b>{line[0]}</b><br />{line[1]}</p>))}
+        </details>
+      ))}
+    </div>
+  )
+}
+
 interface PlanDaysProps {
+  plan: CampaignPlan | undefined
   days: ReturnType<typeof planOf>
   /** The day that is next, once it is under way. */
   next?: number
@@ -120,16 +141,18 @@ interface PlanDaysProps {
 }
 
 /** Every day of a plan. It is only to look at: the steps are done on Focus. */
-function PlanDays({ days, next, onSkip }: PlanDaysProps) {
+function PlanDays({ plan, days, next, onSkip }: PlanDaysProps) {
   return (
     <ol className="plan-days">
       {days.map(({ day, steps }) => {
         const done = steps.some((s) => s.done) && steps.every((s) => s.done || s.skipped)
+        const part = plan?.parts?.find((p) => p.from === day)
         return (
           <li className={day === next ? 'plan-day is-next' : 'plan-day'} aria-current={day === next ? 'step' : undefined} key={day}>
             <span className={done ? 'plan-mark is-done' : 'plan-mark'} aria-hidden="true">{done ? <CheckIcon /> : day}</span>
             <div className="plan-body">
-              <span className="section-note">Day {day}{day === next ? ', next' : ''}{done ? <span className="sr-only">, done</span> : null}</span>
+              {part ? <span className="plan-part">{part.name}{part.needs ? <span className="section-note block">{part.needs}</span> : null}</span> : null}
+              <span className="section-note">{unitOf(plan)} {day}{day === next ? ', next' : ''}{done ? <span className="sr-only">, done</span> : null}</span>
               {steps.map((s) => (
                 <div className="plan-step" key={s.id}>
                   <span>
@@ -181,7 +204,7 @@ export function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => vo
           <p className="empty-note">{isWardRun(state, run) ? 'Each day you hold adds a shield here.' : 'Each day you cast it adds a light here.'}</p>
         )
       ) : (
-        <PlanDays days={days} next={nextDay(state, run)?.day} onSkip={left > 1 ? (stepId) => dispatch({ type: 'skipStep', runId: run.id, stepId }) : undefined} />
+        <><Guide plan={planFor(run)} /><PlanDays plan={planFor(run)} days={days} next={nextDay(state, run)?.day} onSkip={left > 1 ? (stepId) => dispatch({ type: 'skipStep', runId: run.id, stepId }) : undefined} /></>
       )}
       {run.doneOn ? null : <div className="danger-zone">
         {confirming ? (
