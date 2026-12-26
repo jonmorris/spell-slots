@@ -75,7 +75,7 @@ export default defineConfig(({ command }) => ({
         name: PREVIEW ? 'Spell Slots preview' : 'Spell Slots',
         short_name: PREVIEW ? 'Slots preview' : 'Spell Slots',
         description:
-          'A daily planner with a limit. You get a few slots a day, and put one thing that matters in each.',
+          'A daily planner with a limit. You get a few slots a day. Put one thing that matters in each.',
         theme_color: '#14111f',
         background_color: '#14111f',
         display: 'standalone',

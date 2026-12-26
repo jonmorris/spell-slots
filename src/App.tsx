@@ -23,7 +23,7 @@ const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
 
 /** Tells the two sites apart, since each keeps its own save. */
 function PreviewNote() {
-  return <aside className="preview-note" aria-label="Preview"><b>Preview</b> For testing. The real app is at dailyspellslots.com.</aside>
+  return <aside className="preview-note" aria-label="Preview"><b>Preview</b> The real app is at dailyspellslots.com.</aside>
 }
 
 export default function App() {

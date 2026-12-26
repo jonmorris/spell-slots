@@ -176,7 +176,6 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
             <p className="section-note block">
               Everything is saved on this device and nowhere else. To move it or keep a copy, export a backup.
             </p>
-            <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
             <div className="danger-zone">
               <button className="btn small" onClick={() => exportFile(state)}>Export backup</button>
               <button className="btn small" onClick={() => fileInput.current?.click()}>Import backup</button>
@@ -202,6 +201,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 <button className="btn ghost small" onClick={() => setResetting(true)}>Start over</button>
               )}
             </div>
+            <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
             {importError ? <p className="section-note block" role="alert">That file isn’t a Spell Slots backup, or it’s damaged. Choose another one.</p> : null}
           </section>
 

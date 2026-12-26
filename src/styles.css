@@ -1626,13 +1626,13 @@ progress::-moz-progress-bar { background: var(--gold); }
  * ------------------------------------------------------------------ */
 .page { display: block; padding: calc(12px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); }
 .page > .day-line { margin: 12px 0 0; }
-.page h2 { margin-top: 32px; font-size: 1.0625rem; }
+.page h2 { margin-top: 32px; font-size: 1.0625rem; color: var(--gold); }
 .page p { margin-top: 12px; max-width: 36rem; overflow-wrap: anywhere; color: var(--muted); }
 .page .section-note { margin-top: 32px; }
 .page .btn { margin-top: 24px; text-decoration: none; }
 .page-link { color: var(--tier-2); }
 .page-link { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-size: 0.875rem; }
 
-.preview-note { margin: 0 16px; padding: 6px 12px; border: 1px dashed var(--line-strong); border-radius: 8px; font-size: 0.75rem; color: var(--muted); }
+.preview-note { margin: 0 16px 12px; padding: 6px 12px; border-radius: 8px; background: var(--surface); font-size: 0.75rem; color: var(--muted); }
 .preview-note b { margin-right: 6px; color: var(--text); }
 .preview-note:first-child { margin-top: calc(12px + env(safe-area-inset-top)); }
