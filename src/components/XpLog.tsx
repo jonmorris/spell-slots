@@ -1,20 +1,48 @@
 import { useState } from 'react'
+import { abilityOn } from '../game/abilities'
+import { XP } from '../game/config'
 import { formatDay } from '../game/date'
 import { xpLog } from '../game/state'
+import type { AbilityId, GameState } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 
 /** Days listed at a time. A year of them at once would be slow to open. */
 const PAGE = 30
 
-/** What gave XP, by day. A day that gave none isn't listed. */
+const FINISHABLE: [AbilityId, string][] = [['goals', 'goal'], ['challenges', 'challenge'], ['campaigns', 'campaign']]
+
+/** What gives XP and how much, leaving out what the player hasn't got yet. */
+function rules(state: GameState): [string, number][] {
+  const finish = FINISHABLE.filter(([id]) => abilityOn(state, id)).map(([, name]) => name)
+  return [
+    ['Spell or ward', XP.spell],
+    ['Cantrip', XP.cantrip],
+    ['Side quest', XP.extra],
+    ['Preparing for tomorrow, once a day', XP.ahead],
+    ...(finish.length > 0 ? [[`Finishing a ${finish.join(', ').replace(/, (\w+)$/, ' or $1')}`, XP.finish] as [string, number]] : []),
+  ]
+}
+
+/** What gives XP, then what gave it, by day. A day that gave none isn't listed. */
 export function XpLog({ onClose }: { onClose: () => void }) {
   const { state } = useGame()
   const [shown, setShown] = useState(PAGE)
   const { days, other } = xpLog(state)
   return (
     <Sheet title="XP log" subtitle={`${state.xp.toLocaleString()} XP in total`} onClose={onClose}>
-      {state.xp === 0 ? <p className="empty-note">Cast a spell and it shows up here.</p> : null}
+      <section className="xp-day">
+        <h3>How you earn XP</h3>
+        <dl className="facts">
+          {rules(state).map(([name, xp]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>+{xp}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      {state.xp === 0 ? <p className="empty-note gap-top">Cast a spell and it shows up here.</p> : null}
       {days.slice(0, shown).map((day) => (
         <section className="xp-day" key={day.date}>
           <h3>

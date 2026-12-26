@@ -416,6 +416,22 @@ top opens it. How it stays true:
   the XP, the oldest are left out, because they must have been paid the old way.
 - A future change to what things give has to set `xpFrom` again, as `rebalance` does.
 
+### Explaining XP (2026-12-26)
+
+The owner said "we need to explain the xp rules to users somehow", and left open whether
+as they happen, in setup, as hints or in the UI. `status: proposed`:
+
+- The amount shows for a moment by what was tapped. It lies over the page, so nothing
+  moves. If what was tapped has gone, it shows by the XP bar. With reduced motion it
+  appears and goes without moving.
+- XP from something in a pop-up shows once the pop-up closes, or it would be behind it.
+- Undoing shows no "-10 XP", because that would read as a penalty. The bar goes back.
+- A screen reader hears one total after a pause, so ticking off several cantrips in a
+  row isn't several interruptions.
+- The XP log starts with what gives XP. Finishing a goal, challenge or campaign is listed
+  once the player has that ability. Both take their amounts from `XP` in the config.
+- Setup stays without the numbers, to keep it short.
+
 ## A warmer opening
 
 `status: proposed` on 2026-12-25. It is on the preview site for the owner to

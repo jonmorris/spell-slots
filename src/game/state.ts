@@ -422,10 +422,15 @@ function noteAhead(before: GameState, after: GameState): GameState {
 /** XP from wards marked the day after. Nothing else about a day that is over can pay. */
 const lateXp = (state: GameState, date: string) => getDay(state, date).items.filter((i) => i.done && i.late).length * XP.spell
 
+/** The XP an action gave, or took back when it is below 0. */
+export function xpChange(before: GameState, after: GameState): number {
+  const yesterday = addDays(after.today, -1)
+  return xpEarned(after, after.today) - xpEarned(before, after.today) + lateXp(after, yesterday) - lateXp(before, yesterday)
+}
+
 /** Pays the difference an action made to today, so undoing takes back exactly what was given. */
 function pay(before: GameState, after: GameState): GameState {
-  const yesterday = addDays(after.today, -1)
-  const change = xpEarned(after, after.today) - xpEarned(before, after.today) + lateXp(after, yesterday) - lateXp(before, yesterday)
+  const change = xpChange(before, after)
   return change === 0 ? after : reachXp(after, after.xp + change)
 }
 
