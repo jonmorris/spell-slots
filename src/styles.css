@@ -176,14 +176,15 @@ h1, h2, h3, b { font-weight: 500; }
 .topbar-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  /* Grows with the crest, which reaches into it. */
+  gap: max(12px, 0.75rem);
 }
 
 .level-badge {
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(56px, 3.5rem, 112px);
+  width: clamp(56px, 3.5rem, 96px);
   aspect-ratio: 1;
   flex: none;
 }
