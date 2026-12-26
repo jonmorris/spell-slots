@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { CANTRIPS } from '../game/catalog'
+import { CANTRIP_GROUPS, CANTRIPS } from '../game/catalog'
 import { HIGHEST_LIMIT, PAID_CASTS } from '../game/config'
 import { castLimit, cantripLimit, cantripsFit, knownCantrips, newId, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { ShareDays } from './ShareWin'
+import { ShelfBook } from './ShelfBook'
 import { TierPicker } from './TierPicker'
 
 const TIMES = Array.from({ length: HIGHEST_LIMIT }, (_, i) => (i === 0 ? 'Once' : `${i + 1} times`))
 
-/** The player's cantrips, each with a switch, the starter ones left to add, and a way to write more. */
+/** The player's cantrips, each with a switch, the starter ones left to add by category, and a way to write more. */
 export function CantripShelf() {
   const { state, dispatch } = useGame()
   const [openId, setOpenId] = useState<string | null>(null)
@@ -68,17 +69,24 @@ export function CantripShelf() {
         <button className="btn wide" onClick={() => setWriting(true)}>
           Add your own
         </button>
-        {left.map((c) => (
-          <div className="entry" key={c.id}>
-            <span className="book-body">
-              <span className="book-name">{c.name}</span>
-              {c.finish ? <span className="section-note">{c.finish}</span> : null}
-            </span>
-            <button className="btn small" aria-label={`Add ${c.name}`} onClick={() => add(c.id)}>
-              Add
-            </button>
-          </div>
-        ))}
+        {CANTRIP_GROUPS.map(({ name, cantrips }) => {
+          const rest = cantrips.filter((c) => left.includes(c))
+          return rest.length === 0 ? null : (
+            <ShelfBook key={name} shelf="cantrips" title={name} note={`${rest.length} cantrip${rest.length === 1 ? '' : 's'}`}>
+              {rest.map((c) => (
+                <div className="entry" key={c.id}>
+                  <span className="book-body">
+                    <span className="book-name">{c.name}</span>
+                    {c.finish ? <span className="section-note">{c.finish}</span> : null}
+                  </span>
+                  <button className="btn small" aria-label={`Add ${c.name}`} onClick={() => add(c.id)}>
+                    Add
+                  </button>
+                </div>
+              ))}
+            </ShelfBook>
+          )
+        })}
       </section>
 
       {writing ? (

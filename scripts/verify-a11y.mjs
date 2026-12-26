@@ -173,6 +173,8 @@ async function screens(level) {
     await scan(page, at(`Spellbook, ${shelf},`))
   }
   await page.locator('.segments').first().getByRole('button', { name: 'Cantrips' }).click()
+  await page.locator('summary', { hasText: 'Home' }).click()
+  await scan(page, at('an open cantrip category'))
   await button(page, 'Add your own').click()
   await scan(page, at('a new cantrip'))
   await page.getByLabel('Name').fill('Practice one song')
@@ -241,6 +243,8 @@ async function setup() {
   await scan(page, 'setup, today,')
   await button(page, 'Skip for now').click()
   await scan(page, 'setup, cantrips,')
+  await button(page, /^Home/).click()
+  await scan(page, 'setup, an open category,')
   await page.context().close()
 }
 

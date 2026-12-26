@@ -137,30 +137,57 @@ export const BOOKS: Book[] = [
   },
 ]
 
-/* One list, apart from the skill tree. Each is small enough for any day, and its limit is
-   a sensible most for one day, not a target. */
-export const CANTRIPS: CatalogEntry[] = [
-  { id: 'water', name: 'Drink a glass of water', limit: 8 },
-  { id: 'bed', name: 'Make the bed' },
-  { id: 'stretch', name: 'Stretch for five minutes', limit: 3 },
-  { id: 'short-walk', name: 'Walk for five minutes', limit: 3 },
-  { id: 'fresh-air', name: 'Step outside for some air', limit: 3 },
-  { id: 'fruit', name: 'Eat a fruit or vegetable', limit: 5 },
-  { id: 'floss', name: 'Floss', limit: 2 },
-  { id: 'wash-face', name: 'Wash your face', limit: 2 },
-  { id: 'sunscreen', name: 'Put on sunscreen', limit: 2 },
-  { id: 'breathe', name: 'Breathe slowly for one minute', limit: 3 },
-  { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', limit: 3 },
-  { id: 'counters', name: 'Wipe the kitchen counters', limit: 3 },
-  { id: 'tidy', name: 'Tidy up for five minutes', limit: 3 },
-  { id: 'plants', name: 'Water the plants' },
-  { id: 'read-page', name: 'Read one page', limit: 5 },
-  { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written', limit: 3 },
-  { id: 'text-friend', name: 'Text a friend', limit: 3 },
-  { id: 'thank', name: 'Thank someone', limit: 3 },
-  { id: 'clothes-ready', name: 'Lay out tomorrow’s clothes' },
-  { id: 'no-phone', name: 'Keep your phone out of bed', finish: 'Phone left out of reach for the night' },
+/* Apart from the skill tree. The categories only sort the list to choose from. Each cantrip
+   is small enough for any day, and its limit is a sensible most for one day, not a target. */
+export const CANTRIP_GROUPS: { name: string; cantrips: CatalogEntry[] }[] = [
+  {
+    name: 'Health',
+    cantrips: [
+      { id: 'water', name: 'Drink a glass of water', limit: 8 },
+      { id: 'fruit', name: 'Eat a fruit or vegetable', limit: 5 },
+      { id: 'stretch', name: 'Stretch for five minutes', limit: 3 },
+      { id: 'short-walk', name: 'Walk for five minutes', limit: 3 },
+      { id: 'fresh-air', name: 'Step outside for some air', limit: 3 },
+    ],
+  },
+  {
+    name: 'Self-care',
+    cantrips: [
+      { id: 'floss', name: 'Floss', limit: 2 },
+      { id: 'wash-face', name: 'Wash your face', limit: 2 },
+      { id: 'sunscreen', name: 'Put on sunscreen', limit: 2 },
+      { id: 'clothes-ready', name: 'Lay out tomorrow’s clothes' },
+    ],
+  },
+  {
+    name: 'Home',
+    cantrips: [
+      { id: 'bed', name: 'Make the bed' },
+      { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', limit: 3 },
+      { id: 'counters', name: 'Wipe the kitchen counters', limit: 3 },
+      { id: 'tidy', name: 'Tidy up for five minutes', limit: 3 },
+      { id: 'plants', name: 'Water the plants' },
+    ],
+  },
+  {
+    name: 'Mind',
+    cantrips: [
+      { id: 'read-page', name: 'Read one page', limit: 5 },
+      { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written', limit: 3 },
+      { id: 'breathe', name: 'Breathe slowly for one minute', limit: 3 },
+      { id: 'no-phone', name: 'Keep your phone out of bed', finish: 'Phone left out of reach for the night' },
+    ],
+  },
+  {
+    name: 'People',
+    cantrips: [
+      { id: 'text-friend', name: 'Text a friend', limit: 3 },
+      { id: 'thank', name: 'Thank someone', limit: 3 },
+    ],
+  },
 ]
+
+export const CANTRIPS = CANTRIP_GROUPS.flatMap((g) => g.cantrips)
 
 /** No longer suggested, but still known to anyone who picked them. */
 export const RETIRED_CANTRIPS: CatalogEntry[] = [
