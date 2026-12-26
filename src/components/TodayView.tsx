@@ -5,7 +5,7 @@ import { addDays, formatDay, formatLong } from '../game/date'
 import { canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
 import { questsToday } from '../game/quests'
-import { runLabel } from '../game/campaigns'
+import { runLabel, stepOf } from '../game/campaigns'
 import { currentSideQuest } from '../game/sidequests'
 import type { Item } from '../game/types'
 import type { Place } from '../place'
@@ -416,6 +416,8 @@ interface ItemSheetProps {
 function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemSheetProps) {
   const { state, dispatch } = useGame()
   const spell = state.spells.find((s) => s.id === item.spellId)
+  const step = stepOf(state, item)
+  const smaller = spell?.fallback || step?.smaller
   const tiers = spell ? tiersOf(state, spell) : []
   const isToday = date === state.today
   const tomorrow = addDays(state.today, 1)
@@ -431,7 +433,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
   const fullName = fullDay ? formatDay(fullDay, state.today).replace('Tomorrow', 'tomorrow') : ''
 
   return (
-    <Sheet title={item.name} subtitle={spell?.notes || undefined} onClose={onClose}>
+    <Sheet title={item.name} subtitle={spell?.notes || step?.how} onClose={onClose}>
       {isToday && !item.ward ? (
         <button className="btn primary wide" onClick={onConcentrate}>
           Concentrate on this
@@ -453,7 +455,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
         />
       ) : null}
       <Checklist item={item} date={date} />
-      {spell?.fallback ? <p className="section-note block">Smaller version: {spell.fallback}</p> : null}
+      {smaller ? <p className="section-note block">Smaller version: {smaller}</p> : null}
       {tiers.length > 0 ? (
         <TierPicker
           label={isToday ? 'How much today' : 'How much tomorrow'}

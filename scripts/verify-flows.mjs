@@ -1263,6 +1263,27 @@ async function campaigner(me) {
   await page.reload()
   await section('Focus')
   check('and stops preparing it', !(await state()).days[(await state()).today].items.some((i) => i.ward && !i.done))
+
+  await section('Spellbook')
+  await top('Quests')
+  await tap(/^Campaign/)
+  await tap(/^House reset/)
+  await shot('week')
+  check('says what starting it ends', await sees(/Starting today ends A calmer house/))
+  await choose('Start today')
+  check('a week says which day is next', await sees('Day 1 of 7 is next'))
+  await section('Focus')
+  await shot('week-on-focus')
+  await tap(/^Change Take out all the trash/)
+  check('a step shows its smaller version', await sees('Smaller version: Empty the fullest one'))
+  await shot('smaller')
+  await choose('Close')
+  await section('Spellbook')
+  await top('Quests')
+  await tap(/^Campaign/)
+  await tap(/^A calmer house/)
+  await choose('Start over')
+  check('a plan can start over', await sees('Day 1 of 14 is next'))
 }
 
 /** On a computer, whose browser has the call but nothing to shake. */

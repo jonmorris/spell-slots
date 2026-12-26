@@ -1,5 +1,5 @@
 import { ABILITIES } from '../abilities'
-import { READY_CAMPAIGNS } from '../campaigns'
+import { READY_CAMPAIGNS } from '../campaign-list'
 import { CHALLENGES } from '../challenges'
 import { BOOKS, CANTRIPS, HIGHER, POINT_BOOKS, SPELLS, TREE, type CatalogEntry } from '../catalog'
 import { LEVELS, MAX_LEVEL, XP, tierXp } from '../config'
