@@ -1250,7 +1250,7 @@ did with cantrips". It is in `src/game/balance/`, and the app never loads it.
 The owner asked "Can we add a haptic feedback?" Which moments get one, and how strong, is
 `status: proposed`.
 
-- **Three buzzes.** One tap of 20 ms for a spell, a ward held, a cantrip or a side quest.
+- **Three buzzes.** One tap of 40 to 50 ms for a spell, a ward held, a cantrip or a side quest.
   Two for the last prepared spell of the day. A longer run for claiming a level.
 - **Everything else is silent.** Preparing, undoing, a level that waits, and anything not
   done. A buzz for those would be a nudge or a scolding.
@@ -1261,6 +1261,14 @@ The owner asked "Can we add a haptic feedback?" Which moments get one, and how s
 - **Android only, mostly.** Chrome, Edge and Samsung Internet can do it there. No browser on
   an iPhone can, and Firefox took it out. Browsers on computers accept the call and do
   nothing, so the switch also needs a screen that is mainly used by touch.
+
+- **Nothing under 40 ms.** The first version used 20 ms and the owner felt nothing on a
+  phone, though the browser had accepted every call. The likely causes are a buzz too short
+  for the motor and the phone's own settings, which a web page can't read.
+- **Test vibration** in Settings gives a short buzz and then a long one. Android treats a
+  vibration of up to a second with no stated purpose as touch feedback
+  ([source](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/master/core/java/android/os/VibrationEffect.java)),
+  which has its own setting. So feeling only the long one should mean touch feedback is off.
 
 `src/game/moments.ts` decides what counts, and `src/ui/vibrate.ts` holds the lengths.
 
@@ -1308,6 +1316,30 @@ change the rewards". The numbers are Claude's from that table.
 - **Level 17 is left with its rank and a skill point.** It is meant to open a new book, which
   waits for the skills exercise.
 - What was already finished or cast keeps the XP it gave.
+
+## A kind word, now and then (2026-12-26)
+
+The owner said a card "could have an occasional message" after a cast: that you're "being
+consistent with this one", or just "a random like good job". Then: "it's going to have to be
+like a pretty short message". It is on trial, and the rest is `status: proposed`.
+
+- **Most casts say nothing.** Plain praise comes after about one cast in five, at most one
+  card a day has a line, and the same line rests for two weeks. A round number of days (10,
+  25, 50, then every 50) is always marked, because it doesn't come back.
+- **Three words at most.** The line takes the place of the card's details, which keep their
+  room, so nothing moves.
+- **Only good, true things.** It can say a spell was done 3 or 5 times this week, or that its
+  next tier is two days away. It never mentions a gap or a streak to lose.
+- **Fine on a bad day.** Players write their own spells, so the same line can land on a chore
+  or on something sad. No jokes, and nothing that guesses how it felt.
+- **Wards get plain lines only.** A count of days without alcohol would make one slip cost more.
+- **It stays put.** The line is saved with the cast, so a refresh doesn't change it. Undo
+  removes it, and casting again brings back the same one, so there is nothing to fish for.
+- **Heard once.** A screen reader gets it together with the XP.
+
+The lines and rules are in `src/game/cheers.ts`. To take it out, delete that file, its test,
+`cheer` on `Item` and in `backup.ts`, and whatever then fails to build. Lines already in saves
+are ignored.
 
 ## Hold to cast (2026-12-26)
 
