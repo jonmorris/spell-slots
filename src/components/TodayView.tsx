@@ -12,6 +12,7 @@ import { offeredTier } from '../game/tiers'
 import type { Item } from '../game/types'
 import type { Place, Tab } from '../place'
 import { useGame } from '../store'
+import { count } from '../ui/count'
 import { Sheet } from '../ui/Sheet'
 import { Keep, Room } from '../ui/Still'
 import { CantripRow } from './CantripRow'
@@ -44,13 +45,15 @@ const status = (item: Item, focused: boolean, signature: boolean, hinted: boolea
   return focused && !hinted ? 'Concentrating' : item.runId ? null : item.repeat ? 'Repeats' : item.ward || hinted ? null : 'Prepared'
 }
 
-/** The heading: an open book, then a count, then permission to stop. */
+/** The heading: an open book, then what is planned, then a count, then permission to stop. */
 const dayLine = (items: Item[]) => {
   const total = items.length
   const done = items.filter((i) => i.done).length
   if (total === 0) return 'Your spellbook is open'
   // Kept short enough for one line, so the spells below don't move when the last is cast.
   if (done === total) return 'Done. Take a long rest.'
+  // What the day holds until something is done, so no morning opens on a zero.
+  if (done === 0) return `${count(total, items.every((i) => i.ward) ? 'ward' : 'spell')} for today`
   return items.some((i) => i.ward) ? `${done} of ${total} done` : `${done} of ${total} spell${total === 1 ? '' : 's'} cast`
 }
 

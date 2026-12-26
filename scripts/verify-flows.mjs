@@ -151,7 +151,7 @@ async function newcomer(me) {
   await tap('Next')
   await me.begin()
   await shot('today')
-  check('setup ends with one spell and two cantrips', (await line()) === '0 of 1 spell cast' && (await sees('0 of 2 done')))
+  check('setup ends with one spell and two cantrips', (await line()) === '1 spell for today' && (await sees('0 of 2 done')))
   const gain = page.locator('.xp-gain')
   const read = page.getByRole('status')
   // It is drawn just after the tap that gave it.
@@ -218,7 +218,7 @@ async function hurried(me) {
   await page.getByLabel('Name your new spell').fill('Clean the garage')
   await shot('typed')
   await tap('Done')
-  check('a typed spell is kept by Done', (await line()) === '0 of 1 spell cast' && (await sees('Clean the garage')))
+  check('a typed spell is kept by Done', (await line()) === '1 spell for today' && (await sees('Clean the garage')))
   await shot('after-done')
 
   // The box also searches, so what matches a choice is not taken for a new spell.
@@ -266,7 +266,7 @@ async function ownThing(me) {
   await tap('Skip for now')
   await tap('Next')
   await me.begin()
-  check('what they typed can be their first spell', (await line()) === '0 of 1 spell cast' && (await sees('Clean the garage')))
+  check('what they typed can be their first spell', (await line()) === '1 spell for today' && (await sees('Clean the garage')))
 }
 
 /** Plans something, moves it, and comes back a week later. */
@@ -307,7 +307,7 @@ async function returning(me) {
   await shot('moved')
   await section('Focus')
   await debug('Next day', 4)
-  check('and is there on its day', (await line()) === '0 of 1 spell cast' && (await sees('Walk 10 minutes')))
+  check('and is there on its day', (await line()) === '1 spell for today' && (await sees('Walk 10 minutes')))
 }
 
 /** Someone who has used it for a while: more slots, a book to open, a harder spell. */
@@ -410,7 +410,7 @@ async function holdingOff(me) {
   await shot('new-ward')
   await tap('No alcohol')
   await tap('Done')
-  check('a ward fills a slot', (await line()) === '0 of 1 done' && (await sees('Press and hold tonight to mark it')))
+  check('a ward fills a slot', (await line()) === '1 ward for today' && (await sees('Press and hold tonight to mark it')))
   await shot('today')
   const before = await xp()
   await debug('Next day')
@@ -788,13 +788,13 @@ async function daily(me) {
   await shot('tomorrow')
   await me.debug('Next day')
   await top('Today')
-  check('the next day has it too', (await line()) === '0 of 1 spell cast' && (await sees(/Repeats$/)))
+  check('the next day has it too', (await line()) === '1 spell for today' && (await sees(/Repeats$/)))
   await tap('Change Walk 10 minutes')
   await tap('Skip today')
   check('one tap skips a day', (await line()) === 'Your spellbook is open')
   await me.debug('Next day')
   await top('Today')
-  check('and it is back the day after', (await line()) === '0 of 1 spell cast')
+  check('and it is back the day after', (await line()) === '1 spell for today')
 }
 
 /** Feels for a buzz on a phone that has them, then opens the app on ones that don't. */
@@ -1104,7 +1104,7 @@ async function resting(me) {
   check('today can be one too, and lists nothing', (await line()) === 'A day to rest' && !(await main()).includes('Walk 10 minutes'))
   await shot('today-rest')
   await tap('Undo rest day')
-  check('undoing it brings the spell back', (await line()) === '0 of 1 spell cast' && (await sees('Walk 10 minutes')))
+  check('undoing it brings the spell back', (await line()) === '1 spell for today' && (await sees('Walk 10 minutes')))
 
   await debug('Next day')
   check('the rest day comes', (await line()) === 'A day to rest')

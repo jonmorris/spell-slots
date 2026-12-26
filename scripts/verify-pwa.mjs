@@ -95,7 +95,7 @@ try {
       page.on('pageerror', (e) => errors.push(e.message))
       await page.goto(ORIGIN, { waitUntil: 'networkidle' })
       await setUp(page)
-      check('a new player starts with one prepared spell', (await page.locator('.day-line').textContent()) === '0 of 1 spell cast')
+      check('a new player starts with one prepared spell', (await page.locator('.day-line').textContent()) === '1 spell for today')
 
       await page.getByRole('button', { name: /^Read five pages/ }).click(HOLD)
       await page.getByRole('button', { name: 'Tomorrow' }).click()
@@ -225,7 +225,7 @@ try {
 
       const reopened = await context.newPage()
       await reopened.goto(ORIGIN, { waitUntil: 'networkidle' })
-      check('Today shows the whole plan while concentrating', await reopened.getByText('0 of 1 spell cast').isVisible())
+      check('Today shows the whole plan while concentrating', await reopened.getByText('1 spell for today').isVisible())
       await reopened.getByRole('button', { name: 'Back to Read five pages' }).click()
       const shown = await reopened.getByRole('timer').textContent()
       check(`the timer counted while closed (${shown})`, /^00:(0[2-9]|[1-5]\d)$/.test(shown))

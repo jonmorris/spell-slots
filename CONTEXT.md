@@ -225,7 +225,7 @@ _Avoid_: Modal, dialog
 #### Focus
 
 **Day heading**:
-The date and the large line under it, such as "1 of 3 spells cast".
+The date and the large line under it, such as "3 spells for today", then "1 of 3 spells cast".
 
 **Slot**:
 A spell slot as it is drawn: one box, holding a prepared spell. An **empty slot** has a

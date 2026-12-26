@@ -1909,3 +1909,10 @@ their attention, "but don't just stop doing it". `docs/CHECKS.md` holds that rul
 always before a release. Setup and casting are still checked on every change, by
 `verify-pwa.mjs`. Its parts now run side by side, which takes a third of the time and
 checks the same things.
+
+## The day opens on what is planned (2026-12-26)
+
+`status: proposed`. Until something is cast, the heading on Focus says "3 spells for today"
+where it said "0 of 3 spells cast". The owner doesn't want people to "see a bunch of zeros".
+The count starts with the first cast. A day of only wards says "1 ward for today". A mix
+says "3 spells for today", since a ward is a spell too.
