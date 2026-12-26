@@ -223,7 +223,7 @@ try {
       await page.getByRole('button', { name: 'Continue' }).click()
     }
     check('six debug level ups reach level 7', (await read(page)).level === 7)
-    await page.locator('.segments').getByRole('button', { name: 'Character', exact: true }).click()
+    await page.locator('.segments').getByRole('button', { name: 'Profile', exact: true }).click()
     check('its ability is offered', await page.getByRole('region', { name: /^New ability/ }).isVisible())
     await page.getByRole('button', { name: 'Settings' }).click()
     for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next day', exact: true }).click()
@@ -262,7 +262,7 @@ try {
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
     await section(page, 'Spellbook').click()
-    await page.getByRole('button', { name: 'New spell', exact: true }).click()
+    await page.getByRole('button', { name: 'New spell or ward', exact: true }).click()
     await page.getByLabel('Name', { exact: true }).fill('Read a novel')
     await page.getByText('More options').click()
     await page.getByLabel('Takes several days').check()

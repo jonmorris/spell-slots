@@ -15,6 +15,7 @@ import { Collections } from './Collections'
 import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
+import { SubTabs } from './SubTabs'
 
 export type Shelf = 'spells' | 'cantrips' | 'tree'
 
@@ -82,18 +83,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
   return (
     <div className="view">
-      <div className="day-head book-head">
-        <h1 className="day-line">Spellbook</h1>
-        {shelf === 'tree' && booksLeft(state) ? <span className="points">{points} skill point{points === 1 ? '' : 's'}</span> : null}
-      </div>
-
-      <div className="segments" role="group" aria-label="Spellbook">
-        {SHELVES.map(([id, label]) => (
-          <button key={id} aria-pressed={shelf === id} onClick={() => onShelf(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <SubTabs section="Spellbook" pages={SHELVES} value={shelf} onChange={onShelf} />
 
       {shelf === 'spells' ? (
         <>
@@ -143,7 +133,10 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
       {shelf === 'tree' ? (
         <>
-          <p className="day-sub">Practice a spell to unlock the next one.</p>
+          <p className="day-sub">
+            Practice a spell to unlock the next one.
+            {booksLeft(state) ? <> <span className="points">{points} skill point{points === 1 ? '' : 's'}</span></> : null}
+          </p>
           <SkillTree onOpen={setOpened} />
           {abilityOn(state, 'interest') ? <ThemedSpells /> : null}
         </>
