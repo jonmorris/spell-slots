@@ -1630,7 +1630,8 @@ progress::-moz-progress-bar { background: var(--gold); }
  * Privacy, a wrong address, and the preview's label
  * ------------------------------------------------------------------ */
 .page { display: block; padding: calc(12px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); }
-.page > .day-line { margin: 12px 0 0; }
+/* Never so large, with large text on a small phone, that one long word is wider than the screen. */
+.page > .day-line { margin: 12px 0 0; font-size: min(1.75rem, 14vw); overflow-wrap: anywhere; }
 .page h2 { margin-top: 32px; font-size: 1.0625rem; color: var(--gold); }
 .page p { margin-top: 12px; max-width: 36rem; overflow-wrap: anywhere; color: var(--muted); }
 .page .section-note { margin-top: 32px; }
