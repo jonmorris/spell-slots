@@ -197,7 +197,7 @@ export function MetalFrame({ level }: { level: number }) {
       <Sides><Side level={level} metal={metal} /></Sides>
       <Corners><Corner level={level} metal={metal} /></Corners>
       <At x="50%" y="100%"><Pendant level={level} metal={metal} /></At>
-      <At x="50%" y="0"><Crest level={level} metal={metal} /></At>
+      <At x="50%" y="0"><g transform="scale(0.68)"><Crest level={level} metal={metal} /></g></At>
     </svg>
   )
 }

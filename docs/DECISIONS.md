@@ -109,6 +109,8 @@ for now; selling some of them is only an idea.
   level, so they are not used for buttons.
 - **The badge at the top matches, with fewer parts.** It is on every screen, so
   it stays inside the bar's own padding and the bar is no taller.
+- **It never moves the card.** Every frame takes the same space at every level, so
+  switching or levelling up shifts nothing below it.
 - **It is drawn in code, not images,** so it fits any width and text size.
 
 ## History is capped
