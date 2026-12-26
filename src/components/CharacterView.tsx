@@ -4,11 +4,12 @@ import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { formatDay } from '../game/date'
 import { masteryReviews } from '../game/mastery'
 import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
-import { exportFile, importFile } from '../game/storage'
+import { eraseCopies, exportFile, importFile } from '../game/storage'
 import type { Place } from '../place'
 import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
-import { canVibrate } from '../ui/vibrate'
+import { canPlaySound, playFor } from '../ui/sound'
+import { canVibrate, vibrateFor } from '../ui/vibrate'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug } from './Debug'
@@ -52,6 +53,11 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
     } catch {
       setImportError(true)
     }
+  }
+
+  const erase = () => {
+    eraseCopies()
+    dispatch({ type: 'replaceState', state: initialState() })
   }
 
   return (
@@ -140,7 +146,22 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 label="Vibration"
                 note="A short buzz when you cast a spell or level up"
                 on={state.settings.vibrate}
-                onChange={(value) => dispatch({ type: 'setVibrate', value })}
+                onChange={(value) => {
+                  dispatch({ type: 'setVibrate', value })
+                  // Gives one, to show what it feels like. Sounds do the same below.
+                  if (value) vibrateFor('cast')
+                }}
+              />
+            ) : null}
+            {canPlaySound() ? (
+              <Switch
+                label="Sounds"
+                note="A soft sound when you cast a spell or level up, at your media volume"
+                on={state.settings.sound}
+                onChange={(value) => {
+                  dispatch({ type: 'setSound', value })
+                  if (value) playFor('cast')
+                }}
               />
             ) : null}
           </section>
@@ -168,7 +189,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
               />
               {resetting ? (
                 <>
-                  <button className="btn danger small" onClick={() => dispatch({ type: 'replaceState', state: initialState() })}>
+                  <button className="btn danger small" onClick={erase}>
                     Erase everything
                   </button>
                   <button className="btn ghost small" onClick={() => setResetting(false)}>Cancel</button>
@@ -177,7 +198,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 <button className="btn ghost small" onClick={() => setResetting(true)}>Start over</button>
               )}
             </div>
-            {importError ? <p className="section-note block">That file isn’t a Spell Slots backup, or it’s damaged. Choose another one.</p> : null}
+            {importError ? <p className="section-note block" role="alert">That file isn’t a Spell Slots backup, or it’s damaged. Choose another one.</p> : null}
           </section>
 
           <Debug />

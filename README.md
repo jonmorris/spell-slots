@@ -69,8 +69,15 @@ Bug reports go in GitHub issues.
 - **Progress.** A grid under Character: a row for each thing you've done, under
   its branch, and a square for each day you did it. Days with nothing are plain
   background, and nothing counts them.
+- **Sharing a win.** After three days of a spell, ward or cantrip, its sheet offers a
+  picture with a star for each day. A new level has one too. You see it first, can change
+  or remove the name, and choose where it goes. The app sends nothing itself.
 - **Vibration.** On an Android phone, casting gives a short buzz, the last spell of the
   day a double one and a level up a longer one. The switch is in **Character → Settings**.
+- **Sounds.** Off until you turn them on in **Character → Settings**. Then casting, holding
+  a ward, finishing the day and leveling up each have a soft sound, and cantrips a very
+  quiet one. They play over music rather than stopping it. On an iPhone the silent switch
+  mutes them. On Android they follow the media volume, even with the ringer off.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
 
@@ -129,10 +136,15 @@ that the concentration timer counts while the app is closed.
 on a phone-size screen: someone new, someone in a hurry, someone adding their own thing,
 someone back after a week, a regular, someone holding off from
 something, and someone who keeps refreshing. `SHOTS=some/folder` saves a picture of each step.
-It finds what breaks or gets lost, not whether anyone enjoys the app. Last comes
+It finds what breaks or gets lost, not whether anyone enjoys the app. Then comes
 `npm run verify:a11y`, which scans every screen for accessibility problems,
 small tap areas and text that doesn't fit at double size, and checks that
-pop-ups work from the keyboard.
+pop-ups work from the keyboard. Last, `npm run verify:privacy` checks that nothing
+you write leaves the device and that erasing leaves nothing behind.
+
+All of it runs on every pull request. What a script can't judge is in
+[`docs/CHECKS.md`](docs/CHECKS.md).
+
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Testing levels and days
@@ -184,6 +196,7 @@ src/game/      the rules: pure functions and a reducer, no React
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
+  share.ts     what goes on a picture of a win
   sidequests.ts the day's suggestion and the one taken on
   storage.ts   localStorage, and carrying older saves over
   tree.ts      the skill tree, worked out from the catalog, tiers and books

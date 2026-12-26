@@ -1,0 +1,48 @@
+name: Checks
+
+# What a script can judge about accessibility, security and privacy, on every pull
+# request. What only a person can judge is in docs/CHECKS.md.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Known security problems in packages
+        run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+      - id: browser
+        run: npx playwright install --with-deps chromium
+      # Once the app is built, each runs even if one before it failed, so one push shows everything.
+      - name: Installs, works offline and changes date
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node scripts/verify-pwa.mjs
+      - name: Different people can use it
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run verify:flows
+      - name: Accessibility
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run verify:a11y
+      - name: Privacy
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run verify:privacy

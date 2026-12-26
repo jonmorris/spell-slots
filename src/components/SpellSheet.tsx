@@ -6,6 +6,7 @@ import { canSwap, freeSlots, getDay, isOpen, preparedLater, spellNote, targetLab
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { ShareDays } from './ShareWin'
 import { SwapChoice } from './SwapChoice'
 
 interface SpellSheetProps {
@@ -55,6 +56,7 @@ export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSh
       <button className="btn ghost wide gap-top" onClick={onEdit}>
         {spell.ward ? 'Edit ward' : 'Edit spell'}
       </button>
+      <ShareDays id={spell.id} name={spell.name} />
       {/* Casting never puts a spell away, so finishing with one for good is a choice of its own. */}
       {spell.learned ? null : (
         <button

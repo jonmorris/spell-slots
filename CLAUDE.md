@@ -43,6 +43,8 @@ gets a new `Reversed` row; the old row stays.
 ## Conventions
 
 - Follow `docs/WRITING.md` when writing or changing any text people read.
+- Before merging, go through `docs/CHECKS.md` for accessibility, security and
+  privacy, as deeply as the change needs.
 - `src/game/` is pure logic with no React — keep it that way, and test it
   there rather than through the UI.
 - `npm test` is the fast loop. `npm run verify` needs `npm run build` first and

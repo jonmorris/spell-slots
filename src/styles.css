@@ -1092,6 +1092,8 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
  * Choosing spells
  * ------------------------------------------------------------------ */
 .scrim:focus { outline: none; }
+/* Focus is parked on these when the button that had it goes away. */
+[tabindex='-1']:focus { outline: none; }
 .segments { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--line); }
 .segments button { flex: 1 1 0; min-height: 44px; padding: 0 6px; white-space: nowrap; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
 .segments button[aria-pressed='true'] { background: var(--violet-deep); color: var(--text); }
@@ -1245,3 +1247,11 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 
 .with-xp { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
 .xp-earned { color: var(--gold); font-weight: 500; }
+
+/* ------------------------------------------------------------------ *
+ * Sharing a win
+ * ------------------------------------------------------------------ */
+/* The picture itself, small enough that the name field shows under it. */
+.share-card { display: block; width: min(100%, 38vh); min-width: 8rem; aspect-ratio: 4 / 5; margin: 0 auto; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+/* Only there to be copied into the picture. */
+.share-crest { position: absolute; width: 56px; height: 56px; overflow: hidden; visibility: hidden; }
