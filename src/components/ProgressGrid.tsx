@@ -62,7 +62,7 @@ export function ProgressGrid() {
                 <tr key={row.name}>
                   <th className="grid-name" scope="row"><span>{row.name}</span></th>
                   {days.map((date, i) => (
-                    <td key={date} className={`${i % 7 === 0 ? 'week' : ''}${row.dates.has(date) ? ' on' : ''}`}>
+                    <td key={date} className={`${i % 7 === 0 ? 'week' : ''}${row.dates.has(date) ? ' on' : date <= state.today && state.days[date]?.rest ? ' rest' : ''}`}>
                       {row.dates.has(date) ? <span className="sr-only">{group.id === 'ward' ? 'Held' : group.id === 'rest' ? 'Rested' : 'Done'}</span> : null}
                     </td>
                   ))}

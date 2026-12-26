@@ -16,9 +16,9 @@ function useRest(date: string) {
 /** Offers a day with nothing in it. It sits under everything else, so it is there without asking. */
 export function RestButton({ date }: { date: string }) {
   const { state } = useGame()
-  const rest = useRest(date)
+  const setResting = useRest(date)
   return (
-    <button className="btn ghost wide gap-top" onClick={() => rest(true)}>
+    <button className="btn ghost wide gap-top" onClick={() => setResting(true)}>
       {date === state.today ? 'Make today a rest day' : 'Make tomorrow a rest day'}
     </button>
   )
@@ -27,7 +27,7 @@ export function RestButton({ date }: { date: string }) {
 /** A rest day. It never lists what was prepared before, only says that it can come back. */
 export function RestDay({ date, onPrepare }: { date: string; onPrepare: () => void }) {
   const { state } = useGame()
-  const rest = useRest(date)
+  const setResting = useRest(date)
   const when = date === state.today ? 'today' : 'tomorrow'
   return (
     <div className="rest-day">
@@ -41,7 +41,7 @@ export function RestDay({ date, onPrepare }: { date: string; onPrepare: () => vo
           : 'If you change your mind, you can undo it.'}
       </p>
       <div className="rest-choices">
-        <button className="btn small" onClick={() => rest(false)}>Undo rest day</button>
+        <button className="btn small" onClick={() => setResting(false)}>Undo rest day</button>
         {freeSlots(state, date) > 0 ? <button className="btn ghost small" onClick={onPrepare}>Prepare a spell anyway</button> : null}
       </div>
     </div>

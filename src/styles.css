@@ -1177,6 +1177,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .grid thead [colspan] > span { position: sticky; left: calc(min(9.25rem, 50vw) + 6px); display: inline-block; margin-left: 6px; padding: 0; font-size: 0.8125rem; }
 .grid thead span b { display: block; color: var(--muted); }
 .grid .now span, .grid .now span b { color: var(--gold); }
+.grid td.rest { background: color-mix(in srgb, var(--mark) 14%, transparent); }
 .grid td.on { background: var(--mark); border-color: var(--bg); }
 .grid td.on.week { border-left-color: var(--faint); }
 .grid .grid-name { position: sticky; left: 0; z-index: 1; width: min(9.25rem, 50vw); min-width: min(9.25rem, 50vw); padding: 0 8px 0 16px; border-left: 0; background: var(--bg); text-align: left; line-height: 1.2; }

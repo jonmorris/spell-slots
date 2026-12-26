@@ -39,6 +39,18 @@ describe('a rest day', () => {
     expect(names(rest(full, false))).toEqual(['D', 'E', 'F', 'G', 'A'])
   })
 
+  it('brings back all of it after the limit was lowered', () => {
+    const s = run(rest(add(add(add(start(), 'A'), 'B'), 'C')), { type: 'setLimit', limit: 1 })
+    expect(names(rest(s, false))).toEqual(['A', 'B', 'C'])
+  })
+
+  it('leaves out a spell that is one of the day’s cantrips now', () => {
+    const s = rest(add(start(), 'A'))
+    const day = getDay(s, s.today)
+    const cantrips = [{ cantripId: s.spells[0].id, name: 'A', done: true, doneAt: null }]
+    expect(names(rest({ ...s, days: { ...s.days, [s.today]: { ...day, cantrips } } }, false))).toEqual([])
+  })
+
   it('can’t be chosen for a day that is over', () => {
     const s = later(start())
     expect(rest(s, true, addDays(s.today, -1))).toBe(s)
@@ -113,6 +125,11 @@ describe('around a rest day', () => {
     const resting = rest(s, true, tomorrow(s))
     expect(moveUpPlace(resting, catalogId)).toBe('rest')
     expect(names(run(resting, { type: 'moveUp', catalogId }), tomorrow(s))).toEqual([])
+    // The easier one was planned, so undoing the rest brings the harder one in its place.
+    const planned = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id })
+    const moved = run(rest(planned, true, tomorrow(s)), { type: 'moveUp', catalogId })
+    const back = getDay(rest(moved, false, tomorrow(s)), tomorrow(s)).items
+    expect(back.map((i) => moved.spells.find((x) => x.id === i.spellId)?.catalogId)).toEqual([catalogId])
   })
 
   it('buzzes for something cast, not for a finished day', () => {

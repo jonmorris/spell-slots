@@ -293,6 +293,14 @@ const putDay = (state: GameState, day: Day): GameState => ({
   days: { ...state.days, [day.date]: day },
 })
 
+/** Changes a day's plan. On a rest day that is what it set aside, so the change only shows if the rest is undone. */
+export function onPlan(state: GameState, date: string, change: (state: GameState) => GameState): GameState {
+  const day = getDay(state, date)
+  if (!day.rest) return change(state)
+  const changed = change(putDay(state, { ...day, items: day.rest.aside, rest: undefined }))
+  return putDay(state, { ...day, rest: { aside: getDay(changed, date).items } })
+}
+
 const refreshToday = (state: GameState) => putDay(state, materialize(state, state.today))
 
 /**
@@ -549,20 +557,25 @@ const followSpell = (item: Item, spell: Spell): Item => ({
   ...(spell.ward ? { ward: true, cue: '', target: null, tier: null } : { ward: undefined }),
 })
 
+/** Whether a spell is one of a day's cantrips. */
+const isCantripOn = (day: Day, spell: Spell) => day.cantrips.some((c) => c.cantripId === spell.id || c.cantripId === spell.catalogId)
+
 /**
  * Makes a day a rest day. What wasn't done yet is set aside, so nothing is left to do and
- * undoing the rest brings it back, apart from what no longer fits or was put away since.
+ * undoing the rest brings it back, apart from what no longer fits, is archived or became a cantrip since.
  */
 function setRest(state: GameState, date: string, on: boolean): GameState {
   const day = getDay(state, date)
   if (date < state.today || on === Boolean(day.rest)) return state
   if (on) return putDay(state, { ...day, items: day.items.filter((i) => i.done), rest: { aside: day.items.filter((i) => !i.done) } })
   const { rest, ...open } = day
+  // As many as the level allows, so a limit lowered since takes nothing off.
   const back = rest!.aside.flatMap((item) => {
     const spell = state.spells.find((s) => s.id === item.spellId)
-    return spell && isOpen(spell) && !day.items.some((i) => i.spellId === spell.id) ? [followSpell(item, spell)] : []
+    if (!spell || !isOpen(spell) || day.items.some((i) => i.spellId === spell.id) || isCantripOn(day, spell)) return []
+    return [followSpell(item, spell)]
   })
-  return putDay(state, { ...open, items: [...day.items, ...back.slice(0, freeSlots(state, date))] })
+  return putDay(state, { ...open, items: [...day.items, ...back.slice(0, Math.max(0, capacity(state) - day.items.length))] })
 }
 
 export function prepare(state: GameState, date: string, spellId: string): GameState {
@@ -571,7 +584,7 @@ export function prepare(state: GameState, date: string, spellId: string): GameSt
   if (!spell || !isOpen(spell) || date < state.today) return state
   if (day.items.some((i) => i.spellId === spellId) || freeSlots(state, date) === 0) return state
   // One occurrence can't count as both a cantrip and a spell.
-  if (day.cantrips.some((c) => c.cantripId === spell.id || c.cantripId === spell.catalogId)) return state
+  if (isCantripOn(day, spell)) return state
   const item: Item = {
     id: newId(),
     spellId,
@@ -734,16 +747,18 @@ function moveUp(state: GameState, catalogId: string): { state: GameState; place:
   // A repeat moves to the harder one, or the easier one would come back the day after.
   const repeats = added.spells.find((s) => s.catalogId === below && !s.archived && s.repeat.length > 0)
   if (repeats) added = patchSpell(patchSpell(added, spell.id, { repeat: repeats.repeat }), repeats.id, { repeat: [] })
-  if (getDay(added, date).rest) return { state: added, place: 'rest' }
-  const easier = getDay(added, date).items.find((i) => added.spells.some((s) => s.id === i.spellId && s.catalogId === below))
-  if (easier) {
-    const swapped = apply(added, { type: 'swap', date, itemId: easier.id, spellId: spell.id })
-    // When to do it comes along, and whether a repeat put it there.
-    if (swapped !== added) {
-      const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue, repeat: easier.repeat } : i))
-      return { state: putDay(swapped, { ...getDay(swapped, date), items }), place: 'swap' }
-    }
+  /** Puts it where the easier one was. When to do it comes along, and whether a repeat put it there. */
+  const swapIn = (s: GameState): GameState => {
+    const easier = getDay(s, date).items.find((i) => s.spells.some((x) => x.id === i.spellId && x.catalogId === below))
+    const swapped = easier ? apply(s, { type: 'swap', date, itemId: easier.id, spellId: spell.id }) : s
+    if (!easier || swapped === s) return s
+    const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue, repeat: easier.repeat } : i))
+    return putDay(swapped, { ...getDay(swapped, date), items })
   }
+  // Nothing is put on a rest day, but the swap is there if the rest is undone.
+  if (getDay(added, date).rest) return { state: onPlan(added, date, swapIn), place: 'rest' }
+  const swapped = swapIn(added)
+  if (swapped !== added) return { state: swapped, place: 'swap' }
   const next = prepare(added, date, spell.id)
   return { state: next, place: next === added ? 'full' : 'free' }
 }

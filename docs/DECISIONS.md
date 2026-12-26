@@ -1301,8 +1301,8 @@ allowed to do too". How it works is `status: proposed`:
 - **It is never a finished day.** Otherwise doing one of three and resting would pay the bonus
   for finishing. Nor does it affect one: every third finished day counts the same with rest
   days between. A day finished before the rest keeps its bonus.
-- **The Progress grid marks it** in a row of its own, so a rest is something you did and not
-  a gap. The row only appears once there has been one.
+- **The Progress grid marks it** in a row of its own and tints the whole day, so a rest is
+  something you did and not a gap. The row only appears once there has been one.
 - **It skips repeats without stopping them.** A spell set to repeat is set aside with
   the others and carries on at its next day. Repeats still give no XP for preparing.
 - **"Same as yesterday" looks past it**, to the last day that had a plan.

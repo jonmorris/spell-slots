@@ -4,8 +4,8 @@
  */
 
 import { addDays, weekday } from './date'
-import { freeSlots, getDay, isOpen, prepare } from './state'
-import type { Day, GameState, Spell } from './types'
+import { freeSlots, getDay, isOpen, onPlan, prepare } from './state'
+import type { GameState, Spell } from './types'
 
 const repeatsOn = (spell: Spell, date: string) => isOpen(spell) && spell.repeat.includes(weekday(date))
 
@@ -13,15 +13,6 @@ const repeatsOn = (spell: Spell, date: string) => isOpen(spell) && spell.repeat.
 function lastCue(state: GameState, spell: Spell, date: string): string {
   const day = Object.keys(state.days).filter((d) => d < date && state.days[d].items.some((i) => i.spellId === spell.id)).sort().pop()
   return (day && state.days[day].items.find((i) => i.spellId === spell.id)?.cue) || spell.cue
-}
-
-/** Changes a day's plan. On a rest day that is what it set aside, so repeats only show if the rest is undone. */
-function onPlan(state: GameState, date: string, change: (state: GameState) => GameState): GameState {
-  const day = getDay(state, date)
-  if (!day.rest) return change(state)
-  const put = (s: GameState, d: Day): GameState => ({ ...s, days: { ...s.days, [date]: d } })
-  const changed = change(put(state, { ...day, items: day.rest.aside, rest: undefined }))
-  return put(state, { ...day, rest: { aside: getDay(changed, date).items } })
 }
 
 function place(state: GameState, date: string, spell: Spell): GameState {

@@ -95,7 +95,9 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         <>
           <p className="day-sub">
             Everything you might want to do.{' '}
-            {forTomorrow
+            {forTomorrow && next.rest
+              ? 'Tomorrow is a rest day, and you can still prepare something for it.'
+              : forTomorrow
               ? room > 0
                 ? `${why}, so tap Prepare to do one tomorrow. ${slots}.`
                 : `${why} and tomorrow's slots are full, so preparing one means swapping.`

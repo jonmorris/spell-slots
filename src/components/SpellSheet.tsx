@@ -26,7 +26,7 @@ export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSh
   const usable = isOpen(spell)
   const tomorrow = addDays(state.today, 1)
   const later = preparedLater(state, spell.id)
-  const todayFits = freeSlots(state, state.today) > 0 || canSwap(state, state.today)
+  const todayFits = !getDay(state, state.today).rest && (freeSlots(state, state.today) > 0 || canSwap(state, state.today))
 
   return (
     <Sheet title={spell.name} subtitle={about || undefined} onClose={onClose}>
