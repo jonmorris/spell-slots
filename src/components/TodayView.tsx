@@ -114,7 +114,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
                     aria-label={item.done ? `More for ${item.name}` : `Change ${item.name}`}
                     onClick={() => (item.done ? setAgain(item.spellId) : setManaging(item.id))}
                   >
-                    ⋯
+                    <MoreDots />
                   </button>
                 )}
               </div>
@@ -231,6 +231,17 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
   )
 }
 
+/** The dots at the end of a spell, in a round button of their own so they look like one. */
+const MoreDots = () => (
+  <span className="slot-more" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor">
+      <circle cx="4" cy="10" r="1.75" />
+      <circle cx="10" cy="10" r="1.75" />
+      <circle cx="16" cy="10" r="1.75" />
+    </svg>
+  </span>
+)
+
 /** The room left in a day, as a slot you can tap to fill. */
 function EmptySlot({ free, onClick }: { free: number; onClick: () => void }) {
   if (free === 0) return null
@@ -294,7 +305,7 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
               <span className="slot-name">{item.name}</span>
               <span className="slot-meta">{['Prepared', branchFor(state, item)?.name, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
             </span>
-            <span className="slot-more" aria-hidden="true">⋯</span>
+            <MoreDots />
           </button>
         ))}
         <EmptySlot free={freeSlots(state, date)} onClick={onPrepare} />
