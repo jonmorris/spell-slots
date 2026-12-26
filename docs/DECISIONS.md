@@ -838,9 +838,10 @@ look different, which "helps visually represent that they're nots".
 
 ## Every section starts with its sub-tabs (2026-12-26)
 
-`status: proposed`. The owner pointed out that the three sections work a little
+The owner pointed out that the three sections work a little
 differently: Today and Character had sub-tabs with no title, Spellbook had a title above
 its sub-tabs, and Character's first sub-tab was also called Character.
+Shown pictures of tabs first and title first, the owner chose tabs first.
 
 - The sub-tabs come first in every section, in the same place, from one component,
   `SubTabs`. There is no visible title, because the bottom bar already names the section.
