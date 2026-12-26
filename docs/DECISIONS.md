@@ -394,8 +394,9 @@ work the same way, as the owner asked: pick any number, then choose the ones to
 start with, and the rest wait in the Spellbook, turned off. With no more
 picks than places, the choosing step is skipped. The first focus is worded
 as a choice for today only, since the owner wants switching to cost nothing. The
-planning question goes, because nothing uses its answer; the setting stays on the
-Character screen.
+planning question goes, because nothing uses its answer. The setting on the Character screen went
+too on 2026-12-26: the owner pointed out that choosing evening never stops anyone
+planning in the morning.
 
 The suggestions were rewritten the same day. The owner found some, such as
 "Complete one lesson", both vague and specific, and wants the list to show what
@@ -509,6 +510,8 @@ judgement calls made while building it:
 
 - Nothing carries over by itself. That would be a repeat schedule again, so it is a
   button each time, on Tomorrow and on a Today with nothing prepared.
+- The owner then suggested "same as yesterday" for a day started with nothing planned,
+  so the buttons use those words.
 - One tap fills the slots and opens the list with those spells ticked, because
   unticking one is quicker than ticking five.
 - With fewer free slots than spells, nothing is ticked and the button says Choose.

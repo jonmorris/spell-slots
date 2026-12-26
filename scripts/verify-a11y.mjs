@@ -133,7 +133,7 @@ async function screens(level) {
   await page.keyboard.press('Escape')
   await button(page, 'Tomorrow').click()
   await scan(page, at('Tomorrow'))
-  await button(page, 'Same spells as today').click()
+  await button(page, 'Same as today').click()
   await scan(page, at('bringing spells to tomorrow'))
   await page.keyboard.press('Escape')
   check(`${at('Tomorrow')} has what today has`, await page.locator('.slot:not(.empty)').count() === (level > 1 ? 2 : 1))
