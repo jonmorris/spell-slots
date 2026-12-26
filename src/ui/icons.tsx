@@ -20,11 +20,11 @@ export function CheckIcon({ className }: IconProps) {
   )
 }
 
-export function OrbIcon({ className }: IconProps) {
+export function SunIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>
-      <circle cx="12" cy="13" r="7" />
-      <path d="M12 2v2M4.6 5.6 6 7M19.4 5.6 18 7" />
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
     </svg>
   )
 }
