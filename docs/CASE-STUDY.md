@@ -368,7 +368,7 @@ They stand in for clumsy fingers, not for real people's opinions.
 At level 10 the owner found the climb slow. The numbers agreed: a level there took about four weeks. The totals came
 down to reach level 20 in about six months, and nobody lost a level. Cantrips such as a
 glass of water became repeatable at the same time, with a count but no target. Soon after,
-cantrips left the skill tree they never appeared on: now 20 in one list, plus your own.
+cantrips left the skill tree they never appeared on: now 20 in five simple categories, plus your own.
 
 The owner then asked for a reward for finishing everything prepared, so that a busy day is
 planned small. A streak was the obvious form, and the wrong one, because one bad day would

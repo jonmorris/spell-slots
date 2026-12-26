@@ -59,6 +59,7 @@ try {
   await button(`Add “${SECRET}”`).click()
   await button('Next').click()
   await button('Skip for now').click()
+  await button(/^Home/).click()
   await button('Make the bed').click()
   await button('Go to Today').click()
   await button('Write my own').click()

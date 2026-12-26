@@ -69,6 +69,7 @@ async function setUp(page) {
   await page.getByRole('dialog').getByRole('button', { name: /^Read five pages/ }).click()
   await page.getByRole('button', { name: 'Done', exact: true }).click()
   await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: /^Home/ }).click()
   await page.getByRole('button', { name: 'Make the bed' }).click()
   await page.getByRole('button', { name: 'Go to Today' }).click()
 }
