@@ -246,7 +246,7 @@ try {
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
     const after = await read(page)
-    check('an earlier save keeps its plan, level and progress', JSON.stringify([after.days[today].items, after.xp, after.level]) === JSON.stringify([saved.days[today].items, 1770, 8]))
+    check('an earlier save keeps its plan, level and progress', JSON.stringify([after.days[today].items, after.xp, after.level]) === JSON.stringify([saved.days[today].items, 1573, 8]))
     check('its spells no longer repeat', after.spells.length === 1 && !('recurrence' in after.spells[0]) && !('routines' in after.days[today]))
     await section(page, 'Character').click()
     check('a player past level 6 is offered records', await page.getByRole('region', { name: 'New ability: Personal records' }).isVisible())

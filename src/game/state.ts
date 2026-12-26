@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, HIGHER } from './catalog'
-import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
@@ -9,7 +9,7 @@ import { openBook, openSpells } from './books'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
 import { isWard, matchWards } from './tree'
-import type { AbilityId, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
+import type { AbilityId, CantripRecord, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -52,6 +52,7 @@ export function initialState(now = Date.now()): GameState {
     spells: [],
     cantrips: [],
     savedCantrips: [],
+    repeats: {},
     days: { [today]: emptyDay(today) },
     xp: 0,
     balance: CONFIG_VERSION,
@@ -98,6 +99,13 @@ const enrolledOnDate = (e: Enrollment, date: string) =>
 
 /** Cantrips that are still known, counted against the limit. */
 export const knownCantrips = (state: GameState) => state.cantrips.filter((e) => e.endsOn === null)
+
+/** Whether a cantrip can be cast more than once a day. One learned from a spell can't until the player says so. */
+export const canRepeat = (state: GameState, cantripId: string): boolean =>
+  state.repeats[cantripId] ?? cantripById(cantripId)?.repeats ?? false
+
+/** How many times a cantrip was cast on its day. */
+export const timesCast = (c: CantripRecord): number => (c.done ? (c.times ?? 1) : 0)
 
 export interface OwnCantrip {
   id: string
@@ -224,7 +232,7 @@ export function totals(state: GameState, since = '') {
   for (const day of Object.values(state.days)) {
     if (day.date < since) continue
     spells += day.items.filter((i) => i.done).length
-    cantrips += day.cantrips.filter((c) => c.done).length
+    cantrips += day.cantrips.reduce((sum, c) => sum + timesCast(c), 0)
     extras += day.extras.length
   }
   return { spells, cantrips, extras }
@@ -323,7 +331,11 @@ export type Action =
   | { type: 'holdLate'; itemId: string; now?: number }
   /** Closes the question about yesterday's ward. */
   | { type: 'closeWard'; itemId: string }
+  /** Casts a cantrip, once more if it repeats. One that doesn't is undone by a second tap. */
   | { type: 'toggleCantrip'; cantripId: string; now?: number }
+  /** Takes back one cast of a cantrip. */
+  | { type: 'uncastCantrip'; cantripId: string }
+  | { type: 'setRepeats'; cantripId: string; on: boolean }
   | { type: 'enroll'; cantripId: string; option?: string | null }
   /** `keep` leaves a learned one as a cantrip that is off, instead of a spell again. */
   | { type: 'unenroll'; cantripId: string; keep?: boolean }
@@ -368,7 +380,10 @@ export function xpEntries(state: GameState, date: string): XpEntry[] {
   const finished = state.accomplishments.filter((a) => a.date === date && a.kind !== 'book')
   return [
     ...day.items.filter((i) => i.done).map((i) => ({ id: i.id, name: [i.name, i.target].filter(Boolean).join(' · '), xp: XP.spell })),
-    ...day.cantrips.filter((c) => c.done).map((c) => ({ id: c.cantripId, name: c.name, xp: XP.cantrip })),
+    ...day.cantrips.filter((c) => c.done).map((c) => {
+      const times = timesCast(c)
+      return { id: c.cantripId, name: times > 1 ? `${c.name} · ${times} times` : c.name, xp: XP.cantrip * Math.min(times, PAID_CASTS) }
+    }),
     ...day.extras.map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
     ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: XP.finish })),
     ...(day.ahead ? [{ id: 'ahead', name: 'Prepared for tomorrow', xp: XP.ahead }] : []),
@@ -472,6 +487,20 @@ function sessionOf(goal: Goal, done: boolean, amount = goal.session): Pick<Item,
   return { amount: did, target: `${did} ${goal.unit}` }
 }
 
+/** Sets how many times a cantrip was cast today. */
+function castTimes(state: GameState, cantripId: string, change: (times: number) => number, now: number): GameState {
+  const day = getDay(state, state.today)
+  const cantrips = day.cantrips.map((c) => {
+    if (c.cantripId !== cantripId) return c
+    const before = timesCast(c)
+    const times = Math.max(0, change(before))
+    // Taking one back leaves the time of the first.
+    const when = before > 0 && times > 0 ? {} : stamp(times > 0, now)
+    return { ...c, ...when, times: times > 1 ? times : undefined }
+  })
+  return putDay(state, { ...day, cantrips })
+}
+
 function mapItems(state: GameState, date: string, itemId: string, fn: (i: Item) => Item | null): GameState {
   const day = getDay(state, date)
   const items = day.items.flatMap((i) => {
@@ -545,7 +574,8 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
     eligibleOn: spell.eligibleOn ?? roomy.today,
     askAfter: null,
   })
-  const next = enroll(learned, spellId, { notToday: castToday })
+  // It starts as once a day, whatever was chosen if it was a cantrip before.
+  const next = enroll({ ...learned, repeats: { ...learned.repeats, [spellId]: false } }, spellId, { notToday: castToday })
 
   // It leaves the days it is a cantrip on. Before that, it keeps the slot it has.
   const startsOn = next.cantrips.find((e) => e.cantripId === spellId)!.startsOn
@@ -807,12 +837,15 @@ function apply(state: GameState, action: Action): GameState {
       return mapItems(state, addDays(state.today, -1), action.itemId, (i) => (i.ward ? { ...i, closed: true } : i))
 
     case 'toggleCantrip': {
-      const day = getDay(state, state.today)
-      const cantrips = day.cantrips.map((c) =>
-        c.cantripId === action.cantripId ? { ...c, ...stamp(!c.done, action.now ?? Date.now()) } : c,
-      )
-      return putDay(state, { ...day, cantrips })
+      const repeats = canRepeat(state, action.cantripId)
+      return castTimes(state, action.cantripId, (n) => (repeats || n === 0 ? n + 1 : n - 1), action.now ?? Date.now())
     }
+
+    case 'uncastCantrip':
+      return castTimes(state, action.cantripId, (n) => n - 1, Date.now())
+
+    case 'setRepeats':
+      return { ...state, repeats: { ...state.repeats, [action.cantripId]: action.on } }
 
     case 'enroll': {
       const entry = cantripById(action.cantripId)

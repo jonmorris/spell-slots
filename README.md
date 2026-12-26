@@ -45,12 +45,15 @@ Bug reports go in GitHub issues.
   yours for good.
 - **Cantrips.** Small repeatable actions picked from a set list, or learned from
   a spell you have mastered. They use no
-  slot and have their own count. Save as many as interest you and swap them in
+  slot and have their own count. Some, such as a glass of water, can be cast again and
+  again: Today shows how many, with no total to reach. Tap a cantrip in the Spellbook to
+  choose whether it repeats. Save as many as interest you and swap them in
   when you like.
 - **Side quests.** On trial. Today offers one small optional thing, or you can write
   your own. It uses no slot, and there is one at a time and at most one done a day.
   Yours waits until you do it or drop it. Ignoring the suggestion costs nothing.
-- **XP.** Everything you complete gives some: 10 for a spell or ward, 2 for a cantrip or side quest,
+- **XP.** Everything you complete gives some: 10 for a spell or ward, 2 for a side quest,
+  2 each for the first three casts of a cantrip in a day,
   2 once a day for preparing at least one spell for tomorrow,
   20 for finishing a multi-day spell, challenge or campaign. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
@@ -66,9 +69,12 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 
 | Level | 1 | 2  | 3  | 4   | 5   | 10    | 15    | 20    |
 | ----- | - | -- | -- | --- | --- | ----- | ----- | ----- |
-| XP    | 0 | 30 | 80 | 200 | 420 | 3,500 | 9,300 | 20,000 |
+| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 7,200 | 13,500 |
 | Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
+
+Level 20 takes about 6 months of doing everything, or 9 months of doing two thirds of it.
+From level 10, a level takes about 2 to 3 weeks at that pace.
 
 The frame around your level grows more ornate at every level, most of all at a
 new rank. Pick metal, a book cover or an astrolabe under the card on Character.
@@ -177,9 +183,10 @@ scripts/       icon generation and the browser verification run
 scheduled, so editing a spell or a schedule never rewrites the past.
 
 **XP follows the day's record.** After every action, what today's record is worth
-is compared with what it was worth before, and the difference is paid. Undo and
-repeat casts can't pay twice. Changing the numbers means raising the version in
-`config.ts` and carrying saves over in `storage.ts`.
+is compared with what it was worth before, and the difference is paid. Undoing
+something and doing it again can't pay twice. Level totals can come down freely: a save
+keeps its XP and moves up when it loads. Any other change to the numbers means raising
+the version in `config.ts` and carrying saves over in `storage.ts`.
 
 ## Your data
 

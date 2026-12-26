@@ -504,6 +504,24 @@ h1, h2, h3, b { font-weight: 500; }
 
 .cantrip.done .cantrip-name { color: var(--faint); text-decoration: line-through; }
 
+/* It can be cast again, so it never looks finished. */
+.cantrip.repeats .cantrip-box svg { color: var(--cantrip); }
+.cantrip.repeats.done .cantrip-box svg { color: var(--bg-deep); }
+.cantrip.repeats.done .cantrip-name { color: inherit; text-decoration: none; }
+.cantrip-times { flex: none; font-size: 0.8125rem; color: var(--cantrip); font-variant-numeric: tabular-nums; }
+
+.cantrip-undo {
+  flex: none;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin-right: -8px;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+  color: var(--faint);
+  background: none;
+}
+.cantrip-undo:hover { color: var(--text); }
+
 .inline-add {
   display: flex;
   flex-wrap: wrap;

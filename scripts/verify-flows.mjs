@@ -456,7 +456,7 @@ async function keeper(me) {
   const goal = { total: 10, start: 0, unit: 'pages', session: 10, finishedOn: null }
   const item = { id: 'i', spellId: id, name: 'Read it', cue: '', target: '10 pages', tier: null, amount: 10, done: true, doneAt: null }
   await reopen(JSON.stringify({
-    ...save, level: 11, seenLevel: 11, xp: 4650, abilities: { goals: 'on' },
+    ...save, level: 11, seenLevel: 11, xp: 3400, abilities: { goals: 'on' },
     spells: [{ ...save.spells[0], name: 'Read it', catalogId: null, archived: false, goal }],
     days: { ...save.days, [date]: { date, items: [item], cantrips: [], extras: [] } },
   }))
@@ -464,11 +464,62 @@ async function keeper(me) {
   await tap(/^Read it/)
   await shot('goal')
   await tap('Mark finished')
-  check('a goal can be finished on a later day, for its XP', (await stored()).xp === 4670 && (await sees('finished')))
+  check('a goal can be finished on a later day, for its XP', (await stored()).xp === 3420 && (await sees('finished')))
 
   await reopen('{"version":2,')
   await page.getByRole('button', { name: 'Get started' }).waitFor()
   check('a damaged save is kept, not written over', (await page.evaluate(() => localStorage.getItem('spell-slots/unreadable'))) === '{"version":2,')
+}
+
+/** Comes back at level 10 from when levels took longer, then drinks a lot of water. */
+async function sipper(me) {
+  const { page, button, check, tap, section, top, sees, shot } = me
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Drink a glass of water')
+  await tap('Make the bed')
+  await tap('Go to Today')
+  const save = await stored()
+  const levelLog = Array.from({ length: 10 }, (_, i) => ({ level: i + 1, date: save.today }))
+  await page.evaluate((s) => localStorage.setItem('spell-slots/v2', s), JSON.stringify({ ...save, level: 10, seenLevel: 10, xp: 4300, levelLog }))
+  await page.reload({ waitUntil: 'load' })
+  await tap('Continue')
+  const moved = await stored()
+  check('a level 10 save moves up and keeps its XP', moved.level === 12 && moved.xp === 4300)
+
+  const water = button(/^Drink a glass of water/)
+  const undo = button('Undo one: Drink a glass of water')
+  const before = await water.boundingBox()
+  for (let i = 0; i < 4; i++) await water.tap()
+  check('a cantrip that repeats counts each tap', await sees('4 today'))
+  check('and pays for the first three', (await stored()).xp === 4306)
+  const after = await water.boundingBox()
+  check('counting moves nothing', before.y === after.y && before.width === after.width && before.height === after.height)
+  await tap('Make the bed')
+  await shot('counted')
+  await undo.tap()
+  await undo.tap()
+  check('undo takes back one at a time, with its XP', (await sees('2 today')) && (await stored()).xp === 4306)
+  await tap('Make the bed')
+  check('one that does not repeat is undone by a second tap', (await stored()).xp === 4304)
+  await tap('XP log')
+  check('the XP log has it on one line', await sees('Drink a glass of water · 2 times'))
+  await shot('log')
+  await page.keyboard.press('Escape')
+
+  await section('Spellbook')
+  await top('Cantrips')
+  await tap(/^Make the bed/)
+  await page.getByRole('switch', { name: 'More than once a day' }).tap()
+  await shot('switch')
+  await page.keyboard.press('Escape')
+  await section('Today')
+  await button(/^Make the bed/).tap()
+  await button(/^Make the bed/).tap()
+  check('any cantrip can be set to repeat', (await page.getByText('2 today').count()) === 2)
 }
 
 try {
@@ -485,6 +536,7 @@ try {
     person('refresher', refresher),
     person('curious', curious, 'no-preference'),
     person('keeper', keeper),
+    person('sipper', sipper),
   ])
 } finally {
   await browser?.close()

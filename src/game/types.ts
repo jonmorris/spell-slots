@@ -78,6 +78,8 @@ export interface Item extends Done {
 export interface CantripRecord extends Done {
   cantripId: string
   name: string
+  /** How many times it was cast that day, when more than once. */
+  times?: number
 }
 
 /** Something done without a slot: a side quest, or a thing logged before "Also done" was removed. */
@@ -228,6 +230,8 @@ export interface GameState {
   cantrips: Enrollment[]
   /** Catalog ids of the player's cantrips, on or off. Ones learned from a spell are kept on the spell. */
   savedCantrips: string[]
+  /** Whether each cantrip can be cast more than once a day, where the player has said. The rest follow the catalog. */
+  repeats: Record<string, boolean>
   days: Record<string, Day>
   xp: number
   /** Which balance `xp` was earned under. */

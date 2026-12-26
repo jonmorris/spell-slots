@@ -398,7 +398,7 @@ nothing. The owner chose to try this instead:
 - A spell gives 10 XP, a cantrip 2, and finishing a goal, challenge or
   campaign 20. An unplanned extra gave 2 until "Also done" was removed.
 - Undoing something takes its XP back, including a level it caused.
-- Level totals rise to match. Level 2 takes about three days, and level 20 about
+- *Changed on 2026-12-26: see Faster levels.* Level totals rise to match. Level 2 takes about three days, and level 20 about
   a year of filling every slot and doing every cantrip, or 18 months at two
   thirds of that. The specification's 18 months assumed one cast a day.
 
@@ -457,6 +457,42 @@ as they happen, in setup, as hints or in the UI. `status: proposed`:
 - The XP log starts with what gives XP. Finishing a goal, challenge or campaign is listed
   once the player has that ability. Both take their amounts from `XP` in the config.
 - Setup stays without the numbers, to keep it short.
+
+### Faster levels (2026-12-26)
+
+The owner said "I feel like a year might be too long. Progression even at level 10 I'm at
+feels slow", and agreed to the pace below. The exact totals are `status: proposed`:
+
+- Level 20 takes 180 days of filling every slot, casting every cantrip three times, a side
+  quest and preparing for tomorrow. Two thirds of that takes 269. It was 335 and 503.
+- Levels 2 to 6 stay as they were. A level around 10 takes about two weeks at two thirds,
+  and the last ones a little over three. They took four weeks, and up to eight or nine.
+- Without repeating any cantrip, level 20 takes 230 days of everything else.
+- Every total is the same or lower, so XP is left alone and a level can only go up. The
+  level is worked out when a save loads, and the usual pop-up lists all the new levels
+  bring, with their skill points.
+- `CONFIG_VERSION` stays the same. An older build still open in another tab would take a
+  higher version for a save from the first balance and convert its XP wrongly.
+- Casting in such a tab works the level out by the old totals, so it shows lower there.
+  The XP is right, and the new build puts the level back when it next loads.
+
+### Cantrips that repeat (2026-12-26)
+
+The owner said "maybe cantrips can be done multiple times", because "like water needs that
+it's not just once", and agreed to this. The defaults are `status: proposed`:
+
+- Each cantrip either repeats or is once a day, and a switch inside it changes that. Water,
+  stretching, walking, dishes, reading a page and texting a friend start out repeating.
+  Making the bed, flossing, the phone and one good thing don't. Nor does a cantrip learned
+  from a spell.
+- Today says "3 today", never "3 of 8". There is no target to fall short of.
+- The first three casts a day give 2 XP each. Later ones count without XP, so tapping
+  can't level anyone up.
+- A tap always adds one, so a mis-tap needs its own **Undo** beside the count. It takes
+  back one cast and any XP that cast gave. Its place is kept free, so nothing moves.
+- Practice, mastery and the Progress grid count days, so repeats don't speed them up.
+- A repeating cantrip has a plus and is never struck through, because a check and a line
+  mean finished.
 
 ## A warmer opening
 

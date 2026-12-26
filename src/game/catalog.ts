@@ -7,6 +7,8 @@ export interface CatalogEntry {
   finish?: string
   /** Bounded template choices. The first is the default. */
   options?: string[]
+  /** A cantrip that starts out castable more than once a day. The player can change it. */
+  repeats?: boolean
 }
 
 /** A spell that has to be earned. `needs` is the only place that says how. */
@@ -38,9 +40,9 @@ export const BOOKS: Book[] = [
     id: 'vitality',
     name: 'Vitality',
     cantrips: [
-      { id: 'water', name: 'Drink a glass of water' },
-      { id: 'stretch', name: 'Stretch for five minutes' },
-      { id: 'short-walk', name: 'Walk for five minutes' },
+      { id: 'water', name: 'Drink a glass of water', repeats: true },
+      { id: 'stretch', name: 'Stretch for five minutes', repeats: true },
+      { id: 'short-walk', name: 'Walk for five minutes', repeats: true },
       { id: 'floss', name: 'Floss' },
       { id: 'no-phone', name: 'Keep your phone out of bed', finish: 'Phone left out of reach for the night' },
     ],
@@ -80,7 +82,7 @@ export const BOOKS: Book[] = [
     name: 'Hearth',
     cantrips: [
       { id: 'bed', name: 'Make the bed' },
-      { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty' },
+      { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', repeats: true },
     ],
     spells: [
       { id: 'dinner', name: 'Cook dinner at home' },
@@ -101,7 +103,7 @@ export const BOOKS: Book[] = [
     id: 'knowledge',
     name: 'Knowledge',
     cantrips: [
-      { id: 'read-page', name: 'Read one page' },
+      { id: 'read-page', name: 'Read one page', repeats: true },
       { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written' },
     ],
     spells: [
@@ -124,7 +126,7 @@ export const BOOKS: Book[] = [
   {
     id: 'kinship',
     name: 'Kinship',
-    cantrips: [{ id: 'text-friend', name: 'Text a friend' }],
+    cantrips: [{ id: 'text-friend', name: 'Text a friend', repeats: true }],
     spells: [
       { id: 'call-family', name: 'Call someone in your family' },
       { id: 'friend-plans', name: 'Make plans with a friend', finish: 'A day picked' },

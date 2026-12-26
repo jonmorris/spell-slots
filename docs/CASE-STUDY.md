@@ -360,6 +360,10 @@ a hurry, someone back after a week. The one in a hurry found the worst problem, 
 spell that vanished on Done. The runs became a script, so later changes get the same check.
 They stand in for clumsy fingers, not for real people's opinions.
 
+At level 10 the owner found the climb slow. The numbers agreed: a level there took about four weeks. The totals came
+down to reach level 20 in about six months, and nobody lost a level. Cantrips such as a
+glass of water became repeatable at the same time, with a count but no target.
+
 Things to avoid didn't fit "cast a spell when you've done it", because "No alcohol" isn't
 finished until the day is. The first idea kept them outside the slots, as costing no time.
 The owner's answer, that time isn't really what a slot stands for, made them wards:
@@ -408,3 +412,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Gave wards their own branch on the skill tree |
 | 2026-12-26 | 13 | Redrew the crest as a star that gains points at each rank |
 | 2026-12-26 | 13 | Made a refresh keep your place and load the newest version |
+| 2026-12-26 | 13 | Shortened the levels and let cantrips repeat |
