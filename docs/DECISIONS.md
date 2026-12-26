@@ -1063,7 +1063,7 @@ Judgement calls made while building it:
 - Undoing the cast that earned a tier takes it back that day. After that it stays.
 - What was done before this counts. A walk already named "Walk 20 minutes" becomes
   the tier 2 spell.
-- The offer is a card on Today and is made once.
+- The offer is a line on Today that opens to the rest, and is made once.
 - The owner then asked to be prompted to move up, not just told. Saying yes adds the harder
   spell and prepares it for tomorrow, in place of the easier one if that was there. It
   never goes over tomorrow's slots, and the card says beforehand where the spell will go.
@@ -1379,7 +1379,7 @@ Simulated users stumbled on these. Asked whether to fix all four or some, the ow
 - A spell moved past tomorrow has no screen until its day comes, so the Spellbook shows
   the day. Its sheet can also unprepare it.
 - Once everything today is cast there is nothing to swap, so Prepare in the Spellbook is
-  for tomorrow, and the line above the list says so.
+  for tomorrow, and the note beside **Prepared** says so.
 - The tree says "10 days of tier 2" instead of "After 10 days", which sounded like waiting.
   "Do it on 10 days" was suggested first, but under a locked spell it seems to mean that
   spell, not the one before it.
@@ -1662,7 +1662,7 @@ and the rest is `status: proposed`.
   every number too soon for it to mean anything.
 - **Days: 7, 30, 100, 200 and 365, then every 365.** These are days with a spell cast or a ward
   held, in a row or not, so there is nothing to lose. The card says so.
-- **It doesn't interrupt.** A small card sits under the day's slots, so no spell moves. While
+- **It doesn't interrupt.** A small card sits at the end of Today, so nothing moves. While
   that place is off the screen, the card waits at the bottom of the screen instead.
 - **It can't be missed.** It stays, through a refresh or a new day, until it is closed.
 - **Once each.** Undoing the cast takes a waiting one back. A closed one never returns. If two
@@ -1763,3 +1763,27 @@ The owner registered dailyspellslots.com and dailyspellslots.app. How they are u
   stays in `vite.config.ts`, so both sites get it.
 - Wrangler, Cloudflare's tool, is a development package so that its version is pinned
   and the headers can be tested before a release. None of it reaches the app.
+
+## Nothing moves by itself (2026-12-26)
+
+The owner said: "I see text that gets added and removed that moves things around. I don't
+think we should be doing that at all." A check that makes 46 taps, holds and typed changes
+found that 29 of them moved something on a 360px screen, some by more than 100px. How it is
+fixed is `status: proposed`:
+
+- **Less text comes and goes.** The hint for a first cast is now part of the spell's own line.
+  The Spellbook's line about full slots is a short note beside **Prepared**, always there.
+- **A line that changes keeps room for the longest thing it can say.** That is `Room` in
+  `src/ui/Still.tsx`. It covers a spell before and after it is cast, and a quest's next task.
+- **A button that goes away leaves its place empty until the page is next opened.** That is
+  `Keep`, in the same file.
+- **Whatever comes up after a cast goes at the end of Today,** and waits over the bottom of
+  the screen while the end is out of view: a milestone, the offer to tap, a stronger spell, a
+  goal's last question. Apart from the offer to tap, one shows at a time. The stronger spell
+  is one line that opens, because its full card covered a spell.
+- **A row stays under the finger.** Preparing a spell or adding a cantrip in the Spellbook
+  marks it where it is. It is sorted into its group when the list is next opened.
+- **What someone opens or closes may move things.** Folding a list open, dismissing
+  yesterday's ward and switching to another page all do what was asked. So may an error.
+
+`npm run verify:still` checks this on every pull request, at two phone widths.

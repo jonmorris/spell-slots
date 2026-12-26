@@ -5,10 +5,13 @@ import { useGame } from '../store'
 import { count } from '../ui/count'
 import { CheckIcon, ChevronRightIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
+import { Room } from '../ui/Still'
 import { SideQuest } from './SideQuest'
 
 /** How long a task stays ticked on its line before the next one takes its place, so a slip can be undone right there. */
 const STAYS = 1600
+
+const FINISH = 'Nothing left to do. Tick it to finish.'
 
 /** How far along a list of tasks is. One not begun says how much there is instead. */
 export function tally(tasks: QuestTask[]): string {
@@ -39,7 +42,7 @@ export function Quests() {
 
 /** A quest's next task. The box completes it, and the rest of the line opens the whole list. */
 function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
-  const { dispatch } = useGame()
+  const { state, dispatch } = useGame()
   /** Read out when the line moves on by itself. */
   const [said, setSaid] = useState('')
   const [ticked, setTicked] = useState<string | null>(null)
@@ -59,6 +62,15 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
   const just = group ? { group, task: group.tasks.find((t) => t.id === ticked)! } : null
   const shown = just ?? nextTask(quest)
 
+  // The line changes by itself, so it keeps room for the longest thing it can say today.
+  const names = [quest.name, ...quest.groups.flatMap((g) => g.tasks.filter((t) => !t.doneOn || t.doneOn === state.today).map((t) => taskLabel(g, t)))]
+  const body = (name: string, note: string) => (
+    <span className="quest-body">
+      <span className="cantrip-name"><Room of={names}>{name}</Room></span>
+      <small><Room of={[`${quest.name} · ${tally(tasksOf(quest))}`, FINISH]}>{note}</Room></small>
+    </span>
+  )
+
   const announced = <span className="sr-only" aria-live="polite">{said}</span>
 
   if (!shown && !quest.doneOn)
@@ -69,10 +81,7 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
           <span className="cantrip-box" />
         </button>
         <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
-          <span className="quest-body">
-            <span className="cantrip-name">{quest.name}</span>
-            <small>Nothing left to do. Tick it to finish.</small>
-          </span>
+          {body(quest.name, FINISH)}
           <ChevronRightIcon />
         </button>
       </div>
@@ -84,10 +93,7 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
         {announced}
         <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
           <span className="cantrip-box"><CheckIcon /></span>
-          <span className="quest-body">
-            <span className="cantrip-name">{quest.name}</span>
-            <small>Quest complete</small>
-          </span>
+          {body(quest.name, 'Quest complete')}
           <ChevronRightIcon />
         </button>
       </div>
@@ -111,10 +117,7 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
         <span className="cantrip-box">{done ? <CheckIcon /> : null}</span>
       </button>
       <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
-        <span className="quest-body">
-          <span className="cantrip-name">{label}</span>
-          <small>{quest.name} · {tally(tasksOf(quest))}</small>
-        </span>
+        {body(label, `${quest.name} · ${tally(tasksOf(quest))}`)}
         <ChevronRightIcon />
       </button>
     </div>

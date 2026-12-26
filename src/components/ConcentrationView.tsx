@@ -43,11 +43,10 @@ export function ConcentrationView({ item, onBack, onCast }: { item: Item; onBack
 
       <Checklist item={item} date={state.today} />
 
-      {timer ? (
-        <div className="focus-clock" role="timer" aria-label="Time concentrating">
-          {clock(timerElapsed(state, now))}
-        </div>
-      ) : null}
+      {/* There before it is started, so the button stays under the finger that starts it. */}
+      <div className={timer ? 'focus-clock' : 'focus-clock is-off'} role="timer" aria-label="Time concentrating">
+        {clock(timer ? timerElapsed(state, now) : 0)}
+      </div>
       <button
         className="btn"
         onClick={() => dispatch({ type: running ? 'pauseTimer' : 'runTimer', now: Date.now() })}

@@ -18,11 +18,15 @@ export function useKeepFocus() {
       if (!around.some((el) => el.tagName === 'DIALOG')) onPage = around
     }
 
+    // Something can also be hidden with its place kept. The browser only notices that a moment later.
+    const there = (el: Element) => el.isConnected && getComputedStyle(el).visibility !== 'hidden'
+
     const recover = () => {
-      if (inside.length === 0 || document.activeElement !== document.body || inside[0].isConnected) return
+      const at = document.activeElement
+      if (inside.length === 0 || there(inside[0]) || (at && at !== document.body && there(at))) return
       const dialog = document.querySelector('dialog[open]')
       const next = [...inside, ...onPage, document.querySelector('main')].find((el): el is HTMLElement =>
-        el instanceof HTMLElement && el.isConnected && el.id !== 'root' && (!dialog || dialog.contains(el)))
+        el instanceof HTMLElement && there(el) && el.id !== 'root' && (!dialog || dialog.contains(el)))
       if (!next) return
       if (!next.matches('button, a, input, select, textarea, [tabindex]')) next.tabIndex = -1
       next.focus({ preventScroll: true })
@@ -30,7 +34,7 @@ export function useKeepFocus() {
 
     document.addEventListener('focusin', remember)
     const changes = new MutationObserver(recover)
-    changes.observe(document.body, { childList: true, subtree: true })
+    changes.observe(document.body, { childList: true, subtree: true, attributeFilter: ['class'] })
     return () => {
       document.removeEventListener('focusin', remember)
       changes.disconnect()

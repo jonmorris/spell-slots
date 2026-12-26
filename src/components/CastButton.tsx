@@ -3,6 +3,7 @@ import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { playCharge } from '../ui/sound'
 import { useHold } from '../ui/useHold'
+import { Keep } from '../ui/Still'
 import { Emblem } from './Emblem'
 import { Orb } from './Orb'
 
@@ -72,14 +73,14 @@ export function HoldOffer({ shorts }: { shorts: number }) {
   return (
     // Always here, so screen readers notice when it fills.
     <div aria-live="polite">
-      {state.settings.holdToCast && shorts >= 2 ? (
-        <div className="hold-offer">
+      <Keep>{state.settings.holdToCast && shorts >= 2 ? (
+        <div className="card hold-offer">
           <p className="section-note">Would you rather tap? You can change it back in Settings.</p>
           <button className="btn small" onClick={() => dispatch({ type: 'setHoldToCast', value: false })}>
             Use a tap instead
           </button>
         </div>
-      ) : null}
+      ) : null}</Keep>
     </div>
   )
 }

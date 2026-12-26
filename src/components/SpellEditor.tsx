@@ -104,9 +104,6 @@ export function SpellEditor({ spellId, startAsWard = false, onClose }: Props) {
         <label htmlFor="spell-due">Due date (optional)</label>
         <input id="spell-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
       </div>
-      {!adds && tiers.length > 0 ? (
-        <TierPicker label="How much each time" tiers={tiers} value={target} onChange={setTarget} />
-      ) : null}
       <details className="more" open={extras}>
         <summary>More options</summary>
         <div className="field">
@@ -179,6 +176,8 @@ export function SpellEditor({ spellId, startAsWard = false, onClose }: Props) {
             ) : null}
           </div>
         ) : null}
+        {/* Under the box it is made from, so typing there moves nothing above it. */}
+        {tiers.length > 0 ? <TierPicker label="How much each time" tiers={tiers} value={target} onChange={setTarget} /> : null}
       </details>
       </>}
 

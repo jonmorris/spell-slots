@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
@@ -7,10 +7,13 @@ import { XP } from '../game/config'
 import { questsToday } from '../game/quests'
 import { planFor, runLabel, stepOf } from '../game/campaigns'
 import { currentSideQuest } from '../game/sidequests'
+import { milestoneReached } from '../game/milestones'
+import { offeredTier } from '../game/tiers'
 import type { Item } from '../game/types'
 import type { Place } from '../place'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { Keep, Room } from '../ui/Still'
 import { CantripRow } from './CantripRow'
 import { CastButton, HoldOffer } from './CastButton'
 import { Checklist } from './Checklist'
@@ -36,9 +39,9 @@ const ready = (item: Item) =>
   item.checklist ? `${item.checklist.filter((t) => t.done).length}/${item.checklist.length} ready` : null
 
 /** What a prepared spell is up to, in a word. */
-const status = (item: Item, focused: boolean, signature: boolean) => {
+const status = (item: Item, focused: boolean, signature: boolean, hinted: boolean) => {
   if (item.done) return `${signature ? 'Signature ' : ''}${item.ward ? 'held' : 'cast'}`.replace(/^./, (c) => c.toUpperCase())
-  return focused ? 'Concentrating' : item.runId ? null : item.repeat ? 'Repeats' : item.ward ? null : 'Prepared'
+  return focused && !hinted ? 'Concentrating' : item.runId ? null : item.repeat ? 'Repeats' : item.ward || hinted ? null : 'Prepared'
 }
 
 /** The heading: an open book, then a count, then permission to stop. */
@@ -74,7 +77,10 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   /** Taps in a row that should have been held. Two of them, and a tap is offered instead. */
   const [shorts, setShorts] = useState(0)
   const hold = state.settings.holdToCast
-  const press = hold ? 'Press and hold' : 'Tap'
+  /** Until the first cast ever, one spell says how. The row keeps that room until the page is next opened. */
+  const [learning] = useState(!hasCast(state))
+  const hinted = hasCast(state) ? undefined : day.items.find((i) => !i.done && !i.ward) ?? day.items.find((i) => !i.done)
+  const howTo = (item: Item) => `${hold ? 'Press and hold' : 'Tap'} ${item.ward ? 'tonight or tomorrow' : 'to cast'}`
 
   const total = day.items.length
   const free = freeSlots(state, state.today)
@@ -86,6 +92,9 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   const cantripsDone = day.cantrips.filter((c) => c.done).length
 
   const focus = concentratingOn(state)
+  /** Everything concentrated on while this page is open. Casting it ends that, which shortens its line. */
+  const wasFocus = useRef(new Set<string>())
+  if (focus) wasFocus.current.add(focus.id)
 
   const goals = abilityOn(state, 'goals')
   const spellOf = (item: Item) => state.spells.find((s) => s.id === item.spellId)
@@ -102,6 +111,27 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
     if (!item.done && goals && spellOf(item)?.goal) setCasting(item.id)
     else dispatch({ type: 'toggleItem', itemId: item.id })
   }
+
+  /** The line under a spell's name, in each of the ways it can read. `how` says how to cast it. */
+  const details = (item: Item, { done = item.done, focused = item === focus, how }: { done?: boolean; focused?: boolean; how?: string } = {}) =>
+    [
+      item.ward ? null : how,
+      status({ ...item, done }, focused, signature?.spellId === item.spellId, how !== undefined),
+      runLabel(state, item),
+      item.ward ? 'Ward' : null,
+      item.ward && !done ? how ?? 'Mark it tonight or tomorrow' : null,
+      item.target,
+      done ? null : ready(item),
+      item.cue,
+    ].filter(Boolean).join(' · ')
+
+  /** Everything the line can say while this page is open, so the row keeps room for the longest. */
+  const canSay = (item: Item) => [
+    details(item, { done: false }),
+    details(item, { done: true }),
+    wasFocus.current.has(item.id) ? details(item, { done: false, focused: true }) : null,
+    learning ? details(item, { done: false, how: howTo(item) }) : null,
+  ]
 
   /** What needs no slot. */
   const small = (
@@ -167,9 +197,11 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
                   }}
                   onShort={() => setShorts(shorts + 1)}
                   meta={(
-                    <Cheered item={item}>
-                      {[status(item, item === focus, signature?.spellId === item.spellId), runLabel(state, item), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}
-                    </Cheered>
+                    <Room of={canSay(item)}>
+                      {item === hinted ? details(item, { how: howTo(item) })
+                        : item.done && item.cheer ? <>{item.ward ? 'Held' : 'Cast'} · <span className="cheer">{item.cheer}</span></>
+                        : details(item)}
+                    </Room>
                   )}
                 />
                 {item.done && !spellOf(item) ? null : (
@@ -184,39 +216,13 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
               </div>
             ))}
 
-            {total > 0 && !hasCast(state) ? (
-              <p className="section-note block">
-                {day.items.every((i) => i.ward) ? `Made it through the day? ${press} to mark it held.` : `Finished one? ${press} to cast it.`}
-              </p>
-            ) : null}
-            <HoldOffer shorts={shorts} />
-
-            <MilestoneNote />
-
-            {resting ? null : <TierOffer />}
-
-            {reached?.goal ? (
-              <div className="card" role="group" aria-label={`Finish ${reached.name}`}>
-                <h2 className="card-title">{reached.name}</h2>
-                <p className="day-sub">
-                  {goalProgress(state, reached)} of {reached.goal.total} {reached.goal.unit}. Is it finished?
-                </p>
-                <div className="card-actions">
-                  <button className="btn primary small" onClick={() => dispatch({ type: 'finishGoal', spellId: reached.id })}>
-                    Finished
-                  </button>
-                  <button className="btn ghost small" onClick={() => setDeclined([...declined, reached.id])}>
-                    Not yet
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            {focus ? (
-              <button className="btn wide gap-top" onClick={() => setFocusing(true)}>
-                Back to {focus.name}
-              </button>
-            ) : null}
+            <Keep>
+              {focus ? (
+                <button className="btn wide gap-top" onClick={() => setFocusing(true)}>
+                  Back to {focus.name}
+                </button>
+              ) : null}
+            </Keep>
 
             {total > planLimit(state) ? (
               <p className="section-note block">
@@ -233,9 +239,30 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
           ) : (
             <>
               {small}
-              {total > 0 && day.items.every((i) => i.done) ? null : <RestButton date={state.today} />}
+              <Keep>{total > 0 && day.items.every((i) => i.done) ? null : <RestButton date={state.today} />}</Keep>
             </>
           )}
+
+          {/* Whatever comes up after a cast goes last, where it pushes nothing. One at a time, so little is covered. */}
+          <div className="notes">
+            <HoldOffer shorts={shorts} />
+            <Keep>{reached?.goal ? (
+              <div className="card" role="group" aria-label={`Finish ${reached.name}`}>
+                <h2 className="card-title">{reached.name}</h2>
+                <p className="day-sub">
+                  {goalProgress(state, reached)} of {reached.goal.total} {reached.goal.unit}. Is it finished?
+                </p>
+                <div className="card-actions">
+                  <button className="btn primary small" onClick={() => dispatch({ type: 'finishGoal', spellId: reached.id })}>
+                    Finished
+                  </button>
+                  <button className="btn ghost small" onClick={() => setDeclined([...declined, reached.id])}>
+                    Not yet
+                  </button>
+                </div>
+              </div>
+            ) : !resting && offeredTier(state) ? <TierOffer /> : milestoneReached(state) ? <MilestoneNote /> : null}</Keep>
+          </div>
         </>
       )}
 
@@ -283,17 +310,6 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
         />
       ) : null}
     </div>
-  )
-}
-
-/** A cast spell's details, or in their place the kind word it was cast with. They keep their room, so the row stays the same height. */
-function Cheered({ item, children }: { item: Item; children: ReactNode }) {
-  if (!item.done || !item.cheer) return <>{children}</>
-  return (
-    <span className="cheered">
-      <span className="cheered-room">{children}</span>
-      <span>{item.ward ? 'Held' : 'Cast'} · <span className="cheer">{item.cheer}</span></span>
-    </span>
   )
 }
 
@@ -491,7 +507,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
               value={other}
               onChange={(e) => setOther(e.target.value)}
             />
-            {other > state.today ? <button className="btn small" onClick={() => move(other)}>Move</button> : null}
+            <button className="btn small" disabled={!(other > state.today)} onClick={() => move(other)}>Move</button>
           </div>
           {!fullDay ? null : canSwap(state, fullDay) ? (
             <SwapChoice date={fullDay} label={fullName} onPick={(itemId) => move(fullDay, itemId)} />

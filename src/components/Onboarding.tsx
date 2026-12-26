@@ -142,7 +142,6 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               />
             </div>
           </section>
-          <HoldOffer shorts={shorts} />
           <section className="kind" data-tier="0">
             <h2>Cantrips</h2>
             <p>Quick things that need no slot. Most can be done several times a day. Tap this one a few times.</p>
@@ -157,6 +156,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <button className={`btn wide gap-top ${practicing ? 'primary' : 'ghost'}`} onClick={() => setStep('pick')}>
             {practicing ? 'Next' : 'Skip for now'}
           </button>
+          <div className="notes"><HoldOffer shorts={shorts} /></div>
         </>
       ) : null}
 
