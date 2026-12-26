@@ -1,0 +1,107 @@
+# Writing guide
+
+For anything we write for Spell Slots. **Set the scene, then say it plainly.**
+The names, headings and big moments carry the magic. The words someone acts on
+are ones they would use anyway.
+
+The words the app uses for things are in `CONTEXT.md`. Why it never scolds is in
+`DECISIONS.md → Voice`.
+
+## The voice
+
+We sound like a good Dungeon Master: one line to set the scene, a clear account
+of what you can do, then out of the way. Dry, warm and unhurried. The player is
+the hero, so we never perform at them.
+
+Flat lines usually report what the system did. "No spells prepared" is a status.
+"Your spellbook is open" is an invitation, and the button below it still says
+**Prepare a spell**.
+
+## How much magic goes where
+
+| Text | How much | How it works |
+| --- | --- | --- |
+| Names of things | Most | Spell, ward, side quest, Hearth. A good name does the work, so the sentence around it can be simple. |
+| Level ups and finishing things | Plenty | One line with some feeling, then exactly what you got. |
+| Welcome screens and ability offers | Some | The first line sets the scene. The next explains it with no flavor at all. |
+| Empty screens and the day's heading | A touch | A small image, next to a button that says what to do. |
+| Hints | Only our own words | "When you've done a spell, tap it to cast it." |
+| Buttons and labels | Only our own words | A plain verb and the thing: "Accept quest", "Prepare a spell". |
+| Settings, errors, backups and erasing | None | Someone may be worried about losing something. |
+| Spells people do | None | "Clear out one drawer" should be obvious at a glance. |
+
+## Hear the difference
+
+The owner chose the "Right" tone on 2026-12-26. The lines are examples of it, not
+approved copy, and the app may not use them yet.
+
+| Where | Too flat | Right | Too much |
+| --- | --- | --- | --- |
+| Welcome | You can only do so much in a day | Even wizards run out of spells | Even the mightiest mage must rest |
+| Today, empty | No spells prepared | Your spellbook is open | Your spellbook lies open, its pages bare |
+| Today, finished | 3 of 3 spells cast | All cast. Take a long rest. | Your magic is spent. The hearth awaits. |
+| Level up | 4 slots | Your magic runs deeper: 4 slots a day | The arcane stirs within you: 4 slots a day |
+| Harder version | Ready for the next one? | Ready for a stronger spell? | Your power grows. Dare you attempt more? |
+| Side quest | Optional, no slot needed | A detour, if you fancy one. No slot needed. | A stranger beckons from the roadside. No slot needed. |
+| Progress, empty | What you do shows up here. | Every spell you cast gets written here. | Your legend is yet unwritten. |
+| Multi-day spells | Give a spell something to add up to, such as 320 pages. | Some spells take weeks. Set a total, such as 320 pages, and use one slot each time you work on it. | Great works are not wrought in a day. |
+| Button | Unprepare | Put back in Spellbook | Return to the tome |
+| Backup error | That file could not be read as a Spell Slots backup. | That file isn't a Spell Slots backup, or it's damaged. Choose another one. | This scroll cannot be deciphered |
+
+## Ten rules
+
+1. **Make sense to someone who has never played D&D.** Players get an extra smile
+   from "long rest". Everyone else still reads "rest".
+2. **Keep instructions out of the flavor.** If you delete the magical line, the
+   screen should still work.
+3. **One magical touch per screen.** The second one starts to feel like a costume.
+4. **Use images, not old-timey grammar.** An open spellbook is good. Thee, huzzah,
+   "brave adventurer" and "dare you" are out.
+5. **Buttons say what will happen.** Use a verb from everyday speech. If no label
+   works, the control is probably wrong. On/off switches solved cantrips after
+   several labels failed.
+6. **One word for each thing.** `CONTEXT.md` has the list. Introduce one new word
+   at a time, where it is first used.
+7. **Say something new or say nothing.** A second line never repeats the first.
+8. **Be specific.** "4 slots a day" beats "more power".
+9. **Never scold.** Don't mention what wasn't done. No "only", "still" or "missed"
+   about the player, and no jokes about falling behind.
+10. **Write jokes that survive the hundredth reading.** Anything seen every day
+    stays quiet. Save the bigger lines for rare moments.
+
+## House style
+
+- Sentence case everywhere, including buttons. No exclamation marks.
+- Speak to "you". The app doesn't call itself "we".
+- American spelling: practiced, color.
+- Numerals for anything counted: 3 slots, 10 pages.
+- Full stops in sentences, none on buttons, labels or headings that are a single
+  phrase.
+- A line that changes in place should fit the same space, so nothing on the screen
+  jumps.
+
+## Outside the app
+
+A store page, website or announcement can open with one line in the full voice,
+then plainly say what the app does. The README, decision notes and tickets stay
+plain, apart from the app's own words.
+
+## Before a line goes in
+
+- Would someone new know what to do next?
+- Does it say something the screen doesn't already show?
+- Read aloud, does it sound like a person?
+- Is it still fine on a bad day, and on day 100?
+- If it renames a button, does `npm run verify` still pass? It finds buttons by
+  their words.
+
+## Sources
+
+- [Apple's writing guidelines](https://developer.apple.com/design/human-interface-guidelines/writing):
+  vary tone by situation, don't get clever with button labels, and let empty screens
+  show some voice as long as they stay useful.
+- [Mailchimp's style guide](https://styleguide.mailchimp.com/tldr/): humor is
+  welcome, but clarity comes first.
+- [What's in a keyword](https://www.gamedeveloper.com/game-platforms/card-games-what-s-in-a-keyword),
+  on card games: evocative names add flavor, but too many new terms make a game
+  harder to learn.

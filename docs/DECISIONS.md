@@ -173,6 +173,12 @@ Effort labels say what the work feels like ("an hour", "deep") rather than what
 it costs the system ("2 slots"), because the player is budgeting attention,
 not currency.
 
+The owner found the writing too literal and, on 2026-12-26, chose "a touch of
+magic" over plain or full fantasy: names, headings and big moments have
+character, while buttons, instructions and errors stay plain. Full fantasy was
+turned down because it is harder for someone new to follow. The open jokes stay in
+character creation. `docs/WRITING.md` is the guide.
+
 ## What it is for
 
 Stated by the owner on 2026-12-24. A day holds only so much before you tire,
