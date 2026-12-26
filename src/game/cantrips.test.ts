@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BONUS, LEVELS, PAID_CASTS, TIER_DAYS, XP, levelForXp, levelInfo, tierXp } from './config'
+import { FINISH_DAYS, PAID_TASKS, BONUS, LEVELS, PAID_CASTS, TIER_DAYS, XP, levelForXp, levelInfo, tierXp } from './config'
 import { skillPoints } from './books'
 import { progressGrid } from './grid'
 import { activityRecords } from './practice'
@@ -95,17 +95,17 @@ describe('how fast levels come', () => {
       const done = day * share
       const tier = done < TIER_DAYS[2] ? 1 : done < TIER_DAYS[2] + TIER_DAYS[3] ? 2 : 3
       const spell = (1 - moving) * XP.spell + moving * tierXp(tier)
-      xp += share * (slots * spell + cantrips * PAID_CASTS * XP.cantrip + XP.extra + XP.ahead + BONUS.day + BONUS.third / 3)
+      xp += share * (slots * spell + cantrips * PAID_CASTS * XP.cantrip + PAID_TASKS * XP.extra + XP.finish / FINISH_DAYS + XP.ahead + BONUS.day + BONUS.third / 3)
     }
     return day
   }
 
-  it('takes about 6 months doing everything, and about 9 at two thirds', () => {
-    expect([days(1, 0.5), days(2 / 3, 0.5)]).toEqual([178, 266])
+  it('takes about 5 and a half months doing everything, and about 8 at two thirds', () => {
+    expect([days(1, 0.5), days(2 / 3, 0.5)]).toEqual([165, 247])
   })
 
   it('is neither rushed by moving everything up nor stalled by staying at tier 1', () => {
-    expect([days(1, 1), days(1, 0)]).toEqual([159, 202])
+    expect([days(1, 1), days(1, 0)]).toEqual([148, 185])
   })
 })
 

@@ -43,7 +43,7 @@ const DAY: Record<keyof Day, Shape> = {
   date: 'date',
   items: { list: ITEM },
   cantrips: { list: { cantripId: 'text', name: 'text', times: 'number?', ...done } },
-  extras: { list: { id: 'text', name: 'text', spellId: 'text?' } },
+  extras: { list: { id: 'text', name: 'text', spellId: 'text?', questId: 'text?' } },
   ahead: 'flag?',
   finishedWith: { maybe: { list: 'text' } },
   rest: { maybe: { aside: { list: ITEM } } },
@@ -86,6 +86,12 @@ const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
   bought: { list: { bookId: 'text', price: 'number', points: 'number?', on: 'date' } },
   signature: { maybe: { spellId: 'text', art: 'number' } },
   sideQuest: { maybe: { id: 'text', name: 'text', doneOn: 'date?' } },
+  quests: {
+    list: {
+      id: 'text', name: 'text', startedOn: 'date', aside: 'flag', doneOn: 'date?',
+      groups: { list: { id: 'text', name: 'text', tasks: { list: { id: 'text', name: 'text', doneOn: 'date?' } } } },
+    },
+  },
   concentration: { maybe: { itemId: 'text', timer: { maybe: { elapsed: 'number', runningSince: 'number?' } } } },
 }
 

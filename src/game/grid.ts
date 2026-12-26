@@ -44,11 +44,12 @@ function done(state: GameState): { group: string; name: string; date: string }[]
   // One learned from a spell stays in that spell's row.
   const forCantrip = (id: string, name: string) =>
     state.spells.some((s) => s.id === id) ? forSpell(id, name) : { group: 'cantrips', name: state.writtenCantrips.find((c) => c.id === id)?.name ?? name }
+  const questRow = (id?: string) => (id ? (state.quests.find((q) => q.id === id)?.name ?? 'Other quests') : 'Side quests')
   return Object.values(state.days).flatMap(({ date, items, cantrips, extras, rest }) => [
     ...items.filter((i) => i.done).map((i) => ({ ...forSpell(i.spellId, i.name, i.ward), date })),
     ...cantrips.filter((c) => c.done).map((c) => ({ ...forCantrip(c.cantripId, c.name), date })),
-    // Each side quest is done once, so they share a row.
-    ...extras.map((x) => ({ ...(x.spellId ? forSpell(x.spellId, x.name) : { group: 'quests', name: 'Side quests' }), date })),
+    // Each side quest is done once, so they share a row. A quest's tasks share the quest's.
+    ...extras.map((x) => ({ ...(x.spellId ? forSpell(x.spellId, x.name) : { group: 'quests', name: questRow(x.questId) }), date })),
     // One chosen for tomorrow hasn't been taken yet.
     ...(rest && date <= state.today ? [{ group: 'rest', name: 'Rest days', date }] : []),
   ])
