@@ -31,6 +31,8 @@ export const isEligible = (state: GameState, spell: Spell) =>
   !spell.archived &&
   !spell.learned &&
   !spell.goal &&
+  // Turning a ward into a cantrip is an idea for later. Its days are counted, so nothing is lost by waiting.
+  !spell.ward &&
   (spell.eligibleOn !== null || isPractised(state, spell.id))
 
 /** Whether an activity counts as mastered: the player's own judgment, or steady practice. */

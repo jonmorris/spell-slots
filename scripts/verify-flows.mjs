@@ -217,6 +217,40 @@ async function regular(me) {
   await shot('character')
 }
 
+/** Holds off from something all day, and says so the next morning. */
+async function holdingOff(me) {
+  const { page, check, tap, line, sees, debug, section, top, shot } = me
+  const xp = () => page.locator('.xp-text').textContent()
+  await tap('Get started')
+  await tap('Skip for now')
+  await tap('Skip for now')
+  await tap(/^Prepare a spell/)
+  await tap('New spell')
+  await tap('Ward')
+  await shot('new-ward')
+  await tap('No alcohol')
+  await tap('Done')
+  check('a ward fills a slot', (await line()) === '0 of 1 done' && (await sees('Mark it tonight or tomorrow')))
+  await shot('today')
+  const before = await xp()
+  await debug('Next day')
+  await shot('next-morning')
+  await tap(/^No alcohol From yesterday/)
+  check('it can be marked held the next morning', (await sees('Held yesterday')) && (await xp()) !== before)
+  await tap(/^No alcohol Held yesterday/)
+  check('and taken back', (await sees('Tap if it held')) && (await xp()) === before)
+  await tap('Put away No alcohol')
+  check('putting it away leaves nothing about it on Today', !(await page.locator('main').innerText()).includes('No alcohol'))
+  await tap('Same as yesterday')
+  await tap('Done')
+  await tap(/^No alcohol Ward/)
+  check('a ward can be brought back and held the same day', (await line()) === '1 of 1 done')
+  await section('Character')
+  await top('Progress')
+  check('it has its own group on the Progress grid', await page.getByRole('rowheader', { name: 'Wards' }).isVisible())
+  await shot('progress')
+}
+
 try {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true })
   await waitForServer()
@@ -227,6 +261,7 @@ try {
     person('own-thing', ownThing),
     person('returning', returning),
     person('regular', regular),
+    person('holding-off', holdingOff),
   ])
 } finally {
   await browser?.close()

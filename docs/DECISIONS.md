@@ -806,3 +806,27 @@ without a word. Setup's "Skip for now" did the same.
 - The same box also searches the list. Text that matches something already listed adds
   nothing, because it may only have been a search.
 - "Back to list", the Close button and a tap outside still leave without adding.
+
+## Wards are spells you hold (2026-12-26)
+
+The owner asked whether to allow "not spells", such as no alcohol and no sugar. A first
+answer had them use no slot, because they take willpower and not time. The owner didn't
+think time is the main currency, and said wards should be in the spell slot system and
+look different, which "helps visually represent that they're nots".
+
+`status: proposed` for the rest, which are judgement calls made while building it:
+
+- A ward is an ordinary spell with a flag, so slots, swapping, carrying over and the
+  Spellbook all treat it the same. It gives 10 XP, like any spell.
+- The shield sets it apart, not a color, because the branch colors may change.
+- It holds all day, so it can also be marked the next day. Today shows yesterday's
+  unmarked wards above the day's spells, for that one day only. The close button puts
+  one away. The XP counts for the day it was held.
+- A ward that wasn't marked leaves nothing behind: no broken mark, no question about it
+  later and no count.
+- It can't be concentrated on and has no due date, checklist or tiers. Those are for
+  something you do. Changing a spell into a ward clears them.
+- Wards don't become cantrips yet. The days held are kept, so they could later.
+- The ones to start from are drafts, in `src/game/wards.ts`. None limits how much
+  someone eats.
+- Setup doesn't mention wards, to keep the first screens about one idea.

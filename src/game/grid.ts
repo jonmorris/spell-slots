@@ -28,14 +28,16 @@ export interface Grid {
 
 const GROUPS = [
   ...BOOKS.map((b) => ({ id: b.id, name: b.name })),
+  { id: 'ward', name: 'Wards' },
   { id: 'own', name: 'Other spells' },
   { id: 'quests', name: 'Extras' },
 ]
 
 /** Everything done, once for each time, with the group and row it belongs in. */
 function done(state: GameState): { group: string; name: string; date: string }[] {
-  const forSpell = (id: string, name: string) => {
+  const forSpell = (id: string, name: string, ward = false) => {
     const spell = state.spells.find((s) => s.id === id)
+    if (spell?.ward ?? ward) return { group: 'ward', name: spell?.name ?? name }
     return { group: branchOf(spell?.catalogId ?? null)?.id ?? 'own', name: spell?.name ?? name }
   }
   const forCantrip = (id: string, name: string) => {
@@ -43,7 +45,7 @@ function done(state: GameState): { group: string; name: string; date: string }[]
     return book ? { group: book.id, name } : forSpell(id, name)
   }
   return Object.values(state.days).flatMap(({ date, items, cantrips, extras }) => [
-    ...items.filter((i) => i.done).map((i) => ({ ...forSpell(i.spellId, i.name), date })),
+    ...items.filter((i) => i.done).map((i) => ({ ...forSpell(i.spellId, i.name, i.ward), date })),
     ...cantrips.filter((c) => c.done).map((c) => ({ ...forCantrip(c.cantripId, c.name), date })),
     // Each side quest is done once, so they share a row.
     ...extras.map((x) => ({ ...(x.spellId ? forSpell(x.spellId, x.name) : { group: 'quests', name: 'Side quests' }), date })),

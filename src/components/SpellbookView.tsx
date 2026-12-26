@@ -7,7 +7,7 @@ import { goalProgress } from '../game/longterm'
 import { freeSlots, getDay, isOpen, isRitual, spellNote } from '../game/state'
 import type { Item, Spell } from '../game/types'
 import { useGame } from '../store'
-import { CheckIcon } from '../ui/icons'
+import { CheckIcon, ShieldIcon } from '../ui/icons'
 import { Campaigns } from './Campaigns'
 import { CantripShelf } from './CantripShelf'
 import { ThemedSpells } from './Challenges'
@@ -45,20 +45,20 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const row = (s: Spell) => {
     const item = today.items.find((i) => i.spellId === s.id)
     const note = [progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.learned ? 'Cantrip' : '', s.archived ? 'Archived' : ''].filter(Boolean).join(' · ')
-    const branch = branchOf(s.catalogId)
+    const branch = s.ward ? { id: 'ward', name: 'Ward' } : branchOf(s.catalogId)
     return (
       <div className="book-row" key={s.id}>
         <button className="book-open" onClick={() => setOpened(s.id)}>
           <span className="pick-name">{s.name}</span>
           {branch || note ? (
             <span className="section-note" data-branch={branch?.id}>
-              {branch ? <><i className="branch-dot" aria-hidden="true" />{branch.name}</> : null}
+              {branch ? <>{s.ward ? <ShieldIcon className="ward-mark" /> : <i className="branch-dot" aria-hidden="true" />}{branch.name}</> : null}
               {branch && note ? ' · ' : ''}{note}
             </span>
           ) : null}
         </button>
         {item ? (
-          <span className="on-today">{item.done ? 'Cast' : 'Today'} <CheckIcon /></span>
+          <span className="on-today">{item.done ? (item.ward ? 'Held' : 'Cast') : 'Today'} <CheckIcon /></span>
         ) : holds(next.items, s) ? (
           <span className="on-today">Tomorrow <CheckIcon /></span>
         ) : !isOpen(s) ? null : (
@@ -102,7 +102,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
             {free > 0 ? `Tap Prepare to do one today. ${free} slot${free === 1 ? '' : 's'} free.` : "Today's slots are full, so preparing one means swapping."}
           </p>
           <button className="btn wide gap-top" onClick={() => setEditing('new')}>
-            New spell
+            New spell or ward
           </button>
           {state.spells.length > 6 ? (
             <input className="pick-search gap-top" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a spell" aria-label="Find a spell" />

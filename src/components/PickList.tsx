@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { CheckIcon } from '../ui/icons'
+import { KindPicker } from './KindPicker'
 
 export interface PickRow {
   id: string
@@ -27,7 +28,15 @@ interface PickListProps {
    * Lets the player use what they typed as something new. The box stays away until
    * they ask for it, so a phone's keyboard never covers the choices by itself.
    */
-  create?: { open: boolean; text: string; onText: (text: string) => void; label: (name: string) => string; onCreate: (name: string) => void }
+  create?: {
+    open: boolean
+    text: string
+    onText: (text: string) => void
+    label: (name: string) => string
+    onCreate: (name: string) => void
+    /** Offers a ward as well as a spell. */
+    kind?: { ward: boolean; onChange: (ward: boolean) => void }
+  }
 }
 
 /**
@@ -61,6 +70,7 @@ export function PickList({ groups, label, create }: PickListProps) {
 
   return (
     <div className="pick-list">
+      {boxed && create?.kind ? <KindPicker {...create.kind} /> : null}
       {boxed ? (
         <form
           onSubmit={(e) => {

@@ -36,6 +36,7 @@ export function makeSpell(partial: Partial<Spell> & { name: string }): Spell {
     askAfter: null,
     learned: null,
     goal: null,
+    ward: false,
     ...partial,
   }
 }
@@ -129,7 +130,7 @@ export function cantripInfo(state: GameState, e: Enrollment): { name: string; fi
 
 /** The tiers a spell can be prepared at, easiest first. They need the custom ladders ability on. */
 export function tiersOf(state: GameState, spell: Spell): string[] {
-  if (spell.goal) return []
+  if (spell.goal || spell.ward) return []
   return abilityOn(state, 'ladders') ? (spell.tiers ?? []) : []
 }
 
@@ -223,6 +224,14 @@ export function timerElapsed(state: GameState, now: number): number {
   return timer.elapsed + (timer.runningSince === null ? 0 : Math.max(0, now - timer.runningSince))
 }
 
+/**
+ * Yesterday's wards that can still be marked. A ward holds until the day is over, so the
+ * next day is a fair time to say so. After that it is never asked about again. One marked
+ * today stays, so it can be undone.
+ */
+export const wardsToMark = (state: GameState): Item[] =>
+  getDay(state, addDays(state.today, -1)).items.filter((i) => i.ward && !i.closed && (!i.done || i.late))
+
 /* ---------------------------------------------------------------- rollover */
 
 /** Adds the cantrips known on a date. Safe to run any number of times. */
@@ -291,6 +300,10 @@ export type Action =
   | { type: 'reschedule'; itemId: string; to: string }
   /** `amount` is what a multi-day session came to, if not the usual. */
   | { type: 'toggleItem'; itemId: string; now?: number; amount?: number }
+  /** Marks one of yesterday's wards held, or takes that back. */
+  | { type: 'holdLate'; itemId: string; now?: number }
+  /** Closes the question about yesterday's ward. */
+  | { type: 'closeWard'; itemId: string }
   | { type: 'toggleCantrip'; cantripId: string; now?: number }
   | { type: 'enroll'; cantripId: string; option?: string | null }
   /** `keep` leaves a learned one as a cantrip that is off, instead of a spell again. */
@@ -388,9 +401,13 @@ function noteAhead(before: GameState, after: GameState): GameState {
   return ahead === Boolean(day.ahead) ? after : putDay(after, { ...day, ahead })
 }
 
+/** XP from wards marked the day after. Nothing else about a day that is over can pay. */
+const lateXp = (state: GameState, date: string) => getDay(state, date).items.filter((i) => i.done && i.late).length * XP.spell
+
 /** Pays the difference an action made to today, so undoing takes back exactly what was given. */
 function pay(before: GameState, after: GameState): GameState {
-  const change = xpEarned(after, after.today) - xpEarned(before, after.today)
+  const yesterday = addDays(after.today, -1)
+  const change = xpEarned(after, after.today) - xpEarned(before, after.today) + lateXp(after, yesterday) - lateXp(before, yesterday)
   return change === 0 ? after : reachXp(after, after.xp + change)
 }
 
@@ -417,6 +434,7 @@ function prepare(state: GameState, date: string, spellId: string): GameState {
     target: targetLabel(state, spell),
     tier: tiersOf(state, spell).length > 0 ? spell.target : null,
     ...checklistFor(spell),
+    ...(spell.ward ? { ward: true } : {}),
     done: false,
     doneAt: null,
   }
@@ -636,7 +654,7 @@ function apply(state: GameState, action: Action): GameState {
             .filter((i) => i.spellId !== spell.id || i.done || !spell.archived)
             .map((i) =>
               i.spellId === spell.id && !i.done
-                ? { ...i, name: spell.name, checklist: checklistFor(spell, i.checklist).checklist }
+                ? { ...i, name: spell.name, checklist: checklistFor(spell, i.checklist).checklist, ward: spell.ward || undefined }
                 : i,
             ),
           cantrips: day.cantrips.map((c) => (c.cantripId === spell.id && !c.done ? { ...c, name: spell.name } : c)),
@@ -744,6 +762,18 @@ function apply(state: GameState, action: Action): GameState {
       if (met) return patchSpell(next, item.spellId, { due: null })
       return !done && item.due && !spell?.due ? patchSpell(next, item.spellId, { due: item.due }) : next
     }
+
+    case 'holdLate': {
+      if (!wardsToMark(state).some((i) => i.id === action.itemId)) return state
+      return mapItems(state, addDays(state.today, -1), action.itemId, (i) => ({
+        ...i,
+        late: !i.done || undefined,
+        ...stamp(!i.done, action.now ?? Date.now()),
+      }))
+    }
+
+    case 'closeWard':
+      return mapItems(state, addDays(state.today, -1), action.itemId, (i) => (i.ward ? { ...i, closed: true } : i))
 
     case 'toggleCantrip': {
       const day = getDay(state, state.today)

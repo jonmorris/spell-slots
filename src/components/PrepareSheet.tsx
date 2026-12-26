@@ -6,6 +6,7 @@ import { nextSteps } from '../game/longterm'
 import { freeSlots, getDay, lastSpells, newId, planLimit, spellNote, suggestedTarget, suggestions, targetLabel } from '../game/state'
 import { isAdded, tiersToAdd } from '../game/tiers'
 import type { Item, Spell } from '../game/types'
+import { WARD_IDEAS } from '../game/wards'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { CombinationOffer } from './CombinationOffer'
@@ -38,6 +39,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   const [ideas] = useState(() => [...tiersToAdd(state), ...openSpells(state).filter((e) => !isAdded(state, e.id))])
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
+  const [ward, setWard] = useState(false)
   const full = free === 0 && !replacing
 
   // Worked out as if nothing were prepared yet, so what is ticked keeps its place.
@@ -60,7 +62,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
     return {
       id: spell.id,
       name: spell.name,
-      note: [item?.done ? 'Cast' : null, steps.includes(spell.id) ? 'Next in a campaign' : null, item?.target ?? targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · '),
+      note: [item?.done ? (spell.ward ? 'Held' : 'Cast') : null, spell.ward ? 'Ward' : null, steps.includes(spell.id) ? 'Next in a campaign' : null, item?.target ?? targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · '),
       on: Boolean(item),
       disabled: item ? item.done : full,
       onPick: () => (item ? dispatch({ type: 'unprepare', date, itemId: item.id }) : place(spell.id)),
@@ -92,7 +94,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
     .map((i): PickRow => ({
       id: i.spellId,
       name: i.name,
-      note: i.done ? 'Cast' : undefined,
+      note: i.done ? (i.ward ? 'Held' : 'Cast') : undefined,
       on: true,
       disabled: i.done,
       onPick: () => dispatch({ type: 'unprepare', date, itemId: i.id }),
@@ -131,15 +133,27 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
     { title: 'Add from the skill tree', rows: ownOnly ? [] : books, folded: listed.size > 0 },
   ]
 
+  // While making a ward, only wards are worth showing.
+  const warding = adding && ward
+  const isWard = (id: string) => state.spells.some((s) => s.id === id && s.ward)
+  const has = (name: string) => state.spells.some((s) => !s.archived && s.name.trim().toLowerCase() === name.toLowerCase())
+  const shown: PickGroup[] = warding
+    ? [
+        { title: 'Your wards', rows: [...others, ...last, ...suggested, ...rest].filter((r) => isWard(r.id)) },
+        { title: 'Some to start from', rows: WARD_IDEAS.filter((name) => !has(name)).map((name) => ({ id: name, name, onPick: () => create(name) })) },
+      ]
+    : groups
+
   const create = (name: string) => {
     setAdding(false)
+    setText('')
     const id = newId()
-    dispatch({ type: 'addSpell', id, spell: { name }, prepare: full || replacing ? undefined : date })
+    dispatch({ type: 'addSpell', id, spell: { name, ward }, prepare: full || replacing ? undefined : date })
     if (replacing) place(id)
   }
 
   const done = () => {
-    const name = adding && !replacing ? unsaved(text, groups) : null
+    const name = adding && !replacing ? unsaved(text, shown) : null
     if (name) create(name)
     onClose()
   }
@@ -157,7 +171,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
       onClose={onClose}
       footer={
         <div className="sheet-actions">
-          <button className="btn" onClick={() => setAdding(!adding)}>{adding ? 'Back to list' : 'New spell'}</button>
+          <button className="btn" onClick={() => { setAdding(!adding); setWard(false) }}>{adding ? 'Back to list' : 'New spell'}</button>
           <button className={replacing ? 'btn grow' : 'btn primary grow'} onClick={done}>{replacing ? 'Cancel' : 'Done'}</button>
         </div>
       }
@@ -170,14 +184,15 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
         </div>
       )}
       <PickList
-        label="Name your new spell"
-        groups={groups}
+        label={ward ? 'Name your ward' : 'Name your new spell'}
+        groups={shown}
         create={{
           open: adding,
           text,
           onText: setText,
           label: (name) => (full ? `Save “${name}” for later` : `Add “${name}”`),
           onCreate: create,
+          kind: { ward, onChange: setWard },
         }}
       />
       {!replacing && abilityOn(state, 'combinations') && state.combinations.length > 0 ? (

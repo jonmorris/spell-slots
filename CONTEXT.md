@@ -23,6 +23,11 @@ To do a prepared spell and mark it done.
 **Spell**:
 A task you might set aside attention for.
 
+**Ward**:
+A spell you hold instead of cast: something to hold off from all day. It uses a slot,
+and is marked **held** that day or the day after.
+_Avoid_: Broken, failed, abstain
+
 **Cantrip**:
 A small repeatable action from the catalog, or learned from a mastered spell. No
 slot, no XP.
