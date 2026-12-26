@@ -1826,9 +1826,14 @@ The owner registered dailyspellslots.com and dailyspellslots.app. How they are u
 ## Nothing moves by itself (2026-12-26)
 
 The owner said: "I see text that gets added and removed that moves things around. I don't
-think we should be doing that at all." A check that makes 46 taps, holds and typed changes
-found that 29 of them moved something on a 360px screen, some by more than 100px. How it is
-fixed is `status: proposed`:
+think we should be doing that at all." Asked whether to lock that in as a rule for the whole
+app, the owner said yes, so it is decided: **nothing that comes and goes may move the rest of
+the page.** The page may still move when someone opens, closes or drops something, or when
+there is an error. Those exceptions are Claude's, and were put to the owner with the question.
+
+A check that makes 46 taps, holds and typed changes found that 29 of them moved something on
+a 360px screen, some by more than 100px. How each is fixed is Claude's choice, and can change
+as long as the rule holds:
 
 - **Less text comes and goes.** The hint for a first cast is now part of the spell's own line.
   The Spellbook's line about full slots is a short note beside **Prepared**, always there.
