@@ -29,10 +29,11 @@ claims to be a priority, which is exactly the thing this app exists to push
 back on. If it is ever added, it should be one gentle nudge at a time the
 person chose, not a streak-protection alarm.
 
-**Rituals repeat daily only.** No weekday scheduling, no "every other day",
+**Rituals repeat daily only.** *Out of date: see Nothing repeats.* No weekday scheduling, no "every other day",
 no cron. See *Rituals are a flag, not a scheduler* below.
 
-**Levels stop at 20.** The slot table tops out at 9/6/4/3, which is already
+**Levels stop at 20.** *The table is smaller now, five slots at most: see
+`src/game/config.ts`.* The slot table tops out at 9/6/4/3, which is already
 more than anyone should attempt in a day. Past that the honest answer is that
 the app has nothing left to give you, and inventing prestige tiers would be
 rewarding the wrong thing.
@@ -43,6 +44,8 @@ rewarding the wrong thing.
 is yours to decide, not the app's to model.
 
 ## The shape of the level curve
+
+*Out of date: see Everything gives XP. The totals are in `src/game/config.ts`.*
 
 The thresholds are `75n² + 75n` (n = level − 1), which is superlinear on
 purpose. Early levels land every two or three days, so a new user feels the
@@ -55,6 +58,8 @@ The slot table grows by **one slot per level**, never two. A level up should
 be a single question — "what else can I genuinely hold?" — not a shopping trip.
 
 ## Rituals are a flag, not a scheduler
+
+*Out of date: see Nothing repeats. A ritual is now a spell with a checklist.*
 
 A ritual is a boolean on a spell meaning "prepare this every morning". The
 obvious richer design is a recurrence rule: weekdays, every third day, twice a
@@ -208,6 +213,8 @@ farmed for levels; the numbers are to be balanced later.
 Progression is to be balanced on habit-formation research, so that the top
 level is not reached quickly and each step feels earned. The current curve lets
 a consistent player reach level 20 in under two months.
+
+*Out of date: there are no streaks. See Nothing repeats, and missed days don't count.*
 
 A streak counts days on which any experience was earned, replacing the
 full-day streak. Cantrips are a little credit for easy things; spell slots are

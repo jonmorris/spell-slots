@@ -1,6 +1,6 @@
 import { abilityOn } from './abilities'
-import { levelInfo } from './config'
 import { daysBetween } from './date'
+import { cantripLimit, knownCantrips } from './state'
 import { datesWithHigher } from './tiers'
 import type { GameState, MasteryAnswer, Spell } from './types'
 
@@ -44,7 +44,7 @@ export function isMastered(state: GameState, id: string): boolean {
 /** Spells waiting for a review, shown under Progress. */
 export function masteryReviews(state: GameState): Spell[] {
   if (!abilityOn(state, 'mastery')) return []
-  const full = state.cantrips.filter((e) => e.endsOn === null).length >= levelInfo(state.level).cantrips
+  const full = knownCantrips(state).length >= cantripLimit(state)
   // Saved eligibility waits quietly until there is room.
   return state.spells.filter((s) => !(full && s.eligibleOn) && (s.askAfter === null || s.askAfter <= state.today) && isEligible(state, s))
 }

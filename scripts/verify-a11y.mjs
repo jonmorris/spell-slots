@@ -47,7 +47,7 @@ function saveAt(level) {
     return [date, { date, extras: [], cantrips: [], items: [item(date, 'b', 'Call the dentist about the appointment', true)] }]
   }))
   return {
-    version: 2, onboarded: true, today, enrolledOn: today, planWhen: 'evening',
+    version: 2, onboarded: true, today, enrolledOn: today,
     spells: [spell('a', 'Read five pages'), spell('b', 'Call the dentist about the appointment'), spell('c', 'Walk 10 minutes', 'walk')],
     cantrips: [{ cantripId: 'bed', option: null, startsOn: today, endsOn: null }],
     days: { ...earlier, [today]: {

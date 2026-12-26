@@ -5,7 +5,7 @@ import { interestById } from './interests'
 import { ownedBooks } from './books'
 import { isMastered } from './mastery'
 import { practiceDates } from './practice'
-import { newId } from './state'
+import { isOpen, newId } from './state'
 import { settleTiers, tiersAbove } from './tiers'
 import type {
   Accomplishment, Campaign, ChallengeRun, Collection, GameState, InterestId, Milestone, Signature, Spell,
@@ -68,7 +68,7 @@ export function nextSteps(state: GameState): string[] {
     const current = campaign.milestones.find((m) => !m.doneOn)
     const open = (current?.spellIds ?? [])
       .flatMap((id) => state.spells.find((s) => s.id === id) ?? [])
-      .filter((s) => !s.archived && !s.learned && !s.goal?.finishedOn)
+      .filter(isOpen)
     // When every spell has had a turn and the milestone needs more, it starts over.
     const next = open.find((s) => completions(state, [s.id], campaign.startedOn).length === 0) ?? open[0]
     return next ? [next.id] : []

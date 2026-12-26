@@ -184,20 +184,20 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
   )
 }
 
-function InlineAdd({ label, onAdd, disabled }: { label: string; onAdd: (name: string) => void; disabled?: boolean }) {
+function InlineAdd({ label, onAdd }: { label: string; onAdd: (name: string) => void }) {
   const [text, setText] = useState('')
   return (
     <form
       className="inline-add"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!text.trim() || disabled) return
+        if (!text.trim()) return
         onAdd(text)
         setText('')
       }}
     >
       <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`${label}…`} aria-label={label} enterKeyHint="done" />
-      <button className="btn small" type="submit" disabled={!text.trim() || disabled}>
+      <button className="btn small" type="submit" disabled={!text.trim()}>
         Add
       </button>
     </form>

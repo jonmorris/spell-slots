@@ -27,7 +27,7 @@ Decided on 2026-12-24:
   premium classes and the custom class.
 - **Price:** $3.99 a month or $29.99 a year.
 - **Never sold:** spell slots or XP. A purchasable slot contradicts the premise
-  (`README.md → The idea`).
+  (the opening of `README.md`).
 
 Still open:
 
