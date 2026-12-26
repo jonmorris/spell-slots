@@ -27,7 +27,8 @@ Bug reports go in GitHub issues.
   you untick any you don't want. If there isn't room for them all, you choose which.
   An empty Today offers the last day's spells the same way. The ⋯ on a cast spell
   prepares just that one for tomorrow.
-- **Nothing repeats.** You add what you want to do today or tomorrow, each day.
+- **You choose each day.** You add what you want to do today or tomorrow. On trial: a spell's
+  menu can set it to repeat, which prepares it for you on the weekdays you pick.
   Casting a spell leaves it in the Spellbook to prepare again; archive it when
   you are finished with it. Days you don't do something are never counted or
   shown.

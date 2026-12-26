@@ -6,6 +6,7 @@ import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { openBook, openSpells } from './books'
+import { fillRepeats, setRepeat } from './repeats'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
 import { isWard, matchWards } from './tree'
@@ -38,6 +39,7 @@ export function makeSpell(partial: Partial<Spell> & { name: string }): Spell {
     learned: null,
     goal: null,
     ward: false,
+    repeat: [],
     ...partial,
   }
 }
@@ -179,10 +181,13 @@ export function canSwap(state: GameState, date: string): boolean {
 export const hasCast = (state: GameState): boolean =>
   Object.values(state.days).some((d) => d.items.some((i) => i.done))
 
-/** The last day before a date that had spells, and which of them can be prepared again, cast or not. */
+/**
+ * The last day before a date that had spells, and which of them can be prepared again, cast or
+ * not. A day with only repeats on it, none of them done, is passed over: the player may not have been there.
+ */
 export function lastSpells(state: GameState, date: string): { from: string; spells: Spell[] } | null {
   const from = Object.keys(state.days)
-    .filter((d) => d < date && state.days[d].items.length > 0)
+    .filter((d) => d < date && state.days[d].items.some((i) => !i.repeat || i.done))
     .sort()
     .pop()
   if (!from) return null
@@ -289,7 +294,11 @@ const putDay = (state: GameState, day: Day): GameState => ({
 
 const refreshToday = (state: GameState) => putDay(state, materialize(state, state.today))
 
-/** Moves to the current date, recording the cantrips known on any days missed. */
+/**
+ * Moves to the current date, recording the cantrips known on any days missed. Repeats are
+ * prepared for today and tomorrow, never for a day that was missed. Each date is filled once,
+ * as it comes into view, so what the player takes off stays off.
+ */
 export function rollOver(state: GameState, now: number): GameState {
   const today = addDays(dayKey(now), state.debugDays ?? 0)
   if (today <= state.today) return refreshToday(state)
@@ -299,7 +308,10 @@ export function rollOver(state: GameState, now: number): GameState {
   for (let i = 0; date <= today && i < 800; i++, date = addDays(date, 1)) {
     next = putDay(next, materialize(next, date))
   }
-  return refreshToday({ ...next, today })
+  const seen = addDays(state.today, 1)
+  next = refreshToday({ ...next, today })
+  if (today > seen) next = fillRepeats(next, today)
+  return fillRepeats(next, addDays(today, 1))
 }
 
 /* ---------------------------------------------------------------- actions */
@@ -325,6 +337,8 @@ export type Action =
   | { type: 'updateSpell'; id: string; patch: Partial<Spell> }
   | { type: 'deleteSpell'; id: string }
   | { type: 'prepare'; date: string; spellId: string }
+  /** Chooses the weekdays a spell is prepared on by itself, from tomorrow. None stops it. */
+  | { type: 'setRepeat'; spellId: string; weekdays: number[] }
   | { type: 'unprepare'; date: string; itemId: string }
   /** Puts a spell in a prepared one's place. Nothing changes if it can't go there. */
   | { type: 'swap'; date: string; itemId: string; spellId: string }
@@ -471,13 +485,15 @@ export function reachXp(state: GameState, xp: number): GameState {
 /**
  * Notes that today was used to prepare for tomorrow, and takes the note off once nothing
  * is left there. It is kept on the day, not worked out from tomorrow's spells, so ones
- * moved there earlier were never paid for and can't cost XP when they are removed.
+ * moved there earlier were never paid for and can't cost XP when they are removed. What a
+ * repeat put there isn't the player preparing, so it doesn't count.
  */
 function noteAhead(before: GameState, after: GameState): GameState {
   if (before.today !== after.today) return after
   const tomorrow = addDays(after.today, 1)
-  const had = getDay(before, tomorrow).items.length
-  const has = getDay(after, tomorrow).items.length
+  const picked = (state: GameState) => getDay(state, tomorrow).items.filter((i) => !i.repeat).length
+  const had = picked(before)
+  const has = picked(after)
   const day = getDay(after, after.today)
   const ahead = has > had || (has > 0 && Boolean(day.ahead))
   return ahead === Boolean(day.ahead) ? after : putDay(after, { ...day, ahead })
@@ -518,7 +534,7 @@ function checklistFor(spell: Spell, before: Tick[] = []): { checklist?: Tick[] }
   }
 }
 
-function prepare(state: GameState, date: string, spellId: string): GameState {
+export function prepare(state: GameState, date: string, spellId: string): GameState {
   const spell = state.spells.find((s) => s.id === spellId)
   const day = getDay(state, date)
   if (!spell || !isOpen(spell) || date < state.today) return state
@@ -679,17 +695,20 @@ export function reducer(state: GameState, action: Action): GameState {
 
 /** Adds an earned spell and prepares it for tomorrow, in place of the easier one if that is there. */
 function moveUp(state: GameState, catalogId: string): { state: GameState; place: 'swap' | 'free' | 'full' } {
-  const added = apply(state, { type: 'addFromBook', catalogId })
+  let added = apply(state, { type: 'addFromBook', catalogId })
   const spell = added.spells.find((s) => s.catalogId === catalogId && !s.archived)
   if (!spell) return { state, place: 'full' }
   const date = addDays(state.today, 1)
   const below = HIGHER.find((e) => e.id === catalogId)?.needs.spell
+  // A repeat moves to the harder one, or the easier one would come back the day after.
+  const repeats = added.spells.find((s) => s.catalogId === below && !s.archived && s.repeat.length > 0)
+  if (repeats) added = patchSpell(patchSpell(added, spell.id, { repeat: repeats.repeat }), repeats.id, { repeat: [] })
   const easier = getDay(added, date).items.find((i) => added.spells.some((s) => s.id === i.spellId && s.catalogId === below))
   if (easier) {
     const swapped = apply(added, { type: 'swap', date, itemId: easier.id, spellId: spell.id })
-    // When to do it comes along.
+    // When to do it comes along, and whether a repeat put it there.
     if (swapped !== added) {
-      const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue } : i))
+      const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue, repeat: easier.repeat } : i))
       return { state: putDay(swapped, { ...getDay(swapped, date), items }), place: 'swap' }
     }
   }
@@ -841,6 +860,9 @@ function apply(state: GameState, action: Action): GameState {
     case 'prepare':
       return prepare(state, action.date, action.spellId)
 
+    case 'setRepeat':
+      return setRepeat(state, action.spellId, action.weekdays)
+
     case 'unprepare':
       if (action.date < state.today) return state
       return mapItems(state, action.date, action.itemId, (i) => (i.done ? i : null))
@@ -879,8 +901,10 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'reschedule': {
-      const item = getDay(state, state.today).items.find((i) => i.id === action.itemId)
-      if (!item || item.done || action.to <= state.today) return state
+      const found = getDay(state, state.today).items.find((i) => i.id === action.itemId)
+      if (!found || found.done || action.to <= state.today) return state
+      // Moving it is a choice, so from here on the player put it there.
+      const { repeat: _, ...item } = found
       const removed = mapItems(state, state.today, item.id, () => null)
       const day = getDay(removed, action.to)
       if (day.items.some((i) => i.spellId === item.spellId)) return removed

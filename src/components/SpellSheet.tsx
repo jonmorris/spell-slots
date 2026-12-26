@@ -6,6 +6,7 @@ import { canSwap, freeSlots, getDay, isOpen, preparedLater, spellNote, targetLab
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { RepeatPicker } from './RepeatPicker'
 import { ShareDays } from './ShareWin'
 import { SwapChoice } from './SwapChoice'
 
@@ -35,6 +36,7 @@ export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSh
           <PrepareOn spell={spell} date={state.today} label="today" primary={todayFits} />
           <PrepareOn spell={spell} date={tomorrow} label="tomorrow" primary={!todayFits} />
           {later ? <PrepareOn spell={spell} date={later} label={formatDay(later, state.today)} /> : null}
+          <RepeatPicker spell={spell} />
         </>
       ) : (
         <p className="section-note block">
