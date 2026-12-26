@@ -178,7 +178,6 @@ h1, h2, h3, b { font-weight: 500; }
 
 /* Covers the whole row, so the bar and its text can be tapped. */
 .xp-open { position: absolute; inset: -4px 0; padding: 0; border-radius: var(--radius-sm); }
-.xp-open::after { content: ''; position: absolute; right: 4px; bottom: 11px; width: 7px; height: 7px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 
 .topbar-row {
   position: relative;
@@ -239,10 +238,20 @@ h1, h2, h3, b { font-weight: 500; }
 
 .xp-text {
   margin-top: 4px;
-  padding-right: 20px;
   font-size: 0.8125rem;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
+}
+/* An arrow right after the words, because tapping them opens the XP log. */
+.xp-text::after {
+  content: '';
+  display: inline-block;
+  width: 0.4375em;
+  height: 0.4375em;
+  margin-left: 0.25em;
+  border: solid;
+  border-width: 0.125em 0.125em 0 0;
+  transform: translateY(-0.125em) rotate(45deg);
 }
 
 .xp-gain {
