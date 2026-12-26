@@ -18,6 +18,8 @@ export interface PickGroup {
   rows: PickRow[]
   /** Starts closed, showing only its title. A search still looks inside. */
   folded?: boolean
+  /** Folded groups with the same heading sit together under it. */
+  heading?: string
   /** Beside the title while it can fold. How many spells, if left out. */
   note?: string
 }
@@ -118,6 +120,7 @@ export function PickList({ groups, label, create }: PickListProps) {
       {shown.map((group, i) =>
         group.folded && group.title && query === '' ? (
           <section className="pick-group" key={group.title}>
+            {group.heading && group.heading !== shown[i - 1]?.heading ? <h3 className="section-title">{group.heading}</h3> : null}
             <button className="pick-fold" type="button" aria-expanded={unfolded.includes(group.title)} onClick={() => toggle(group.title!)}>
               <span className="pick-name">{group.title}</span>
               <span className="section-note">{group.note ?? `${group.rows.length} spells`}</span>

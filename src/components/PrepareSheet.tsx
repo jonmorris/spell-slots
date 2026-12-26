@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
 import { openSpells } from '../game/books'
+import { BOOKS } from '../game/catalog'
 import { nextSteps } from '../game/longterm'
 import { freeSlots, getDay, lastSpells, newId, planLimit, spellNote, suggestedTarget, suggestions, targetLabel } from '../game/state'
 import { isAdded, tiersToAdd } from '../game/tiers'
 import type { Item, Spell } from '../game/types'
-import { isWard } from '../game/tree'
+import { branchOf, isWard } from '../game/tree'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { CombinationOffer } from './CombinationOffer'
@@ -131,7 +132,11 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
           { title: `Suggested for ${when}`, rows: [...others, ...suggested] },
           { title: 'The rest of your spellbook', rows: rest },
         ]),
-    { title: 'Add from the skill tree', rows: ownOnly ? [] : books, folded: listed.size > 0 },
+    // One branch at a time, since the whole tree is too long to scan.
+    ...BOOKS.map((branch): PickGroup => {
+      const rows = ownOnly ? [] : books.filter((b) => branchOf(b.id) === branch)
+      return { heading: 'Add from the skill tree', title: branch.name, rows, folded: true, ...(branch.ward ? { note: `${rows.length} wards` } : {}) }
+    }),
   ]
 
   // While making a ward, only wards are worth showing.

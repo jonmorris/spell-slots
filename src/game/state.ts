@@ -11,7 +11,7 @@ import { practiceDates } from './practice'
 import { applyQuest, type QuestAction } from './quests'
 import { fillRepeats, setRepeat } from './repeats'
 import { applySideQuest, type SideQuestAction } from './sidequests'
-import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
+import { answerTier, daysTowards, isAdded, isEarned, paidTier, putAway, sayReady, tierOf } from './tiers'
 import { isWard, matchWards } from './tree'
 import type { AbilityId, CantripRecord, Collection, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
 
@@ -355,6 +355,8 @@ export type Action =
   /** Leaves an earned tier on the skill tree for later. */
   | { type: 'declineTier'; catalogId: string }
   | { type: 'moveUp'; catalogId: string }
+  /** Opens a harder spell for someone who can already do it, and adds it. */
+  | { type: 'sayReady'; catalogId: string }
   | { type: 'openBook'; bookId: string }
   | { type: 'updateSpell'; id: string; patch: Partial<Spell> }
   | { type: 'deleteSpell'; id: string }
@@ -433,12 +435,13 @@ const castXp = (item: Item): number => item.xp ?? XP.spell
 
 /**
  * What casting a prepared spell gives now: for its tier on the skill tree or its own tier,
- * whichever is higher. One of its own pays as high as it has been practiced for before today.
+ * whichever is higher. One of its own, or one opened by saying so, pays as high as it has been
+ * practiced for before today.
  */
 export function xpToCast(state: GameState, item: Item): number {
   const { catalogId = null } = state.spells.find((s) => s.id === item.spellId) ?? {}
   const own = item.tier && item.tier > 1 ? Math.min(item.tier, tierPracticed(practiceDates(state, item.spellId).filter((d) => d < state.today).length)) : 1
-  return tierXp(Math.max(catalogId ? tierOf(catalogId) : 1, own))
+  return tierXp(Math.max(catalogId ? paidTier(state, catalogId) : 1, own))
 }
 
 /** Whether everything prepared for a day was done, going by what was prepared when it first was. */
@@ -871,6 +874,11 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'moveUp':
       return moveUp(state, action.catalogId).state
+
+    case 'sayReady': {
+      const opened = sayReady(state, action.catalogId)
+      return opened === state ? state : apply(opened, { type: 'addFromBook', catalogId: action.catalogId })
+    }
 
     case 'declineTier':
       return answerTier(state, action.catalogId)

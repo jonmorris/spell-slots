@@ -287,6 +287,8 @@ async function wards() {
   await page.locator('.segments').first().getByRole('button', { name: 'Skill tree' }).click()
   await button(page, 'Wards').click()
   await scan(page, 'the Wards branch')
+  await button(page, /^No screens for fun/).click()
+  await scan(page, 'a locked spell, with a way to say you can do it')
   await button(page, /^No alcohol on a night out/).click()
   await scan(page, 'a harder ward')
   await page.keyboard.press('Escape')

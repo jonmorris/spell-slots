@@ -1,8 +1,9 @@
 import { useState, type CSSProperties } from 'react'
 import { abilityOn } from '../game/abilities'
 import { starterMastery } from '../game/longterm'
-import { canOpen, skillPoints, type PointBook } from '../game/books'
-import { isEarned } from '../game/tiers'
+import { canOpen, skillPoints } from '../game/books'
+import type { PointBook } from '../game/catalog'
+import { canSayReady } from '../game/tiers'
 import { skillTree, type BookNode, type SpellNode } from '../game/tree'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -19,7 +20,7 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
   const [picked, setPicked] = useState<Picked | null>(null)
   const branches = skillTree(state)
   const branch = branches.find((b) => b.book.id === branchId) ?? branches[0]
-  const nodes = [...branch.chains.flat(), ...branch.books.flatMap((b) => b.spells)]
+  const nodes = [...branch.chains.flat(), ...branch.books.flatMap((b) => b.chains.flat())]
   const spell = picked?.kind === 'spell' ? nodes.find((n) => n.entry.id === picked.id) : undefined
   const book = picked?.kind === 'book' ? branch.books.find((b) => b.book.id === picked.id) : undefined
   const mine = (catalogId: string) => state.spells.find((s) => s.catalogId === catalogId && !s.archived)
@@ -37,8 +38,8 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
         className="branches"
         role="group"
         aria-label="Branches"
-        // Up to four fit in one row. More than that share two.
-        style={{ '--columns': branches.length > 4 ? Math.ceil(branches.length / 2) : branches.length } as CSSProperties}
+        // Three rows of three.
+        style={{ '--columns': Math.ceil(branches.length / 3) } as CSSProperties}
       >
         {branches.map((b) => (
           <button key={b.book.id} aria-pressed={b === branch} onClick={() => setBranch(b.book.id)}>
@@ -59,7 +60,11 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
         {branch.books.map((b) => (
           <li className="tree-row" key={b.book.id}>
             <BookButton node={b} onPick={() => setPicked({ kind: 'book', id: b.book.id })} />
-            <div className="tree-fork">{b.spells.map(spellNode)}</div>
+            <div className={`tree-fork${b.book.tier === 3 ? ' is-last' : ''}`}>
+              {b.chains.map((chain) => (
+                <div className="tree-chain" key={chain[0].entry.id}>{chain.map(spellNode)}</div>
+              ))}
+            </div>
           </li>
         ))}
       </ul>
@@ -67,7 +72,7 @@ export function SkillTree({ onOpen }: { onOpen: (spellId: string) => void }) {
         <NodeSheet
           node={spell}
           branch={branch.book.name}
-          from={branch.books.find((b) => b.spells.includes(spell))?.book}
+          from={branch.books.find((b) => b.chains.flat().includes(spell))?.book}
           onPick={pick}
           onBook={(id) => setPicked({ kind: 'book', id })}
           onClose={() => setPicked(null)}
@@ -82,7 +87,7 @@ function SpellButton({ node, name, ward, onPick }: { node: SpellNode; name: stri
   const { state } = useGame()
   const { status, needs, tier } = node
   const part = needs !== null && needs.done > 0
-  const note = status === 'open' ? (isEarned(state, node.entry.id) ? 'Earned, add it' : 'Add') : needs && !part ? `${needs.times} days of tier ${tier - 1}` : null
+  const note = status === 'open' ? (state.earned.some((e) => e.catalogId === node.entry.id && !e.said) ? 'Earned, add it' : 'Add') : needs && !part ? `${needs.times} days of tier ${tier - 1}` : null
   const said = status === 'added' ? 'in your Spellbook' : status === 'open' ? 'open to add' : part ? `${needs.done} of ${needs.times} days` : 'locked'
   return (
     <button className={`node is-${part ? 'part' : status}${ward ? ' is-ward' : ''}`} onClick={onPick}>
@@ -161,7 +166,7 @@ function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetPro
             Add to Spellbook
           </button>
         </>
-      ) : needs ? (
+      ) : needs && canSayReady(state, entry.id) ? (
         <>
           {needs.done > 0 ? (
             <div className="tree-bar" aria-hidden="true"><i style={{ width: `${(needs.done / needs.times) * 100}%` }} /></div>
@@ -177,6 +182,16 @@ function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetPro
           >
             {below ? `Prepare ${needs.name}` : `See ${needs.name}`}
           </button>
+          <button
+            className="btn wide gap-top"
+            onClick={() => {
+              dispatch({ type: 'sayReady', catalogId: entry.id })
+              onClose()
+            }}
+          >
+            I can already do this
+          </button>
+          <p className="section-note gap-top">Adds it to your Spellbook now. Its XP grows as you practice.</p>
         </>
       ) : from ? (
         <>
@@ -198,7 +213,7 @@ function BookSheet({ node, branch, onClose }: { node: BookNode; branch: string; 
     <Sheet title={book.name} subtitle={`${branch} · ${open ? 'Yours' : cost(book, state.level)}`} onClose={onClose}>
       {open && abilityOn(state, 'campaigns') ? <MasteredCount {...starterMastery(state, book.id)} /> : null}
       <ul className="tree-list">
-        {book.spells.map((s) => <li key={s.id}>{s.name}</li>)}
+        {node.chains.flat().map((n) => <li key={n.entry.id}>{n.entry.name}</li>)}
       </ul>
       {open ? null : (
         <>

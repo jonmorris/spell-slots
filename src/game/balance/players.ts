@@ -1,6 +1,6 @@
 import { FINISH_DAYS, HIGHEST_LIMIT, MAX_LEVEL, levelInfo } from '../config'
-import { CANTRIPS } from '../catalog'
-import { POINT_BOOKS, canOpen, openSpells } from '../books'
+import { CANTRIPS, POINT_BOOKS } from '../catalog'
+import { canOpen, openSpells } from '../books'
 import { addDays } from '../date'
 import { fromTemplate, openQuests, tasksOf, TEMPLATES } from '../quests'
 import { suggestedSideQuest } from '../sidequests'

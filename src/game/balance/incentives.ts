@@ -1,10 +1,11 @@
 import { ABILITIES } from '../abilities'
-import { CANTRIPS } from '../catalog'
+import { BOOKS, CANTRIPS } from '../catalog'
 import { FINISH_DAYS, HIGHEST_LIMIT, MAX_LEVEL, PAID_CASTS, PAID_TASKS, levelInfo } from '../config'
 import { addDays } from '../date'
 import { fromTemplate, TEMPLATES, tasksOf } from '../quests'
 import { suggestedSideQuest } from '../sidequests'
 import { capacity, getDay, newId, type Action } from '../state'
+import { tierOf } from '../tiers'
 import type { AbilityId, Campaign, GameState } from '../types'
 import { castCantrips, castSpells, knowCantrips, monthOf, monthOfPlans, run } from './players'
 
@@ -130,6 +131,17 @@ export function tricks(): Trick[] {
       trick: monthOf(tiers, (state) => {
         const s = ownSpells(withAbility(state, 'ladders'), capacity(state), { tiers: ['1', '2', '3'], target: 3 })
         return castSpells(s)
+      }),
+    },
+    {
+      id: 'saying-ready', name: 'Say you can already do the hardest spells, and only ever cast those', level: MAX_LEVEL,
+      ordinary: monthOfPlans(MAX_LEVEL, slots, slots, { moving: 'all' }),
+      trick: monthOf(MAX_LEVEL, (state) => {
+        const hardest = BOOKS.filter((b) => !b.ward).flatMap((b) => b.higher).filter((e) => tierOf(e.id) === 3).slice(0, slots)
+        return castSpells(run(state, ...hardest.flatMap((e): Action[] => [
+          { type: 'sayReady', catalogId: e.id },
+          { type: 'addFromBook', catalogId: e.id, prepare: state.today },
+        ])))
       }),
     },
     {

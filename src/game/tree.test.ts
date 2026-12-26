@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { HIGHER, SPELLS } from './catalog'
-import { POINT_BOOKS } from './books'
+import { HIGHER, POINT_BOOKS, TREE } from './catalog'
 import { emptyDay, initialState, reducer, type Action } from './state'
 import { branchOf, skillTree } from './tree'
 import type { GameState } from './types'
 
 const NOW = new Date(2026, 5, 1, 12).getTime()
 const run = (state: GameState, ...actions: Action[]) => actions.reduce(reducer, state)
-const all = (state: GameState) => skillTree(state).flatMap((b) => [...b.chains.flat(), ...b.books.flatMap((g) => g.spells)])
+const all = (state: GameState) => skillTree(state).flatMap((b) => [...b.chains.flat(), ...b.books.flatMap((g) => g.chains.flat())])
 const find = (state: GameState, id: string) => all(state).find((n) => n.entry.id === id)!
 
 /** Walk 10 minutes added, and cast on this many earlier days. */
@@ -22,7 +21,7 @@ function walked(days: number): GameState {
 describe('the skill tree', () => {
   it('holds every spell once, and every book on one branch', () => {
     const s = initialState(NOW)
-    const ids = [...SPELLS, ...HIGHER, ...POINT_BOOKS.flatMap((b) => b.spells)].map((e) => e.id)
+    const ids = TREE.map((e) => e.id)
     expect(all(s).map((n) => n.entry.id).sort()).toEqual(ids.sort())
     expect(skillTree(s).flatMap((b) => b.books.map((g) => g.book.id)).sort()).toEqual(POINT_BOOKS.map((b) => b.id).sort())
   })
@@ -30,6 +29,10 @@ describe('the skill tree', () => {
   it('puts each tier straight after the one below it', () => {
     for (const chain of skillTree(initialState(NOW)).flatMap((b) => b.chains)) {
       expect(chain.map((n) => n.tier)).toEqual(chain.map((_, i) => i + 1))
+    }
+    for (const { book, chains } of skillTree(initialState(NOW)).flatMap((b) => b.books)) {
+      for (const chain of chains) expect(chain.map((n) => n.tier)).toEqual(chain.map((_, i) => book.tier + i))
+      expect(Math.max(...chains.flat().map((n) => n.tier))).toBeLessThanOrEqual(3)
     }
   })
 
@@ -44,10 +47,10 @@ describe('the skill tree', () => {
   it('opens the spells of a book once it is open', () => {
     const book = POINT_BOOKS.find((b) => b.id === 'endurance')!
     const s = initialState(NOW)
-    expect(find(s, 'run')).toMatchObject({ status: 'locked', needs: null, tier: 2 })
+    expect(find(s, 'laps')).toMatchObject({ status: 'locked', needs: null, tier: 2 })
     const bought = { ...s, bought: [{ bookId: book.id, price: 0, points: book.points, on: s.today }] }
-    expect(find(bought, 'run').status).toBe('open')
-    expect(find(run(bought, { type: 'addFromBook', catalogId: 'run' }), 'run').status).toBe('added')
+    expect(find(bought, 'laps').status).toBe('open')
+    expect(find(run(bought, { type: 'addFromBook', catalogId: 'laps' }), 'laps').status).toBe('added')
   })
 })
 
@@ -66,7 +69,7 @@ it('brings a spell back with its days when it is taken out and added again', () 
 
 it('knows the branch of every spell on the tree, and none for a spell of your own', () => {
   for (const branch of skillTree(initialState(NOW))) {
-    const spells = [...branch.chains.flat(), ...branch.books.flatMap((b) => b.spells)]
+    const spells = [...branch.chains.flat(), ...branch.books.flatMap((b) => b.chains.flat())]
     for (const s of spells) expect(branchOf(s.entry.id)?.id, s.entry.id).toBe(branch.book.id)
   }
   expect(branchOf(null)).toBeNull()

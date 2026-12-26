@@ -1116,6 +1116,43 @@ Judgement calls made while building it:
 - The first-run list offers the beginner workout but not the single lifts, which would
   make it longer without showing anything new.
 
+## Fuller skill trees (2026-12-26)
+
+The owner said "We need to fill in the skill trees more", which ended the wait on "a whole
+exercise we can defer". Three choices were put to them on cards:
+
+- **New branches: Calm, Craft and Ledger.** Meditation, making things, and money and
+  paperwork each get a home. Journaling moved to Calm. The instrument, side projects and the
+  book Making moved to Craft, and bills to Ledger.
+- **A harder spell opens with practice, or when you say you can already do it.** A runner
+  shouldn't have to do the 1 minute runs first.
+- **"Build it, then adjust."** So the spells and books are drafts for the owner to change once
+  they have seen them on the tree.
+
+`status: proposed` for the rest, which are judgement calls:
+
+- **Two books a branch.** Skill points ran out of things to open at level 8. Eighteen books last
+  until level 19, with more to choose from than there are points until then. The first book of a
+  branch starts at tier 2, and the later one at tier 3 from level 8, 11, 14 or 17. Level 17 had
+  only its rank before.
+- **Running follows Couch to 5K.** The owner found 20 minutes too high to start. The
+  [NHS plan](https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan)
+  has its first 20 minute run after 14 easier ones, and here it opens after 15 days.
+- **Cleaning takes its kinds of task from cleaning routines**, in our own words and without a
+  schedule, since nothing here expects a certain day.
+- **The second step has to be something people could do on ten days.** Clearing out a room took
+  ten closets, so it moved to the book Spring Clean. For the same reason having a friend over
+  still leads nowhere.
+- **Many spells have no next step**, which the owner said is fine.
+- **Saying you're ready opens every step below it too, and adds the spell.** It pays what climbing
+  there would have: 10 XP for the first days, then 12, then 15. Otherwise saying so would be the
+  fastest way to level. The balance check tries it.
+- **Setup still offers the same 17 spells.** All 54 would be a long list for a first day.
+- **Preparing a spell shows the tree one branch at a time**, closed, because the owner finds one
+  big list unwieldy.
+- "Sketch for 15 minutes" left the tree for the drawing steps. It is still in the Creativity
+  specialization, and anyone who has it keeps it.
+
 ## Progress is in one place (2026-12-25)
 
 Mastery, records and challenges had a Progress section in the Spellbook, while history,

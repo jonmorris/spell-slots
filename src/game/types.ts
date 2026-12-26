@@ -215,6 +215,8 @@ export interface Earned {
   on: string
   /** Whether the player has answered the offer to add it. */
   answered: boolean
+  /** Opened by saying they could already do it, not by practice. */
+  said?: boolean
 }
 
 /** A book opened on the skill tree. Named for when gold bought books, and saves hold it. */
