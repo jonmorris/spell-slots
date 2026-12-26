@@ -12,18 +12,18 @@ const SEASONS: Season[] = ['winter', 'spring', 'summer', 'fall']
 export const BOARD_SIZE = 3
 
 /** For a time of the calendar, wherever someone lives. By month, from 1. */
-const BY_MONTH: Record<number, string[]> = {
+export const BY_MONTH: Record<number, string[]> = {
   1: ['dry-month', 'budget-week'],
   11: ['grateful-week'],
   12: ['dry-month', 'grateful-week'],
 }
 
 /** For the weather outside. The last ones only show when earlier ones are under way. */
-const BY_SEASON: Record<Season, string[]> = {
-  winter: ['better-nights', 'lighter-home', 'sleep-reset', 'kitchen-reset'],
-  spring: ['spring-cleaning', 'smell-the-roses', 'first-5k', 'closet-reset'],
-  summer: ['summer-slowdown', 'more-vegetables', 'quieter-phone', 'smell-the-roses'],
-  fall: ['closet-reset', 'home-for-dinner', 'money-in-order', 'house-reset'],
+export const BY_SEASON: Record<Season, string[]> = {
+  winter: ['better-nights', 'lighter-home', 'sleep-reset', 'kitchen-reset', 'house-reset'],
+  spring: ['spring-cleaning', 'smell-the-roses', 'first-5k', 'closet-reset', 'bathroom-reset'],
+  summer: ['summer-slowdown', 'more-vegetables', 'quieter-phone', 'smell-the-roses', 'first-5k'],
+  fall: ['closet-reset', 'home-for-dinner', 'money-in-order', 'house-reset', 'bedroom-reset'],
 }
 
 /** The season by whole months. South of the equator it is half a year on, which the player says themselves. */
@@ -41,6 +41,3 @@ export function questBoard(state: GameState): ReadyCampaign[] {
     .filter((c) => !c.retired && !notNow(state, c))
     .slice(0, BOARD_SIZE)
 }
-
-/** Every campaign the board can show, for the tests. */
-export const ON_BOARD = [...Object.values(BY_MONTH), ...Object.values(BY_SEASON)].flat()

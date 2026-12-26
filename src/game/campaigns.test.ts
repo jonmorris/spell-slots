@@ -205,6 +205,18 @@ describe('longer plans', () => {
     expect(names(toDay(s, 9))).toHaveLength(1)
   })
 
+  it('keeps the day off when starting over, or switching between running and lifting', () => {
+    const done = castAll(run(player(), FIVE_K))
+    const ended = run(done, { type: 'endRun', runId: done.runs[0].id })
+    const LIFT: Action = { type: 'startRun', campaignId: 'zero-to-lifting' }
+    for (const next of [FIVE_K, LIFT]) {
+      const s = run(ended, next)
+      expect([items(s).filter((i) => !i.done), items(s, 1), items(toDay(s, 1))]).toEqual([[], [], []])
+      expect(items(toDay(s, 2))).toHaveLength(1)
+    }
+    expect(names(run(ended, HOUSE))).toContain(stepNames(1)[0])
+  })
+
   it('undoing a run brings it back as the next one', () => {
     const done = castAll(run(player(), FIVE_K))
     const undone = run(done, { type: 'toggleItem', itemId: items(done)[0].id })

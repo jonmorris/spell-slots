@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOARD_SIZE, ON_BOARD, questBoard, seasonOf } from './board'
+import { BOARD_SIZE, BY_MONTH, BY_SEASON, questBoard, seasonOf } from './board'
 import { readyCampaign } from './campaigns'
 import { initialState, reducer } from './state'
 import { hydrate } from './storage'
@@ -16,7 +16,7 @@ describe('the quest board', () => {
   })
 
   it('is full every month, in both halves of the world, with campaigns that exist', () => {
-    expect(ON_BOARD.filter((id) => !readyCampaign(id))).toEqual([])
+    expect([...Object.values(BY_MONTH), ...Object.values(BY_SEASON)].flat().filter((id) => !readyCampaign(id))).toEqual([])
     for (let month = 1; month <= 12; month++) {
       for (const value of [false, true]) expect(questBoard(reducer(on(month), { type: 'setSouthern', value }))).toHaveLength(BOARD_SIZE)
     }
