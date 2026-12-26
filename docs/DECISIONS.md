@@ -681,6 +681,10 @@ and chose "Build it, stop at tier 3".
   Spellbook list. The owner chose both from pictures. The name always comes with the
   color. Buttons stay purple, and gold stays for books and progress. Three spare colors
   are set for the branches we may add.
+- The owner then asked for the colors on the spells prepared for a day. The orb and the
+  outline have the branch color, and casting fills the card with it. The branch name is on
+  the second line. Spells the player wrote stay purple, so Knowledge moved from purple to
+  a blue-green to be told apart from them.
 - Tier 4 spells at level 13 were drafted and left out for now. Level 13 still has no
   ability.
 

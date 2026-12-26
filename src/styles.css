@@ -933,7 +933,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .emblem-choice { display: grid; padding: 4px; border-radius: 50%; border: 2px solid transparent; }
 .emblem-choice[aria-pressed='true'] { border-color: var(--gold); }
 .signature-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.slot.signature { --accent: var(--gold); }
+.slot.signature, .slot.signature[data-branch] { --accent: var(--gold); }
 /* A cast row takes the colour of its orb when that isn't violet. */
 [data-interest] .slot, .slot.signature {
   --cast: color-mix(in srgb, var(--accent) 20%, var(--surface));
@@ -1017,11 +1017,21 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 [data-branch='vitality'] { --branch: #5fd38d; }
 [data-branch='strength'] { --branch: #7eaaff; }
 [data-branch='hearth'] { --branch: #ff8f78; }
-[data-branch='knowledge'] { --branch: #b6a0ff; }
+[data-branch='knowledge'] { --branch: #4fcfe0; }
 [data-branch='kinship'] { --branch: #f58ac4; }
 [data-branch='craft'] { --branch: #b8d65c; }
-[data-branch='calm'] { --branch: #4fc8e8; }
+[data-branch='calm'] { --branch: #b6a0ff; }
 [data-branch='affairs'] { --branch: #b9c2d0; }
+/* A spell on Today. The outline and orb have the color, and casting it fills the card too. */
+.slot[data-branch] {
+  --accent: var(--branch);
+  --cast: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  --cast-line: color-mix(in srgb, var(--accent) 60%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.slot[data-branch].spent { border-color: var(--cast-line); }
+.slot[data-branch].spent .slot-name { color: var(--text); }
+.slot[data-branch].spent :is(.slot-meta, .slot-drop) { color: #d6d0e4; }
 .branch-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--branch); }
 
 /* Above the name, so eight branches still fit in two rows. */
