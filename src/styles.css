@@ -890,6 +890,7 @@ h1, h2, h3, b { font-weight: 500; }
 
 .btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.08); }
 
+a.btn { text-decoration: none; }
 .btn.wide { width: 100%; }
 
 .btn.small { min-height: 44px; padding: 4px 12px; font-size: 0.8125rem; border-radius: 8px; }
