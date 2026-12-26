@@ -86,7 +86,7 @@ export function TopBar({ logOpen, onLog }: { logOpen: boolean; onLog: (open: boo
             <span className={ready ? 'unseen' : undefined}>
               {atMax ? `${xp.toLocaleString()} XP. Max level` : `${into} / ${need} XP to level ${level + 1}`}
             </span>
-            {ready ? <span className="xp-ready">Level {level + 1} is ready</span> : null}
+            {ready ? <span className="xp-ready">You reached level {level + 1}</span> : null}
           </div>
         </div>
         <button className="xp-open" aria-label="XP log" onClick={() => onLog(true)} />
