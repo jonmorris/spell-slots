@@ -424,12 +424,31 @@ export function putBack(now = Date.now()): GameState | null {
   }
 }
 
-export function exportFile(state: GameState): void {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+export const exportFile = (state: GameState) => download(JSON.stringify(state, null, 2), state.today)
+
+const stored = () => localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_KEY)
+
+/** Whether this device has a save at all, readable or not. */
+export function hasStored(): boolean {
+  try {
+    return stored() !== null
+  } catch {
+    return false
+  }
+}
+
+/** Exports the save exactly as it is stored, for when the app can't open it. */
+export function exportStored(now = Date.now()): void {
+  const raw = stored()
+  if (raw !== null) download(raw, dayKey(now))
+}
+
+function download(text: string, day: string): void {
+  const blob = new Blob([text], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `spell-slots-${state.today}.json`
+  a.download = `spell-slots-${day}.json`
   a.click()
   URL.revokeObjectURL(url)
 }

@@ -1,11 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { formatDay } from '../game/date'
 import { capacity, initialState, totals } from '../game/state'
 import { eraseCopies, exportFile, importFile } from '../game/storage'
+import { savesKept } from '../keepSaves'
 import type { Place } from '../place'
 import { PREVIEW } from '../preview'
+import { CAN_REPORT } from '../report'
 import { useGame } from '../store'
 import { Room } from '../ui/Still'
 import { Switch } from '../ui/Switch'
@@ -20,12 +22,16 @@ import { FramePicker, LevelFrame, knownFrame } from './LevelFrame'
 import { Mastery } from './Mastery'
 import { ProgressGrid } from './ProgressGrid'
 import { Records } from './Records'
+import { ReportSheet } from './ReportSheet'
 import { SignatureSpell } from './SignatureSpell'
 import { SubTabs } from './SubTabs'
 
 type Page = Place['page']
 
 const TEST_HELP = 'It gives a short buzz, then a long one. If you only feel the long one, turn on touch feedback in your phone’s settings. If you feel neither, turn on vibration there.'
+
+const MAY_CLEAR = 'Some browsers erase your character if you’re away for a while.'
+const WONT_CLEAR = 'This browser won’t erase your character on its own.'
 
 /** Only what was done. Nothing here counts what wasn't. */
 const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
@@ -41,6 +47,10 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
   const [resetting, setResetting] = useState(false)
   const [importError, setImportError] = useState(false)
   const [tested, setTested] = useState<'sent' | 'blocked' | null>(null)
+
+  const [kept, setKept] = useState(false)
+  const [reporting, setReporting] = useState(false)
+  useEffect(() => { void savesKept().then(setKept) }, [])
 
   const { level, xp } = state
   const frame = knownFrame(state.settings.frame)
@@ -174,7 +184,8 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
               <h2 className="section-title">Your data</h2>
             </div>
             <p className="section-note block">
-              Everything is saved on this device and nowhere else. To move it or keep a copy, export a backup.
+              Your character is saved in this browser, on this device, and nowhere else. Clearing the browser’s data erases it.
+              To keep a copy, or move to another device, export a backup.
             </p>
             <div className="danger-zone">
               <button className="btn small" onClick={() => exportFile(state)}>Export backup</button>
@@ -201,9 +212,22 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 <button className="btn ghost small" onClick={() => setResetting(true)}>Start over</button>
               )}
             </div>
+            <p className="section-note block"><Room of={[MAY_CLEAR, WONT_CLEAR]}>{kept ? WONT_CLEAR : MAY_CLEAR}</Room></p>
             {importError ? <p className="section-note block" role="alert">That file isn’t a Spell Slots backup, or it’s damaged. Choose another one.</p> : null}
             <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
           </section>
+
+          {CAN_REPORT ? (
+            <section className="section">
+              <div className="section-head">
+                <h2 className="section-title">Something not working?</h2>
+              </div>
+              <div className="danger-zone">
+                <button className="btn small" onClick={() => setReporting(true)}>Report a problem</button>
+              </div>
+              {reporting ? <ReportSheet onClose={() => setReporting(false)} /> : null}
+            </section>
+          ) : null}
 
           {PREVIEW ? <Debug /> : <TestEnd />}
         </>

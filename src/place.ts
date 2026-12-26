@@ -44,3 +44,12 @@ export function keepPlace(place: Place) {
     // Without storage, a refresh starts on Focus.
   }
 }
+
+/** Makes the next refresh start on Focus. */
+export function forgetPlace() {
+  try {
+    sessionStorage.removeItem(KEY)
+  } catch {
+    // Without storage it does anyway.
+  }
+}

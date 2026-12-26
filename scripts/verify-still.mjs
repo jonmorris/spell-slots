@@ -268,6 +268,8 @@ const RUNS = [
     for (const s of ['Reduce motion', 'Vibration', 'Sounds', 'Hold to cast']) if (await page.getByRole('switch', { name: s }).count()) await flips(s, s)
     await flips('Vibration again', 'Vibration')
     if (await page.getByRole('button', { name: 'Test vibration' }).count()) await still('testing vibration', 'Test vibration')
+    await tap('Report a problem')
+    await still('copying a report', 'Copy')
   }],
   ['setup', null, async ({ still, tap, page }) => {
     await tap('Get started')

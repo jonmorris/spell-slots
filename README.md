@@ -284,4 +284,5 @@ Everything is in `localStorage` on the device. Nothing is uploaded. What the app
 what the web host can see is in `privacy.html`, at https://dailyspellslots.com/privacy. **Character →
 Settings** has **Export backup** and **Import backup** — that is the only
 way to move your history to another device, and the only backup that exists, so
-clearing site data really does erase it.
+clearing site data really does erase it. If a screen breaks, a page offers to reload and
+export the save. **Report a problem** fills in an email once `src/contact.ts` has an address.

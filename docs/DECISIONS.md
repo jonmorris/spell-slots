@@ -1962,3 +1962,23 @@ checks the same things.
 where it said "0 of 3 spells cast". The owner doesn't want people to "see a bunch of zeros".
 The count starts with the first cast. A day of only wards says "1 ward for today". A mix
 says "3 spells for today", since a ward is a spell too.
+
+## When something goes wrong (2026-12-26)
+
+`status: proposed`. An error while drawing a screen used to leave a blank page, and reloading
+opened the same screen again.
+
+- **The crash screen goes around the store, not only the screens.** The store saves what
+  could be drawn, so a change that breaks a screen is never saved. The save stays as it was
+  before that change.
+- **Reload opens Focus,** so one broken screen can't trap anyone. Nothing there erases the save.
+  Export backup copies it exactly as stored, because the app may not be able to read it.
+- **The app never sends a report itself.** It fills in an email or copies the text, and shows
+  all of it first. An error's own message can hold a few words from a save, which is another
+  reason to show it. The rest is the version, the browser, the screen size and where in the
+  code it broke.
+- **The address is one setting, `src/contact.ts`,** and is empty until one works. Until then the
+  real site offers no reporting, and the preview offers only Copy.
+- **Where the character lives is said twice:** once on the first screen and in full
+  under **Your data**. There is no reminder to back up, because that would nag. Settings says when
+  the browser has agreed to keep the save.

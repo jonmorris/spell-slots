@@ -344,6 +344,25 @@ async function otherPages() {
   await page.context().close()
 }
 
+/** What shows when a screen breaks, and reporting it from there and from Settings. */
+async function trouble() {
+  const page = await open(saveAt(5))
+  await section(page, 'Character').click()
+  await button(page, 'Settings').click()
+  await button(page, 'Report a problem').click()
+  await page.getByLabel('What happened?').fill('It froze when I tapped the tree')
+  await scan(page, 'reporting a problem')
+  await page.keyboard.press('Escape')
+  await section(page, 'Focus').click()
+  await page.evaluate(() => { Number.prototype.toLocaleString = () => { throw new TypeError('broken on purpose') } })
+  await section(page, 'Character').click()
+  await page.getByRole('heading', { name: 'Something went wrong' }).waitFor()
+  await scan(page, 'the crash screen')
+  await button(page, 'Report a problem').click()
+  await scan(page, 'reporting a crash')
+  await page.context().close()
+}
+
 /** A ward from yesterday still to mark, one held today, and making another. */
 async function wards() {
   const save = saveAt(5)
@@ -612,7 +631,7 @@ async function focusKept() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), otherPages(), popups(), focusKept(), wards(), intro(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
+  await Promise.all([setup(), otherPages(), trouble(), popups(), focusKept(), wards(), intro(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()
