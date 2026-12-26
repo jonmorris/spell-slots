@@ -707,10 +707,11 @@ h1, h2, h3, b { font-weight: 500; }
 .quest-group { margin-top: 20px; }
 
 /* A ready-made campaign: a line of days for a plan, and a mark for each day done of a month. */
-.plan-days { margin: 12px 0 0; padding: 0; list-style: none; }
+/* The marks grow with the text, so two digits still fit at double size. */
+.plan-days { --mark: max(32px, 1.9rem); margin: 12px 0 0; padding: 0; list-style: none; }
 .plan-day { position: relative; display: flex; gap: 12px; padding-bottom: 16px; }
-.plan-day:not(:last-child)::before { content: ''; position: absolute; top: 32px; bottom: 0; left: 15px; width: 2px; background: var(--line); }
-.plan-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 2px solid var(--tier-2); border-radius: 50%; font-size: 0.875rem; }
+.plan-day:not(:last-child)::before { content: ''; position: absolute; top: var(--mark); bottom: 0; left: calc(var(--mark) / 2 - 1px); width: 2px; background: var(--line); }
+.plan-mark { display: grid; place-items: center; width: var(--mark); height: var(--mark); flex: none; border: 2px solid var(--tier-2); border-radius: 50%; font-size: 0.875rem; }
 .plan-mark.is-done { background: var(--tier-2); color: var(--bg); }
 .plan-mark svg { width: 16px; height: 16px; }
 .plan-day.is-next .plan-mark { border-color: var(--gold); color: var(--gold); }
