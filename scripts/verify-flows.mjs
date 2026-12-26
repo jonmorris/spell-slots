@@ -840,6 +840,7 @@ async function holder(me) {
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
+  await tap(/^Home/)
   await tap('Make the bed')
   await tap('Go to Today')
   if (!(await button(/^Walk 10 minutes/).count())) {
@@ -888,6 +889,8 @@ async function holder(me) {
   await walk.tap()
   check('a tap undoes it', !(await cast()))
 
+  // Chromium drops a Space pressed within moments of a finger tap, on any button.
+  await page.waitForTimeout(400)
   await walk.focus()
   await page.keyboard.press('Enter')
   check('a keyboard needs one press', await cast())
