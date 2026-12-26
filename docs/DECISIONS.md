@@ -426,12 +426,16 @@ Before this, a pop-up opened over whatever was being ticked off. Now:
 
 - **Waiting is quiet.** The XP bar stays full, its text says "You reached level 6", and a
   **Level up** button is there. Nothing keeps pulsing, counts or opens.
-- **The button is around the bar, not beside it.** Beside it, the bar got shorter just as it
-  filled, and the owner didn't love that. Now the bar and its text stay exactly where they
-  were and a purple button grows behind them, with its label on the rank's line. While a
-  level waits, the crest opens the XP log.
+- **The whole level bar is the button, for now.** Beside the bar, the button made it shorter
+  just as it filled. Around the bar alone, the owner said "something is off there". So the
+  crest, the bar and its text stay exactly where they were on one purple button, with its
+  label on the rank's line and a small **XP log** button in the corner. The owner picked this
+  from three pictures, then said of it: "I don't necessarily love it. It's just better than
+  what we have." The other two are kept to come back to: a small button above the bar's right
+  end, beside the rank, and the crest turning gold with an arrow to tap. Changing it means
+  `.level-ready` in `src/styles.css` and its button in `src/components/TopBar.tsx`.
 - **Filling the bar gets a moment of its own,** under two seconds. Light runs along the bar,
-  a spark leaves each step, the crest gives a small hop and the button opens out of the bar.
+  a spark leaves each step, the crest gives a small hop and the button opens out behind it all.
   The owner asked for "a little animation or recognition that it's full now". It plays once,
   never when the app opens, and waits if a pop-up is covering it. With reduced motion the
   button is simply there.

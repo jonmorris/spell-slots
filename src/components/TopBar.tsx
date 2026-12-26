@@ -52,19 +52,18 @@ export function TopBar({ logOpen, onLog }: { logOpen: boolean; onLog: (open: boo
   return (
     <header className="topbar">
       <div className={`topbar-row${ready ? ' ready' : ''}${filling ? ' filling' : ''}`}>
+        {/* Behind everything in the row, so the full bar keeps its place and its length. */}
+        {ready ? (
+          <button className="level-ready" aria-label="Level up" onClick={() => { setLeft(level); dispatch({ type: 'claimLevel' }) }} />
+        ) : null}
         <div className="level-badge" data-frame={frame}>
           <BadgeFrame frame={frame} level={level} />
           <b><span className="sr-only">Level </span>{level}</b>
         </div>
         <div className="topbar-main">
-          {/* Around the bar, not beside it, so the full bar keeps its place and its length. */}
-          {ready ? (
-            <button className="level-ready" onClick={() => { setLeft(level); dispatch({ type: 'claimLevel' }) }}>
-              Level up
-            </button>
-          ) : null}
           <div className="topbar-title">
             <span className="title-name">{rankFor(level)}</span>
+            {ready ? <span className="level-label" aria-hidden="true">Level up</span> : null}
           </div>
           <div
             className="xp-meter"
@@ -89,7 +88,10 @@ export function TopBar({ logOpen, onLog }: { logOpen: boolean; onLog: (open: boo
             {ready ? <span className="xp-ready">You reached level {level + 1}</span> : null}
           </div>
         </div>
-        <button className="xp-open" aria-label="XP log" onClick={() => onLog(true)} />
+        {/* Over the whole row, or in its corner while the row is the Level up button. */}
+        <button className="xp-open" key={ready ? 'corner' : 'row'} aria-label="XP log" onClick={() => onLog(true)}>
+          {ready ? 'XP log' : null}
+        </button>
       </div>
       {left !== null && level > left ? <LevelUpModal from={left} onClose={() => setLeft(null)} /> : null}
       {logOpen ? <XpLog onClose={() => onLog(false)} /> : null}
