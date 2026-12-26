@@ -399,4 +399,5 @@ spells that use a slot and are held instead of cast, and can be marked the next 
 | 2026-12-25 | 13 | Added a level frame that grows more ornate |
 | 2026-12-26 | 13 | Added the Progress grid and the XP log |
 | 2026-12-26 | 13 | Added simulated user runs |
+| 2026-12-26 | 13 | Made the level frames thinner and quieter |
 | 2026-12-26 | 13 | Added wards, for things to hold off from |

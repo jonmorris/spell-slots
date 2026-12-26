@@ -1,5 +1,5 @@
 import { MAX_LEVEL, rankIndex } from '../../game/config'
-import { AroundNumber, Corners, Crown, Diamond, GOLD, Line, Star, both, outline, type Point } from './parts'
+import { AroundNumber, Corners, Crown, Diamond, GOLD, SOFT_GOLD, Line, Star, both, outline, type Point } from './parts'
 
 /** A point this far from the middle, turned clockwise from the top. */
 const at = (radius: number, angle: number): Point => [radius * Math.sin(angle), -radius * Math.cos(angle)]
@@ -18,7 +18,7 @@ function Spike({ angle, length, width, colors }: { angle: number; length: number
 function Rose({ level }: { level: number }) {
   const rank = rankIndex(level)
   if (!rank) return null
-  const long = rank === 1 ? (level >= 8 ? 66 : 62) : level >= 14 ? 72 : 66
+  const long = rank === 1 ? (level >= 8 ? 65 : 61) : level >= 14 ? 69 : 65
   return (
     <>
       {around(rank === 1 ? 4 : 8).map((angle, i) => {
@@ -31,7 +31,7 @@ function Rose({ level }: { level: number }) {
             angle={angle}
             length={down ? 60 : slant ? long - 8 : long}
             width={rank === 1 ? 0.16 : 0.2}
-            colors={slant ? ['#8460d8', '#5b35b8'] : ['#b79bff', '#7c4fe0']}
+            colors={slant ? ['#6f51b8', '#533493'] : ['#9a80dc', '#6a47bd']}
           />
         )
       })}
@@ -43,9 +43,9 @@ function Sunburst() {
   return (
     <>
       {around(32).map((angle, i) => {
-        const length = i % 4 === 0 ? 80 : i % 2 ? 64 : 71
+        const length = i % 4 === 0 ? 70 : i % 2 ? 59 : 64
         const nearRank = Math.abs(i - 16) < 4
-        return <path key={i} d={outline([at(50, angle - 0.05), at(nearRank ? Math.min(length, 62) : length, angle), at(50, angle + 0.05)])} fill={i % 2 ? GOLD.dark : GOLD.main} />
+        return <path key={i} d={outline([at(50, angle - 0.05), at(nearRank ? Math.min(length, 62) : length, angle), at(50, angle + 0.05)])} fill={i % 2 ? SOFT_GOLD.dark : SOFT_GOLD.main} />
       })}
     </>
   )
@@ -58,15 +58,15 @@ function Moons({ level }: { level: number }) {
   const last = level >= 17 ? 134 : level >= 11 ? 128 : 104
   return (
     <>
-      <path d={`M50 0H${last}`} stroke={level >= 17 ? GOLD.main : 'var(--violet-line)'} strokeWidth={1.25} />
+      <path d={`M50 0H${last}`} stroke={level >= 17 ? SOFT_GOLD.main : 'var(--violet-line)'} strokeWidth={1.25} />
       {[0, 1, 2, 3].slice(0, count).map((i) => {
         const r = 6 - i
         // The lit edge, then back along the shadow's.
         const shadow = [0, r * 0.45, r * 1.2, r * 3][i]
         return (
           <g key={i} transform={`translate(${84 + i * 16} 0)`}>
-            <circle r={r} fill={i ? 'var(--violet-deep)' : GOLD.main} stroke={GOLD.main} strokeWidth={1} />
-            {i ? <path d={`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${i === 1 ? r * 1.15 : shadow} ${i === 1 ? r * 1.6 : shadow * 1.2} 0 0 ${i === 1 ? 1 : 0} 0 ${-r}Z`} fill={GOLD.main} /> : null}
+            <circle r={r} fill={i ? 'var(--violet-deep)' : SOFT_GOLD.main} stroke={SOFT_GOLD.main} strokeWidth={1} />
+            {i ? <path d={`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${i === 1 ? r * 1.15 : shadow} ${i === 1 ? r * 1.6 : shadow * 1.2} 0 0 ${i === 1 ? 1 : 0} 0 ${-r}Z`} fill={SOFT_GOLD.main} /> : null}
           </g>
         )
       })}
@@ -87,11 +87,11 @@ export function AstrolabeFrame({ level }: { level: number }) {
         <Line inset={0.5} radius={12} stroke="var(--violet-line)" width={1} />
         {level >= 19 ? (
           <>
-            <Line inset={0} radius={12} stroke={GOLD.main} width={2} />
-            <Line inset={5} radius={8} stroke={GOLD.main} width={0.75} />
+            <Line inset={0} radius={12} stroke={SOFT_GOLD.main} width={2} />
+            <Line inset={5} radius={8} stroke={SOFT_GOLD.main} width={0.75} />
           </>
         ) : null}
-        {level >= 20 ? <Corners><Star x={16} y={16} size={5} fill={GOLD.light} /></Corners> : null}
+        {level >= 20 ? <Corners><Star x={16} y={16} size={5} fill={SOFT_GOLD.light} /></Corners> : null}
       </svg>
       <AroundNumber>
         {both(
@@ -99,35 +99,35 @@ export function AstrolabeFrame({ level }: { level: number }) {
             <Moons level={level} />
             {level >= 12 ? (
               <>
-                <path d="M86 -38A94 94 0 0 1 86 38" fill="none" stroke={level >= 17 ? GOLD.main : '#8f78d8'} strokeWidth={1.25} />
-                <circle cx={86} cy={-38} r={2.5} fill={GOLD.main} />
-                <circle cx={86} cy={38} r={2.5} fill={GOLD.main} />
+                <path d="M86 -38A94 94 0 0 1 86 38" fill="none" stroke={level >= 17 ? SOFT_GOLD.main : '#8f78d8'} strokeWidth={1.25} />
+                <circle cx={86} cy={-38} r={2.5} fill={SOFT_GOLD.main} />
+                <circle cx={86} cy={38} r={2.5} fill={SOFT_GOLD.main} />
               </>
             ) : null}
-            {STARS.filter(([from]) => level >= from).map(([, x, y, size]) => <Star key={`${x} ${y}`} x={x} y={y} size={size} fill={GOLD.light} />)}
+            {STARS.filter(([from]) => level >= from).map(([, x, y, size]) => <Star key={`${x} ${y}`} x={x} y={y} size={size} fill={SOFT_GOLD.light} />)}
             {level >= 6 && level < 11 ? (
               <>
-                <circle cx={47} cy={-47} r={2.5} fill={GOLD.main} />
-                <circle cx={47} cy={47} r={2.5} fill={GOLD.main} />
+                <circle cx={47} cy={-47} r={2.5} fill={SOFT_GOLD.main} />
+                <circle cx={47} cy={47} r={2.5} fill={SOFT_GOLD.main} />
               </>
             ) : null}
           </>,
         )}
         {level >= 17 ? <Sunburst /> : null}
         <Rose level={level} />
-        <circle r={54} fill={['var(--violet-line)', '#8f78d8', '#8f78d8', GOLD.main][rank]} />
+        <circle r={54} fill={['var(--violet-line)', '#8f78d8', '#8f78d8', SOFT_GOLD.main][rank]} />
         <circle r={rank ? 52 : 53} fill="var(--bg-deep)" />
         {around(MAX_LEVEL).map((angle, i) => (
           <path
             key={i}
             d={outline([at(43, angle - 0.115), at(49, angle - 0.115), at(49, angle + 0.115), at(43, angle + 0.115)])}
-            fill={i < level ? GOLD.main : '#3a3158'}
+            fill={i < level ? SOFT_GOLD.main : '#3a3158'}
           />
         ))}
-        <circle r={39} fill="var(--violet-deep)" stroke={rank >= 2 ? GOLD.main : 'var(--violet-line)'} strokeWidth={1.5} />
-        {level >= 10 ? <Diamond y={39} width={5} height={6} fill={GOLD.light} /> : null}
-        {level >= 14 ? both(<Diamond x={39} width={3.5} height={5} fill={GOLD.light} />) : null}
-        {level >= 20 ? <g transform="translate(0 -60) scale(1.2)"><Crown /></g> : null}
+        <circle r={39} fill="var(--violet-deep)" stroke={rank >= 2 ? SOFT_GOLD.main : 'var(--violet-line)'} strokeWidth={1.5} />
+        {level >= 10 ? <Diamond y={39} width={5} height={6} fill={SOFT_GOLD.light} /> : null}
+        {level >= 14 ? both(<Diamond x={39} width={3.5} height={5} fill={SOFT_GOLD.light} />) : null}
+        {level >= 20 ? <g transform="translate(0 -60) scale(0.85)"><Crown gold={SOFT_GOLD} /></g> : null}
       </AroundNumber>
     </>
   )

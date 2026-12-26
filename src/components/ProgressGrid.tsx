@@ -53,7 +53,7 @@ export function ProgressGrid() {
             </tr>
           </thead>
           {groups.map((group) => (
-            <tbody key={group.id} data-branch={group.id}>
+            <tbody key={group.id}>
               <tr className="grid-group">
                 <th className="grid-name" scope="rowgroup">{group.name}</th>
                 {weeks.map((week) => <td key={week} colSpan={7} className="week" />)}

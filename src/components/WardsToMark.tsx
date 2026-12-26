@@ -11,7 +11,7 @@ export function WardsToMark() {
   return (
     <section className="section from-yesterday" aria-label="From yesterday">
       {wards.map((item) => (
-        <div className={item.done ? 'slot filled spent' : 'slot filled'} data-branch="ward" key={item.id}>
+        <div className={item.done ? 'slot filled spent' : 'slot filled'} data-tier="2" key={item.id}>
           <button className="slot-main" aria-pressed={item.done} onClick={() => dispatch({ type: 'holdLate', itemId: item.id })}>
             <Orb state={item.done ? 'spent' : 'ready'} ward />
             <span className="slot-body">
