@@ -48,7 +48,7 @@ const DAY: Record<keyof Day, Shape> = {
   finishedWith: { maybe: { list: 'text' } },
 }
 
-const SETTINGS: Record<keyof GameState['settings'], Shape> = { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', frame: 'text?' }
+const SETTINGS: Record<keyof GameState['settings'], Shape> = { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', holdToCast: 'flag', frame: 'text?' }
 
 const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
   onboarded: 'flag',

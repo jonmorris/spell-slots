@@ -51,6 +51,17 @@ async function person(name, run, reducedMotion = 'reduce') {
     button,
     check: (what, ok, detail = '') => results.push([`${name}: ${what}`, Boolean(ok), detail]),
     tap: (label) => button(label).tap(),
+    /** Puts a finger on something and leaves it there for this long. */
+    hold: async (label, ms = 600) => {
+      const spot = button(label)
+      await spot.scrollIntoViewIfNeeded()
+      const { x, y, width, height } = await spot.boundingBox()
+      const touch = await context.newCDPSession(page)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + width / 2, y: y + height / 2 }] })
+      await page.waitForTimeout(ms)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await touch.detach()
+    },
     choose: (label) => page.getByRole('dialog').getByRole('button', { name: label }).tap(),
     section: (label) => page.getByRole('navigation').getByRole('button', { name: label }).tap(),
     top: (label) => page.locator('.segments').first().getByRole('button', { name: label }).tap(),
@@ -90,7 +101,7 @@ async function person(name, run, reducedMotion = 'reduce') {
 
 /** Reads each screen and follows it, then plans the next day. */
 async function newcomer(me) {
-  const { page, check, tap, choose, section, top, line, sees, shot } = me
+  const { page, check, tap, hold, choose, section, top, line, sees, shot } = me
   await shot('opening')
   await tap('Get started')
   for (const name of ['Walk 10 minutes', 'Do one load of laundry', 'Call someone in your family']) await tap(name)
@@ -119,17 +130,17 @@ async function newcomer(me) {
   const read = page.getByRole('status')
   // It is drawn just after the tap that gave it.
   const gives = (text) => gain.filter({ hasText: text }).waitFor({ timeout: 1000 }).then(() => true, () => false)
-  check('Today says how to cast', await sees('When you’ve done a spell, tap it to cast it.'))
-  await tap(/^Do one load of laundry/)
-  check('the hint goes after the first cast', !(await page.getByText('tap it to cast it').count()))
-  check('tapping the spell casts it', (await line()) === 'Done. Take a long rest.')
+  check('Today says how to cast', await sees('When you’ve done a spell, press and hold it to cast it.'))
+  await hold(/^Do one load of laundry/)
+  check('the hint goes after the first cast', !(await page.getByText('hold it to cast it').count()))
+  check('holding the spell casts it', (await line()) === 'Done. Take a long rest.')
   check('casting shows the XP it gave', await gives('+15 XP'))
   await shot('cast')
   await tap(/^Do one load of laundry/)
   check('undoing it only takes the XP off', await gain.waitFor({ state: 'detached', timeout: 700 }).then(() => true, () => false))
   await page.waitForTimeout(1200)
   check('and nothing is read out', (await read.textContent()) === '')
-  await tap(/^Do one load of laundry/)
+  await hold(/^Do one load of laundry/)
   await tap('Floss')
   check('a cantrip shows its own', await gives('+2 XP'))
   await page.waitForFunction(() => document.querySelector('[role=status]').textContent !== '')
@@ -331,7 +342,7 @@ async function refresher(me) {
 
 /** Holds off from something all day, and says so the next morning. */
 async function holdingOff(me) {
-  const { page, check, tap, line, sees, debug, section, top, shot } = me
+  const { page, check, tap, hold, line, sees, debug, section, top, shot } = me
   const xp = () => page.locator('.xp-text').textContent()
   await tap('Get started')
   await tap('Skip for now')
@@ -347,15 +358,15 @@ async function holdingOff(me) {
   const before = await xp()
   await debug('Next day')
   await shot('next-morning')
-  await tap(/^No alcohol From yesterday/)
+  await hold(/^No alcohol From yesterday/)
   check('it can be marked held the next morning', (await sees('Held yesterday')) && (await xp()) !== before)
   await tap(/^No alcohol Held yesterday/)
-  check('and taken back', (await sees('Tap if it held')) && (await xp()) === before)
+  check('and taken back', (await sees('Press and hold if it held')) && (await xp()) === before)
   await tap('Dismiss No alcohol')
   check('putting it away leaves nothing about it on Today', !(await page.locator('main').innerText()).includes('No alcohol'))
   await tap('Same as yesterday')
   await tap('Done')
-  await tap(/^No alcohol Ward/)
+  await hold(/^No alcohol Ward/)
   check('a ward can be brought back and held the same day', (await line()) === 'Done. Take a long rest.')
   await section('Character')
   await top('Progress')
@@ -581,7 +592,7 @@ async function sharer(me) {
 
 /** Comes back at level 10 from when levels took longer, then drinks a lot of water. */
 async function sipper(me) {
-  const { page, button, check, tap, choose, section, top, sees, shot } = me
+  const { page, button, check, tap, hold, choose, section, top, sees, shot } = me
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
   await tap('Get started')
   await tap('Walk 10 minutes')
@@ -667,7 +678,7 @@ async function sipper(me) {
   await tap(/^Prepare a spell/)
   await choose(/^Walk 40 minutes/)
   await tap('Done')
-  await tap(/^Walk 40 minutes/)
+  await hold(/^Walk 40 minutes/)
   check('a tier 3 spell shows what it gave, with the bonus for finishing the day', await page.locator('.xp-gain').filter({ hasText: '+20 XP' }).waitFor({ timeout: 1000 }).then(() => true, () => false))
   await shot('tier-3')
   await tap('XP log')
@@ -712,7 +723,7 @@ async function daily(me) {
 
 /** Feels for a buzz on a phone that has them, then opens the app on ones that don't. */
 async function buzzed(me) {
-  const { page, check, tap, choose, section, top, sees, shot } = me
+  const { page, check, tap, hold, choose, section, top, sees, shot } = me
   // Notes what the phone is asked to do, since nothing here can feel it.
   await page.addInitScript(() => {
     window.buzzes = []
@@ -741,8 +752,13 @@ async function buzzed(me) {
   check('casting is one short tap', (await felt()) === '1')
   await tap(/^Make the bed/)
   check('undoing is silent', (await felt()) === '')
-  await tap(/^Walk 10 minutes/)
+  await hold(/^Walk 10 minutes/)
   check('the last spell of the day is two', (await felt()) === '3')
+  await tap(/^Walk 10 minutes/)
+  await page.evaluate(() => Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: false } }))
+  await hold(/^Walk 10 minutes/)
+  check('a hold as the first touch still gives it, once', (await felt()) === '3')
+  await page.evaluate(() => { delete navigator.userActivation })
   await me.debug('Fill the XP bar')
   check('a level that waits is silent', (await felt()) === '')
   await tap('Level up')
@@ -833,6 +849,95 @@ async function listener(me) {
   check('turned off, it is silent', (await heard()) === 0)
 }
 
+/** Tries every way of not quite holding a spell, then asks for a tap instead. */
+async function holder(me) {
+  const { page, button, check, tap, hold, choose, section, top, line, sees, shot } = me
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap(/^Home/)
+  await tap('Make the bed')
+  await tap('Go to Today')
+  if (!(await button(/^Walk 10 minutes/).count())) {
+    await tap(/^Prepare a spell/)
+    await choose(/^Walk 10 minutes/)
+    await tap('Done')
+  }
+  const walk = button(/^Walk 10 minutes/)
+  const cast = async () => (await line()) === 'Done. Take a long rest.'
+  const place = async () => JSON.stringify(await page.locator('.cantrip').first().boundingBox())
+  const before = await place()
+  await walk.tap()
+  check('a tap casts nothing and says to hold', !(await cast()) && (await sees('Hold to cast')))
+  check('without moving anything', (await place()) === before)
+  await shot('told')
+  await hold(/^Walk 10 minutes/, 200)
+  check('letting go early casts nothing', !(await cast()))
+  check('two taps that failed offer a tap instead', await button('Use a tap instead').isVisible())
+  await shot('offer')
+
+  const { x, y, width, height } = await walk.boundingBox()
+  const at = { x: x + width / 2, y: y + height / 2 }
+  const touch = await page.context().newCDPSession(page)
+  const finger = (type, dx = 0, dy = 0) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: at.x + dx, y: at.y + dy }] })
+  for (const [name, dx, dy] of [['scrolling', 0, -60], ['sliding sideways', 60, 0]]) {
+    await finger('touchStart')
+    for (let i = 1; i <= 6; i++) await finger('touchMove', (dx * i) / 6, (dy * i) / 6)
+    await page.waitForTimeout(700)
+    await finger('touchEnd')
+    check(`${name} from a spell doesn't cast it`, !(await cast()))
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+
+  await finger('touchStart')
+  await page.waitForTimeout(250)
+  check('the orb fills while it is held', (await page.locator('.charging').count()) === 1)
+  await shot('charging')
+  await page.waitForTimeout(400)
+  check('a full hold casts before the finger lifts', await cast())
+  await page.waitForTimeout(700)
+  await finger('touchEnd')
+  await page.waitForTimeout(200)
+  check('and a long one is not undone by letting go', await cast())
+  check('nor does it select any words', (await page.evaluate(() => getSelection().toString())) === '')
+  await shot('cast')
+  await walk.tap()
+  check('a tap undoes it', !(await cast()))
+
+  // Chromium drops a Space pressed within moments of a finger tap, on any button.
+  await page.waitForTimeout(400)
+  await walk.focus()
+  await page.keyboard.press('Enter')
+  check('a keyboard needs one press', await cast())
+  await page.keyboard.press('Space')
+  check('and one to undo', !(await cast()))
+  // What a screen reader sends: a click that no finger made.
+  await walk.evaluate((el) => el.click())
+  check('so does a screen reader', await cast())
+  await walk.tap()
+
+  await tap(/^Make the bed/)
+  check('a cantrip is still a tap', await sees('1/1 cantrips'))
+  await section('Character')
+  await top('Settings')
+  const setting = page.getByRole('switch', { name: 'Hold to cast' })
+  check('holding has a switch, on to start with', await setting.isChecked())
+  await setting.scrollIntoViewIfNeeded()
+  await shot('setting')
+  await section('Today')
+  await walk.tap()
+  await page.waitForTimeout(100)
+  await walk.tap()
+  await tap('Use a tap instead')
+  await walk.tap()
+  check('taking the offer makes a tap enough', await cast())
+  await walk.tap()
+  await page.reload({ waitUntil: 'load' })
+  await walk.tap()
+  check('also after a refresh', await cast())
+}
+
 /** On a computer, whose browser has the call but nothing to shake. */
 async function atDesk() {
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
@@ -869,6 +974,7 @@ try {
     person('daily', daily),
     person('buzzed', buzzed),
     person('listener', listener),
+    person('holder', holder, 'no-preference'),
     atDesk(),
   ])
 } finally {

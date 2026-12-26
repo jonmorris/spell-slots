@@ -406,6 +406,50 @@ h1, h2, h3, b { font-weight: 500; }
   stroke-width: 3.4;
 }
 
+/* Holding a spell fills its orb, and letting go early empties it. The wait at the start
+   keeps a finger that is only scrolling past from lighting anything. Matches HOLD_MS. */
+.cast-mark { position: relative; flex: none; display: grid; }
+.cast-mark::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: scale(0);
+  transition: transform 160ms var(--ease), opacity 160ms;
+}
+.cast-mark.is-ward::before { border-radius: 0; clip-path: path('M17 1.5 31 6.2v10.6c0 8-5.8 13-14 15.7C8.8 29.8 3 24.8 3 16.8V6.2z'); }
+.charging .cast-mark::before { opacity: 0.85; transform: none; transition: transform 370ms 80ms linear, opacity 1ms 80ms; }
+/* Lit from the start and not growing, for anyone who asked for less motion. */
+.reduce-motion .charging .cast-mark::before { opacity: 0.45; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .charging .cast-mark::before { opacity: 0.45; transition: none !important; }
+}
+/* Holding would otherwise select the name, or open the phone's menu. */
+.slot-main { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.slot-main .slot-meta { position: relative; }
+.slot-meta .covered { visibility: hidden; }
+.slot-meta b { position: absolute; inset: 0 auto auto 0; color: var(--accent); }
+
+.hold-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.hold-offer .section-note { flex: 1 1 12em; min-width: 0; }
+
+/* A ring of light as something is cast. A cantrip leaves a picture instead. */
+.flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  animation: ring 500ms var(--ease) both;
+}
+.reduce-motion .flash { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .flash { display: none; }
+}
+
 /* The tappable part of a row, so the remove button stays a sibling rather than
    a button nested inside a button. */
 .slot-main,
