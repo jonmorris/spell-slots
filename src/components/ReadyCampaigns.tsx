@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { hasSpell, isMonth, nextDay, nextFirst, notNow, planOf, prepareDate, readyCampaign, READY_CAMPAIGNS, runDates, type ReadyCampaign } from '../game/campaigns'
+import { hasSpell, inTheWay, isMonth, nextDay, nextFirst, notNow, planOf, prepareDate, readyCampaign, runDates, toResume } from '../game/campaigns'
+import type { ReadyCampaign } from '../game/campaign-kinds'
+import { CAMPAIGN_GROUPS } from '../game/campaign-list'
 import { formatDate, formatDay } from '../game/date'
 import { isOpen } from '../game/state'
 import type { CampaignRun, GameState } from '../game/types'
@@ -31,17 +33,22 @@ export function ChooseCampaign({ onClose }: { onClose: () => void }) {
   if (picked) return <StartCampaign key={picked.id} campaign={picked} onBack={() => setPicked(null)} onClose={onClose} />
   const why = (c: ReadyCampaign) => notNow(state, c)?.replace(/^./, (x) => x.toUpperCase())
   return (
-    <Sheet key="choose" title="Choose a campaign" subtitle="Each one puts its spells in your slots for you. A day off costs nothing." onClose={onClose}>
-      {READY_CAMPAIGNS.map((c) => (
-        <div className="book-row" key={c.id}>
-          <button className="book-open with-chevron" disabled={Boolean(why(c))} onClick={() => setPicked(c)}>
-            <span>
-              <span className="pick-name">{c.name}</span>
-              <span className="section-note">{why(c) ? why(c) : c.kind === 'plan' ? `${count(c.days.length, 'day')}. ${c.about}` : c.about}</span>
-            </span>
-            <ChevronRightIcon />
-          </button>
-        </div>
+    <Sheet key="choose" title="Choose a campaign" subtitle="Each one puts its spells in your slots for you. Do one at a time, plus a month of one thing if you like. A day off costs nothing." onClose={onClose}>
+      {CAMPAIGN_GROUPS.map((group) => (
+        <section className="campaign-group" key={group.name}>
+          <h3 className="section-title">{group.name}</h3>
+          {group.campaigns.filter((c) => !c.retired).map((c) => (
+            <div className="book-row" key={c.id}>
+              <button className="book-open with-chevron" disabled={Boolean(why(c))} onClick={() => setPicked(c)}>
+                <span>
+                  <span className="pick-name">{c.name}</span>
+                  <span className="section-note">{why(c) ?? (c.kind === 'plan' && c.days.length > 7 ? `${count(c.days.length, 'day')}. ${c.about}` : c.about)}</span>
+                </span>
+                <ChevronRightIcon />
+              </button>
+            </div>
+          ))}
+        </section>
       ))}
     </Sheet>
   )
@@ -54,9 +61,13 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
   const [missing, setMissing] = useState('')
   const pick = campaign.kind === 'month' && !campaign.catalogId
   const first = nextFirst(state.today)
-  const start = (startsOn?: string) => {
+  const old = toResume(state, campaign)
+  const now = inTheWay(state, campaign)
+  const later = campaign.kind === 'month' ? inTheWay(state, campaign, first) : []
+  const names = (runs: CampaignRun[]) => runs.map((r) => r.name).join(' and ')
+  const start = (startsOn?: string, resume = false) => {
     if (pick && !spellId) return setMissing('Pick a spell or ward first.')
-    dispatch({ type: 'startRun', campaignId: campaign.id, spellId, startsOn })
+    dispatch({ type: 'startRun', campaignId: campaign.id, spellId, startsOn, resume, instead: true })
     onClose()
   }
   const spells = pick ? state.spells.filter((s) => isOpen(s) && !notNow(state, campaign, s.id)) : []
@@ -69,12 +80,23 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
       footer={(
         <>
           <p className="section-note" role="status">{missing}</p>
-          <button className="btn primary wide gap-top" onClick={() => start()}>Start today</button>
+          {now.length + later.length > 0 ? (
+            <p className="section-note block">
+              {now.length > 0 ? `Starting today ends ${names(now)}. ` : ''}
+              {later.length > 0 ? `Starting on ${formatDate(first)} ends ${names(later)} by then. ` : ''}
+              What you did counts{campaign.kind === 'plan' ? ', and you can pick it up again later' : ''}.
+            </p>
+          ) : null}
+          {old ? <button className="btn primary wide gap-top" onClick={() => start(undefined, true)}>Go on from day {nextDay(state, old)?.day}</button> : null}
+          <button className={old ? 'btn wide gap-top' : 'btn primary wide gap-top'} onClick={() => start()}>{old ? 'Start over' : 'Start today'}</button>
           {campaign.kind === 'month' ? <button className="btn wide gap-top" onClick={() => start(first)}>Start on {formatDate(first)}</button> : null}
           <button className="btn ghost wide gap-top" onClick={onBack}>Back</button>
         </>
       )}
     >
+      {campaign.kind === 'plan' && campaign.days.flat().some((s) => s.how) ? (
+        <p className="day-sub">The ⋯ on Focus shows how to do each one, and a smaller version that counts the same.</p>
+      ) : null}
       {campaign.kind === 'plan' ? (
         <PlanDays days={campaign.days.map((steps, i) => ({ day: i + 1, steps: steps.map((s) => ({ ...s, done: false, skipped: false })) }))} />
       ) : (
@@ -110,7 +132,10 @@ function PlanDays({ days, next, onSkip }: PlanDaysProps) {
               <span className="section-note">Day {day}{day === next ? ', next' : ''}{done ? <span className="sr-only">, done</span> : null}</span>
               {steps.map((s) => (
                 <div className="plan-step" key={s.id}>
-                  <span>{s.name}{s.skipped ? ' · Left out' : s.done && !done ? ' · Done' : ''}</span>
+                  <span>
+                    {s.name}{s.skipped ? ' · Left out' : s.done && !done ? ' · Done' : ''}
+                    {day === next && s.how && !s.done && !s.skipped ? <span className="plan-how">{s.how}</span> : null}
+                  </span>
                   {onSkip && day === next && !s.done && !s.skipped ? (
                     <button className="btn ghost small" aria-label={`Leave out ${s.name}`} onClick={() => onSkip(s.id)}>Leave out</button>
                   ) : null}

@@ -123,7 +123,7 @@ export function playDay(state: GameState, player: Player, day: number, claims = 
   let s = toDay(state, day)
   if (player.restsEvery && day % player.restsEvery === player.restsEvery - 1) return s
   for (const book of claims ? POINT_BOOKS : []) if (canOpen(s, book)) s = run(s, { type: 'openBook', bookId: book.id })
-  if (player.campaigns && openRuns(s).length === 0) s = run(s, { type: 'startRun', campaignId: 'calmer-house' })
+  if (player.campaigns && openRuns(s).length === 0) s = run(s, { type: 'startRun', campaignId: 'house-reset' })
   s = castSpells(plan(knowCantrips(s), player, s.today), player.casts)
   s = castCantrips(s, player.cantripCasts)
   if (player.sideQuest) s = run(s, { type: 'takeSideQuest', name: suggestedSideQuest(s.today) }, { type: 'toggleSideQuest' })
