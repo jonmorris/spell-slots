@@ -1182,6 +1182,73 @@ async function quester(me) {
   check('it can be deleted', (await state()).quests.length === 0)
 }
 
+/** Follows a plan and a month side by side, takes a day off, and ends one. */
+async function campaigner(me) {
+  const { page, check, tap, hold, choose, section, top, sees, debug, levelUp, shot } = me
+  const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
+  await tap('Get started')
+  await tap('Skip for now')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Skip for now')
+  await tap('Next')
+  await tap('Go to Focus')
+  await levelUp(2)
+  await section('Spellbook')
+  await top('Quests')
+  await tap('Choose a campaign')
+  await shot('choosing')
+  await tap(/^A calmer house/)
+  await shot('plan')
+  await choose('Start today')
+  check('a plan says which day is next', await sees('Day 1 of 14 is next'))
+  await tap('Choose a campaign')
+  await tap(/^A month of one thing/)
+  await choose('Start today')
+  check('asks for a spell first', await sees('Pick a spell or ward first.'))
+  await choose('Back')
+  await tap(/^A dry month/)
+  await shot('month')
+  await choose('Start today')
+  check('a new month says when it ends', await sees(/^Until /))
+  await shot('under-way')
+  check('nothing can be completed in the Spellbook', (await page.locator('main [aria-pressed]:not(.segments *)').count()) === 0)
+
+  await section('Focus')
+  check('both are prepared', (await sees('A calmer house, day 1')) && (await sees(/^A dry month/)))
+  await hold(/^Take out all the trash/)
+  await shot('focus')
+  await top('Tomorrow')
+  check('the next day is ready for tomorrow', await sees('Clear the space by the front door'))
+  await shot('tomorrow')
+  await top('Today')
+
+  await debug('Next day', 3)
+  check('days off change nothing', await sees('A calmer house, day 2'))
+  await hold(/^No alcohol A dry month/)
+  await tap(/^Change Clear the space/)
+  await choose('Skip today')
+  check('one can be skipped for today', !(await sees('A calmer house, day 2')))
+  await section('Spellbook')
+  await top('Quests')
+  await tap(/^A calmer house/)
+  await choose('Prepare for today')
+  await shot('running')
+  await choose('Leave out Clear the space by the front door')
+  await choose('Done')
+  check('a step can be left out', await sees('Day 3 of 14 is next'))
+  check('a month counts the days held', await sees(/^1 day held · Until/))
+  await tap(/^A dry month/)
+  await shot('days-held')
+  await tap('End campaign')
+  await tap('End it, keeping what you did')
+  check('ending one keeps its days', (await state()).runs[1].leftOn !== null && !(await sees(/^A dry month/)))
+  await page.reload()
+  await section('Focus')
+  check('and stops preparing it', !(await state()).days[(await state()).today].items.some((i) => i.ward && !i.done))
+}
+
 /** On a computer, whose browser has the call but nothing to shake. */
 async function atDesk() {
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
@@ -1212,6 +1279,7 @@ try {
     person('own-thing', ownThing),
     person('resting', resting),
     person('quester', quester),
+    person('campaigner', campaigner),
     person('returning', returning),
     person('regular', regular),
     person('holding-off', holdingOff),

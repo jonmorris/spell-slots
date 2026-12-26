@@ -341,6 +341,44 @@ async function quests() {
   await page.context().close()
 }
 
+/** Choosing campaigns of both kinds, seeing them on Focus, and opening them. */
+async function campaigns() {
+  const page = await open(saveAt(5))
+  const toQuests = async () => {
+    await section(page, 'Spellbook').click()
+    await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
+  }
+  const pick = async (name) => {
+    await button(page, 'Choose a campaign').click()
+    await button(page, name).click()
+  }
+  await toQuests()
+  await button(page, 'Choose a campaign').click()
+  await scan(page, 'choosing a campaign')
+  await button(page, /^A month of one thing/).click()
+  await button(page, 'Start today').click()
+  await scan(page, 'a month with no spell picked')
+  await button(page, 'Back', true).click()
+  await button(page, /^A dry month/).click()
+  await scan(page, 'a month before it starts')
+  await button(page, 'Start today').click()
+  await pick(/^A calmer house/)
+  await scan(page, 'a plan before it starts')
+  await button(page, 'Start today').click()
+  await scan(page, 'the Quests page with campaigns')
+  await button(page, /^A calmer house/).click()
+  await scan(page, 'a plan under way')
+  await button(page, 'End campaign').click()
+  await scan(page, 'ending a campaign')
+  await button(page, 'Done', true).click()
+  await button(page, /^A dry month/).click()
+  await scan(page, 'a month under way')
+  await button(page, 'Done', true).click()
+  await section(page, 'Focus').click()
+  await scan(page, 'Focus with campaigns')
+  await page.context().close()
+}
+
 /** A rest day chosen for tomorrow, and one for today with something cast on it. */
 async function resting() {
   const page = await open(saveAt(5))
@@ -458,7 +496,7 @@ async function focusKept() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), focusKept(), wards(), quests(), resting(), sharing(), screens(5), screens(20)])
+  await Promise.all([setup(), popups(), focusKept(), wards(), quests(), campaigns(), resting(), sharing(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

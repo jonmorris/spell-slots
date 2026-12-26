@@ -141,7 +141,12 @@ _Avoid_: Ritual
 A voluntary count with milestones and no deadline.
 
 **Campaign**:
-A project split into **milestones**, each with spells linked to it.
+A project split into **milestones**, each with spells linked to it. The kind level 19 opens.
+
+**Ready-made campaign** (on trial):
+Spells the app prepares for you, a day at a time. It takes slots. Called a campaign on screen. It is either a
+**plan**, with one or two **steps** for each day, or a **month** of one ward or spell. A step can be **left out**.
+_Avoid_: Program, streak
 
 **Signature spell**:
 The one mastered spell featured on Profile, with an **emblem**.

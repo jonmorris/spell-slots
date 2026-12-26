@@ -19,7 +19,8 @@ const daysSoFar = (state: GameState, run: CampaignRun) =>
 function standing(state: GameState, run: CampaignRun): string {
   if (!isMonth(run)) return `Day ${nextDay(state, run)?.day ?? 1} of ${planOf(state, run).length} is next`
   if (run.startsOn > state.today) return `Starts ${formatDate(run.startsOn)}`
-  return `${daysSoFar(state, run)} · Until ${formatDate(run.endsOn!)}`
+  const until = `Until ${formatDate(run.endsOn!)}`
+  return runDates(state, run).length > 0 ? `${daysSoFar(state, run)} · ${until}` : until
 }
 
 /** The ready-made campaigns under way, and a way to choose one. What they prepare is only completed on Focus. */
@@ -95,6 +96,7 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
     <Sheet
       title={campaign.name}
       subtitle={campaign.about}
+      textOnly={!pick}
       onClose={onClose}
       footer={(
         <>
@@ -170,6 +172,11 @@ function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => void }) {
       onClose={onClose}
       footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
     >
+      {date ? (
+        <button className="btn wide" onClick={() => dispatch({ type: 'prepareRun', runId: run.id, date })}>
+          Prepare for {formatDay(date, state.today).toLowerCase()}
+        </button>
+      ) : null}
       {isMonth(run) ? (
         dates.length > 0 ? (
           <div className="month-marks" data-tier="2" role="img" aria-label={daysSoFar(state, run)}>
@@ -181,11 +188,6 @@ function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => void }) {
       ) : (
         <PlanDays days={days} next={nextDay(state, run)?.day} onSkip={left > 1 ? (stepId) => dispatch({ type: 'skipStep', runId: run.id, stepId }) : undefined} />
       )}
-      {date ? (
-        <button className="btn wide gap-top" onClick={() => dispatch({ type: 'prepareRun', runId: run.id, date })}>
-          Prepare for {formatDay(date, state.today).toLowerCase()}
-        </button>
-      ) : null}
       <div className="danger-zone">
         {confirming ? (
           <>

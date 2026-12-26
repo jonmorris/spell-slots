@@ -388,6 +388,10 @@ locked behind someone else's, and a project isn't something you repeat. It becam
 list in groups with nothing locked. A few questions fill it in, and only its next task shows
 beside the day's spells.
 
+People also follow plans made by someone else, such as a month without alcohol or a cleaning
+routine. Many of those start over after one bad day. Here a plan waits on the day it reached,
+and a month only counts the days that were held.
+
 A bonus for finishing a day only helps if small days feel allowed. So a day with one spell
 no longer shows its empty slots, and a whole day can be set aside for rest, marked on the
 Progress grid like anything else done.
@@ -466,3 +470,4 @@ against that found two buttons in the Spellbook that could finish something, and
 | 2026-12-26 | 13 | Gave each section one job, with everything completed on Focus |
 | 2026-12-26 | 13 | Hid the cantrip pictures the same day, because they were close but not right |
 | 2026-12-26 | 13 | Tried quests, for projects with several tasks, after turning down a dungeon with locked rooms |
+| 2026-12-26 | 13 | Tried ready-made campaigns that wait instead of starting over |
