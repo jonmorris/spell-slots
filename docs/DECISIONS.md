@@ -1590,3 +1590,27 @@ Claude's calls to build it, for the owner to judge:
 - With only quests to start, the Quests page has a plain button instead of a list of one.
 - A spell learned as a cantrip is listed only with the cantrips.
 - The level 19 campaigns keep working. Whether quests replace them is still open.
+
+## A preview and a real site (2026-12-26)
+
+The owner registered dailyspellslots.com and dailyspellslots.app. How they are used is
+`status: proposed`:
+
+- Merging updates the preview on GitHub Pages. The real site changes only when someone
+  presses **Run workflow** on the Release workflow, so half-finished ideas can still be
+  merged and tried.
+- A release moves a `release` branch, and Cloudflare builds that branch itself. No
+  Cloudflare key is stored on GitHub, so there is none to leak or renew. The branch is
+  never forced, so a release is always something that was merged.
+- The app is served at dailyspellslots.com and nowhere else. A browser keeps saves per
+  address, so a second address that also worked would look like a lost character. The
+  .app and the www addresses redirect, and Cloudflare's own workers.dev address is off.
+- The preview's address stays as it is. It isn't redirected, because that would strand
+  any character still saved there.
+- The site is plain files with no code running on the server, so there is no usage
+  limit to hit. That is also why the redirects are Cloudflare rules, not code.
+- Headers do what the page can't do for itself: they stop other sites from showing the
+  app inside their own page, and keep browsers on https. The rest of the content policy
+  stays in `vite.config.ts`, so both sites get it.
+- Wrangler, Cloudflare's tool, is a development package so that its version is pinned
+  and the headers can be tested before a release. None of it reaches the app.

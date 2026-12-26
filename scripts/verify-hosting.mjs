@@ -1,0 +1,92 @@
+// Checks the site as Cloudflare will serve it: from the root of its own address, with the
+// headers in public/_headers. Builds first, because wrangler.jsonc says to.
+// Run: npm run verify:hosting
+import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { chromium } from 'playwright'
+
+const PORT = 4187
+const ORIGIN = `http://localhost:${PORT}/`
+const CHROMIUM = [
+  process.env.CHROMIUM_PATH,
+  '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+].find((p) => p && existsSync(p))
+
+const results = []
+const check = (name, ok) => results.push([name, Boolean(ok)])
+
+// Its own process group, because wrangler starts others that have to stop with it.
+const server = spawn('node_modules/.bin/wrangler', ['dev', '--port', String(PORT)], {
+  stdio: 'ignore',
+  detached: true,
+  env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+})
+
+async function waitForServer(attempts = 120) {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      if ((await fetch(ORIGIN)).ok) return
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error('wrangler dev never came up')
+}
+
+let browser
+let other
+try {
+  await waitForServer()
+  const page = await fetch(ORIGIN)
+  const header = (name) => page.headers.get(name) ?? ''
+  check('other sites can’t frame it', header('content-security-policy') === "frame-ancestors 'none'" && header('x-frame-options') === 'DENY')
+  check('file types aren’t guessed', header('x-content-type-options') === 'nosniff')
+  check('links don’t say where they came from', header('referrer-policy') === 'no-referrer')
+  check('it can’t ask for the camera, microphone or location', /camera=\(\), microphone=\(\), geolocation=\(\)/.test(header('permissions-policy')))
+  check('browsers keep to https', /max-age=\d{8}/.test(header('strict-transport-security')))
+  check('the page is checked for a new version', /must-revalidate/.test(header('cache-control')))
+  check('so is the service worker', /must-revalidate/.test((await fetch(`${ORIGIN}sw.js`)).headers.get('cache-control')))
+  const script = (await page.text()).match(/src="\/(assets\/[^"]+\.js)"/)?.[1]
+  check('files with a version in their name are kept', (await fetch(ORIGIN + script)).headers.get('cache-control') === 'public, max-age=31536000, immutable')
+  check('the headers file isn’t published', (await fetch(`${ORIGIN}_headers`)).status === 404)
+  const manifest = await (await fetch(`${ORIGIN}manifest.webmanifest`)).json()
+  check('it installs from the root', manifest.start_url === '/' && manifest.scope === '/')
+
+  browser = await chromium.launch({ executablePath: CHROMIUM })
+  const context = await browser.newContext()
+  const app = await context.newPage()
+  const problems = []
+  app.on('pageerror', (e) => problems.push(e.message))
+  app.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+  await app.goto(ORIGIN, { waitUntil: 'networkidle' })
+  await app.waitForFunction(() => navigator.serviceWorker.controller)
+  check('the app opens', await app.getByRole('button', { name: 'Get started' }).isVisible())
+  check('with nothing blocked or broken', problems.length === 0)
+  await context.setOffline(true)
+  await app.reload()
+  check('and opens again offline', await app.getByRole('button', { name: 'Get started' }).isVisible())
+  await context.setOffline(false)
+
+  // Another site, trying to show the app inside its own page.
+  other = createServer((_, res) => res.setHeader('content-type', 'text/html').end(`<iframe src="${ORIGIN}"></iframe>`))
+  await new Promise((r) => other.listen(PORT + 1, r))
+  const outside = await (await browser.newContext()).newPage()
+  await outside.goto(`http://127.0.0.1:${PORT + 1}/`, { waitUntil: 'networkidle' })
+  check('a page elsewhere gets nothing in its frame', (await outside.frameLocator('iframe').getByRole('button', { name: 'Get started' }).count()) === 0)
+  if (problems.length) console.log(problems.join('\n'))
+} finally {
+  await browser?.close()
+  other?.close()
+  try {
+    process.kill(-server.pid)
+  } catch {
+    // already stopped
+  }
+}
+
+for (const [name, ok] of results) console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`)
+const failed = results.filter(([, ok]) => !ok).length
+console.log(`\n${results.length - failed}/${results.length} passed`)
+process.exit(failed ? 1 : 0)

@@ -248,6 +248,11 @@ the repo carries no binary source art and no build-time image dependency.
 Changing the icon is an edit to a number, not a round trip through a design
 tool.
 
+When the app got its own address, the preview stayed. Merging still updates the
+preview, and the real site moves only when someone presses release. Saves belong to
+one web address, which shaped the rest: every other address redirects, and the old one
+was left alone until characters could be carried over with a backup.
+
 ## 10. Working with an AI collaborator
 
 *Optional [process, AI-curious audiences]. **Evidence:** `[ ]` a representative commit message; `[ ]` this file and the decision log as artefacts of the practice.*
@@ -472,3 +477,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Hid the cantrip pictures the same day, because they were close but not right |
 | 2026-12-26 | 13 | Tried quests, for projects with several tasks, after turning down a dungeon with locked rooms |
 | 2026-12-26 | 13 | Sorted the Spellbook into three pages by how long things take |
+| 2026-12-26 | 9 | Got the app ready for its own address, with releases kept apart from the preview |

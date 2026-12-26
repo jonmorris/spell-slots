@@ -5,14 +5,16 @@ automatic checks and a glance at the lists, a new screen needs all of it.
 
 ## What runs by itself
 
-`.github/workflows/checks.yml` runs on every pull request. To run the same on your
+`.github/workflows/checks.yml` runs on every pull request and before every release. To run the same on your
 own machine: `npm audit --audit-level=high`, `npm test`, `npm run build`, then
-`npm run verify`.
+`npm run verify` and `npm run verify:hosting`, one after the other because the second
+builds the app again.
 
 | Check | What it catches |
 | --- | --- |
 | `verify:a11y` | Problems a scanner can see on every screen, tap areas under 44px, text cut off at double size, pop-ups that trap or lose the keyboard |
 | `verify:privacy` | Anything sent off the device, new kinds of stored data, cookies, code hidden in a backup, leftovers after erasing |
+| `verify:hosting` | The real site's security headers, and that the app works with them |
 | `npm audit` | Packages with known serious security problems |
 
 A new screen or pop-up isn't covered until it is added to `scripts/verify-a11y.mjs`.
@@ -56,8 +58,7 @@ These need real devices or a decision, so no pull request can finish them:
 - VoiceOver on an iPhone and TalkBack on an Android phone, through setup, a day and
   a level up.
 - A privacy policy, and a support address that isn't a personal one.
-- A web address of our own. On `github.io`, every site published by the same account
-  can read what the app saved in the same browser.
-- Hosting that can send security headers. GitHub Pages can't, so another site could
-  show the app inside its own page.
+- The move to dailyspellslots.com, which has its own saved data and sends security
+  headers. The preview on `github.io` has neither: every site published there by the
+  same account can read what the app saved in the same browser.
 - Take out the Debug buttons.
