@@ -505,6 +505,8 @@ judgement calls made while building it:
 
 - Nothing carries over by itself. That would be a repeat schedule again, so it is a
   button each time, on Tomorrow and on a Today with nothing prepared.
+- The owner then suggested "same as yesterday" for a day started with nothing planned,
+  so the buttons use those words.
 - One tap fills the slots and opens the list with those spells ticked, because
   unticking one is quicker than ticking five.
 - With fewer free slots than spells, nothing is ticked and the button says Choose.

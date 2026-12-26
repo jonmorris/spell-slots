@@ -259,7 +259,7 @@ function CarryOver({ date, onOpen }: { date: string; onOpen: () => void }) {
         onOpen()
       }}
     >
-      {fits ? `Same spells as ${from}` : `Choose spells from ${from}`}
+      {fits ? `Same as ${from}` : `Choose spells from ${from}`}
     </button>
   )
 }
