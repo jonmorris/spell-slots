@@ -8,7 +8,8 @@ import { exportFile, importFile } from '../game/storage'
 import type { Place } from '../place'
 import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
-import { canVibrate } from '../ui/vibrate'
+import { canPlaySound, playFor } from '../ui/sound'
+import { canVibrate, vibrateFor } from '../ui/vibrate'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug } from './Debug'
@@ -140,7 +141,22 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 label="Vibration"
                 note="A short buzz when you cast a spell or level up"
                 on={state.settings.vibrate}
-                onChange={(value) => dispatch({ type: 'setVibrate', value })}
+                onChange={(value) => {
+                  dispatch({ type: 'setVibrate', value })
+                  // Gives one, to show what it feels like. Sounds do the same below.
+                  if (value) vibrateFor('cast')
+                }}
+              />
+            ) : null}
+            {canPlaySound() ? (
+              <Switch
+                label="Sounds"
+                note="A soft sound when you cast a spell or level up, at your media volume"
+                on={state.settings.sound}
+                onChange={(value) => {
+                  dispatch({ type: 'setSound', value })
+                  if (value) playFor('cast')
+                }}
               />
             ) : null}
           </section>
