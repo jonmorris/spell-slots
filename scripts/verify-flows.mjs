@@ -133,7 +133,8 @@ async function newcomer(me) {
   await tap('Floss')
   check('a cantrip shows its own', await gives('+2 XP'))
   await page.waitForFunction(() => document.querySelector('[role=status]').textContent !== '')
-  check('two in a row are read out as one amount', (await read.textContent()) === '+17 XP')
+  // The laundry may have come with a kind word, which is read out after the amount.
+  check('two in a row are read out as one amount', /^\+17 XP(\. |$)/.test(await read.textContent()))
   await gain.waitFor({ state: 'detached' })
   await tap('XP log')
   check('the XP log says what gives XP', await page.getByRole('heading', { name: 'How you earn XP' }).isVisible())
@@ -419,6 +420,8 @@ async function curious(me) {
   await drag(0, -60)
   check('ordinary scrolling only scrolls', (await me.scrolled()) > 0 && (await lifted()) === 0)
   await letGo()
+  // A set distance from the end, so the page can grow without this drag falling short.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight - innerHeight - 200))
   await drag(0, -450)
   check('one long drag scrolls to the end and carries on past it', (await lifted()) > 20)
   await drag(0, 200, 200)
@@ -713,7 +716,11 @@ async function buzzed(me) {
   // Notes what the phone is asked to do, since nothing here can feel it.
   await page.addInitScript(() => {
     window.buzzes = []
-    navigator.vibrate = (pattern) => window.buzzes.push(pattern.length) > 0
+    window.shortest = Infinity
+    navigator.vibrate = (pattern) => {
+      window.shortest = Math.min(window.shortest, ...pattern.filter((_, i) => i % 2 === 0))
+      return window.buzzes.push(pattern.length) > 0
+    }
   })
   await page.reload({ waitUntil: 'load' })
   const felt = async () => (await page.evaluate(() => window.buzzes.splice(0))).join(' ')
@@ -757,6 +764,10 @@ async function buzzed(me) {
   await top('Settings')
   await vibration.tap()
   check('turning it on gives one to feel', (await felt()) === '1')
+  await tap('Test vibration')
+  check('the test is a short one and a long one', (await felt()) === '3' && (await sees(/short buzz, then a long one/)))
+  await shot('test')
+  check('none is too short for a phone to play', (await page.evaluate(() => window.shortest)) >= 40)
 
   await page.addInitScript(() => { navigator.vibrate = undefined })
   await page.reload({ waitUntil: 'load' })
