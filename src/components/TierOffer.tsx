@@ -19,11 +19,11 @@ export function TierOffer() {
           ? `It takes the place of ${below} tomorrow. You keep both.`
           : place === 'free'
             ? 'It goes on tomorrow’s spells. You keep both.'
-            : 'Tomorrow is full, so it waits in your Spellbook. You keep both.'}
+            : `Tomorrow is ${place === 'rest' ? 'a rest day' : 'full'}, so it waits in your Spellbook. You keep both.`}
       </p>
       <div className="card-actions">
         <button className="btn primary small" onClick={() => dispatch({ type: 'moveUp', catalogId: entry.id })}>
-          {place === 'full' ? 'Yes, add it' : 'Yes, tomorrow'}
+          {place === 'full' || place === 'rest' ? 'Yes, add it' : 'Yes, tomorrow'}
         </button>
         <button className="btn ghost small" onClick={() => dispatch({ type: 'declineTier', catalogId: entry.id })}>
           Not yet

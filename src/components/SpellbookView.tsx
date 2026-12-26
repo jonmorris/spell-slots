@@ -35,8 +35,9 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const tomorrow = addDays(state.today, 1)
   const next = getDay(state, tomorrow)
   const free = freeSlots(state, state.today)
-  // With everything today cast there is nothing to swap, so Prepare is for tomorrow.
-  const forTomorrow = free === 0 && !canSwap(state, state.today)
+  // With everything today cast there is nothing to swap, and a rest day is left alone, so Prepare is for tomorrow.
+  const forTomorrow = Boolean(today.rest) || (free === 0 && !canSwap(state, state.today))
+  const why = today.rest ? 'Today is a rest day' : "Today's slots are used"
   const room = forTomorrow ? freeSlots(state, tomorrow) : free
   const slots = `${room} slot${room === 1 ? '' : 's'} free`
   const points = skillPoints(state)
@@ -94,10 +95,12 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         <>
           <p className="day-sub">
             Everything you might want to do.{' '}
-            {forTomorrow
+            {forTomorrow && next.rest
+              ? 'Tomorrow is a rest day, and you can still prepare something for it.'
+              : forTomorrow
               ? room > 0
-                ? `Today's slots are used, so tap Prepare to do one tomorrow. ${slots}.`
-                : "Today's slots are used and tomorrow's are full, so preparing one means swapping."
+                ? `${why}, so tap Prepare to do one tomorrow. ${slots}.`
+                : `${why} and tomorrow's slots are full, so preparing one means swapping.`
               : room > 0
                 ? `Tap Prepare to do one today. ${slots}.`
                 : "Today's slots are full, so preparing one means swapping."}

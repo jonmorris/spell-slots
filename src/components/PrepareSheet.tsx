@@ -166,7 +166,9 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
           ? 'Pick what takes its place.'
           : full
             ? `${limit === 1 ? 'Your slot is' : `All ${limit} slots are`} full. Tap a prepared spell to free its slot.`
-            : `Choose what you want to do. ${free} of ${limit} slot${limit === 1 ? '' : 's'} free.`
+            : items.length > 0
+              ? `${items.length} prepared. Stop here, or add up to ${free} more.`
+              : limit === 1 ? 'Choose what you want to do.' : `Choose up to ${limit} spells. Fewer is fine.`
       }
       onClose={onClose}
       footer={
@@ -176,13 +178,6 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
         </div>
       }
     >
-      {replacing ? null : (
-        <div className="pips" aria-hidden="true">
-          {Array.from({ length: Math.max(limit, items.length) }, (_, i) => (
-            <span className={i < items.length ? 'pip on' : 'pip'} key={i} />
-          ))}
-        </div>
-      )}
       <PickList
         label={ward ? 'Name your ward' : 'Name your new spell'}
         groups={shown}

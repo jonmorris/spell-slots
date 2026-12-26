@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { weekdayName, weekdaysInWords } from '../game/date'
+import { addDays, weekdayName, weekdaysInWords } from '../game/date'
 import { noRoomTomorrow } from '../game/repeats'
+import { getDay } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 
@@ -36,7 +37,9 @@ export function RepeatPicker({ spell }: { spell: Spell }) {
             {daily ? 'Stop repeating' : 'Every day'}
           </button>
           <p className="section-note block" role="status">
-            {noRoomTomorrow(state, spell)
+            {getDay(state, addDays(state.today, 1)).rest
+              ? 'Tomorrow is a rest day, so it starts after that.'
+              : noRoomTomorrow(state, spell)
               ? 'Tomorrow’s slots are full, so it starts after that.'
               : 'From tomorrow, it’s prepared for you on these days if a slot is free.'}
           </p>

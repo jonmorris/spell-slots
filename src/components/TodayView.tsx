@@ -4,6 +4,7 @@ import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
 import { canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
+import { currentSideQuest } from '../game/sidequests'
 import type { Item } from '../game/types'
 import type { Place } from '../place'
 import { useGame } from '../store'
@@ -15,6 +16,7 @@ import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
 import { dayName, PrepareSheet } from './PrepareSheet'
 import { RepeatPicker } from './RepeatPicker'
+import { RestButton, RestDay } from './RestDay'
 import { SessionSheet } from './SessionSheet'
 import { SideQuest } from './SideQuest'
 import { SpellEditor } from './SpellEditor'
@@ -76,6 +78,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   const date = ahead ? tomorrow : state.today
   const managed = getDay(state, date).items.find((i) => i.id === managing)
   const castSpell = state.spells.find((s) => s.id === again)
+  const resting = Boolean(day.rest)
   const cantripsDone = day.cantrips.filter((c) => c.done).length
 
   const focus = concentratingOn(state)
@@ -96,6 +99,29 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
     else dispatch({ type: 'toggleItem', itemId: item.id })
   }
 
+  /** What needs no slot. */
+  const small = (
+    <>
+      <section className="section" data-tier="0">
+        <div className="section-head">
+          <h2 className="section-title">Cantrips</h2>
+          {day.cantrips.length > 0 && !resting ? (
+            <span className="section-note">{cantripsDone}/{day.cantrips.length} cantrips</span>
+          ) : null}
+        </div>
+        {day.cantrips.map((c) => (
+          <CantripRow cantrip={c} key={c.cantripId} />
+        ))}
+        {knownCantrips(state).length < cantripLimit(state) ? (
+          <button className="btn ghost small" onClick={openCantrips}>
+            Choose cantrips
+          </button>
+        ) : null}
+      </section>
+      <SideQuest />
+    </>
+  )
+
   if (focusing && focus) return <ConcentrationView item={focus} onBack={() => setFocusing(false)} onCast={() => cast(focus)} />
 
   return (
@@ -113,12 +139,14 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
         <>
           <div className="day-head">
             <div className="day-date">{formatLong(state.today)}</div>
-            <h2 className="day-line">
-              {dayLine(day.items)}
+            <h2 className="day-line" tabIndex={-1}>
+              {resting ? 'A day to rest' : dayLine(day.items)}
             </h2>
           </div>
 
           <WardsToMark onShort={() => setShorts(shorts + 1)} />
+
+          {resting ? <RestDay date={state.today} onPrepare={() => setPreparing(true)} /> : null}
 
           <section className="section" aria-label="Prepared spells">
             {day.items.map((item) => (
@@ -169,7 +197,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
               ) : null}
             </div>
 
-            <TierOffer />
+            {resting ? null : <TierOffer />}
 
             {reached?.goal ? (
               <div className="card" role="group" aria-label={`Finish ${reached.name}`}>
@@ -200,28 +228,18 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
               </p>
             ) : null}
 
-            <EmptySlot free={free} onClick={() => setPreparing(true)} />
-            {total === 0 ? <CarryOver date={state.today} onOpen={() => setPreparing(true)} /> : null}
+            {resting ? null : <EmptySlot free={free} started={total > 0} onClick={() => setPreparing(true)} />}
+            {total === 0 && !resting ? <CarryOver date={state.today} onOpen={() => setPreparing(true)} /> : null}
           </section>
 
-          <section className="section" data-tier="0">
-            <div className="section-head">
-              <h2 className="section-title">Cantrips</h2>
-              {day.cantrips.length > 0 ? (
-                <span className="section-note">{cantripsDone}/{day.cantrips.length} cantrips</span>
-              ) : null}
-            </div>
-            {day.cantrips.map((c) => (
-              <CantripRow cantrip={c} key={c.cantripId} />
-            ))}
-            {knownCantrips(state).length < cantripLimit(state) ? (
-              <button className="btn ghost small" onClick={openCantrips}>
-                Choose cantrips
-              </button>
-            ) : null}
-          </section>
-
-          <SideQuest />
+          {resting ? (
+            <SmallThings started={cantripsDone > 0 || currentSideQuest(state) !== null}>{small}</SmallThings>
+          ) : (
+            <>
+              {small}
+              {total > 0 && day.items.every((i) => i.done) ? null : <RestButton date={state.today} />}
+            </>
+          )}
         </>
       )}
 
@@ -293,9 +311,26 @@ const MoreDots = () => (
   </span>
 )
 
-/** The room left in a day, as a slot you can tap to fill. */
-function EmptySlot({ free, onClick }: { free: number; onClick: () => void }) {
+/** On a rest day, what needs no slot is folded away. It opens by itself if some of it was done or taken on. */
+function SmallThings({ started, children }: { started: boolean; children: ReactNode }) {
+  const [open] = useState(started)
+  return (
+    <details className="section" open={open}>
+      <summary className="section-title">Cantrips and side quests</summary>
+      {children}
+    </details>
+  )
+}
+
+/** The room left in a day, as a slot you can tap to fill. Once something is prepared it steps back, because the day is already a whole one. */
+function EmptySlot({ free, started, onClick }: { free: number; started: boolean; onClick: () => void }) {
   if (free === 0) return null
+  if (started)
+    return (
+      <button className="btn ghost wide gap-top" onClick={onClick}>
+        Prepare another
+      </button>
+    )
   return (
     <button className="slot empty" onClick={onClick}>
       <span className="orb is-empty" aria-hidden="true">+</span>
@@ -336,7 +371,7 @@ function CarryOver({ date, onOpen }: { date: string; onOpen: () => void }) {
 /** Tomorrow's plan, laid out like today's. Nothing in it can be cast yet. */
 function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () => void; onManage: (itemId: string) => void }) {
   const { state } = useGame()
-  const items = getDay(state, date).items
+  const { items, rest } = getDay(state, date)
   return (
     <>
       <div className="day-head">
@@ -344,10 +379,11 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
           {formatLong(date)}
           {getDay(state, state.today).ahead ? <span className="xp-earned">+{XP.ahead} XP</span> : null}
         </div>
-        <h2 className="day-line">
-          {items.length === 0 ? 'Tomorrow is wide open' : `${items.length} spell${items.length === 1 ? '' : 's'} ready`}
+        <h2 className="day-line" tabIndex={-1}>
+          {rest ? 'A day to rest' : items.length === 0 ? 'Tomorrow is wide open' : `${items.length} spell${items.length === 1 ? '' : 's'} ready`}
         </h2>
       </div>
+      {rest ? <RestDay date={date} onPrepare={onPrepare} /> : null}
       <section className="section" aria-label="Prepared for tomorrow">
         {items.map((item) => (
           <button className="slot" data-tier="2" key={item.id} onClick={() => onManage(item.id)}>
@@ -359,9 +395,14 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
             <MoreDots />
           </button>
         ))}
-        <EmptySlot free={freeSlots(state, date)} onClick={onPrepare} />
-        <CarryOver date={date} onOpen={onPrepare} />
+        {rest ? null : (
+          <>
+            <EmptySlot free={freeSlots(state, date)} started={items.length > 0} onClick={onPrepare} />
+            <CarryOver date={date} onOpen={onPrepare} />
+          </>
+        )}
       </section>
+      {rest ? null : <RestButton date={date} />}
     </>
   )
 }

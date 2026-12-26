@@ -822,6 +822,33 @@ judgement calls made while building it:
 - When to do it comes along. The day's tier doesn't, since that was a choice for one
   day, and a checklist starts fresh.
 
+## Rest days, and room to spare (2026-12-26)
+
+The owner said to "normalize the fact that you don't have to fill all of the spell slots",
+and "if you want to add nothing and just have a rest day, that should be a thing that you're
+allowed to do too". How it works is `status: proposed`:
+
+- **An empty slot is only drawn on an empty day.** Once something is prepared, a plain
+  "Prepare another" button replaces it, so one spell looks like a whole day. The Prepare
+  sheet lost its row of bars, which read as progress towards full, and says "Fewer is fine"
+  and "Stop here, or add up to 2 more".
+- **A rest day is chosen, for tomorrow or today.** The button is under everything else and
+  goes away once everything prepared today is done, when there is nothing to rest from.
+- **It lists nothing that wasn't done.** What was prepared is set aside in the save, not
+  shown. Undoing the rest brings it back, so there is no need to ask "are you sure?".
+- **Casting is still allowed**, and doesn't end the rest. Cantrips and side quests are folded
+  away, and offers of a stronger spell wait for another day.
+- **Choosing one for tomorrow is planning**, so it gives the same 2 XP as preparing, once a
+  day between them. Resting today gives nothing.
+- **It is never a finished day.** Otherwise doing one of three and resting would pay the bonus
+  for finishing. Nor does it affect one: every third finished day counts the same with rest
+  days between. A day finished before the rest keeps its bonus.
+- **The Progress grid marks it** in a row of its own and tints the whole day, so a rest is
+  something you did and not a gap. The row only appears once there has been one.
+- **It skips repeats without stopping them.** A spell set to repeat is set aside with
+  the others and carries on at its next day. Repeats still give no XP for preparing.
+- **"Same as yesterday" looks past it**, to the last day that had a plan.
+
 ## Walking and reading are plain spells (2026-12-25)
 
 The owner didn't want the "minutes walked" complication. Walk was built in with

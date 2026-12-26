@@ -46,6 +46,7 @@ const DAY: Record<keyof Day, Shape> = {
   extras: { list: { id: 'text', name: 'text', spellId: 'text?' } },
   ahead: 'flag?',
   finishedWith: { maybe: { list: 'text' } },
+  rest: { maybe: { aside: { list: ITEM } } },
 }
 
 const SETTINGS: Record<keyof GameState['settings'], Shape> = { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', holdToCast: 'flag', frame: 'text?' }

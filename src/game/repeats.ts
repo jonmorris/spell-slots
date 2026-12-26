@@ -4,7 +4,7 @@
  */
 
 import { addDays, weekday } from './date'
-import { freeSlots, getDay, isOpen, prepare } from './state'
+import { freeSlots, getDay, isOpen, onPlan, prepare } from './state'
 import type { GameState, Spell } from './types'
 
 const repeatsOn = (spell: Spell, date: string) => isOpen(spell) && spell.repeat.includes(weekday(date))
@@ -26,7 +26,7 @@ function place(state: GameState, date: string, spell: Spell): GameState {
 
 /** Prepares what repeats on a date, as far as the slots go. What is already there stays. */
 export const fillRepeats = (state: GameState, date: string): GameState =>
-  state.spells.filter((s) => repeatsOn(s, date)).reduce((next, spell) => place(next, date, spell), state)
+  state.spells.filter((s) => repeatsOn(s, date)).reduce((next, spell) => onPlan(next, date, (s) => place(s, date, spell)), state)
 
 /** Changes a spell's weekdays. It counts from tomorrow, so today stays as the player left it. */
 export function setRepeat(state: GameState, spellId: string, weekdays: number[]): GameState {
@@ -37,10 +37,12 @@ export function setRepeat(state: GameState, spellId: string, weekdays: number[])
   const tomorrow = addDays(state.today, 1)
   // Only a change to tomorrow's weekday matters there, so one taken off stays off.
   if (repeatsOn(before, tomorrow) === repeatsOn(spell, tomorrow)) return next
-  if (repeatsOn(spell, tomorrow)) return place(next, tomorrow, spell)
-  const day = getDay(next, tomorrow)
-  const items = day.items.filter((i) => i.spellId !== spellId || !i.repeat)
-  return { ...next, days: { ...next.days, [tomorrow]: { ...day, items } } }
+  if (repeatsOn(spell, tomorrow)) return onPlan(next, tomorrow, (s) => place(s, tomorrow, spell))
+  return onPlan(next, tomorrow, (s) => {
+    const day = getDay(s, tomorrow)
+    const items = day.items.filter((i) => i.spellId !== spellId || !i.repeat)
+    return { ...s, days: { ...s.days, [tomorrow]: { ...day, items } } }
+  })
 }
 
 /** Whether tomorrow is a day for it but every slot is taken by something else. */

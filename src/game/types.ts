@@ -106,6 +106,8 @@ export interface Day {
   ahead?: boolean
   /** Ids of the items that made this a finished day. It stays one while they are all done, whatever is added later. */
   finishedWith?: string[]
+  /** Set on a rest day. `aside` is what was prepared and not yet done when it was chosen, for if it is undone. */
+  rest?: { aside: Item[] }
 }
 
 export interface Enrollment {

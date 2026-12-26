@@ -25,7 +25,7 @@ function rules(state: GameState): [string, number][] {
     ...(hasTiers(state) ? TIER_XP.slice(1).map((xp, i): [string, number] => [`At tier ${i + 2}${i + 2 === TIER_XP.length ? ' or higher' : ''}`, xp]) : []),
     [`Cantrip, first ${PAID_CASTS} times a day each`, XP.cantrip],
     ['Side quest', XP.extra],
-    ['Preparing for tomorrow, once a day', XP.ahead],
+    ['Preparing for tomorrow, or making it a rest day, once a day', XP.ahead],
     ['Doing everything you prepared for a day', BONUS.day],
     ['Every third day you do that, in a row or not', BONUS.third],
     ...(finish.length > 0 ? [[`Finishing a ${finish.join(' or ')} you cast for on ${FINISH_DAYS} days or more`, XP.finish] as [string, number]] : []),

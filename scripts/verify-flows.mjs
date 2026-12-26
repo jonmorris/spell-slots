@@ -163,7 +163,7 @@ async function newcomer(me) {
   await section('Spellbook')
   check('what was not picked is still in the Spellbook', await sees('Call someone in your family'))
   await shot('spellbook')
-  check('with today cast and tomorrow full, a swap is for tomorrow', await sees(/slots are used and tomorrow's are full/))
+  check('with today cast and tomorrow full, a swap is for tomorrow', await sees(/slots are used and tomorrow's slots are full/))
   await section('Today')
   await top('Tomorrow')
   await tap(/^Do one load of laundry/)
@@ -938,6 +938,66 @@ async function holder(me) {
   check('also after a refresh', await cast())
 }
 
+/** Plans less than there is room for, then takes a day off, and another when a day turns out badly. */
+async function resting(me) {
+  const { page, button, check, tap, hold, choose, section, top, line, sees, debug, levelUp, shot } = me
+  const main = () => page.locator('main').innerText()
+  // It moves there just after the tap.
+  const atHeading = () => page.waitForFunction(() => scrollY === 0 && document.activeElement.className === 'day-line', null, { timeout: 1000 }).then(() => true, () => false)
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Read 10 pages')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap(/^Home/)
+  await tap('Make the bed')
+  await tap('Go to Today')
+  await levelUp(3)
+  await tap(/^Prepare a spell/)
+  check('the sheet says fewer is fine', await sees('Choose up to 3 spells. Fewer is fine.'))
+  await choose(/^Walk 10 minutes/)
+  check('and that one is enough', await sees('1 prepared. Stop here, or add up to 2 more.'))
+  await shot('sheet')
+  await tap('Done')
+  check('a day with room left has no empty slot', (await button('Prepare another').isVisible()) && !/free/.test(await main()))
+  await shot('room-left')
+
+  await top('Tomorrow')
+  await shot('tomorrow')
+  await tap('Make tomorrow a rest day')
+  check('tomorrow can be a rest day', (await line()) === 'A day to rest' && (await sees('+2 XP')))
+  check('it starts from the heading', await atHeading())
+  await tap('Undo rest day')
+  check('undoing it opens the day again', (await line()) === 'Tomorrow is wide open' && !(await main()).includes('+2 XP'))
+  await tap('Make tomorrow a rest day')
+  await shot('tomorrow-rest')
+
+  await top('Today')
+  await tap('Make today a rest day')
+  check('today can be one too, and lists nothing', (await line()) === 'A day to rest' && !(await main()).includes('Walk 10 minutes'))
+  await shot('today-rest')
+  await tap('Undo rest day')
+  check('undoing it brings the spell back', (await line()) === '0 of 1 spell cast' && (await sees('Walk 10 minutes')))
+
+  await debug('Next day')
+  check('the rest day comes', (await line()) === 'A day to rest')
+  check('and small things are folded away', !(await button(/^Make the bed/).isVisible()))
+  await page.getByText('Cantrips and side quests').tap()
+  await tap(/^Make the bed/)
+  await tap('Prepare a spell anyway')
+  await choose(/^Read 10 pages/)
+  await tap('Done')
+  await hold(/^Read 10 pages/)
+  check('a spell can still be cast', (await line()) === 'A day to rest' && (await button(/^Read 10 pages/, true).getAttribute('aria-pressed')) === 'true')
+  await shot('cast-anyway')
+  await section('Spellbook')
+  check('the Spellbook leaves the day alone', await sees(/Today is a rest day, so tap Prepare to do one tomorrow/))
+  await section('Character')
+  await top('Progress')
+  check('Progress marks the rest', await sees('Rest days'))
+  await shot('progress')
+}
+
 /** On a computer, whose browser has the call but nothing to shake. */
 async function atDesk() {
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
@@ -963,6 +1023,7 @@ try {
     person('newcomer', newcomer),
     person('hurried', hurried),
     person('own-thing', ownThing),
+    person('resting', resting),
     person('returning', returning),
     person('regular', regular),
     person('holding-off', holdingOff),

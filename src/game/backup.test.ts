@@ -54,6 +54,8 @@ describe('bringing in a backup', () => {
       { ...s, days: { [s.today]: { ...day, items: [{ ...day.items[0], checklist: 'all' }] } } },
       { ...s, days: { [s.today]: { ...day, items: 'none' } } },
       { ...s, days: { [s.today]: { ...day, finishedWith: 3 } } },
+      { ...s, days: { [s.today]: { ...day, rest: true } } },
+      { ...s, days: { [s.today]: { ...day, rest: { aside: [{ id: 1 }] } } } },
       { ...s, days: { [s.today]: { ...day, cantrips: [{ cantripId: 1 }] } } },
       { ...s, sideQuest: { id: 'q', name: ['a'] } },
     ]
