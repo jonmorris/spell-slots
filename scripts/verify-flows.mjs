@@ -817,9 +817,10 @@ async function listener(me) {
 
 /** Plans less than there is room for, then takes a day off, and another when a day turns out badly. */
 async function resting(me) {
-  const { page, button, check, tap, choose, section, top, line, sees, debug, levelUp, scrolled, shot } = me
+  const { page, button, check, tap, choose, section, top, line, sees, debug, levelUp, shot } = me
   const main = () => page.locator('main').innerText()
-  const focused = () => page.evaluate(() => document.activeElement.className)
+  // It moves there just after the tap.
+  const atHeading = () => page.waitForFunction(() => scrollY === 0 && document.activeElement.className === 'day-line', null, { timeout: 1000 }).then(() => true, () => false)
   await tap('Get started')
   await tap('Walk 10 minutes')
   await tap('Read 10 pages')
@@ -842,7 +843,7 @@ async function resting(me) {
   await shot('tomorrow')
   await tap('Make tomorrow a rest day')
   check('tomorrow can be a rest day', (await line()) === 'A day to rest' && (await sees('+2 XP')))
-  check('it starts from the heading', (await scrolled()) === 0 && (await focused()) === 'day-line')
+  check('it starts from the heading', await atHeading())
   await tap('Undo rest day')
   check('undoing it opens the day again', (await line()) === 'Tomorrow is wide open' && !(await main()).includes('+2 XP'))
   await tap('Make tomorrow a rest day')
