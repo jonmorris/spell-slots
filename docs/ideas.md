@@ -27,3 +27,4 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-25 | "Metal for now could be a good purchase to get different variations later" Other frames as something to buy, which fits the idea of gold for cosmetic things. All three are free for now. |
 | 2026-12-26 | "Ok we probably should have some more prominent progress", then "Like I mean tracking consistency the data part". On trial as a grid on the Progress page. |
 | 2026-12-26 | "We should have a log of what you got xp for." Done the same day. |
+| 2026-12-26 | "And I might take back the multi color skill trees everywhere it's a little busy" Only the new Progress grid is one color so far. |
