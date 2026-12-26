@@ -1,4 +1,4 @@
-import type { CampaignPart } from './campaign-kinds'
+import type { CampaignPlan } from './campaign-kinds'
 
 export interface MapRow {
   /** The part of the campaign that starts here, if it has parts. */
@@ -11,7 +11,7 @@ export interface MapRow {
 const WIDEST = 7
 
 /** Lays a plan's days out in rows. Each part starts a row of its own. */
-export function mapRows(length: number, parts: CampaignPart[] = []): MapRow[] {
+export function mapRows(length: number, parts: CampaignPlan['parts'] = []): MapRow[] {
   const wide = parts.length === 0 && length <= WIDEST ? 4 : WIDEST
   const rows: MapRow[] = []
   for (let day = 1; day <= length; day++) {

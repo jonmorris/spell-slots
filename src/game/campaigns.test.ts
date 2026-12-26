@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isWhole } from './backup'
-import { dayOfStep, hasSpell, monthEnd, nextDay, nextFirst, openRuns, planOf, runDates, stepOf, toResume } from './campaigns'
+import { dayOfStep, hasSpell, monthEnd, nextDate, nextDay, nextFirst, openRuns, planOf, runDates, runLabel, stepOf, toResume } from './campaigns'
 import type { CampaignPlan } from './campaign-kinds'
 import { READY_CAMPAIGNS } from './campaign-list'
 import { FINISH_DAYS, XP, levelInfo } from './config'
@@ -185,6 +185,38 @@ describe('how many at once', () => {
       expect(openRuns(play(s, 0, 6))).toEqual([])
     } finally {
       delete week.retired
+    }
+  })
+})
+
+describe('longer plans', () => {
+  const FIVE_K: Action = { type: 'startRun', campaignId: 'first-5k' }
+  const plans = READY_CAMPAIGNS.filter((c): c is CampaignPlan => c.kind === 'plan')
+
+  it('leaves a day off after each run, however it is prepared', () => {
+    const s = castAll(run(player(), FIVE_K))
+    expect(names(s, 1)).toEqual([])
+    expect(nextDate(s, s.runs[0])).toBe(addDays(s.today, 2))
+    const asked = run(s, { type: 'prepareRun', runId: s.runs[0].id, date: addDays(s.today, 1) })
+    expect(names(asked, 1)).toEqual([])
+    const off = toDay(s, 1)
+    expect([names(off), names(off, 1)]).toEqual([[], [plans.find((c) => c.id === 'first-5k')!.days[1][0].name]])
+    expect(runLabel(off, items(off, 1)[0])).toBe('First 5K, run 2')
+    expect(names(toDay(s, 9))).toHaveLength(1)
+  })
+
+  it('undoing a run brings it back as the next one', () => {
+    const done = castAll(run(player(), FIVE_K))
+    const undone = run(done, { type: 'toggleItem', itemId: items(done)[0].id })
+    expect(nextDay(undone, undone.runs[0])?.day).toBe(1)
+    expect(names(undone, 1)).toEqual([])
+  })
+
+  it('has parts that start on days it has, in order', () => {
+    for (const { name, days, parts = [] } of plans) {
+      const from = parts.map((p) => p.from)
+      expect([name, from]).toEqual([name, [...new Set(from)].sort((a, b) => a - b)])
+      if (parts.length > 0) expect([name, from[0], from.every((f) => f <= days.length)]).toEqual([name, 1, true])
     }
   })
 })

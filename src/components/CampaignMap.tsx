@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import type { CampaignPlan, CampaignStep } from '../game/campaign-kinds'
 import { mapRows } from '../game/campaign-map'
-import type { PlanDay } from '../game/campaigns'
+import { unitOf, type PlanDay } from '../game/campaigns'
 import { CheckIcon, FlagIcon, HatIcon } from '../ui/icons'
 
 const isDone = ({ steps }: PlanDay) => steps.some((s) => s.done) && steps.every((s) => s.done || s.skipped)
@@ -18,21 +18,23 @@ function StepText({ name, step, children }: { name: string; step: CampaignStep; 
 }
 
 interface CampaignMapProps {
+  plan: CampaignPlan
+  /** Every day of it, and what became of each. */
   days: PlanDay[]
-  parts?: CampaignPlan['parts']
-  unit?: CampaignPlan['unit']
   /** The day that is next. None once the campaign is finished. */
   next?: number
   onSkip?: (stepId: string) => void
 }
 
 /** A whole plan as a path, and what one of its days holds. It is only to look at: the steps are done on Focus. */
-export function CampaignMap({ days, parts, unit = 'Day', next, onSkip }: CampaignMapProps) {
+export function CampaignMap({ plan, days, next, onSkip }: CampaignMapProps) {
   const [picked, setPicked] = useState<number | null>(null)
   const here = next ?? days.length
   const shown = days[(picked ?? here) - 1]
   if (!shown) return null
-  const rows = mapRows(days.length, parts)
+  const unit = unitOf(plan)
+  const needs = plan.parts?.filter((p) => p.from <= shown.day).pop()?.needs
+  const rows = mapRows(days.length, plan.parts)
   const across = Math.max(...rows.map((r) => r.days.length))
   const passed = (day: number) => next === undefined || day < next
   const state = (d: PlanDay) => (d.day === next ? ', next' : isDone(d) ? ', done' : passed(d.day) ? ', left out' : '')
@@ -81,6 +83,7 @@ export function CampaignMap({ days, parts, unit = 'Day', next, onSkip }: Campaig
         )))}
         <div aria-live="polite">
           <p className={shown.day === next ? 'section-note is-next' : 'section-note'}>{unit} {shown.day}{state(shown)}</p>
+          {needs ? <p className="section-note block">{needs}</p> : null}
           {shown.steps.map((s) => (
             <StepText name={`${s.name}${note(shown, s)}`} step={s} key={s.id}>
               {onSkip && shown.day === next && !s.done && !s.skipped ? (

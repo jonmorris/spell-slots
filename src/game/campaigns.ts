@@ -1,5 +1,5 @@
 import { addDays, keyToDate, weekday } from './date'
-import type { CampaignStep, ReadyCampaign } from './campaign-kinds'
+import type { CampaignPlan, CampaignStep, ReadyCampaign } from './campaign-kinds'
 import { READY_CAMPAIGNS } from './campaign-list'
 import { practiceDates } from './practice'
 import { freeSlots, getDay, isOpen, newId, onPlan, prepare } from './state'
@@ -27,10 +27,16 @@ export type CampaignAction =
 
 export const readyCampaign = (id: string): ReadyCampaign | undefined => READY_CAMPAIGNS.find((c) => c.id === id)
 
-const planDays = (run: CampaignRun): CampaignStep[][] => {
+/** The plan a run follows. Undefined for a month. */
+export const planFor = (run: CampaignRun): CampaignPlan | undefined => {
   const campaign = readyCampaign(run.campaignId)
-  return campaign?.kind === 'plan' ? campaign.days : []
+  return campaign?.kind === 'plan' ? campaign : undefined
 }
+
+const planDays = (run: CampaignRun): CampaignStep[][] => planFor(run)?.days ?? []
+
+/** What a plan calls its days, such as "Run". */
+export const unitOf = (plan: CampaignPlan | undefined): string => plan?.unit ?? 'Day'
 
 export const isMonth = (run: CampaignRun): boolean => run.spellId !== null
 
@@ -66,6 +72,14 @@ const stepsLeft = (day: PlanDay) => day.steps.filter((s) => !s.done && !s.skippe
 /** The day of a plan that is next, or null once nothing is left. */
 export const nextDay = (state: GameState, run: CampaignRun): PlanDay | null =>
   planOf(state, run).find((d) => stepsLeft(d).length > 0) ?? null
+
+/** The first date a plan's next day can go on, which leaves its days off free. */
+export function nextDate(state: GameState, run: CampaignRun): string {
+  const last = runDates(state, run).pop()
+  const gap = planFor(run)?.gap
+  const date = last && gap ? addDays(last, gap + 1) : state.today
+  return date > state.today ? date : state.today
+}
 
 /** Which day of its plan a step is on. */
 export const dayOfStep = (run: CampaignRun, stepId: string): number =>
@@ -146,6 +160,7 @@ function place(state: GameState, run: CampaignRun, date: string, byItself = true
     const mark = { runId: run.id, ...(byItself ? { repeat: true } : {}) }
     return putItems(next, date, getDay(next, date).items.map((i) => (i.spellId === run.spellId ? { ...i, ...mark } : i)))
   }
+  if (date < nextDate(state, run)) return state
   const there = new Set(waiting(state, run).map((w) => w.item.step))
   const steps = (nextDay(state, run)?.steps ?? []).filter((s) => !s.done && !s.skipped && !there.has(s.id)).slice(0, freeSlots(state, date))
   if (steps.length === 0) return state
@@ -222,7 +237,7 @@ export function prepareDate(state: GameState, run: CampaignRun): string | null {
 /** What a prepared item is part of, such as "A calmer house, day 5". */
 export function runLabel(state: GameState, item: Item): string | null {
   const run = state.runs.find((r) => r.id === item.runId)
-  return !run ? null : item.step ? `${run.name}, day ${dayOfStep(run, item.step)}` : run.name
+  return !run ? null : item.step ? `${run.name}, ${unitOf(planFor(run)).toLowerCase()} ${dayOfStep(run, item.step)}` : run.name
 }
 
 /** What it prepared on a day its spell repeats on anyway stays, as the repeat's. */
