@@ -176,37 +176,24 @@ h1, h2, h3, b { font-weight: 500; }
 .topbar-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  /* Grows with the crest, which reaches into it. */
+  gap: max(12px, 0.75rem);
 }
 
 .level-badge {
   position: relative;
   display: grid;
-  align-content: center;
-  gap: 4px;
   place-items: center;
-  width: clamp(48px, 3rem, 96px);
-  height: clamp(48px, 3rem, 96px);
+  width: clamp(56px, 3.5rem, 96px);
+  aspect-ratio: 1;
   flex: none;
-  border-radius: 20%;
-  background: var(--violet-deep);
 }
-.level-badge[data-frame='astrolabe'] { gap: 1px; border-radius: 50%; }
+/* The row is as tall as the text beside it, so the crest never sets the height. */
+.level-badge { margin-block: -4px; }
 
-/* It reaches a little past the badge, into the bar's own padding. */
+/* It reaches past the badge, into the bar's own padding. */
 .badge-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.level-badge b, .level-badge span { position: relative; }
-
-.level-badge b {
-  font-size: 1.125rem;
-  line-height: 1;
-}
-
-.level-badge span {
-  line-height: 1;
-  font-size: 0.75rem;
-  color: #b9aee0;
-}
+.level-badge b { position: relative; font-size: 1.25rem; line-height: 1; font-variant-numeric: tabular-nums; }
 
 .topbar-main { flex: 1; min-width: 0; }
 

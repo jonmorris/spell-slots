@@ -23,11 +23,14 @@ export function LevelFrame({ frame, level }: { frame: FrameId; level: number }) 
   )
 }
 
-/** The small one at the top of every screen. It follows the chosen frame, with fewer parts. */
+/**
+ * The crest at the top of every screen, drawn around the middle of the number. Its
+ * whole shape changes with the rank, and each level in between adds a part.
+ */
 export function BadgeFrame({ frame, level }: { frame: FrameId; level: number }) {
   const { Badge } = FRAMES[frame]
   return (
-    <svg className="badge-frame" viewBox="0 0 48 48" aria-hidden="true">
+    <svg className="badge-frame" viewBox="-28 -28 56 56" aria-hidden="true">
       <Badge level={level} />
     </svg>
   )
