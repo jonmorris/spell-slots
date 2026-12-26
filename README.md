@@ -104,7 +104,9 @@ Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Testing levels
 
-**Character → Debug → Level up** jumps to the start of the next level. The first
+**Character → Settings → Debug → Level up** jumps to the start of the next level.
+**Earn a harder spell**, beside it, fills in enough earlier days for Today to ask
+about moving up. The first
 press sets your real save aside on the device, and **Put my save back** returns
 to it, undoing everything done since. It is there while the published site is a
 development preview, and should come out before the app is released.

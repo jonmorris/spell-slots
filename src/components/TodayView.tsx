@@ -114,6 +114,8 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
               </div>
             ))}
 
+            <TierOffer />
+
             {reached?.goal ? (
               <div className="card" role="group" aria-label={`Finish ${reached.name}`}>
                 <h2 className="card-title">{reached.name}</h2>
@@ -145,7 +147,6 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
 
             <EmptySlot free={free} onClick={() => setPreparing(true)} />
             {total === 0 ? <CarryOver date={state.today} onOpen={() => setPreparing(true)} /> : null}
-            <TierOffer />
           </section>
 
           <section className="section" data-tier="0">

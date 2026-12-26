@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { HIGHER, SPELLS, RETIRED_CANTRIPS, CANTRIPS } from './catalog'
 import { VARIATIONS } from './interests'
 import { masteryProgress } from './mastery'
-import { getDay, initialState, reducer, type Action } from './state'
+import { freeSlots, getDay, initialState, moveUpPlace, reducer, type Action } from './state'
+import { addDays } from './date'
 import { hydrate } from './storage'
 import { daysTowards, isEarned, offeredTier, tierOf, tiersToAdd } from './tiers'
 import type { GameState } from './types'
@@ -123,4 +124,59 @@ it('gives saved lifting spells their new names, but not ones the player renamed 
   const now = hydrate(JSON.parse(JSON.stringify(saved)), NOW)
   expect(now.spells.map((x) => [x.catalogId, x.name])).toEqual([['lift', 'Do a beginner workout'], ['squats', 'My squats']])
   expect(getDay(now, now.today).items.map((i) => i.name)).toEqual([old, 'Do a beginner workout'])
+})
+
+describe('moving up', () => {
+  const tomorrow = (s: GameState) => addDays(s.today, 1)
+  const names = (s: GameState) => getDay(s, tomorrow(s)).items.map((i) => i.name)
+  const up: Action = { type: 'moveUp', catalogId: 'walk-20' }
+
+  it('prepares the harder spell for tomorrow and keeps both', () => {
+    const s = castDays(begin(), 'walk', 5)
+    expect(moveUpPlace(s, 'walk-20')).toBe('free')
+    const moved = run(s, up)
+    expect(names(moved)).toEqual(['Walk 20 minutes'])
+    expect(moved.spells.map((x) => x.name)).toEqual(['Walk 10 minutes', 'Walk 20 minutes'])
+    expect(offeredTier(moved)).toBeNull()
+  })
+
+  it('takes the place of the easier one, even when tomorrow is full', () => {
+    let s = castDays(begin(), 'walk', 5)
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: byCatalog(s, 'walk').id })
+    s = run(s, { type: 'setCue', date: tomorrow(s), itemId: getDay(s, tomorrow(s)).items[0].id, cue: 'After lunch' })
+    for (let i = 0; freeSlots(s, tomorrow(s)) > 0; i++) s = run(s, { type: 'addSpell', prepare: tomorrow(s), spell: { name: `Other ${i}` } })
+    const before = names(s)
+    expect(moveUpPlace(s, 'walk-20')).toBe('swap')
+    const moved = run(s, up)
+    expect(names(moved)).toEqual(['Walk 20 minutes', ...before.slice(1)])
+    expect(getDay(moved, tomorrow(moved)).items[0].cue).toBe('After lunch')
+  })
+
+  it('only adds it when tomorrow is full of other things', () => {
+    let s = castDays(begin(), 'walk', 5)
+    for (let i = 0; freeSlots(s, tomorrow(s)) > 0; i++) s = run(s, { type: 'addSpell', prepare: tomorrow(s), spell: { name: `Other ${i}` } })
+    const before = names(s)
+    expect(moveUpPlace(s, 'walk-20')).toBe('full')
+    const moved = run(s, up)
+    expect(names(moved)).toEqual(before)
+    expect(byCatalog(moved, 'walk-20')).toBeDefined()
+  })
+
+  it('counts days from before a spell was taken out and added again', () => {
+    let s = castDays(begin(), 'walk', 3)
+    s = run(s, { type: 'updateSpell', id: byCatalog(s, 'walk').id, patch: { archived: true } }, { type: 'addFromBook', catalogId: 'walk' })
+    s = cast(nextDay(cast(nextDay(s), 'walk')), 'walk')
+    expect(offeredTier(s)?.id).toBe('walk-20')
+    s = run(s, up)
+    // Taking the harder one out is an answer too, so it isn't asked again.
+    s = run(s, { type: 'updateSpell', id: byCatalog(s, 'walk-20').id, patch: { archived: true } })
+    expect(offeredTier(nextDay(s))).toBeNull()
+  })
+
+  it('can be reached from the debug button without giving XP', () => {
+    const s = run(begin(), { type: 'debugEarnTier' })
+    expect([offeredTier(s)?.id, s.xp]).toEqual(['walk-20', 80])
+    expect(offeredTier(run(s, up, { type: 'debugEarnTier' }))?.id).toBe('walk-40')
+    expect(offeredTier(run(initialState(NOW), { type: 'debugEarnTier' }))).not.toBeNull()
+  })
 })

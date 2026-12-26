@@ -303,13 +303,16 @@ try {
     saved.days[saved.today].items = [item('now', false)]
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
-    const offer = page.getByRole('group', { name: 'You earned Walk 20 minutes' })
+    const offer = page.getByRole('group', { name: 'Ready for Walk 20 minutes?' })
     check('four days are not enough', (await offer.count()) === 0)
     await page.getByRole('button', { name: /^Walk 10 minutes/ }).click()
     check('the fifth day earns it', await offer.isVisible())
-    await offer.getByRole('button', { name: 'Add to Spellbook' }).click()
+    await offer.getByRole('button', { name: 'Yes, tomorrow' }).click()
     await page.waitForTimeout(300)
     check('both spells are kept', (await read(page)).spells.filter((s) => /^walk/.test(s.catalogId)).length === 2)
+    const moved = await read(page)
+    const tomorrow = Object.values(moved.days).find((d) => d.date > moved.today)
+    check('moving up prepares the harder one for tomorrow', tomorrow?.items.map((i) => i.name).join() === 'Walk 20 minutes')
     check('it is offered once', (await offer.count()) === 0)
     await context.close()
   }

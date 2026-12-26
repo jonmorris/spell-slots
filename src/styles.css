@@ -919,6 +919,8 @@ details > summary { cursor: pointer; min-height: var(--tap); padding: 12px 0; }
  * ------------------------------------------------------------------ */
 .card { margin-top: 16px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); }
 .card-title { margin-top: 4px; font-size: 1rem; }
+.card + .slot { margin-top: 16px; }
+.tier-next { margin: 8px 0 4px; font-weight: 500; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .tab { position: relative; }
 .tab-dot { position: absolute; top: 6px; left: calc(50% + 10px); width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }

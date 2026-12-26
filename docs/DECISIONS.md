@@ -583,6 +583,11 @@ Judgement calls made while building it:
 - What was done before this counts. A walk already named "Walk 20 minutes" becomes
   the tier 2 spell.
 - The offer is a card on Today and is made once.
+- The owner then asked to be prompted to move up, not just told. Saying yes adds the harder
+  spell and prepares it for tomorrow, in place of the easier one if that was there. It
+  never goes over tomorrow's slots, and the card says beforehand where the spell will go.
+  "Not yet" costs nothing, and the spell stays open on the tree.
+- A harder spell that was taken out of the Spellbook isn't offered again.
 - Custom ladders at level 8 are unchanged. The owner asked if "ladders" was outdated, so
   the app now calls them custom tiers. The saved id is still `ladders`.
 
