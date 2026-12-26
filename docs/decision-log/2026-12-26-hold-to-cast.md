@@ -1,0 +1,1 @@
+| 2026-12-26 | Design | On trial: spells and wards are held to cast, cantrips stay a tap. One normal press is enough for keyboards and screen readers, and a switch turns holding off | DECISIONS.md → Hold to cast |

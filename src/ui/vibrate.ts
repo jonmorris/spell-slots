@@ -27,7 +27,12 @@ export const canVibrate = (): boolean =>
 
 /** Only ever an extra: everything it marks also shows on the screen. */
 export function vibrateFor(moment: Moment): void {
-  if (canVibrate()) navigator.vibrate(PATTERNS[moment])
+  if (!canVibrate()) return
+  const buzz = () => navigator.vibrate(PATTERNS[moment])
+  // Browsers ignore this until a first touch has ended. Holding a spell right after opening
+  // the app finishes sooner than that, so the buzz comes as the finger lifts.
+  if (navigator.userActivation?.hasBeenActive === false) window.addEventListener('pointerup', buzz, { once: true })
+  else buzz()
 }
 
 /** Whether the browser took it. It can't say whether the phone then did anything. */

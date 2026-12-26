@@ -444,6 +444,7 @@ days only count what was done, and wards never get a count.
 | 2026-12-26 | 13 | Added a small buzz for casting, finishing the day and leveling up |
 | 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |
 | 2026-12-26 | 13 | Added rest days, and stopped showing empty slots once a day has a spell |
+| 2026-12-26 | 13 | Tried holding a spell to cast it, with a tap as a setting |
 | 2026-12-26 | 13 | Added optional sounds, off to start, on the same moments as the buzz |
 | 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |
 | 2026-12-26 | 13 | Tried a small option to repeat a spell, inside its menu |

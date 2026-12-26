@@ -78,7 +78,7 @@ export function initialState(now = Date.now()): GameState {
     earned: [],
     bought: [],
     sideQuest: null,
-    settings: { reduceMotion: false, vibrate: true, sound: false, frame: 'metal' },
+    settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal' },
   }
 }
 
@@ -400,6 +400,7 @@ export type Action =
   | { type: 'setReduceMotion'; value: boolean }
   | { type: 'setVibrate'; value: boolean }
   | { type: 'setSound'; value: boolean }
+  | { type: 'setHoldToCast'; value: boolean }
   | { type: 'setFrame'; frame: FrameId }
   /** Takes the next level the XP has reached. Two waiting are claimed one at a time. */
   | { type: 'claimLevel' }
@@ -1106,6 +1107,8 @@ function apply(state: GameState, action: Action): GameState {
       return { ...state, settings: { ...state.settings, vibrate: action.value } }
     case 'setSound':
       return { ...state, settings: { ...state.settings, sound: action.value } }
+    case 'setHoldToCast':
+      return { ...state, settings: { ...state.settings, holdToCast: action.value } }
     case 'setFrame':
       return { ...state, settings: { ...state.settings, frame: action.frame } }
 
