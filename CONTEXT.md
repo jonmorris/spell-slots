@@ -30,7 +30,7 @@ _Avoid_: Broken, failed, abstain
 
 **Cantrip**:
 A small repeatable action from the starter list, written by the player, or learned from
-a mastered spell. Cantrips are one list and have no place on the skill tree. No slot, and less XP than a spell. Each has a **daily limit**: how many times it can be cast in a day.
+a mastered spell. Starter cantrips are sorted into categories, which aren't branches of the skill tree. No slot, and less XP than a spell. Each has a **daily limit**: how many times it can be cast in a day.
 
 **Side quest**:
 One small optional thing, suggested on Today or written by the player. No slot, and one
