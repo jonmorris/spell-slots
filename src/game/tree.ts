@@ -1,6 +1,6 @@
-import { BOOKS, HIGHER, type Book, type CatalogEntry, type HigherEntry } from './catalog'
-import { isBookOpen, POINT_BOOKS, type PointBook } from './books'
-import { daysTowards, isAdded, isEarned, nameBelow, putAway, tiersAbove, tierOf } from './tiers'
+import { BOOKS, HIGHER, POINT_BOOKS, type Book, type CatalogEntry, type HigherEntry, type PointBook } from './catalog'
+import { isBookOpen } from './books'
+import { chainTo, daysTowards, isAdded, isEarned, nameBelow, putAway, tiersAbove, tierOf } from './tiers'
 import type { GameState, Spell } from './types'
 
 /* The skill tree: which spells lead to which, and what is open. It only arranges
@@ -20,7 +20,8 @@ export interface SpellNode {
 export interface BookNode {
   book: PointBook
   open: boolean
-  spells: SpellNode[]
+  /** Each spell in the book, followed by the harder ones it leads to. */
+  chains: SpellNode[][]
 }
 
 export interface Branch {
@@ -45,7 +46,7 @@ function node(state: GameState, entry: CatalogEntry, open: boolean, higher?: Hig
 
 /** The branch a starter spell, a harder one or a book's spell grows on. Null for a spell the player wrote. */
 export function branchOf(catalogId: string | null): Book | null {
-  const root = HIGHER.reduceRight((id, e) => (e.id === id ? e.needs.spell : id), catalogId)
+  const root = catalogId && chainTo(catalogId)[0]
   const pointBook = POINT_BOOKS.find((m) => m.spells.some((s) => s.id === root))
   return BOOKS.find((b) => b.id === pointBook?.branch || b.spells.some((s) => s.id === root)) ?? null
 }
@@ -67,17 +68,21 @@ export function matchWards(spells: Spell[]): Spell[] {
   return spells.map((s) => joined.get(s.id) ?? s)
 }
 
+/** A spell, followed by the tiers above it. */
+const grown = (state: GameState, spell: CatalogEntry, open: boolean): SpellNode[] => [
+  // One earned before it moved to a book stays open.
+  node(state, spell, open || isEarned(state, spell.id)),
+  ...tiersAbove(spell.id)
+    .flatMap((id) => HIGHER.find((e) => e.id === id) ?? [])
+    .map((entry) => node(state, entry, isEarned(state, entry.id), entry)),
+]
+
 export const skillTree = (state: GameState): Branch[] =>
   BOOKS.map((book) => ({
     book,
-    chains: book.spells.map((spell) => [
-      node(state, spell, true),
-      ...tiersAbove(spell.id)
-        .flatMap((id) => HIGHER.find((e) => e.id === id) ?? [])
-        .map((entry) => node(state, entry, isEarned(state, entry.id), entry)),
-    ]),
+    chains: book.spells.map((spell) => grown(state, spell, true)),
     books: POINT_BOOKS.filter((m) => m.branch === book.id).map((m) => {
       const open = isBookOpen(state, m.id)
-      return { book: m, open, spells: m.spells.map((s) => node(state, s, open)) }
+      return { book: m, open, chains: m.spells.map((s) => grown(state, s, open)) }
     }),
   }))

@@ -1410,21 +1410,25 @@ progress::-moz-progress-bar { background: var(--gold); }
 .tree { margin: 8px 0 0; padding: 0 0 0 8px; list-style: none; --orb: clamp(48px, 3rem, 64px); --wire: var(--line-strong); }
 .tree-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; padding-left: 8px; text-align: center; font-size: 0.75rem; color: var(--muted); }
 .tree-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; padding-bottom: 28px; }
-.tree-row::before, .tree-row::after, .node::before, .tree-fork .node::after { content: ''; position: absolute; background: var(--wire); }
+.tree-row::before, .tree-row::after, .node::before, .tree-chain::after { content: ''; position: absolute; background: var(--wire); }
 .tree-row::before { left: -8px; top: 0; bottom: 0; width: 2px; }
 .tree-row:first-child::before { top: calc(var(--orb) / 2); }
 .tree-row:last-child::before { bottom: auto; height: calc(var(--orb) / 2 + 1px); }
 .tree-row::after { left: -8px; top: calc(var(--orb) / 2); width: calc(100% / 6 + 8px - var(--orb) / 2); height: 2px; }
 .node { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0 3px; text-align: center; }
-.node + .node::before, .tree-fork .node::before { left: calc(-50% + var(--orb) / 2); top: calc(var(--orb) / 2); width: calc(100% - var(--orb)); height: 2px; }
+.node + .node::before, .tree-chain .node::before { left: calc(-50% + var(--orb) / 2); top: calc(var(--orb) / 2); width: calc(100% - var(--orb)); height: 2px; }
 .node.is-added + .node:is(.is-added, .is-open)::before { background: var(--tier-2); }
-.tree-fork { grid-column: 2; }
-.tree-fork .node { padding-bottom: 24px; }
-.tree-fork .node:last-child { padding-bottom: 0; }
-.tree-fork .node::after { left: 0; top: 0; bottom: 0; width: 2px; }
-.tree-fork .node:first-child::after { top: calc(var(--orb) / 2); }
-.tree-fork .node:last-child::after { bottom: auto; height: calc(var(--orb) / 2 + 1px); }
-.tree-fork .node + .node::before { left: 0; width: calc(50% - var(--orb) / 2); }
+.tree-fork { grid-column: 2 / span 2; }
+.tree-chain { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; padding-bottom: 24px; }
+.tree-chain:last-child { padding-bottom: 0; }
+.tree-chain::after { left: 0; top: 0; bottom: 0; width: 2px; }
+.tree-chain:first-child::after { top: calc(var(--orb) / 2); }
+.tree-chain:last-child::after { bottom: auto; height: calc(var(--orb) / 2 + 1px); }
+.tree-chain + .tree-chain .node:first-child::before { left: 0; width: calc(50% - var(--orb) / 2); }
+/* A book whose spells start at tier 3. Its line crosses the empty column. */
+.tree-fork.is-last { grid-column: 3; }
+.is-last .tree-chain { grid-template-columns: minmax(0, 1fr); }
+.is-last .tree-chain:first-child .node::before { left: calc(-150% + var(--orb) / 2); width: calc(200% - var(--orb)); }
 .node-orb { position: relative; display: grid; place-items: center; width: var(--orb, 48px); height: var(--orb, 48px); border-radius: 50%; border: 3px solid var(--edge); font-size: 0.8125rem; font-weight: 500; }
 .node-orb > svg:not(.node-ring, .node-shield) { width: 20px; height: 20px; stroke-width: 1.8; }
 .node-ring { position: absolute; inset: -3px; transform: rotate(-90deg); }

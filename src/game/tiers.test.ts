@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HIGHER, SPELLS, RETIRED_CANTRIPS, CANTRIPS } from './catalog'
+import { HIGHER, SPELLS, RETIRED_CANTRIPS, CANTRIPS, TREE } from './catalog'
 import { VARIATIONS } from './interests'
 import { masteryProgress } from './mastery'
 import { freeSlots, getDay, initialState, moveUpPlace, reducer, type Action } from './state'
@@ -37,7 +37,7 @@ describe('the catalog', () => {
     const ids = [...SPELLS, ...HIGHER, ...VARIATIONS, ...CANTRIPS, ...RETIRED_CANTRIPS].map((e) => e.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const e of HIGHER) {
-      expect([...SPELLS, ...HIGHER].some((s) => s.id === e.needs.spell)).toBe(true)
+      expect(TREE.some((s) => s.id === e.needs.spell)).toBe(true)
       expect(e.needs.times).toBe({ 2: 5, 3: 10 }[tierOf(e.id)])
     }
   })
@@ -95,7 +95,61 @@ describe('earning a tier', () => {
   })
 })
 
+describe('saying you can already do it', () => {
+  const ready = (catalogId: string): Action => ({ type: 'sayReady', catalogId })
+  const pays = (s: GameState, id: string) => cast(s, id).xp - s.xp
+
+  it('opens and adds a harder spell, and what it skips, for good', () => {
+    const s = run(begin(), ready('run'))
+    expect(s.spells.map((x) => x.name)).toEqual(['Walk 10 minutes', 'Run for 20 minutes'])
+    expect([isEarned(s, 'run-5'), isEarned(s, 'run'), offeredTier(s)]).toEqual([true, true, null])
+    const saved = hydrate(JSON.parse(JSON.stringify(s)), NOW)
+    expect(isEarned(run(cast(saved, 'run'), { type: 'tick', now: NOW }), 'run')).toBe(true)
+  })
+
+  it('pays what climbing there would have, so saying it is never worth more', () => {
+    let s = run(begin(), ready('walk-40'))
+    const got: number[] = []
+    for (let day = 0; day < 16; day++) {
+      if (day > 0) s = nextDay(s)
+      s = run(s, { type: 'addSpell', spell: { name: `Other ${day}` }, prepare: s.today })
+      got.push(pays(s, 'walk-40'))
+      s = cast(s, 'walk-40')
+    }
+    expect(got).toEqual([...Array(5).fill(10), ...Array(10).fill(12), 15])
+  })
+
+  it('needs the book to be open first, and does nothing for a spell that is not harder', () => {
+    const s = begin()
+    expect(run(s, ready('laps-40'))).toEqual(s)
+    expect(run(s, ready('walk'))).toEqual(s)
+    const open = run(s, { type: 'openBook', bookId: 'endurance' }, ready('laps-40'))
+    expect(byCatalog(open, 'laps-40').name).toBe('Swim laps for 40 minutes')
+    expect(pays(run(open, { type: 'addSpell', spell: { name: 'Other' }, prepare: open.today }), 'laps-40')).toBe(12)
+  })
+})
+
 describe('an older save', () => {
+  const earnedBefore = (s: GameState, catalogId: string): GameState => ({ ...s, earned: [...s.earned, { catalogId, on: '2026-05-01', answered: false }] })
+
+  it('keeps a spell open that was earned before it moved to a book, and still offers others', () => {
+    const s = earnedBefore(castDays(begin(), 'walk', 5), 'room')
+    const first = { ...s, earned: [...s.earned].reverse() }
+    expect(offeredTier(first)?.id).toBe('walk-20')
+    expect(tiersToAdd(first).map((e) => e.id)).toContain('room')
+    expect(byCatalog(run(first, { type: 'addFromBook', catalogId: 'room' }), 'room').name).toBe('Clear out a whole room')
+  })
+
+  it('never offers a spell easier than one they have', () => {
+    const runner = run(begin(), { type: 'openBook', bookId: 'endurance' })
+    const spell = { ...runner.spells[0], id: 'runner', catalogId: 'run', name: 'Run for 20 minutes' }
+    const s = castDays({ ...runner, spells: [spell] }, 'run', 5)
+    expect(isEarned(s, 'run-5')).toBe(true)
+    expect(offeredTier(s)).toBeNull()
+    const ready = run(castDays(begin(), 'walk', 5), { type: 'sayReady', catalogId: 'walk-40' })
+    expect(offeredTier(ready)).toBeNull()
+  })
+
   it('earns what was already done', () => {
     const { earned: _, ...old } = JSON.parse(JSON.stringify(castDays(begin(), 'walk', 6)))
     const s = run(hydrate(old, NOW + clock * DAY), { type: 'tick', now: NOW + clock * DAY })

@@ -19,7 +19,10 @@ export const INTERESTS: Interest[] = [
       { id: 'finish-chapter', name: 'Finish a chapter' },
       { id: 'explain-it', name: 'Write down what you learned', finish: 'One paragraph written' },
     ],
-    related: ['read', 'lesson', 'language', 'no-social', 'no-news'],
+    related: [
+      'read', 'lesson', 'language', 'study', 'course', 'documentary', 'museum', 'read-different', 'write-learned',
+      'finish-book', 'language-read', 'language-movie', 'practice-test', 'no-social', 'no-news',
+    ],
   },
   {
     id: 'fitness',
@@ -30,7 +33,9 @@ export const INTERESTS: Interest[] = [
       { id: 'mobility-session', name: 'Do 20 minutes of mobility work' },
     ],
     related: [
-      'walk', 'workout', 'class', 'run', 'lift', 'pushups', 'squats', 'rows', 'deadlift', 'overhead-press', 'train-friend',
+      'walk', 'run-1', 'stretch-10', 'bike', 'swim', 'class', 'laps', 'hike', 'run-30', 'run-5k',
+      'workout', 'lift', 'pushups', 'squats', 'rows', 'planks', 'lunges', 'deadlift', 'overhead-press', 'train-friend',
+      'pushups-raised', 'pull-up-full', 'new-lift', 'form-check',
       'no-alcohol', 'no-sugar',
     ],
   },
@@ -42,7 +47,7 @@ export const INTERESTS: Interest[] = [
       { id: 'write-page', name: 'Write one page' },
       { id: 'share-work', name: 'Show someone what you made' },
     ],
-    related: ['piano', 'journal', 'story-page'],
+    related: ['piano', 'journal', 'draw', 'sew', 'story-page', 'gift', 'photos', 'song', 'record-song', 'paint', 'new-craft'],
   },
 ]
 

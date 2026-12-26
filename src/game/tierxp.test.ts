@@ -23,7 +23,7 @@ describe('XP by tier', () => {
     expect(gives(add(start(), 'Walk 10 minutes', { catalogId: 'walk' }))).toEqual([10, 0])
     expect(gives(add(start(), 'Walk 20 minutes', { catalogId: 'walk-20' }))).toEqual([12, 0])
     expect(gives(add(start(), 'Walk 40 minutes', { catalogId: 'walk-40' }))).toEqual([15, 0])
-    expect(gives(add(start(), 'Run for 20 minutes', { catalogId: 'run' }))).toEqual([12, 0])
+    expect(gives(add(start(), 'Take a fitness class', { catalogId: 'class' }))).toEqual([12, 0])
   })
 
   it('gives 10 for a spell or ward the player wrote', () => {

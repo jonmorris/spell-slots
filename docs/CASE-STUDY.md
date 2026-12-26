@@ -347,6 +347,11 @@ presses **Level up**.
 Weight lifting became the fifth branch. It suits a tree well: a push-up against a wall
 leads to one on a bench, then one on the floor.
 
+Then the tree was filled in. It went from 68 spells to 187, with new branches for calm,
+making things and money, and enough books for the points to last nearly to the top level.
+Running starts with one minute at a time. Someone who already runs can say so and skip
+ahead, at the XP that climbing there would have given.
+
 With the main screens in place, they were checked against WCAG and Apple's and Google's
 guidance. The text contrast had held up, but the pop-ups hadn't: Android's Back left the
 app instead of closing them. Moving them to the browser's own dialog fixed that, along
@@ -475,5 +480,6 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Gave each section one job, with everything completed on Focus |
 | 2026-12-26 | 13 | Hid the cantrip pictures the same day, because they were close but not right |
 | 2026-12-26 | 13 | Tried quests, for projects with several tasks, after turning down a dungeon with locked rooms |
+| 2026-12-26 | 13 | Filled in the skill tree, and let people skip steps they can already do |
 | 2026-12-26 | 13 | Tried ready-made campaigns that wait instead of starting over |
 | 2026-12-26 | 13 | Sorted the Spellbook into three pages by how long things take |

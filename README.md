@@ -50,9 +50,10 @@ Bug reports go in GitHub issues.
   that counts up even while the app is closed. The time is not kept.
 - **Tiers.** Doing some starter spells enough earns a harder one: five days of
   "Walk 10 minutes" earns "Walk 20 minutes". It is a spell of its own, and you
-  keep both. The skill tree in the Spellbook shows what each one takes.
+  keep both. If you can already do the harder one, say so and it opens right away,
+  with XP that grows as you practice. The skill tree in the Spellbook shows what each one takes.
 - **Skill points.** Each level you gain gives one. A point opens a book on the skill
-  tree, whose spells start at tier 2. Some also need a level. A book you opened is
+  tree, whose spells start at tier 2 or 3. There are 18, and some also need a level. A book you opened is
   yours for good.
 - **Cantrips.** Small repeatable actions picked from 20 in five categories, written yourself, or
   learned from a spell you have mastered. They use no
@@ -205,12 +206,12 @@ No backend, no state library, no UI framework beyond React itself.
 src/game/      the rules: pure functions and a reducer, no React
   challenges.ts the challenges on offer
   config.ts    levels, XP and difficulty targets, versioned
-  catalog.ts   the starter books
+  catalog.ts   every spell on the skill tree, by branch and book, and the cantrips
   abilities.ts what each level offers
   interests.ts what each specialization offers
   grid.ts      the Progress grid, worked out from the history
   longterm.ts  goals, challenges, campaigns and collections
-  market.ts    skill points, and the books they open
+  books.ts     skill points, and the books they open
   mastery.ts   when a spell can become a cantrip
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes

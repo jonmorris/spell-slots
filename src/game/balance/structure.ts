@@ -1,8 +1,7 @@
 import { ABILITIES } from '../abilities'
-import { POINT_BOOKS } from '../books'
 import { READY_CAMPAIGNS } from '../campaigns'
 import { CHALLENGES } from '../challenges'
-import { BOOKS, CANTRIPS, HIGHER, SPELLS, type CatalogEntry } from '../catalog'
+import { BOOKS, CANTRIPS, HIGHER, POINT_BOOKS, SPELLS, TREE, type CatalogEntry } from '../catalog'
 import { LEVELS, MAX_LEVEL, XP, tierXp } from '../config'
 import { INTERESTS, VARIATIONS } from '../interests'
 import { isEligible } from '../mastery'
@@ -12,7 +11,6 @@ import { tierOf, tiersAbove } from '../tiers'
 import { branchOf, isWard } from '../tree'
 import type { GameState } from '../types'
 
-const TREE: CatalogEntry[] = [...SPELLS, ...HIGHER, ...POINT_BOOKS.flatMap((b) => b.spells)]
 const HIGHEST_TIER = Math.max(...TREE.map((e) => tierOf(e.id)))
 const twice = (list: string[]) => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))]
 
@@ -125,7 +123,7 @@ export const branches = (): BranchSize[] =>
   BOOKS.map((book) => {
     const above = book.spells.map((s) => ({ name: s.name, tiers: tiersAbove(s.id) }))
     const books = POINT_BOOKS.filter((b) => b.branch === book.id)
-    const inBooks = books.flatMap((b) => b.spells)
+    const inBooks = books.flatMap((b) => [...b.spells, ...b.higher])
     const all = [...book.spells.map((s) => s.id), ...above.flatMap((a) => a.tiers), ...inBooks.map((s) => s.id)]
     return {
       name: book.name,
