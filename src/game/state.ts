@@ -1139,6 +1139,7 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'saveQuest':
     case 'toggleTask':
+    case 'finishQuest':
     case 'setAside':
     case 'deleteQuest':
       return applyQuest(state, action)

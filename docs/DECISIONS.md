@@ -331,7 +331,7 @@ Judgement calls made while building it:
   not saved to history.
 - "Longest sustained practice" is the longest run of weeks with at least one
   completion, so one missed day does not end it.
-- A mastery review waits on the Character screen. It never pops up after a cast.
+- *Changed on 2026-12-26: see Each section has one job.* A mastery review waits on the Character screen. It never pops up after a cast.
 
 ## Judgement calls while building the tickets (2026-12-25)
 
@@ -747,9 +747,10 @@ Starting points to test, none of them chosen by the owner beyond trying them:
   together pay once. Two that overlap both pay if each had 5 days of its own. That
   averages 10 a day at most, as much as one spell. Doing everything now reaches level 20 in 165
   days instead of 178, and two days out of three in 247 instead of 266.
-- **Editing can't complete a task.** The editor's list has no boxes, and the rules ignore a
-  finish date that comes from it. Removing the last open task does finish the quest, since
-  nothing is left to do. It can still be edited that day, in case that was a slip.
+- **Editing can't complete anything**, by the rule in *Each section has one job*. The editor's
+  list has no boxes, and the rules ignore a finish date that comes from it. A quest whose last
+  open task is taken out waits on Focus with a box to finish it. One finished today can
+  still be edited that day, in case something was forgotten.
 - **Set aside, not failed.** It leaves the first tab and waits, with no date on it.
 - **The templates are drafts**, in `src/game/quests.ts`. Each makes a list to change, and the
   wizard ends in the same editor used later.
@@ -1128,7 +1129,7 @@ Judgement calls made while building it:
 - Nothing is listed twice. With Personal records on, each spell's mastery is a line in
   its record instead of a second list. The Archmage record leaves out totals, dates and
   activities that are already on the page.
-- A waiting mastery review comes first on Progress. It is counted on the Progress
+- *Changed on 2026-12-26: see Each section has one job.* A waiting mastery review comes first on Progress. It is counted on the Progress
   button, and the Character tab shows the same dot a new ability does. It still never
   pops up.
 
@@ -1522,3 +1523,39 @@ like a pretty short message". It is on trial, and the rest is `status: proposed`
 The lines and rules are in `src/game/cheers.ts`. To take it out, delete that file, its test,
 `cheer` on `Item` and in `backup.ts`, and whatever then fails to build. Lines already in saves
 are ignored.
+
+## Each section has one job (2026-12-26)
+
+The owner set this as a rule: "Tasks only get completed on the today tab". Then: "Spellbook
+is for management", and "Character is for meta and settings". Minutes later the Today tab
+was given a new name, Focus, which is used here.
+
+| Section | What it is for | What stays out |
+| --- | --- | --- |
+| Focus | Planning today and tomorrow, and doing it. The only place anything is marked done | |
+| Spellbook | Managing: writing, editing, choosing, preparing, archiving | Anything that marks something done |
+| Character | Meta and settings: level, progress, abilities, how the app behaves | Anything that marks something done, or changes a day |
+
+It holds for whatever is added later. Quests are started and edited in the Spellbook,
+and their tasks are ticked on Focus. Ready-made campaigns, if they are built, would work the same way.
+
+Something can still finish by itself because of a cast on Focus, as a challenge does.
+
+What changed to fit, all Claude's calls:
+
+- A campaign's milestone has no **Mark done** any more. It finishes when its spells are cast,
+  so a milestone needs at least one spell. Ones already marked done stay done.
+- A multi-day spell is finished on Focus: when its total is reached, or later from the ⋯ of
+  the prepared spell. The Spellbook says so. The cost is that finishing late means preparing
+  it first, and it gives its slot back.
+- Settings no longer takes spells off today when the limit is lowered.
+
+Challenges and mastery reviews had moved to Character with the rest of progress a day
+earlier (see *Progress is in one place*). Asked whether to move them again, the owner chose
+"Move the managing, keep progress":
+
+- Challenges are started and left in the Spellbook, under the spells. How far each one has
+  come stays on Progress.
+- Mastery reviews are answered at the top of Spells. The dot and the count moved with them,
+  so a dot on Character now only means a new ability. Progress towards mastery stays on
+  Character.

@@ -68,7 +68,7 @@ export function QuestShelf() {
         </section>
       ) : null}
       {starting ? <NewQuest onClose={() => setStarting(false)} /> : null}
-      {/* One finished today can still change, in case the last task was taken out by mistake. */}
+      {/* One finished today can still change, in case a task was forgotten. */}
       {opened && changeable(opened) ? <EditQuest quest={opened} onClose={() => setOpenId(null)} /> : null}
       {opened?.doneOn && !changeable(opened) ? (
         <Sheet title={opened.name} subtitle={`Finished ${formatDay(opened.doneOn, state.today).replace('Yesterday', 'yesterday')}`} onClose={() => setOpenId(null)}>

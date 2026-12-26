@@ -5,7 +5,7 @@ import type { GameState, Quest, QuestGroup, QuestTask } from './types'
    several people. Nothing in it is locked, and no task uses a slot. A finished task is kept as
    an extra on its day, so the history and its XP still read correctly if quests are taken out. */
 
-/** What the editor hands over. It can't say what is done: only `toggleTask` completes anything. */
+/** What the editor hands over. It can't say what is done: only Focus completes anything. */
 export interface QuestDraft {
   id: string
   name: string
@@ -17,6 +17,8 @@ export type QuestAction =
   | { type: 'saveQuest'; quest: QuestDraft }
   /** Completes a task, or takes that back on the same day. */
   | { type: 'toggleTask'; questId: string; taskId: string }
+  /** Finishes a quest whose last open task was taken out instead of done. */
+  | { type: 'finishQuest'; questId: string }
   /** Takes a quest off today without losing any of it, or brings it back. */
   | { type: 'setAside'; questId: string; aside: boolean }
   | { type: 'deleteQuest'; questId: string }
@@ -81,6 +83,7 @@ export function fromTemplate(template: QuestTemplate, answers: string[], tasks: 
 
 export const tasksOf = (quest: Quest): QuestTask[] => quest.groups.flatMap((g) => g.tasks)
 
+/** Whether no task is left. The quest itself is only finished on Focus. */
 export const isQuestDone = (quest: Quest): boolean => tasksOf(quest).length > 0 && tasksOf(quest).every((t) => t.doneOn)
 
 /** What a task is called away from its list, such as "Dad: Buy the book". */
@@ -136,7 +139,8 @@ function toggleTask(state: GameState, quest: Quest, taskId: string): GameState {
   const extras = task.doneOn ? others : [...others, { id: task.id, name: taskLabel(group, task), spellId: null, questId: quest.id }]
   const doneOn = task.doneOn ? null : state.today
   const groups = quest.groups.map((g) => ({ ...g, tasks: g.tasks.map((t) => (t.id === taskId ? { ...t, doneOn } : t)) }))
-  return { ...patch(state, quest.id, (q) => ({ ...q, groups })), days: { ...state.days, [state.today]: { ...day, extras } } }
+  const after = { ...quest, groups }
+  return { ...patch(state, quest.id, () => ({ ...after, doneOn: isQuestDone(after) ? state.today : null })), days: { ...state.days, [state.today]: { ...day, extras } } }
 }
 
 export function applyQuest(state: GameState, action: QuestAction): GameState {
@@ -149,10 +153,13 @@ export function applyQuest(state: GameState, action: QuestAction): GameState {
   if (action.type === 'saveQuest') {
     const saved = tidy(action.quest, quest)
     if (!saved) return state
-    if (quest) return patch(state, id, (q) => ({ ...q, ...saved }))
+    // Editing never finishes a quest, but a new task opens one finished today again.
+    if (quest) return patch(state, id, (q) => ({ ...q, ...saved, doneOn: isQuestDone({ ...q, ...saved }) ? q.doneOn : null }))
     return { ...state, quests: [...state.quests, { id, ...saved, startedOn: state.today, aside: false, doneOn: null }] }
   }
   if (!quest) return state
   if (action.type === 'setAside') return patch(state, id, (q) => ({ ...q, aside: action.aside }))
-  return quest.aside ? state : toggleTask(state, quest, action.taskId)
+  if (quest.aside) return state
+  if (action.type === 'finishQuest') return isQuestDone(quest) ? patch(state, id, (q) => ({ ...q, doneOn: state.today })) : state
+  return toggleTask(state, quest, action.taskId)
 }

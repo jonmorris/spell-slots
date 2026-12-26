@@ -223,9 +223,13 @@ async function screens(level) {
     check(`${at('the Progress grid')} scrolls without moving the page`, grid.page)
   }
   if (level === 20) {
-    check('a waiting review is marked on the Character tab', await page.getByRole('img', { name: 'Spell to review' }).isVisible())
-    check('and counted on Progress', await button(page, 'Progress (1)').isVisible())
+    check('challenges are not managed on Character', (await button(page, /^(Start|Leave) /).count()) === 0)
+    await section(page, 'Spellbook').click()
+    check('a waiting review is marked on the Spellbook tab', await section(page, 'Spellbook').getByRole('img', { name: 'Spell to review' }).isVisible())
+    check('and counted on Spells', await button(page, 'Spells (1)').isVisible())
     check('and can be answered there', await button(page, 'Keep as spell').isVisible())
+    check('challenges are started there', (await button(page, /^Start /).count()) > 0)
+    await section(page, 'Character').click()
   }
   await button(page, 'Settings').click()
   await scan(page, at('Settings'))

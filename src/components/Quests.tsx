@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { isQuestDone, nextTask, questsToday, taskLabel, tasksOf } from '../game/quests'
+import { nextTask, questsToday, taskLabel, tasksOf } from '../game/quests'
 import type { Quest, QuestTask } from '../game/types'
 import { useGame } from '../store'
 import { count } from '../ui/count'
@@ -61,6 +61,23 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
 
   const announced = <span className="sr-only" aria-live="polite">{said}</span>
 
+  if (!shown && !quest.doneOn)
+    return (
+      <div className="cantrip quest-line">
+        {announced}
+        <button className="quest-tick" aria-label={`Finish ${quest.name}`} onClick={() => dispatch({ type: 'finishQuest', questId: quest.id })}>
+          <span className="cantrip-box" />
+        </button>
+        <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
+          <span className="quest-body">
+            <span className="cantrip-name">{quest.name}</span>
+            <small>Nothing left to do. Tick it to finish.</small>
+          </span>
+          <ChevronRightIcon />
+        </button>
+      </div>
+    )
+
   if (!shown)
     return (
       <div className="cantrip quest-line done">
@@ -109,7 +126,7 @@ function QuestSheet({ quest, onClose }: { quest: Quest; onClose: () => void }) {
   return (
     <Sheet
       title={quest.name}
-      subtitle={isQuestDone(quest) ? 'Quest complete' : tally(tasksOf(quest))}
+      subtitle={quest.doneOn ? 'Quest complete' : tally(tasksOf(quest))}
       onClose={onClose}
       footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
     >

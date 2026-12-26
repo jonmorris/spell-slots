@@ -6,7 +6,7 @@ import { interestById } from './interests'
 import { ownedBooks } from './books'
 import { isMastered } from './mastery'
 import { practiceDates } from './practice'
-import { isQuestDone, questDates } from './quests'
+import { questDates } from './quests'
 import { isOpen, newId } from './state'
 import { settleTiers, tiersAbove } from './tiers'
 import type {
@@ -189,10 +189,9 @@ export function settle(state: GameState): GameState {
   }
 
   for (const quest of state.quests) {
-    const doneOn = finished(state, quest.doneOn, isQuestDone(quest))
-    if (doneOn === quest.doneOn) continue
-    next = { ...next, quests: next.quests.map((q) => (q.id === quest.id ? { ...q, doneOn } : q)) }
-    next = doneOn ? accomplish(next, 'quest', quest.id, quest.name) : withdraw(next, 'quest', quest.id)
+    const noted = state.accomplishments.some((a) => a.kind === 'quest' && a.sourceId === quest.id)
+    if (noted === (quest.doneOn !== null)) continue
+    next = quest.doneOn ? accomplish(next, 'quest', quest.id, quest.name) : withdraw(next, 'quest', quest.id)
   }
 
   return settleFinishes(next)

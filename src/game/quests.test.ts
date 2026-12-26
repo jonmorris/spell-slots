@@ -101,6 +101,15 @@ describe('changing a quest', () => {
     expect([quest(s).doneOn, s.accomplishments]).toEqual([null, []])
   })
 
+  it('never finishes a quest, which waits on today for a tick when its last open task is taken out', () => {
+    const s = run(toDay(run(start(list('Q', 'a', 'b')), tick('Q', 'a')), 1), save(list('Q', 'a')))
+    expect([quest(s).doneOn, nextTask(quest(s)), questsToday(s).length, s.accomplishments]).toEqual([null, null, 1, []])
+    const done = run(s, { type: 'finishQuest', questId: 'Q' })
+    expect([quest(done).doneOn, done.accomplishments.length, done.xp]).toEqual([done.today, 1, XP.extra])
+    const early = start(list('Q', 'a'))
+    expect(run(early, { type: 'finishQuest', questId: 'Q' })).toEqual(early)
+  })
+
   it('leaves one finished on an earlier day alone', () => {
     const s = toDay(run(start(list('Q', 'a')), tick('Q', 'a')), 1)
     expect(run(s, save(list('Q', 'a', 'b')))).toEqual(s)

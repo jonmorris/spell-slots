@@ -180,7 +180,7 @@ export interface Milestone {
   needed: number
   spellIds: string[]
   doneOn: string | null
-  /** Marked done by the player, whatever the count says. */
+  /** Marked done by the player, whatever the count says. Only in older saves: things are finished on Focus now. */
   byHand: boolean
 }
 

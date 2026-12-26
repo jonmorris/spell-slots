@@ -3,6 +3,7 @@ import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
 import { booksLeft, skillPoints } from '../game/books'
 import { goalProgress } from '../game/longterm'
+import { masteryReviews } from '../game/mastery'
 import { canSwap, freeSlots, getDay, isOpen, isRitual, preparedLater, spellNote } from '../game/state'
 import type { Item, Spell } from '../game/types'
 import type { Place } from '../place'
@@ -10,8 +11,9 @@ import { useGame } from '../store'
 import { CheckIcon, ShieldIcon } from '../ui/icons'
 import { Campaigns } from './Campaigns'
 import { CantripShelf } from './CantripShelf'
-import { ThemedSpells } from './Challenges'
+import { Challenges, ThemedSpells } from './Challenges'
 import { Collections } from './Collections'
+import { MasteryReviews } from './Mastery'
 import { QuestShelf } from './QuestShelf'
 import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
@@ -91,10 +93,11 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
   return (
     <div className="view">
-      <SubTabs section="Spellbook" pages={SHELVES} value={shelf} onChange={onShelf} />
+      <SubTabs section="Spellbook" pages={SHELVES.map(([id, label]) => [id, label, id === 'spells' ? masteryReviews(state).length : 0])} value={shelf} onChange={onShelf} />
 
       {shelf === 'spells' ? (
         <>
+          <MasteryReviews />
           <p className="day-sub">
             Everything you might want to do.{' '}
             {forTomorrow && next.rest
@@ -139,6 +142,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
               {away.map(row)}
             </details>
           ) : null}
+      {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <Challenges /> : null}
       {abilityOn(state, 'campaigns') ? <Campaigns /> : null}
       {abilityOn(state, 'combinations') ? <Collections list="combinations" /> : null}
       {abilityOn(state, 'books') ? <Collections list="books" onOpen={setOpened} /> : null}

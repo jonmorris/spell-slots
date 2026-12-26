@@ -121,9 +121,6 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
       <div className="planned planned-row">
         <b>{m.name}</b>
         <span className="section-note">Done</span>
-        {m.byHand && m.doneOn === state.today ? (
-          <button className="btn ghost small" onClick={() => onChange({ byHand: false })}>Undo</button>
-        ) : null}
       </div>
     )
   }
@@ -152,6 +149,7 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
           )}
         </div>
       ))}
+      {linked.length === 0 ? <p className="section-note block">Add the spells that get you there. Casting them finishes this.</p> : null}
       <button className="btn small" onClick={() => setAdding(true)}>Add a spell</button>
       {adding ? (
         <SpellPicker
@@ -178,7 +176,6 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
         />
       </div>
       <div className="danger-zone">
-        <button className="btn small" onClick={() => onChange({ byHand: true })}>Mark done</button>
         <button className="btn ghost small" onClick={onRemove}>Remove</button>
       </div>
     </details>
