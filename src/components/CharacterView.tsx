@@ -2,10 +2,11 @@ import { useRef, useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { formatDay } from '../game/date'
-import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
+import { capacity, initialState, totals } from '../game/state'
 import { eraseCopies, exportFile, importFile } from '../game/storage'
 import type { Place } from '../place'
 import { useGame } from '../store'
+import { Room } from '../ui/Still'
 import { Switch } from '../ui/Switch'
 import { canPlaySound, playFor } from '../ui/sound'
 import { canVibrate, testVibration, vibrateFor } from '../ui/vibrate'
@@ -23,6 +24,8 @@ import { SubTabs } from './SubTabs'
 
 type Page = Place['page']
 
+const TEST_HELP = 'It gives a short buzz, then a long one. If you only feel the long one, turn on touch feedback in your phone’s settings. If you feel neither, turn on vibration there.'
+
 /** Only what was done. Nothing here counts what wasn't. */
 const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
   [
@@ -36,11 +39,10 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
   const fileInput = useRef<HTMLInputElement>(null)
   const [resetting, setResetting] = useState(false)
   const [importError, setImportError] = useState(false)
-  const [vibrated, setVibrated] = useState<boolean | null>(null)
+  const [tested, setTested] = useState<'sent' | 'blocked' | null>(null)
 
   const { level, xp } = state
   const frame = knownFrame(state.settings.frame)
-  const today = getDay(state, state.today)
   const max = capacity(state)
   const mastery = abilityOn(state, 'mastery')
   const records = abilityOn(state, 'records')
@@ -121,9 +123,6 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 </Select>
               </div>
             ) : null}
-            {today.items.length > planLimit(state) && today.items.some((i) => !i.done) ? (
-              <p className="section-note block">You’ve prepared more than this for today. They all stay unless you put one back.</p>
-            ) : null}
             <Switch
               label="Reduce motion"
               on={state.settings.reduceMotion}
@@ -141,15 +140,12 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 }}
               />
             ) : null}
-            {canVibrate() && state.settings.vibrate ? (
+            {canVibrate() ? (
               <div className="gap-top">
-                <button className="btn small" onClick={() => setVibrated(testVibration())}>Test vibration</button>
+                <button className="btn small" disabled={!state.settings.vibrate} onClick={() => setTested(testVibration() ? 'sent' : 'blocked')}>Test vibration</button>
                 <p className="section-note block" role="status">
-                  {vibrated === null
-                    ? ''
-                    : vibrated
-                      ? 'You should feel a short buzz, then a long one. If you feel only the long one, turn on touch feedback in your phone’s settings. If you feel neither, turn on vibration there.'
-                      : 'This browser blocked the vibration.'}
+                  <Room of={[TEST_HELP]}>{tested === 'blocked' ? 'This browser blocked the vibration.' : TEST_HELP}</Room>
+                  {tested === 'sent' ? <span className="sr-only">Vibration sent.</span> : null}
                 </p>
               </div>
             ) : null}

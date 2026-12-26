@@ -495,3 +495,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Tried an intro quest that goes on teaching after setup, with steps that complete when you do them |
 | 2026-12-26 | 13 | Gave gold a meaning: where you are and what you've done |
 | 2026-12-26 | 13 | Shrank the cantrips that were really spells |
+| 2026-12-26 | 13 | Stopped text that comes and goes from moving the page, with a check that measures it |

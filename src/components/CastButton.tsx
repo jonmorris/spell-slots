@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { Item } from '../game/types'
+import type { GameState, Item } from '../game/types'
 import { useGame } from '../store'
 import { playCharge } from '../ui/sound'
 import { useHold } from '../ui/useHold'
+import { Keep } from '../ui/Still'
 import { Emblem } from './Emblem'
 import { Orb } from './Orb'
 
@@ -66,20 +67,22 @@ export function CastButton({ item, meta, emblem, asksFirst, onPress, onShort }: 
   )
 }
 
+export const offersTap = (state: GameState, shorts: number) => state.settings.holdToCast && shorts >= 2
+
 /** Offers a tap to anyone who has let go too early twice, because some people can't hold. */
 export function HoldOffer({ shorts }: { shorts: number }) {
   const { state, dispatch } = useGame()
   return (
     // Always here, so screen readers notice when it fills.
     <div aria-live="polite">
-      {state.settings.holdToCast && shorts >= 2 ? (
-        <div className="hold-offer">
+      <Keep>{offersTap(state, shorts) ? (
+        <div className="card hold-offer">
           <p className="section-note">Would you rather tap? You can change it back in Settings.</p>
           <button className="btn small" onClick={() => dispatch({ type: 'setHoldToCast', value: false })}>
             Use a tap instead
           </button>
         </div>
-      ) : null}
+      ) : null}</Keep>
     </div>
   )
 }

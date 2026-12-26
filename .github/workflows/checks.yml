@@ -44,6 +44,9 @@ jobs:
       - name: Accessibility
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npm run verify:a11y
+      - name: Nothing on the page moves by itself
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run verify:still
       - name: Privacy
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npm run verify:privacy

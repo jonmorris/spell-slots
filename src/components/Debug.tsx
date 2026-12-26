@@ -32,12 +32,6 @@ export function Debug() {
       <div className="section-head">
         <h2 className="section-title">Debug</h2>
       </div>
-      <p className="section-note block">
-        {testing
-          ? 'You are testing. Putting your save back undoes everything since you started, including spells you cast.'
-          : 'Sets your level, gives enough XP for the next level, moves to the next day, fills in enough days to be asked about a harder spell on Focus, or gives you the quest new players get. Your save is set aside first, so you can put it back.'}
-      </p>
-      {state.debugDays ? <p className="section-note block">The app thinks today is {formatLong(state.today)}.</p> : null}
       <div className="field">
         <label htmlFor="debug-level">Level</label>
         <Select id="debug-level" value={state.level} onChange={(e) => change({ type: 'debugSetLevel', level: Number(e.target.value) })}>
@@ -51,8 +45,14 @@ export function Debug() {
         <button className="btn small" onClick={() => change({ type: 'debugNextDay', now: Date.now() })}>Next day</button>
         <button className="btn small" onClick={() => change({ type: 'debugEarnTier' })}>Earn a harder spell</button>
         <button className="btn small" onClick={() => change({ type: 'debugIntro' })}>Start the intro quest</button>
-        {testing ? <button className="btn small" onClick={restore}>Put my save back</button> : null}
+        <button className="btn small" disabled={!testing} onClick={restore}>Put my save back</button>
       </div>
+      <p className="section-note block">
+        {testing
+          ? 'You are testing. Putting your save back undoes everything since you started, including spells you cast.'
+          : 'Sets your level, gives enough XP for the next level, moves to the next day, fills in enough days to be asked about a harder spell on Focus, or gives you the quest new players get. Your save is set aside first, so you can put it back.'}
+      </p>
+      {state.debugDays ? <p className="section-note block">The app thinks today is {formatLong(state.today)}.</p> : null}
       {failed ? <p className="section-note block" role="alert">That did not work, so nothing was changed.</p> : null}
     </section>
   )

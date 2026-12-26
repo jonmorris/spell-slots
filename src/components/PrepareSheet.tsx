@@ -10,6 +10,7 @@ import type { Item, Spell } from '../game/types'
 import { branchOf, isWard } from '../game/tree'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { Keep, Room } from '../ui/Still'
 import { CombinationOffer } from './CombinationOffer'
 import { PickList, unsaved, type PickGroup, type PickRow } from './PickList'
 
@@ -68,8 +69,8 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
       on: Boolean(item),
       disabled: item ? item.done : full,
       onPick: () => (item ? dispatch({ type: 'unprepare', date, itemId: item.id }) : place(spell.id)),
-      below:
-        next && !replacing ? (
+      below: (
+        <Keep>{next && !replacing ? (
           <div className="offer-next">
             <span className="section-note">Ready for {targetLabel(state, spell, next)}?</span>
             <button className="btn small" onClick={() => dispatch({ type: 'updateSpell', id: spell.id, patch: { target: next } })}>
@@ -79,7 +80,8 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
               Not yet
             </button>
           </div>
-        ) : null,
+        ) : null}</Keep>
+      ),
     }
   }
 
@@ -163,17 +165,17 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
     onClose()
   }
 
+  const fullLine = `${limit === 1 ? 'Your slot is' : `All ${limit} slots are`} full. Tap a prepared spell to free its slot.`
+  const someLine = `${items.length} prepared. Stop here, or add up to ${free} more.`
+  const noneLine = limit === 1 ? 'Choose what you want to do.' : `Choose up to ${limit} spells. Fewer is fine.`
+
   return (
     <Sheet
       title={replacing ? `Swap ${replacing.name}` : `Prepare ${when}`}
       subtitle={
         replacing
           ? 'Pick what takes its place.'
-          : full
-            ? `${limit === 1 ? 'Your slot is' : `All ${limit} slots are`} full. Tap a prepared spell to free its slot.`
-            : items.length > 0
-              ? `${items.length} prepared. Stop here, or add up to ${free} more.`
-              : limit === 1 ? 'Choose what you want to do.' : `Choose up to ${limit} spells. Fewer is fine.`
+          : <Room of={[fullLine, someLine, noneLine]}>{full ? fullLine : items.length > 0 ? someLine : noneLine}</Room>
       }
       onClose={onClose}
       footer={

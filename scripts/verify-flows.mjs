@@ -74,7 +74,8 @@ async function person(name, run, reducedMotion = 'reduce') {
     section: (label) => page.getByRole('navigation').getByRole('button', { name: label }).tap(),
     top: (label) => page.locator('.segments').first().getByRole('button', { name: label }).tap(),
     line: () => page.locator('.day-line').textContent(),
-    sees: (text) => page.getByText(text).first().isVisible(),
+    // Some texts are also on the page unseen, to keep their room.
+    sees: async (text) => (await page.getByText(text).filter({ visible: true }).count()) > 0,
     toBottom: () => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)),
     scrolled: () => page.evaluate(() => window.scrollY),
     shot: async (step) => {
@@ -152,9 +153,9 @@ async function newcomer(me) {
   const read = page.getByRole('status')
   // It is drawn just after the tap that gave it.
   const gives = (text) => gain.filter({ hasText: text }).waitFor({ timeout: 1000 }).then(() => true, () => false)
-  check('Today says how to cast', await sees('Finished one? Press and hold to cast it.'))
+  check('Today says how to cast', await sees('Press and hold to cast'))
   await hold(/^Do one load of laundry/)
-  check('the hint goes after the first cast', !(await page.getByText('hold it to cast it').count()))
+  check('the hint goes after the first cast', !(await sees('Press and hold to cast')))
   check('holding the spell casts it', (await line()) === 'Done. Take a long rest.')
   check('casting shows the XP it gave', await gives('+15 XP'))
   await shot('cast')
@@ -185,7 +186,7 @@ async function newcomer(me) {
   await section('Spellbook')
   check('what was not picked is still in the Spellbook', await sees('Call someone in your family'))
   await shot('spellbook')
-  check('with today cast and tomorrow full, a swap is for tomorrow', await sees(/slots are used and tomorrow's slots are full/))
+  check('with today cast and tomorrow full, a swap is for tomorrow', await sees('Both days are full'))
   await section('Focus')
   await top('Tomorrow')
   await tap(/^Do one load of laundry/)
@@ -333,6 +334,8 @@ async function regular(me) {
   check('a higher level has more slots', await sees(/^[3-5] slots free$/))
   await debug('Earn a harder spell')
   await shot('move-up')
+  await tap('See it')
+  await shot('move-up-open')
   await tap('Yes, tomorrow')
   check('the harder spell is waiting for tomorrow', await button('Tomorrow (1)').isVisible())
   await section('Spellbook')
@@ -404,7 +407,7 @@ async function holdingOff(me) {
   await shot('new-ward')
   await tap('No alcohol')
   await tap('Done')
-  check('a ward fills a slot', (await line()) === '0 of 1 done' && (await sees('Mark it tonight or tomorrow')))
+  check('a ward fills a slot', (await line()) === '0 of 1 done' && (await sees('Press and hold tonight or tomorrow')))
   await shot('today')
   const before = await xp()
   await debug('Next day')
@@ -782,7 +785,7 @@ async function daily(me) {
   await shot('tomorrow')
   await me.debug('Next day')
   await top('Today')
-  check('the next day has it too', (await line()) === '0 of 1 spell cast' && (await sees(/^Repeats/)))
+  check('the next day has it too', (await line()) === '0 of 1 spell cast' && (await sees(/Repeats$/)))
   await tap('Change Walk 10 minutes')
   await tap('Skip today')
   check('one tap skips a day', (await line()) === 'Your spellbook is open')
@@ -1112,7 +1115,7 @@ async function resting(me) {
   check('a spell can still be cast', (await line()) === 'A day to rest' && (await button(/^Read 10 pages/, true).getAttribute('aria-pressed')) === 'true')
   await shot('cast-anyway')
   await section('Spellbook')
-  check('the Spellbook leaves the day alone', await sees(/Today is a rest day, so tap Prepare to do one tomorrow/))
+  check('the Spellbook leaves the day alone', await sees(/^Preparing for tomorrow · /))
   await section('Character')
   await top('Progress')
   check('Progress marks the rest', await sees('Rest days'))

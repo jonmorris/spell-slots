@@ -13,11 +13,13 @@ builds the app again.
 | Check | What it catches |
 | --- | --- |
 | `verify:a11y` | Problems a scanner can see on every screen, tap areas under 44px, text cut off at double size, pop-ups that trap or lose the keyboard |
+| `verify:still` | Text that comes or goes after a tap and pushes the rest of the page |
 | `verify:privacy` | Anything sent off the device, new kinds of stored data, cookies, code hidden in a backup, leftovers after erasing |
 | `verify:hosting` | The real site's security headers, and that the app works with them |
 | `npm audit` | Packages with known serious security problems |
 
 A new screen or pop-up isn't covered until it is added to `scripts/verify-a11y.mjs`.
+A new line, card or button that appears after a tap has to be added to `scripts/verify-still.mjs`.
 A new thing stored on the device has to be added to `scripts/verify-privacy.mjs`.
 
 GitHub also blocks pushes that contain passwords or keys it recognizes.

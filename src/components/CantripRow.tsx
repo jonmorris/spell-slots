@@ -108,11 +108,11 @@ export function CantripTally({ id, name, done, times, limit, onCast, onUndo }: C
         ) : (
           <>
             <span className="cantrip-name">{name}</span>
-            {times > 0 ? <span className="cantrip-times">{times} today</span> : null}
+            <span className={times > 0 ? 'cantrip-times' : 'cantrip-times unseen'}>{times} today</span>
           </>
         )}
       </button>
-      {/* Its place is kept while there is nothing to undo, so the first tap moves nothing. */}
+      {/* Its place is kept while there is nothing to undo, so the first tap moves nothing. The count above does the same. */}
       <button
         className="cantrip-undo"
         style={times > 0 ? undefined : { visibility: 'hidden' }}

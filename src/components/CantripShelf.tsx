@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { CANTRIP_GROUPS, CANTRIPS } from '../game/catalog'
 import { HIGHEST_LIMIT, PAID_CASTS } from '../game/config'
-import { castLimit, cantripLimit, cantripsFit, knownCantrips, newId, ownCantrips, type OwnCantrip } from '../game/state'
+import { castLimit, cantripLimit, cantripsFit, getDay, knownCantrips, newId, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
+import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
+import { Room } from '../ui/Still'
 import { ShareDays } from './ShareWin'
 import { ShelfBook } from './ShelfBook'
 import { TierPicker } from './TierPicker'
@@ -71,18 +73,20 @@ interface CantripListProps {
   text: string
   /** Only these, for a collection. Everything the player has when left out. */
   ids?: string[]
+  /** Added just now, and still shown under Add a cantrip. */
+  waiting?: string[]
   /** Opens the editor of a spell that was learned as a cantrip. */
   onEditSpell: (spellId: string) => void
   children?: ReactNode
 }
 
 /** The player's cantrips, each with a switch. */
-export function CantripList({ title, text, ids, onEditSpell, children }: CantripListProps) {
+export function CantripList({ title, text, ids, waiting = [], onEditSpell, children }: CantripListProps) {
   const { state, dispatch } = useGame()
   const [openId, setOpenId] = useState<string | null>(null)
   const { turnOn, turnOff, swap } = useCantrips()
   const mine = ownCantrips(state)
-  const shown = mine.filter((c) => (!ids || ids.includes(c.id)) && matches(c.name, text))
+  const shown = mine.filter((c) => (!ids || ids.includes(c.id)) && !waiting.includes(c.id) && matches(c.name, text))
   const opened = mine.find((c) => c.id === openId)
 
   return (
@@ -91,15 +95,17 @@ export function CantripList({ title, text, ids, onEditSpell, children }: Cantrip
         <h2 className="section-title">{title}</h2>
         <span className="section-note">{knownCantrips(state).length} of {cantripLimit(state)} on Focus</span>
       </div>
-      {mine.length === 0 ? <p className="empty-note">Small magic for any day, no slot needed.</p> : null}
-      {mine.length > 0 && shown.length === 0 ? <p className="section-note">None of yours match.</p> : null}
+      {mine.length === waiting.length ? <p className="empty-note">Small magic for any day, no slot needed.</p> : null}
+      {mine.length > waiting.length && shown.length === 0 ? <p className="section-note">None of yours match.</p> : null}
       {shown.map((c) => {
         const note = noteFor(c)
+        // Switching one that was cast today adds a line about tomorrow, so it has room for that already.
+        const cast = getDay(state, state.today).cantrips.some((r) => r.cantripId === c.id && r.done)
         return (
           <div className="book-row" key={c.id}>
             <button className="book-open" onClick={() => setOpenId(c.id)}>
               <span className="pick-name">{c.name}</span>
-              {note ? <span className="section-note">{note}</span> : null}
+              {note || cast ? <span className="section-note"><Room of={cast ? [OFF_TOMORROW] : []}>{note}</Room></span> : null}
             </button>
             <button
               className="switch"
@@ -140,12 +146,12 @@ export function CantripList({ title, text, ids, onEditSpell, children }: Cantrip
   )
 }
 
-/** The starter cantrips left to add, by category. */
-export function MoreCantrips({ text }: { text: string }) {
+/** The starter cantrips left to add, by category. One in `added` stays, marked, until the list is next opened. */
+export function MoreCantrips({ text, added }: { text: string; added: string[] }) {
   const { state } = useGame()
   const { add, swap } = useCantrips()
   const groups = CANTRIP_GROUPS.flatMap(({ name, cantrips }) => {
-    const rest = cantrips.filter((c) => !state.savedCantrips.includes(c.id) && matches(c.name, text))
+    const rest = cantrips.filter((c) => (!state.savedCantrips.includes(c.id) || added.includes(c.id)) && matches(c.name, text))
     return rest.length > 0 ? [{ name, rest }] : []
   })
   return (
@@ -163,9 +169,13 @@ export function MoreCantrips({ text }: { text: string }) {
                     <span className="book-name">{c.name}</span>
                     {c.finish ? <span className="section-note">{c.finish}</span> : null}
                   </span>
-                  <button className="btn small" aria-label={`Add ${c.name}`} onClick={() => add(c.id)}>
-                    Add
-                  </button>
+                  {added.includes(c.id) ? (
+                    <span className="on-today">Added <CheckIcon /></span>
+                  ) : (
+                    <button className="btn small" aria-label={`Add ${c.name}`} onClick={() => add(c.id)}>
+                      Add
+                    </button>
+                  )}
                 </div>
               ))}
             </ShelfBook>
@@ -198,6 +208,8 @@ export function NewCantrip({ onClose }: { onClose: () => void }) {
     />
   )
 }
+
+const TAKEN = 'You already have a cantrip with that name.'
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
@@ -247,7 +259,7 @@ function CantripEditor({ title, id, onClose, onSave, onDelete, ...before }: Cant
           <input id="cantrip-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Take your vitamins" enterKeyHint="done" />
         </div>
         {id ? null : <p className="section-note block">A cantrip takes a minute or two. Make anything bigger a spell.</p>}
-        <p className="section-note block" role="status">{taken ? 'You already have a cantrip with that name.' : ''}</p>
+        <p className="section-note block" role="status"><Room of={[TAKEN]}>{taken ? TAKEN : null}</Room></p>
         <TierPicker label="Most you can cast it in a day" tiers={TIMES} value={limit} onChange={setLimit} />
         <p className="section-note block">The first {PAID_CASTS} each day give XP.</p>
       </form>
@@ -308,5 +320,7 @@ function CantripActions({ cantrip, onEditSpell, onClose }: { cantrip: OwnCantrip
   )
 }
 
+const OFF_TOMORROW = "Done today, so it's off from tomorrow"
+
 const noteFor = (c: OwnCantrip) =>
-  c.tomorrow === 'starts' ? 'Starts tomorrow' : c.tomorrow === 'stops' ? "Done today, so it's off from tomorrow" : c.finish
+  c.tomorrow === 'starts' ? 'Starts tomorrow' : c.tomorrow === 'stops' ? OFF_TOMORROW : c.finish

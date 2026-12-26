@@ -313,7 +313,7 @@ try {
     await page.getByRole('button', { name: 'Put my save back' }).click()
     await page.waitForTimeout(300)
     check('the real save comes back exactly', JSON.stringify(await read(page)) === JSON.stringify(before))
-    check('nothing is left set aside', (await page.getByRole('button', { name: 'Put my save back' }).count()) === 0)
+    check('nothing is left set aside', await page.getByRole('button', { name: 'Put my save back' }).isDisabled())
     await context.close()
   }
 
@@ -390,7 +390,8 @@ try {
     check('four days are not enough', (await offer.count()) === 0)
     await page.getByRole('button', { name: /^Walk 10 minutes/ }).click(HOLD)
     check('the fifth day earns it', await offer.isVisible())
-    await offer.getByRole('button', { name: 'Yes, tomorrow' }).click()
+    await offer.getByRole('button', { name: 'See it' }).click()
+    await page.getByRole('button', { name: 'Yes, tomorrow' }).click()
     await page.waitForTimeout(300)
     check('both spells are kept', (await read(page)).spells.filter((s) => /^walk/.test(s.catalogId)).length === 2)
     const moved = await read(page)

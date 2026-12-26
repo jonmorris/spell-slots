@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
 import { booksLeft, skillPoints } from '../game/books'
@@ -46,10 +46,11 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const free = freeSlots(state, state.today)
   // With everything today cast there is nothing to swap, and a rest day is left alone, so Prepare is for tomorrow.
   const forTomorrow = Boolean(today.rest) || (free === 0 && !canSwap(state, state.today))
-  const why = today.rest ? 'Today is a rest day' : "Today's slots are used"
   const room = forTomorrow ? freeSlots(state, tomorrow) : free
   const when = forTomorrow ? 'tomorrow' : 'today'
-  const slots = `${room} slot${room === 1 ? '' : 's'} free`
+  const slots = room > 0 ? `${room} slot${room === 1 ? '' : 's'} free` : 'today is full'
+  /** What Prepare does now, beside the title and never on a line of its own, because it changes as slots fill. */
+  const standing = (!forTomorrow ? slots : room > 0 ? `Preparing for tomorrow · ${slots}` : 'both days are full').replace(/^./, (c) => c.toUpperCase())
   const points = skillPoints(state)
   const spell = state.spells.find((s) => s.id === opened)
   const collections = abilityOn(state, 'books') ? state.books : []
@@ -65,9 +66,12 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const combinations = all && abilityOn(state, 'combinations') ? state.combinations.filter((c) => matches(c.name)) : []
   const inCollection = collection?.members.map((m) => m.id)
   const cantrips = wardsOnly ? [] : ownCantrips(state).filter((c) => matches(c.name) && (!inCollection || inCollection.includes(c.id)))
-  const prepared = found.filter(isPrepared)
-  const waiting = found.filter((s) => !isPrepared(s) && !s.archived)
-  const away = found.filter((s) => !isPrepared(s) && s.archived)
+  // Sorted when the list opens or a pop-up closes, so a row stays under the finger that prepares it.
+  const popUp = opened ?? editing ?? adding ?? grouping
+  const sorted = useMemo(() => new Set(state.spells.filter(isPrepared).map((s) => s.id)), [popUp, shelf, only, text, state.today])
+  const prepared = found.filter((s) => sorted.has(s.id))
+  const waiting = found.filter((s) => !sorted.has(s.id) && (!s.archived || isPrepared(s)))
+  const away = found.filter((s) => !sorted.has(s.id) && s.archived && !isPrepared(s))
 
   const row = (s: Spell) => {
     const item = today.items.find((i) => i.spellId === s.id)
@@ -114,17 +118,12 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const filter = (label: string, on: boolean, press: () => void, key = label) => (
     <button key={key} aria-pressed={on} onClick={press}>{label}</button>
   )
+  // One just added stays where it was tapped, for the same reason.
+  const had = useMemo(() => state.savedCantrips, [popUp, shelf, state.today])
+  const justAdded = state.savedCantrips.filter((id) => !had.includes(id))
   const onSpells = shelf === 'spells' || shelf === 'cantrips'
   // Stays while there is something typed, so it can always be cleared.
   const searchable = state.spells.length > 6 || text !== ''
-  // Nothing to say while Prepare does just what it says.
-  const hint = forTomorrow
-    ? next.rest
-      ? 'Tomorrow is a rest day, and you can still prepare something for it.'
-      : room > 0
-        ? `${why}, so tap Prepare to do one tomorrow. ${slots}.`
-        : `${why} and tomorrow's slots are full, so preparing one means swapping.`
-    : room > 0 ? '' : "Today's slots are full, so preparing one means swapping."
 
   return (
     <div className="view">
@@ -160,7 +159,6 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
       {shelf === 'spells' ? (
         <>
-          {hint && state.spells.length > 0 ? <p className="day-sub gap-top">{hint}</p> : null}
           {collection && abilityOn(state, 'campaigns') ? <MasteredCount {...collectionMastery(state, collection)} /> : null}
           {all && state.spells.length === 0 ? (
             <p className="empty-note gap-top">Blank pages. Write a spell of your own, or add some from the Skill tree.</p>
@@ -169,13 +167,13 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           ) : collection && found.length + cantrips.length === 0 ? (
             <p className="empty-note gap-top">An empty shelf. Edit it to choose what goes here.</p>
           ) : null}
-          {prepared.length > 0 || (all && !text.trim() && state.spells.length > 0) ? (
+          {prepared.length > 0 || (!text.trim() && found.length > 0) ? (
             <section className="section">
               <div className="section-head">
                 <h2 className="section-title">Prepared</h2>
-                {hint ? null : <span className="section-note">{slots}</span>}
+                <span className="section-note">{standing}</span>
               </div>
-              {prepared.length === 0 ? <p className="section-note">Nothing prepared for today or tomorrow.</p> : prepared.map(row)}
+              {prepared.length === 0 ? <p className="section-note">{found.some(isPrepared) ? 'Marked in the list below.' : all ? 'Nothing prepared for today or tomorrow.' : 'None of these are prepared.'}</p> : prepared.map(row)}
             </section>
           ) : null}
           {waiting.length + combinations.length > 0 ? (
@@ -223,8 +221,8 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
       {shelf === 'cantrips' ? (
         <>
-          <CantripList title="Your cantrips" text={text} onEditSpell={setEditing} />
-          <MoreCantrips text={text} />
+          <CantripList title="Your cantrips" text={text} waiting={justAdded} onEditSpell={setEditing} />
+          <MoreCantrips text={text} added={justAdded} />
         </>
       ) : null}
 
