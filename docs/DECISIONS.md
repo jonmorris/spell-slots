@@ -930,3 +930,22 @@ position back on Today.
 - Pulling down refreshes, as in other Android apps. A rule meant to stop it was set where
   Chrome 140 and later ignore it, so it worked by accident. It stays off while a pop-up is
   open, for the same reason as above.
+
+## Something lives under the page (2026-12-26)
+
+The owner asked for "a fun little interaction for if you try to scroll too far down".
+What it is, below, is `status: proposed`.
+
+- Pulling up past the end of a page lifts it, and a sleeping creature peeks out from
+  behind the tab bar. A longer pull wakes it. Letting go sends it back, and the next pull
+  finds a different one: a dragon, a cat in a wizard's hat, or a chest with teeth.
+- It gives no XP, isn't counted anywhere and has no words, so there is nothing to miss
+  and no joke to wear out.
+- The first 24 pixels past the end do nothing, because ordinary scrolling often goes that
+  far. Only a finger still on the screen counts, not a flick, a mouse wheel or a key.
+- It works on pages too short to scroll, since Today often is.
+- It stays away from pop-ups and setup, when zoomed in, and with Reduce motion on. Screen
+  readers never hear of it.
+- Android stretches a page at its end. That is switched off while a finger is going up, so
+  the two effects don't add together. A finger going down is left alone, so pulling down
+  from the top still refreshes.

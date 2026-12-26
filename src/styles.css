@@ -52,6 +52,8 @@ html, body, #root { height: 100%; }
 html { scroll-padding: 6rem 0 7rem; }
 /* Pulling down refreshes the app, but not from a pop-up, where it would lose what was typed. */
 html:has(dialog[open]) { overscroll-behavior-y: none; }
+/* Beneath.tsx lifts the page itself, so the browser's own stretch at the end stays out of it. */
+html.pulling-up { overscroll-behavior-y: none; }
 
 body {
   margin: 0;
@@ -889,6 +891,23 @@ h1, h2, h3, b { font-weight: 500; }
   color: var(--text);
   background: var(--violet-deep);
 }
+
+/* What lives under the page. It sits just above the tab bar, clipped, so it seems to come from behind it. */
+.beneath {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 120px;
+  height: 72px;
+  margin-left: -60px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.beneath svg { display: block; width: 100%; height: 100%; translate: 0 72px; }
+.beneath .waking, .beneath.awake .asleep { opacity: 0; }
+.beneath.awake .waking { opacity: 1; }
+.beneath .lid { transition: transform 160ms var(--ease); }
+.beneath.awake .lid { transform: translateY(-18px); }
 
 .sr-only {
   position: absolute;

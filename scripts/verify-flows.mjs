@@ -33,9 +33,9 @@ async function waitForServer(attempts = 40) {
 let browser
 
 /** One person's run. A step that can't be done fails that run and leaves the others going. */
-async function person(name, run) {
+async function person(name, run, reducedMotion = 'reduce') {
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, reducedMotion,
   })
   const page = await context.newPage()
   page.setDefaultTimeout(8000)
@@ -340,6 +340,81 @@ async function holdingOff(me) {
   await shot('ward-tree')
 }
 
+/** Keeps pulling up when the page has run out, to see what is under it. */
+async function curious(me) {
+  const { page, check, tap, shot } = me
+  await tap('Get started')
+  await tap('Skip for now')
+  await tap('Skip for now')
+  const touch = await page.context().newCDPSession(page)
+  const finger = (type, x, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  const drag = async (dx, dy, from = 500) => {
+    await finger('touchStart', 200, from)
+    for (let i = 1; i <= 20; i++) await finger('touchMove', 200 + (dx * i) / 20, from + (dy * i) / 20)
+    await page.waitForTimeout(250)
+  }
+  const letGo = async () => {
+    await finger('touchEnd')
+    await page.waitForTimeout(600)
+  }
+  const lifted = () => page.evaluate(() => -parseFloat(document.querySelector('main').style.translate.split(' ')[1] ?? '0'))
+  const awake = () => page.locator('.beneath.awake').count()
+  const drawing = () => page.locator('.beneath svg').innerHTML()
+
+  check('a short page has nowhere to scroll', await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight))
+  const seen = new Set()
+  for (let i = 1; i <= 3; i++) {
+    seen.add(await drawing())
+    await drag(0, -110)
+    check(`pull ${i} lifts the page without waking it`, (await lifted()) > 20 && !(await awake()))
+    await shot(`peek-${i}`)
+    await letGo()
+    check(`letting go of pull ${i} puts the page back`, (await lifted()) === 0)
+  }
+  check('three pulls show three creatures', seen.size === 3)
+  await drag(0, -20)
+  check('a small slip does nothing', (await lifted()) === 0)
+  await letGo()
+  await drag(150, -60)
+  check('nor does a sideways swipe', (await lifted()) === 0)
+  await letGo()
+  await drag(0, 200, 300)
+  check('pulling down is left to the browser', (await lifted()) === 0 && !(await page.locator('html.pulling-up').count()))
+  await letGo()
+
+  await me.section('Character')
+  await me.top('Settings')
+  await page.setViewportSize({ width: 390, height: 560 })
+  check('a long page has somewhere to scroll', await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 100))
+  await drag(0, -60)
+  check('ordinary scrolling only scrolls', (await me.scrolled()) > 0 && (await lifted()) === 0)
+  await letGo()
+  await drag(0, -450)
+  check('one long drag scrolls to the end and carries on past it', (await lifted()) > 20)
+  await drag(0, 200, 200)
+  check('scrolling back up puts the page back', (await lifted()) === 0)
+  await letGo()
+  for (let i = 1; i <= 3; i++) {
+    await me.toBottom()
+    await drag(0, -300)
+    check(`a long pull ${i} at the end wakes it`, (await awake()) === 1)
+    await shot(`awake-${i}`)
+    await letGo()
+  }
+  check('nothing is left moved or switched off', (await lifted()) === 0 && !(await page.locator('html.pulling-up').count()))
+  await page.getByRole('switch', { name: 'Reduce motion' }).tap()
+  await me.toBottom()
+  await drag(0, -300)
+  check('it stays away with Reduce motion on', (await lifted()) === 0)
+  await letGo()
+
+  await page.getByRole('switch', { name: 'Reduce motion' }).tap()
+  await tap('XP log')
+  await drag(0, -300)
+  check('and behind a pop-up', (await lifted()) === 0)
+  await letGo()
+}
+
 try {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true })
   await waitForServer()
@@ -352,6 +427,7 @@ try {
     person('regular', regular),
     person('holding-off', holdingOff),
     person('refresher', refresher),
+    person('curious', curious, 'no-preference'),
   ])
 } finally {
   await browser?.close()
