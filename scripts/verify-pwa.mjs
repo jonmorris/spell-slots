@@ -60,6 +60,7 @@ const HOLD = { delay: 600 }
 /** Walks the first session: two things to try, one prepared for today, one cantrip. */
 async function setUp(page) {
   await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Add your own' }).click()
   await page.getByLabel('Name something you’d like to do').fill('Read five pages')
   await page.getByRole('button', { name: 'Add “Read five pages”' }).click()
@@ -69,8 +70,11 @@ async function setUp(page) {
   await page.getByRole('dialog').getByRole('button', { name: /^Read five pages/ }).click()
   await page.getByRole('button', { name: 'Done', exact: true }).click()
   await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Skip for now' }).click()
   await page.getByRole('button', { name: /^Home/ }).click()
   await page.getByRole('button', { name: 'Make the bed' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Go to Today' }).click()
 }
 
