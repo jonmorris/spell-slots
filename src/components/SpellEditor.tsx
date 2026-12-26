@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_TIERS } from '../game/config'
 import { freeSlots } from '../game/state'
-import { WARD_IDEAS } from '../game/wards'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { KindPicker } from './KindPicker'
@@ -86,19 +85,13 @@ export function SpellEditor({ spellId, onClose }: Props) {
         </div>
       }
     >
-      {/* A multi-day spell or a cantrip can't be a ward. */}
-      {spell?.goal || spell?.learned || adds ? null : <KindPicker ward={ward} onChange={setWard} />}
+      {/* A multi-day spell, a cantrip or one from the skill tree keeps its kind. */}
+      {spell?.goal || spell?.learned || spell?.catalogId || adds ? null : <KindPicker ward={ward} onChange={setWard} />}
       <div className="field">
         <label htmlFor="spell-name">Name</label>
         <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={ward ? 'No alcohol' : 'Call the dentist'} />
       </div>
-      {ward && !spell && name === '' ? (
-        <div className="card-actions" role="group" aria-label="Some to start from">
-          {WARD_IDEAS.filter((idea) => !state.spells.some((s) => !s.archived && s.name === idea)).map((idea) => (
-            <button type="button" className="btn small" key={idea} onClick={() => setName(idea)}>{idea}</button>
-          ))}
-        </div>
-      ) : null}
+      {ward && !spell ? <p className="section-note block">The Wards branch of the skill tree has some to start from.</p> : null}
       {ward ? (
         <div className="field">
           <label htmlFor="ward-notes">Notes (optional)</label>

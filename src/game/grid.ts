@@ -28,7 +28,6 @@ export interface Grid {
 
 const GROUPS = [
   ...BOOKS.map((b) => ({ id: b.id, name: b.name })),
-  { id: 'ward', name: 'Wards' },
   { id: 'own', name: 'Other spells' },
   { id: 'quests', name: 'Extras' },
 ]

@@ -21,6 +21,8 @@ Bug reports go in GitHub issues.
 - **Wards.** Something to hold off from, like "No alcohol". It takes a slot and gives
   the same XP as any spell, with a shield instead of an orb. Mark it held that night or
   the next morning. If you don't, nothing is shown or counted.
+  They have their own branch on the skill tree, with harder ones to earn, and you can
+  write your own.
 - **Same spells again.** One button on Tomorrow fills it with today's spells, and
   you untick any you don't want. If there isn't room for them all, you choose which.
   An empty Today offers the last day's spells the same way. The ⋯ on a cast spell

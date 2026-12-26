@@ -6,7 +6,7 @@ import { nextSteps } from '../game/longterm'
 import { freeSlots, getDay, lastSpells, newId, planLimit, spellNote, suggestedTarget, suggestions, targetLabel } from '../game/state'
 import { isAdded, tiersToAdd } from '../game/tiers'
 import type { Item, Spell } from '../game/types'
-import { WARD_IDEAS } from '../game/wards'
+import { isWard } from '../game/tree'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { CombinationOffer } from './CombinationOffer'
@@ -108,7 +108,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
     return {
       id: entry.id,
       name: entry.name,
-      note: entry.finish,
+      note: isWard(entry.id) ? 'Ward' : entry.finish,
       on: Boolean(item),
       disabled: item ? item.done : full,
       onPick: () => {
@@ -135,12 +135,11 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
 
   // While making a ward, only wards are worth showing.
   const warding = adding && ward
-  const isWard = (id: string) => state.spells.some((s) => s.id === id && s.ward)
-  const has = (name: string) => state.spells.some((s) => !s.archived && s.name.trim().toLowerCase() === name.toLowerCase())
+  const isOwnWard = (id: string) => state.spells.some((s) => s.id === id && s.ward)
   const shown: PickGroup[] = warding
     ? [
-        { title: 'Your wards', rows: [...others, ...last, ...suggested, ...rest].filter((r) => isWard(r.id)) },
-        { title: 'Some to start from', rows: WARD_IDEAS.filter((name) => !has(name)).map((name) => ({ id: name, name, onPick: () => create(name) })) },
+        { title: 'Your wards', rows: [...others, ...last, ...suggested, ...rest].filter((r) => isOwnWard(r.id)) },
+        { title: 'Add from the skill tree', rows: books.filter((b) => isWard(b.id)).map((b) => ({ ...b, note: undefined })) },
       ]
     : groups
 
