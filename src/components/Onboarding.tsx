@@ -3,18 +3,21 @@ import { CANTRIP_GROUPS, CANTRIPS, FIRST_SPELLS } from '../game/catalog'
 import { cantripLimit, getDay, knownCantrips, newId } from '../game/state'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
+import { CantripTally } from './CantripRow'
 import { CastButton, HoldOffer } from './CastButton'
-import { CheckIcon } from '../ui/icons'
 import { Orb } from './Orb'
 import { PickList, unsaved } from './PickList'
 import { PrepareSheet } from './PrepareSheet'
 import { SpellbookView } from './SpellbookView'
 import { XpRules } from './XpLog'
 
-/** Cast once during setup to learn how. It is never saved, uses no slot and gives no XP. */
-const PRACTICE: Item = { id: 'practice', spellId: 'practice', name: 'Take one slow breath', cue: '', target: null, tier: null, done: false, doneAt: null }
+/** For trying each kind during setup. None of it is saved, uses a slot or gives XP. */
+const practice = (name: string, ward?: true): Item => ({ id: name, spellId: name, name, ward, cue: '', target: null, tier: null, done: false, doneAt: null })
+const PRACTICE_SPELL = practice('Take one slow breath')
+const PRACTICE_WARD = practice('No social media', true)
+const PRACTICE_CANTRIP = { id: 'water', name: 'Drink a glass of water', limit: 8 }
 
-type Step = 'welcome' | 'kinds' | 'cast' | 'pick' | 'prepare' | 'cantrips' | 'choose' | 'spellbook' | 'xp'
+type Step = 'welcome' | 'kinds' | 'pick' | 'prepare' | 'cantrips' | 'choose' | 'spellbook' | 'xp'
 
 export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const { state, dispatch } = useGame()
@@ -23,9 +26,12 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
   const [preparing, setPreparing] = useState(false)
-  const [practiced, setPracticed] = useState(false)
+  const [tried, setTried] = useState({ spell: false, ward: false, cantrip: 0 })
   /** Practice taps that should have been held. */
   const [shorts, setShorts] = useState(0)
+  const practicing = tried.spell || tried.ward || tried.cantrip > 0
+  const press = state.settings.holdToCast ? 'press and hold' : 'tap'
+  const pressFirst = state.settings.holdToCast ? 'Press and hold' : 'Tap'
   const known = knownCantrips(state)
   const limit = cantripLimit(state)
   const isKnown = (id: string) => known.some((e) => e.cantripId === id)
@@ -104,60 +110,52 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
         <>
           <div className="day-head">
             <h1 className="day-line">Three kinds of magic</h1>
+            <p className="day-sub">Try each one. This is only practice, so nothing is saved.</p>
           </div>
-          <ul className="kinds">
-            <li data-tier="2">
-              <Orb state="ready" />
-              <span>
-                <b>Spells</b>
-                <span className="section-note">Things to do, like a load of laundry. Each uses a slot.</span>
-              </span>
-            </li>
-            <li data-tier="2">
-              <Orb state="ready" ward />
-              <span>
-                <b>Wards</b>
-                <span className="section-note">Things to hold off from all day, like social media. Each uses a slot.</span>
-              </span>
-            </li>
-            <li data-tier="0">
-              <span className="cantrip done" aria-hidden="true"><span className="cantrip-box"><CheckIcon /></span></span>
-              <span>
-                <b>Cantrips</b>
-                <span className="section-note">Quick things you can do every day, like making the bed. No slot needed.</span>
-              </span>
-            </li>
-          </ul>
-          <button className="btn primary wide gap-top" onClick={() => setStep('cast')}>
-            Next
-          </button>
-        </>
-      ) : null}
-
-      {step === 'cast' ? (
-        <>
-          <div className="day-head">
-            <h1 className="day-line">Try casting a spell</h1>
-            <p className="day-sub" role="status">
-              {practiced
-                ? `That’s all it takes. ${state.settings.holdToCast ? 'Wards work the same way, and cantrips only need a tap.' : 'Wards and cantrips work the same way.'}`
-                : `When you’ve done a spell, you cast it. Take one slow breath, then ${state.settings.holdToCast ? 'press and hold the spell until it lights up' : 'tap the spell'}.`}
-            </p>
-          </div>
-          <div className={`slot filled gap-top${practiced ? ' spent' : ''}`} data-tier="2">
-            <CastButton
-              item={{ ...PRACTICE, done: practiced }}
-              meta={practiced ? 'Cast' : 'Just for practice'}
-              onPress={() => {
-                setShorts(0)
-                setPracticed(!practiced)
-              }}
-              onShort={() => setShorts(shorts + 1)}
-            />
-          </div>
+          <section className="kind" data-tier="2">
+            <h2>Spells</h2>
+            <p>Things to do. Each uses a slot. Take one slow breath, then {press}.</p>
+            <div className={`slot filled${tried.spell ? ' spent' : ''}`}>
+              <CastButton
+                item={{ ...PRACTICE_SPELL, done: tried.spell }}
+                meta={tried.spell ? 'Cast' : 'Prepared'}
+                onPress={() => {
+                  setShorts(0)
+                  setTried({ ...tried, spell: !tried.spell })
+                }}
+                onShort={() => setShorts(shorts + 1)}
+              />
+            </div>
+          </section>
+          <section className="kind" data-tier="2">
+            <h2>Wards</h2>
+            <p>Things to hold off from all day. Each uses a slot. Made it through the day? {pressFirst}.</p>
+            <div className={`slot filled${tried.ward ? ' spent' : ''}`}>
+              <CastButton
+                item={{ ...PRACTICE_WARD, done: tried.ward }}
+                meta={tried.ward ? 'Held' : 'Ward'}
+                onPress={() => {
+                  setShorts(0)
+                  setTried({ ...tried, ward: !tried.ward })
+                }}
+                onShort={() => setShorts(shorts + 1)}
+              />
+            </div>
+          </section>
           <HoldOffer shorts={shorts} />
-          <button className={`btn wide gap-top ${practiced ? 'primary' : 'ghost'}`} onClick={() => setStep('pick')}>
-            {practiced ? 'Next' : 'Skip for now'}
+          <section className="kind" data-tier="0">
+            <h2>Cantrips</h2>
+            <p>Quick things that need no slot. Most can be done several times a day. Tap this one a few times.</p>
+            <CantripTally
+              {...PRACTICE_CANTRIP}
+              done={tried.cantrip > 0}
+              times={tried.cantrip}
+              onCast={() => setTried({ ...tried, cantrip: tried.cantrip + 1 })}
+              onUndo={() => setTried({ ...tried, cantrip: tried.cantrip - 1 })}
+            />
+          </section>
+          <button className={`btn wide gap-top ${practicing ? 'primary' : 'ghost'}`} onClick={() => setStep('pick')}>
+            {practicing ? 'Next' : 'Skip for now'}
           </button>
         </>
       ) : null}
@@ -204,7 +202,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             <h1 className="day-line">{first ? 'Today is ready' : 'Now choose one for today'}</h1>
             <p className="day-sub">
               {first
-                ? 'A spell in a slot is prepared. It waits on the Focus tab until you’ve done it.'
+                ? 'A spell in a slot is prepared. You’ll find it on the Focus tab.'
                 : 'Everything you picked is now a spell in your spellbook. You have one slot, so prepare one for today. Tomorrow you can choose another.'}
             </p>
           </div>

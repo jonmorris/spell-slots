@@ -25,7 +25,7 @@ Flat lines usually report what the system did. "No spells prepared" is a status.
 | Level ups and finishing things | Plenty | One line with some feeling, then exactly what you got. |
 | Welcome screens and ability offers | Some | The first line sets the scene. The next explains it with no flavor at all. |
 | Empty screens and the day's heading | A touch | A small image, next to a button that says what to do. |
-| Hints | Only our own words | "When you've done a spell, tap it to cast it." |
+| Hints | Only our own words | "Finished one? Press and hold to cast it." |
 | Buttons and labels | Only our own words | A plain verb and the thing: "Accept quest", "Prepare a spell". |
 | Settings, errors, backups and erasing | None | Someone may be worried about losing something. |
 | Spells people do | None | "Clear out one drawer" should be obvious at a glance. |

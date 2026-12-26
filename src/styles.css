@@ -380,12 +380,10 @@ h1, h2, h3, b { font-weight: 500; }
   margin: 32px 0 24px;
 }
 
-/* Setup: the three kinds of thing to do, and a look at the skill tree. */
-.kinds { margin: 0; padding: 0; list-style: none; }
-.kinds li { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.kinds li > :first-child { display: grid; place-items: center; width: 34px; flex: none; padding: 0; }
-.kinds b, .kinds .section-note { display: block; }
-.kinds .section-note { font-size: 0.875rem; color: var(--muted); }
+/* Setup: the three kinds of thing to do, each with one to try, and a look at the skill tree. */
+.kind { margin-top: 20px; }
+.kind h2 { font-size: 1rem; }
+.kind p { margin: 2px 0 8px; font-size: 0.875rem; color: var(--muted); }
 .peek { max-height: min(380px, 49vh); overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
 .peek .view { animation: none; }
 

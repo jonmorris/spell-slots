@@ -60,7 +60,6 @@ const HOLD = { delay: 600 }
 /** Walks the first session: two things to try, one prepared for today, one cantrip. */
 async function setUp(page) {
   await page.getByRole('button', { name: 'Get started' }).click()
-  await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Skip for now' }).click()
   await page.getByRole('button', { name: 'Add your own' }).click()
   await page.getByLabel('Name something you’d like to do').fill('Read five pages')
@@ -301,6 +300,15 @@ try {
     await section(page, 'Character').click()
     await page.getByRole('button', { name: 'Settings' }).click()
     if (process.env.SHOT) await page.getByRole('heading', { name: 'Debug' }).locator('../..').screenshot({ path: process.env.SHOT })
+    const level = page.getByLabel('Level', { exact: true })
+    await level.selectOption('20')
+    await page.waitForTimeout(300)
+    check('the debug picker goes straight to max level', (await read(page)).level === 20)
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('.png', '-max.png') })
+    await level.selectOption('3')
+    await page.waitForTimeout(300)
+    check('and back down to level 3', (await read(page)).level === 3)
+    await level.selectOption('20')
     await page.getByRole('button', { name: 'Put my save back' }).click()
     await page.waitForTimeout(300)
     check('the real save comes back exactly', JSON.stringify(await read(page)) === JSON.stringify(before))

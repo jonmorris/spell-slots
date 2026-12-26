@@ -72,7 +72,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   /** Taps in a row that should have been held. Two of them, and a tap is offered instead. */
   const [shorts, setShorts] = useState(0)
   const hold = state.settings.holdToCast
-  const press = hold ? 'press and hold' : 'tap'
+  const press = hold ? 'Press and hold' : 'Tap'
 
   const total = day.items.length
   const free = freeSlots(state, state.today)
@@ -184,7 +184,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
 
             {total > 0 && !hasCast(state) ? (
               <p className="section-note block">
-                {day.items.every((i) => i.ward) ? `If a ward holds all day, ${press} it to mark it held.` : `When you’ve done a spell, ${press} it to cast it.`}
+                {day.items.every((i) => i.ward) ? `Made it through the day? ${press} to mark it held.` : `Finished one? ${press} to cast it.`}
               </p>
             ) : null}
             <HoldOffer shorts={shorts} />
