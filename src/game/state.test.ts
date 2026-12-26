@@ -29,7 +29,7 @@ describe('levels', () => {
       expect(levelForXp(row.xp)).toBe(row.level)
       expect(levelForXp(row.xp - 1)).toBe(row.level - 1)
     }
-    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([30, 80, 200, 420, 3500, 9300, 20000])
+    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([30, 80, 200, 420, 2650, 7200, 13500])
   })
 })
 
@@ -348,7 +348,7 @@ describe('the debug level up', () => {
     let s = run(fresh(), { type: 'debugLevelUp' })
     expect([s.level, s.xp, s.seenLevel, s.levelLog.length]).toEqual([2, 30, 1, 2])
     for (let i = 0; i < 30; i++) s = run(s, { type: 'debugLevelUp' })
-    expect([s.level, s.xp, s.levelLog.length]).toEqual([20, 20000, 20])
+    expect([s.level, s.xp, s.levelLog.length]).toEqual([20, 13500, 20])
   })
 
   it('leaves today\'s XP still to earn', () => {
@@ -413,7 +413,7 @@ describe('a save from when XP came once a day', () => {
 
   it('keeps the level and the progress into it, and pays today once', () => {
     const s = hydrate(earlier(8, 750), NOW)
-    expect([s.level, s.xp]).toEqual([8, 1650 + 450 + 10])
+    expect([s.level, s.xp]).toEqual([8, 1500 + 275 + 10])
     expect(hydrate(JSON.parse(JSON.stringify(s)), NOW)).toEqual(s)
     expect(cast(s).level).toBe(8)
   })

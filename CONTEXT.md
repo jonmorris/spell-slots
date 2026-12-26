@@ -30,7 +30,7 @@ _Avoid_: Broken, failed, abstain
 
 **Cantrip**:
 A small repeatable action from the catalog, or learned from a mastered spell. No
-slot, and less XP than a spell.
+slot, and less XP than a spell. One that **repeats** can be cast more than once a day.
 
 **Side quest**:
 One small optional thing, suggested on Today or written by the player. No slot, and one
@@ -182,7 +182,7 @@ What a ward has in place of an orb.
 The three dots at the end of a slot, which open its sheet.
 
 **Cantrip list**:
-The cantrips and their checkboxes, under the slots.
+The cantrips under the slots. Each has a checkbox or, if it repeats, a plus and a count.
 
 #### Spellbook
 

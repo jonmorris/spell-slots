@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { BOOKS } from '../game/catalog'
-import { cantripLimit, knownCantrips, ownCantrips, type OwnCantrip } from '../game/state'
+import { PAID_CASTS } from '../game/config'
+import { canRepeat, cantripLimit, knownCantrips, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { Switch } from '../ui/Switch'
 import { ShelfBook } from './ShelfBook'
 
 /** The player's cantrips, each with a switch, and the books to add more from. */
@@ -121,6 +123,12 @@ function CantripActions({ cantrip, onClose }: { cantrip: OwnCantrip; onClose: ()
   const learned = state.spells.some((s) => s.id === cantrip.id)
   return (
     <>
+      <Switch
+        label="More than once a day"
+        note={`Every tap on Today counts. The first ${PAID_CASTS} give XP.`}
+        on={canRepeat(state, cantrip.id)}
+        onChange={(on) => dispatch({ type: 'setRepeats', cantripId: cantrip.id, on })}
+      />
       <p className="section-note block">
         {learned ? 'You learned this from a spell. As a spell, it needs a slot again.' : 'You can add it again any time.'}
       </p>

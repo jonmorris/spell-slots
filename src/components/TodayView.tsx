@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatLong } from '../game/date'
-import { cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
+import { canRepeat, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf, timesCast } from '../game/state'
 import { XP } from '../game/config'
-import type { Item } from '../game/types'
+import type { CantripRecord, Item } from '../game/types'
 import type { Place } from '../place'
 import { useGame } from '../store'
-import { CheckIcon } from '../ui/icons'
+import { CheckIcon, PlusIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
@@ -190,16 +190,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
               ) : null}
             </div>
             {day.cantrips.map((c) => (
-              <div className={c.done ? 'cantrip done' : 'cantrip'} key={c.cantripId}>
-                <button
-                  className="cantrip-main"
-                  aria-pressed={c.done}
-                  onClick={() => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })}
-                >
-                  <span className="cantrip-box">{c.done ? <CheckIcon /> : null}</span>
-                  <span className="cantrip-name">{c.name}</span>
-                </button>
-              </div>
+              <CantripRow cantrip={c} key={c.cantripId} />
             ))}
             {knownCantrips(state).length < cantripLimit(state) ? (
               <button className="btn ghost small" onClick={openCantrips}>
@@ -254,6 +245,44 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
           }}
         />
       ) : null}
+    </div>
+  )
+}
+
+/** A cantrip on Today. One that repeats counts up with each tap, with no total to reach. */
+function CantripRow({ cantrip: c }: { cantrip: CantripRecord }) {
+  const { state, dispatch } = useGame()
+  const times = timesCast(c)
+  const cast = () => dispatch({ type: 'toggleCantrip', cantripId: c.cantripId })
+
+  if (!canRepeat(state, c.cantripId))
+    return (
+      <div className={c.done ? 'cantrip done' : 'cantrip'}>
+        <button className="cantrip-main" aria-pressed={c.done} onClick={cast}>
+          <span className="cantrip-box">{c.done ? <CheckIcon /> : null}</span>
+          <span className="cantrip-name">{c.name}</span>
+          {/* Cast several times, then set to once a day. A tap takes one back. */}
+          {times > 1 ? <span className="cantrip-times">{times} today</span> : null}
+        </button>
+      </div>
+    )
+
+  return (
+    <div className={times > 0 ? 'cantrip repeats done' : 'cantrip repeats'}>
+      <button className="cantrip-main" onClick={cast}>
+        <span className="cantrip-box"><PlusIcon /></span>
+        <span className="cantrip-name">{c.name}</span>
+        {times > 0 ? <span className="cantrip-times">{times} today</span> : null}
+      </button>
+      {/* Its place is kept while there is nothing to undo, so the first tap moves nothing. */}
+      <button
+        className="cantrip-undo"
+        style={times > 0 ? undefined : { visibility: 'hidden' }}
+        aria-label={`Undo one: ${c.name}`}
+        onClick={() => dispatch({ type: 'uncastCantrip', cantripId: c.cantripId })}
+      >
+        Undo
+      </button>
     </div>
   )
 }
