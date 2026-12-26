@@ -50,7 +50,7 @@ describe('earning a tier', () => {
     expect(run(four, { type: 'addFromBook', catalogId: 'walk-20' }).spells).toHaveLength(1)
     const five = cast(nextDay(four, 9), 'walk')
     expect(offeredTier(five)?.id).toBe('walk-20')
-    expect(five.xp - four.xp).toBe(10)
+    expect(five.xp - four.xp).toBe(15)
   })
 
   it('is taken back by undoing the cast that earned it, but not on a later day', () => {

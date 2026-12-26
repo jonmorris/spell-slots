@@ -8,10 +8,12 @@ interface SheetProps {
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  /** It is mostly text to read, so the text itself takes focus and the keyboard can scroll it. */
+  textOnly?: boolean
 }
 
 /** A bottom sheet. Closes on its Close button, a tap outside, Escape and Android's Back. */
-export function Sheet({ title, subtitle, onClose, children, footer }: SheetProps) {
+export function Sheet({ title, subtitle, onClose, children, footer, textOnly }: SheetProps) {
   return (
     <Modal label={title} onClose={onClose} tapOutside>
       <div className="sheet">
@@ -23,7 +25,7 @@ export function Sheet({ title, subtitle, onClose, children, footer }: SheetProps
           </button>
         </div>
         {subtitle ? <p className="sheet-sub">{subtitle}</p> : null}
-        <div className="sheet-scroll">{children}</div>
+        <div className="sheet-scroll" {...(textOnly ? { tabIndex: 0, role: 'region', 'aria-label': title } : {})}>{children}</div>
         {footer}
       </div>
     </Modal>
