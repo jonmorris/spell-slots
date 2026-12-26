@@ -3,8 +3,9 @@ export const CONFIG_VERSION = 2
 export const MAX_LEVEL = 20
 
 /** What completing one of each thing gives. */
+/** `ahead` is once a day, for preparing for tomorrow, however many spells that is. */
 /** `extra` pays for a side quest, and for things logged before "Also done" was removed. */
-export const XP = { spell: 10, cantrip: 2, extra: 2, finish: 20 }
+export const XP = { spell: 10, cantrip: 2, extra: 2, finish: 20, ahead: 2 }
 
 export interface Level {
   level: number

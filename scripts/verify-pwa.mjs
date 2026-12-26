@@ -91,11 +91,11 @@ try {
     await page.waitForTimeout(300)
 
     const before = await read(page)
-    check('the first cast earns 10 XP and stays at level 1', before.xp === 10 && before.level === 1)
+    check('planning tomorrow and the first cast earn 12 XP and stay at level 1', before.xp === 12 && before.level === 1)
     await page.getByRole('button', { name: /^Read five pages/ }).click()
-    check('undoing the cast takes its XP back', (await page.locator('.xp-text').textContent()) === '0 / 30 XP to level 2')
+    check('undoing the cast takes its XP back', (await page.locator('.xp-text').textContent()) === '2 / 30 XP to level 2')
     await page.getByRole('button', { name: /^Read five pages/ }).click()
-    check('casting again gives it again', (await page.locator('.xp-text').textContent()) === '10 / 30 XP to level 2')
+    check('casting again gives it again', (await page.locator('.xp-text').textContent()) === '12 / 30 XP to level 2')
     await page.waitForTimeout(300)
 
     // A day later.
@@ -105,7 +105,7 @@ try {
     const after = await read(page)
     check('the new day is today', after.today === (await dayKeyIn(page)))
     check('the plan made yesterday is today\'s', (await page.locator('.slot-name').first().textContent()) === 'Call the dentist')
-    check('XP carries over', after.xp === 10)
+    check('XP carries over', after.xp === 12)
     check('the cantrip is back, unfinished', after.days[after.today].cantrips.length === 1 && !after.days[after.today].cantrips[0].done)
     check('no page errors', errors.length === 0)
     await context.close()
@@ -208,7 +208,7 @@ try {
     await context.close()
   }
 
-  /* ---------- the debug level up never costs the real save ---------- */
+  /* ---------- the debug buttons never cost the real save ---------- */
   {
     const context = await browser.newContext({ viewport: { width: 400, height: 860 } })
     const page = await context.newPage()
@@ -225,7 +225,19 @@ try {
     check('six debug level ups reach level 7', (await read(page)).level === 7)
     await page.locator('.segments').getByRole('button', { name: 'Character', exact: true }).click()
     check('its ability is offered', await page.getByRole('region', { name: /^New ability/ }).isVisible())
+    await page.getByRole('button', { name: 'Settings' }).click()
+    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next day', exact: true }).click()
+    // Coming back into view checks the real date.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
     await page.reload({ waitUntil: 'networkidle' })
+    const ahead = await read(page)
+    check('two debug days stay ahead of the real date', Math.round((Date.parse(ahead.today) - Date.parse(before.today)) / 864e5) === 2)
+    check('Today is empty again on the new day', await page.getByText('No spells prepared').isVisible())
+    await page.getByRole('button', { name: /^Same as/ }).first().click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.waitForTimeout(300)
+    const carried = (await read(page)).days[ahead.today].items.map((i) => i.name).join()
+    check('an earlier day\'s spells can be carried over', carried === 'Read five pages')
     await section(page, 'Character').click()
     await page.getByRole('button', { name: 'Settings' }).click()
     if (process.env.SHOT) await page.getByRole('heading', { name: 'Debug' }).locator('../..').screenshot({ path: process.env.SHOT })

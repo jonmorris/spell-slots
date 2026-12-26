@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { MAX_LEVEL } from '../game/config'
+import { formatLong } from '../game/date'
+import type { Action } from '../game/state'
 import { hasSetAside, putBack, setAside } from '../game/storage'
 import { useGame } from '../store'
 
@@ -9,11 +11,11 @@ export function Debug() {
   const [testing, setTesting] = useState(hasSetAside)
   const [failed, setFailed] = useState(false)
 
-  const test = (type: 'debugLevelUp' | 'debugEarnTier') => {
+  const change = (action: Action) => {
     const kept = setAside(state)
     setTesting(kept)
     setFailed(!kept)
-    if (kept) dispatch({ type })
+    if (kept) dispatch(action)
   }
 
   const restore = () => {
@@ -31,12 +33,14 @@ export function Debug() {
       </div>
       <p className="section-note block">
         {testing
-          ? 'You are testing. Putting your save back undoes everything since the first debug button, including spells you cast.'
-          : 'Level up jumps to the next level. Earn a harder spell fills in enough earlier days, and Today asks if you want to move up. Your save is set aside first, so you can put it back.'}
+          ? 'You are testing. Putting your save back undoes everything since you started, including spells you cast.'
+          : 'Jumps to the next level or the next day, or fills in enough days to be asked about a harder spell on Today. Your save is set aside first, so you can put it back.'}
       </p>
+      {state.debugDays ? <p className="section-note block">The app thinks today is {formatLong(state.today)}.</p> : null}
       <div className="danger-zone">
-        <button className="btn small" disabled={state.level >= MAX_LEVEL} onClick={() => test('debugLevelUp')}>Level up</button>
-        <button className="btn small" onClick={() => test('debugEarnTier')}>Earn a harder spell</button>
+        <button className="btn small" disabled={state.level >= MAX_LEVEL} onClick={() => change({ type: 'debugLevelUp' })}>Level up</button>
+        <button className="btn small" onClick={() => change({ type: 'debugNextDay', now: Date.now() })}>Next day</button>
+        <button className="btn small" onClick={() => change({ type: 'debugEarnTier' })}>Earn a harder spell</button>
         {testing ? <button className="btn small" onClick={restore}>Put my save back</button> : null}
       </div>
       {failed ? <p className="section-note block">That did not work, so nothing was changed.</p> : null}

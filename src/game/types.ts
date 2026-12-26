@@ -84,6 +84,8 @@ export interface Day {
   items: Item[]
   cantrips: CantripRecord[]
   extras: Extra[]
+  /** Set once something was prepared on this day for the next one, which gave XP. */
+  ahead?: boolean
 }
 
 export interface Enrollment {
@@ -242,4 +244,6 @@ export interface GameState {
   bought: Bought[]
   sideQuest: SideQuest | null
   settings: { reduceMotion: boolean; frame: FrameId }
+  /** For testing: how many days ahead of the real date the app is. Never on a real save. */
+  debugDays?: number
 }

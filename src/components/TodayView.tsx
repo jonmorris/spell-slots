@@ -3,6 +3,7 @@ import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatLong } from '../game/date'
 import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
+import { XP } from '../game/config'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
@@ -272,7 +273,10 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
   return (
     <>
       <div className="day-head">
-        <div className="day-date">{formatLong(date)}</div>
+        <div className="day-date with-xp">
+          {formatLong(date)}
+          {getDay(state, state.today).ahead ? <span className="xp-earned">+{XP.ahead} XP</span> : null}
+        </div>
         <h1 className="day-line">
           {items.length === 0 ? 'Nothing planned yet' : `${items.length} spell${items.length === 1 ? '' : 's'} ready`}
         </h1>

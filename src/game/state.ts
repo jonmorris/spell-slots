@@ -3,7 +3,7 @@ import { cantripById, HIGHER } from './catalog'
 import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
-import { addDays, dayKey, formatDay } from './date'
+import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { buyBook, openSpells } from './market'
 import { applySideQuest, type SideQuestAction } from './sidequests'
@@ -247,7 +247,7 @@ const refreshToday = (state: GameState) => putDay(state, materialize(state, stat
 
 /** Moves to the current date, recording the cantrips known on any days missed. */
 export function rollOver(state: GameState, now: number): GameState {
-  const today = dayKey(now)
+  const today = addDays(dayKey(now), state.debugDays ?? 0)
   if (today <= state.today) return refreshToday(state)
   let next = state
   // Bounded so a wildly wrong clock can't hang the app.
@@ -313,6 +313,8 @@ export type Action =
   /** For testing: jumps to the start of the next level. */
   | { type: 'debugLevelUp' }
   | { type: 'debugEarnTier' }
+  /** For testing: moves to the next date and stays that far ahead of the real one. */
+  | { type: 'debugNextDay'; now: number }
   | { type: 'replaceState'; state: GameState }
 
 const stamp = (done: boolean, now: number): Done => ({
@@ -329,7 +331,8 @@ export function xpEarned(state: GameState, date: string): number {
     day.items.filter((i) => i.done).length * XP.spell +
     day.cantrips.filter((c) => c.done).length * XP.cantrip +
     day.extras.length * XP.extra +
-    finished.length * XP.finish
+    finished.length * XP.finish +
+    (day.ahead ? XP.ahead : 0)
   )
 }
 
@@ -339,6 +342,21 @@ export function reachXp(state: GameState, xp: number): GameState {
   const levelLog = state.levelLog.filter((l) => l.level <= level)
   for (let l = state.level + 1; l <= level; l++) levelLog.push({ level: l, date: state.today })
   return { ...state, xp, level, levelLog, seenLevel: Math.min(state.seenLevel, level) }
+}
+
+/**
+ * Notes that today was used to prepare for tomorrow, and takes the note off once nothing
+ * is left there. It is kept on the day, not worked out from tomorrow's spells, so ones
+ * moved there earlier were never paid for and can't cost XP when they are removed.
+ */
+function noteAhead(before: GameState, after: GameState): GameState {
+  if (before.today !== after.today) return after
+  const tomorrow = addDays(after.today, 1)
+  const had = getDay(before, tomorrow).items.length
+  const has = getDay(after, tomorrow).items.length
+  const day = getDay(after, after.today)
+  const ahead = has > had || (has > 0 && Boolean(day.ahead))
+  return ahead === Boolean(day.ahead) ? after : putDay(after, { ...day, ahead })
 }
 
 /** Pays the difference an action made to today, so undoing takes back exactly what was given. */
@@ -469,7 +487,7 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
 
 export function reducer(state: GameState, action: Action): GameState {
   const settled = settle(apply(state, action))
-  const next = action.type === 'replaceState' ? settled : pay(state, settled)
+  const next = action.type === 'replaceState' ? settled : pay(state, noteAhead(state, settled))
   // Casting, removing, moving or a new day all end concentration.
   return next.concentration && !concentratingOn(next) ? { ...next, concentration: null } : next
 }
@@ -794,6 +812,11 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'debugEarnTier':
       return earnNextTier(state)
+
+    case 'debugNextDay': {
+      const debugDays = daysBetween(dayKey(action.now), state.today) + 1
+      return apply({ ...state, debugDays }, { type: 'tick', now: action.now })
+    }
 
     case 'replaceState':
       return action.state
