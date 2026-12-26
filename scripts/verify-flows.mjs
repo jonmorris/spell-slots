@@ -133,7 +133,8 @@ async function newcomer(me) {
   await tap('Floss')
   check('a cantrip shows its own', await gives('+2 XP'))
   await page.waitForFunction(() => document.querySelector('[role=status]').textContent !== '')
-  check('two in a row are read out as one amount', (await read.textContent()) === '+17 XP')
+  // The laundry may have come with a kind word, which is read out after the amount.
+  check('two in a row are read out as one amount', /^\+17 XP(\. |$)/.test(await read.textContent()))
   await gain.waitFor({ state: 'detached' })
   await tap('XP log')
   check('the XP log says what gives XP', await page.getByRole('heading', { name: 'How you earn XP' }).isVisible())

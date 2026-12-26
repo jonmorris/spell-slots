@@ -261,7 +261,7 @@ function Cheered({ item, children }: { item: Item; children: ReactNode }) {
   return (
     <span className="cheered">
       <span className="cheered-room">{children}</span>
-      <span>{item.ward ? 'Held' : 'Cast'} · {item.cheer}</span>
+      <span>{item.ward ? 'Held' : 'Cast'} · <span className="cheer">{item.cheer}</span></span>
     </span>
   )
 }

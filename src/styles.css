@@ -452,6 +452,7 @@ h1, h2, h3, b { font-weight: 500; }
 .cheered { display: grid; }
 .cheered > * { grid-area: 1 / 1; }
 .cheered-room { visibility: hidden; }
+.cheer { color: var(--text); }
 
 .slot-drop {
   flex: none;
