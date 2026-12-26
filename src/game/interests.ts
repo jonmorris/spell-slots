@@ -6,7 +6,7 @@ export interface Interest {
   name: string
   /** Spells to try. They cost a slot like any other. */
   variations: CatalogEntry[]
-  /** Spells from the starter books that count towards its challenge. */
+  /** Spells and wards on the skill tree that count towards its challenge, with their higher tiers. */
   related: string[]
 }
 
@@ -19,7 +19,7 @@ export const INTERESTS: Interest[] = [
       { id: 'finish-chapter', name: 'Finish a chapter' },
       { id: 'explain-it', name: 'Write down what you learned', finish: 'One paragraph written' },
     ],
-    related: ['read', 'lesson', 'language'],
+    related: ['read', 'lesson', 'language', 'no-social', 'no-news'],
   },
   {
     id: 'fitness',
@@ -29,7 +29,10 @@ export const INTERESTS: Interest[] = [
       { id: 'strength-session', name: 'Do a strength session' },
       { id: 'mobility-session', name: 'Do 20 minutes of mobility work' },
     ],
-    related: ['walk', 'workout', 'class', 'run'],
+    related: [
+      'walk', 'workout', 'class', 'run', 'lift', 'pushups', 'squats', 'rows', 'deadlift', 'overhead-press', 'train-friend',
+      'no-alcohol', 'no-sugar',
+    ],
   },
   {
     id: 'creativity',

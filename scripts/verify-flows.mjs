@@ -508,16 +508,20 @@ async function keeper(me) {
   await me.top(/^Tomorrow/)
   check('moving a spell to a full day swaps it in', (await sees('Water the plants')) && !(await page.locator('main').innerText()).includes('Return the books'))
 
-  // Level 11, with a goal that reached its total yesterday and was left at that.
+  // Level 11, with a goal worked on for five days that reached its total yesterday and was left at that.
   const save = await stored()
-  const yesterday = new Date(Date.now() - 86400000)
-  const date = [yesterday.getFullYear(), yesterday.getMonth() + 1, yesterday.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
-  const goal = { total: 10, start: 0, unit: 'pages', session: 10, finishedOn: null }
-  const item = { id: 'i', spellId: id, name: 'Read it', cue: '', target: '10 pages', tier: null, amount: 10, done: true, doneAt: null }
+  const goal = { total: 50, start: 0, unit: 'pages', session: 10, finishedOn: null }
+  const worked = Object.fromEntries([1, 2, 3, 4, 5].map((ago) => {
+    const then = new Date()
+    then.setDate(then.getDate() - ago)
+    const date = [then.getFullYear(), then.getMonth() + 1, then.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    const item = { id: `i${ago}`, spellId: id, name: 'Read it', cue: '', target: '10 pages', tier: null, amount: 10, done: true, doneAt: null }
+    return [date, { date, items: [item], cantrips: [], extras: [] }]
+  }))
   await reopen(JSON.stringify({
     ...save, level: 11, seenLevel: 11, xp: 3400, abilities: { goals: 'on' },
     spells: [{ ...save.spells[0], name: 'Read it', catalogId: null, archived: false, goal }],
-    days: { ...save.days, [date]: { date, items: [item], cantrips: [], extras: [] } },
+    days: { ...save.days, ...worked },
   }))
   await section('Spellbook')
   await tap(/^Read it/)

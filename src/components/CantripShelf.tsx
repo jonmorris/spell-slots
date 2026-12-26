@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CANTRIP_GROUPS, CANTRIPS } from '../game/catalog'
 import { HIGHEST_LIMIT, PAID_CASTS } from '../game/config'
-import { castLimit, cantripLimit, knownCantrips, newId, ownCantrips, type OwnCantrip } from '../game/state'
+import { castLimit, cantripLimit, cantripsFit, knownCantrips, newId, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { ShareDays } from './ShareWin'
@@ -25,7 +25,7 @@ export function CantripShelf() {
 
   const turnOff = (id: string) => dispatch({ type: 'unenroll', cantripId: id, keep: true })
   const turnOn = (id: string) => {
-    if (on < limit) dispatch({ type: 'enroll', cantripId: id })
+    if (cantripsFit(state, [...knownCantrips(state).map((e) => e.cantripId), id])) dispatch({ type: 'enroll', cantripId: id })
     else setChoosingFor(id)
   }
   const add = (id: string) => {
@@ -135,7 +135,7 @@ export function CantripShelf() {
           subtitle={`You can have ${limit} on at once, so ${wanted.name} needs to replace one.`}
           onClose={() => setChoosingFor(null)}
         >
-          {mine.filter((c) => c.on).map((c) => (
+          {mine.filter((c) => c.on && cantripsFit(state, [...knownCantrips(state).map((e) => e.cantripId).filter((id) => id !== c.id), wanted.id])).map((c) => (
             <button
               className="pick-row pick-new"
               key={c.id}
