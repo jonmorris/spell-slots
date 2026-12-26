@@ -89,7 +89,7 @@ main > section > .link, .words > .link { margin-top: 8px; }
 .demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; min-height: 56px; margin-top: 12px; }
 .demo-say { max-width: none; min-height: 1.6em; margin-bottom: 20px; text-align: center; text-wrap: balance; font-weight: 500; }
 /* Room for its longest line, so the circles stay put when it changes. */
-@media (max-width: 480px) { .demo-say { display: grid; align-items: end; min-height: 3.2em; } }
+@media (max-width: 480px) { .demo { margin-top: 36px; } .demo-foot { margin-top: 0; } .demo-say { display: grid; align-items: end; min-height: 3.2em; } }
 .demo:not(.works) .demo-say { visibility: hidden; }
 .demo-again { min-height: 48px; padding: 0 12px; border: 0; background: none; color: var(--tier-2); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .demo-again[hidden] { display: none; }
@@ -146,7 +146,7 @@ main > section.end > p { margin: 0; }
 .article .button { margin-top: 24px; }
 .article .phone { margin: 32px auto 0; }
 @media (min-width: 700px) {
-  .beside { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center; margin-top: 24px; }
+  .beside { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: start; margin-top: 24px; }
   .beside .phone, .beside .plain { margin-top: 0; }
 }
 table { width: 100%; max-width: 720px; margin-top: 24px; border-collapse: collapse; }
