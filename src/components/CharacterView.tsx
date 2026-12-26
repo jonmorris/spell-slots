@@ -10,6 +10,7 @@ import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
 import { canPlaySound, playFor } from '../ui/sound'
 import { canVibrate, testVibration, vibrateFor } from '../ui/vibrate'
+import { Select } from '../ui/Select'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug } from './Debug'
@@ -112,7 +113,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
             {max > 1 ? (
               <div className="field">
                 <label htmlFor="limit">Spells to prepare in a day</label>
-                <select
+                <Select
                   id="limit"
                   value={state.preferredLimit ?? ''}
                   onChange={(e) => dispatch({ type: 'setLimit', limit: e.target.value ? Number(e.target.value) : null })}
@@ -121,7 +122,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                   {Array.from({ length: max - 1 }, (_, i) => (
                     <option key={i} value={i + 1}>{i + 1}</option>
                   ))}
-                </select>
+                </Select>
               </div>
             ) : null}
             {today.items.length > planLimit(state) && pending.length > 0 ? (
