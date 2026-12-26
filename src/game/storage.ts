@@ -9,7 +9,7 @@ export const STORAGE_KEY = 'spell-slots/v2'
 /** The first version's save. It is read once and never changed. */
 export const OLD_KEY = 'spell-slots/v1'
 
-/** The real save, set aside while levels are being tested. */
+/** The real save, set aside while levels and days are being tested. */
 export const DEBUG_KEY = 'spell-slots/before-debug'
 
 /* The shape the first version wrote. Everything is optional: it is untrusted. */

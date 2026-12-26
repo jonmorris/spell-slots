@@ -357,6 +357,22 @@ describe('the debug level up', () => {
   })
 })
 
+describe('the debug next day', () => {
+  const next: Action = { type: 'debugNextDay', now: NOW }
+
+  it('moves to the plan made for tomorrow', () => {
+    const s = run(add(fresh(), 'A', '2026-03-02'), next)
+    expect([s.today, items(s).map((i) => i.name)]).toEqual(['2026-03-02', ['A']])
+  })
+
+  it('stays ahead when the app checks the real date or is reopened', () => {
+    const s = run(fresh(), next, next, { type: 'tick', now: NOW })
+    expect(s.today).toBe('2026-03-03')
+    expect(hydrate(JSON.parse(JSON.stringify(s)), NOW).today).toBe('2026-03-03')
+    expect(run(s, { type: 'tick', now: at(1) }).today).toBe('2026-03-04')
+  })
+})
+
 describe('the first version\'s save', () => {
   const old = {
     version: 1,

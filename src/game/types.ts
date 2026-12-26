@@ -242,4 +242,6 @@ export interface GameState {
   bought: Bought[]
   sideQuest: SideQuest | null
   settings: { reduceMotion: boolean; frame: FrameId }
+  /** For testing: how many days ahead of the real date the app is. Never on a real save. */
+  debugDays?: number
 }

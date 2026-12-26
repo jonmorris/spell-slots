@@ -1,0 +1,1 @@
+| 2026-12-26 | Engineering | The debug day is stored in the test save as days ahead of the real date, so it survives a restart and goes when the real save returns | README.md → Testing levels and days |

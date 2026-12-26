@@ -3,7 +3,7 @@ import { cantripById, HIGHER } from './catalog'
 import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
-import { addDays, dayKey, formatDay } from './date'
+import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { buyBook, openSpells } from './market'
 import { applySideQuest, type SideQuestAction } from './sidequests'
@@ -229,7 +229,7 @@ const refreshToday = (state: GameState) => putDay(state, materialize(state, stat
 
 /** Moves to the current date, recording the cantrips known on any days missed. */
 export function rollOver(state: GameState, now: number): GameState {
-  const today = dayKey(now)
+  const today = addDays(dayKey(now), state.debugDays ?? 0)
   if (today <= state.today) return refreshToday(state)
   let next = state
   // Bounded so a wildly wrong clock can't hang the app.
@@ -292,6 +292,8 @@ export type Action =
   | { type: 'seeLevel' }
   /** For testing: jumps to the start of the next level. */
   | { type: 'debugLevelUp' }
+  /** For testing: moves to the next date and stays that far ahead of the real one. */
+  | { type: 'debugNextDay'; now: number }
   | { type: 'replaceState'; state: GameState }
 
 const stamp = (done: boolean, now: number): Done => ({
@@ -718,6 +720,11 @@ function apply(state: GameState, action: Action): GameState {
     case 'debugLevelUp':
       if (state.level >= MAX_LEVEL) return state
       return reachXp(state, Math.max(state.xp, levelInfo(state.level + 1).xp))
+
+    case 'debugNextDay': {
+      const debugDays = daysBetween(dayKey(action.now), state.today) + 1
+      return apply({ ...state, debugDays }, { type: 'tick', now: action.now })
+    }
 
     case 'replaceState':
       return action.state
