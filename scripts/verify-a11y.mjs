@@ -54,7 +54,7 @@ function saveAt(level) {
     cantrips: [{ cantripId: 'bed', option: null, startsOn: today, endsOn: null }],
     days: { ...earlier, [today]: {
       date: today, extras: [],
-      items: level > 1 ? [item('i', 'a', 'Read five pages', false), item('j', 'c', 'Walk 10 minutes', true)] : [item('i', 'a', 'Read five pages', false)],
+      items: level > 1 ? [item('i', 'a', 'Read five pages', false), { ...item('j', 'c', 'Walk 10 minutes', true), cheer: 'That one counts' }] : [item('i', 'a', 'Read five pages', false)],
       cantrips: [{ cantripId: 'bed', name: 'Make the bed', done: false, doneAt: null }],
     } },
     xp: 0, level, seenLevel: level, levelLog: [{ level, date: today }], preferredLimit: null,

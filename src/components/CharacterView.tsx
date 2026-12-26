@@ -9,7 +9,7 @@ import type { Place } from '../place'
 import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
 import { canPlaySound, playFor } from '../ui/sound'
-import { canVibrate, vibrateFor } from '../ui/vibrate'
+import { canVibrate, testVibration, vibrateFor } from '../ui/vibrate'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug } from './Debug'
@@ -36,6 +36,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
   const fileInput = useRef<HTMLInputElement>(null)
   const [resetting, setResetting] = useState(false)
   const [importError, setImportError] = useState(false)
+  const [vibrated, setVibrated] = useState<boolean | null>(null)
 
   const { level, xp } = state
   const frame = knownFrame(state.settings.frame)
@@ -152,6 +153,18 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                   if (value) vibrateFor('cast')
                 }}
               />
+            ) : null}
+            {canVibrate() && state.settings.vibrate ? (
+              <div className="gap-top">
+                <button className="btn small" onClick={() => setVibrated(testVibration())}>Test vibration</button>
+                <p className="section-note block" role="status">
+                  {vibrated === null
+                    ? ''
+                    : vibrated
+                      ? 'You should feel a short buzz, then a long one. If you feel only the long one, turn on touch feedback in your phone’s settings. If you feel neither, turn on vibration there.'
+                      : 'This browser blocked the vibration.'}
+                </p>
+              </div>
             ) : null}
             {canPlaySound() ? (
               <Switch

@@ -73,6 +73,8 @@ Bug reports go in GitHub issues.
 - **Sharing a win.** After three days of a spell, ward or cantrip, its sheet offers a
   picture with a star for each day. A new level has one too. You see it first, can change
   or remove the name, and choose where it goes. The app sends nothing itself.
+- **Kind words.** On trial. Now and then a spell you've cast says something short, such as
+  “Nicely done” or “3 this week”. Most casts say nothing.
 - **Vibration.** On an Android phone, casting gives a short buzz, the last spell of the
   day a double one and a level up a longer one. The switch is in **Character → Settings**.
 - **Sounds.** Off until you turn them on in **Character → Settings**. Then casting, holding
