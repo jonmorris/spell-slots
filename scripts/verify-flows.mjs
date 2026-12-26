@@ -78,7 +78,7 @@ async function person(name, run, reducedMotion = 'reduce') {
       for (let i = 0; i < times; i++) {
         await me.tap(label)
       }
-      await me.section('Today')
+      await me.section('Focus')
     },
     levelUp: async (times = 1) => {
       await me.debug('Fill the XP bar', times)
@@ -132,7 +132,7 @@ async function newcomer(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await shot('today')
   check('setup ends with one spell and two cantrips', (await line()) === '0 of 1 spell cast' && (await sees('0/2 cantrips')))
   const gain = page.locator('.xp-gain')
@@ -173,14 +173,14 @@ async function newcomer(me) {
   check('what was not picked is still in the Spellbook', await sees('Call someone in your family'))
   await shot('spellbook')
   check('with today cast and tomorrow full, a swap is for tomorrow', await sees(/slots are used and tomorrow's slots are full/))
-  await section('Today')
+  await section('Focus')
   await top('Tomorrow')
   await tap(/^Do one load of laundry/)
   await tap('Put back in Spellbook')
   await section('Spellbook')
   await shot('today-used')
   await tap('Prepare Walk 10 minutes for tomorrow')
-  await section('Today')
+  await section('Focus')
   check('with today cast, Prepare is for tomorrow', await page.getByRole('button', { name: 'Tomorrow (1)' }).isVisible())
 }
 
@@ -196,7 +196,7 @@ async function hurried(me) {
   await shot('cantrips')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await tap(/^Prepare a spell/)
   await tap('New spell')
   await page.getByLabel('Name your new spell').fill('Clean the garage')
@@ -218,7 +218,7 @@ async function hurried(me) {
 
   await button('Skill tree').tap()
   await toBottom()
-  await section('Today')
+  await section('Focus')
   check('a section opens at its top', (await scrolled()) === 0)
 }
 
@@ -237,7 +237,7 @@ async function ownThing(me) {
   await tap('Next')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   check('what they typed can be their first spell', (await line()) === '0 of 1 spell cast' && (await sees('Clean the garage')))
 }
 
@@ -258,7 +258,7 @@ async function returning(me) {
   await tap('Floss')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await debug('Next day', 7)
   await shot('back')
   check('a new day is open', (await line()) === 'Your spellbook is open')
@@ -278,7 +278,7 @@ async function returning(me) {
   await section('Spellbook')
   check('the Spellbook says which day it moved to', await sees(/Prepared for \w{3}, /))
   await shot('moved')
-  await section('Today')
+  await section('Focus')
   await debug('Next day', 4)
   check('and is there on its day', (await line()) === '0 of 1 spell cast' && (await sees('Walk 10 minutes')))
 }
@@ -294,7 +294,7 @@ async function regular(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   const top = async () => (await page.locator('.subtabs').boundingBox()).y
   const before = await top()
   await debug('Fill the XP bar')
@@ -332,7 +332,7 @@ async function refresher(me) {
   await tap('Next')
   await tap('Skip for now')
   await tap('Walk 10 minutes')
-  for (const label of ['Next', 'Skip for now', 'Skip for now', 'Next', 'Go to Today']) await tap(label)
+  for (const label of ['Next', 'Skip for now', 'Skip for now', 'Next', 'Go to Focus']) await tap(label)
   // Short enough that every page scrolls.
   await page.setViewportSize({ width: 390, height: 320 })
   const at = async () => [
@@ -340,7 +340,7 @@ async function refresher(me) {
     await page.locator('.subtabs [aria-pressed=true]').textContent(),
   ].join(' > ')
   for (const [name, pages] of [
-    ['Today', ['Today', 'Tomorrow']],
+    ['Focus', ['Today', 'Tomorrow']],
     ['Spellbook', ['Spells', 'Cantrips', 'Skill tree']],
     ['Character', ['Profile', 'Progress', 'Settings']],
   ]) {
@@ -358,13 +358,13 @@ async function refresher(me) {
   }
   const pull = () => page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)
   check('pulling down can refresh', (await pull()) === 'auto')
-  await section('Today')
+  await section('Focus')
   await tap(/^Prepare a spell/)
   check('but not from a pop-up', (await pull()) === 'none')
   await tap('Done')
   await section('Character')
   await page.goto(ORIGIN)
-  check('opening the app starts on Today', (await at()) === 'Today > Today')
+  check('opening the app starts on Focus', (await at()) === 'Focus > Today')
 }
 
 /** Holds off from something all day, and says so the next morning. */
@@ -377,7 +377,7 @@ async function holdingOff(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await tap(/^Prepare a spell/)
   await tap('New spell')
   await tap('Ward')
@@ -422,7 +422,7 @@ async function curious(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   const touch = await page.context().newCDPSession(page)
   const finger = (type, x, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
   const drag = async (dx, dy, from = 500) => {
@@ -511,12 +511,12 @@ async function keeper(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await section('Spellbook')
   await tap(/^Walk 10 minutes/)
   const { id } = (await stored()).spells[0]
   await tap('Archive')
-  await section('Today')
+  await section('Focus')
   await tap(/^Prepare a spell/)
   await choose(/^Walk 10 minutes/)
   await choose(/^Walk 10 minutes/)
@@ -588,7 +588,7 @@ async function sharer(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await section('Spellbook')
   await tap('Go to bed on time')
   check('nothing to share before anything is done', (await button(/^Share/).count()) === 0)
@@ -649,7 +649,7 @@ async function sipper(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   const save = await stored()
   const levelLog = Array.from({ length: 10 }, (_, i) => ({ level: i + 1, date: save.today }))
   await page.evaluate((s) => localStorage.setItem('spell-slots/v2', s), JSON.stringify({ ...save, spells: [{ ...save.spells[0], name: 'Walk 40 minutes', catalogId: 'walk-40' }], level: 10, seenLevel: 10, xp: 4300, levelLog }))
@@ -689,7 +689,7 @@ async function sipper(me) {
   await tap('More')
   await shot('switch')
   await page.keyboard.press('Escape')
-  await section('Today')
+  await section('Focus')
   await button(/^Make the bed/).tap()
   await button(/^Make the bed/).tap()
   check("any cantrip's limit can be changed", (await page.getByText('2 today').count()) === 2)
@@ -707,8 +707,8 @@ async function sipper(me) {
   await tap('More')
   await shot('cantrip-written')
   await tap('Save')
-  check('a written cantrip is turned on', await page.getByRole('switch', { name: 'Practice one song on Today' }).isChecked())
-  await section('Today')
+  check('a written cantrip is turned on', await page.getByRole('switch', { name: 'Practice one song on Focus' }).isChecked())
+  await section('Focus')
   await tap(/^Practice one song/)
   await tap(/^Practice one song/)
   check('and is on Today with its own limit', (await page.getByText('2 today').count()) === 3)
@@ -717,7 +717,7 @@ async function sipper(me) {
   await tap(/^Practice one song/)
   await tap('Delete cantrip')
   check('and can be deleted', !(await sees('Practice one song')))
-  await section('Today')
+  await section('Focus')
 
   await tap(/^Prepare a spell/)
   await choose(/^Walk 40 minutes/)
@@ -745,7 +745,7 @@ async function daily(me) {
   await tap('Next')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await me.levelUp()
   check('nothing mentions repeating until the menu is opened', !(await page.getByText(/repeat/i).count()))
   await tap('Change Walk 10 minutes')
@@ -793,7 +793,7 @@ async function buzzed(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   if (!(await page.getByRole('button', { name: /^Walk 10 minutes/ }).count())) {
     await tap(/^Prepare a spell/)
     await choose(/^Walk 10 minutes/)
@@ -823,7 +823,7 @@ async function buzzed(me) {
   await vibration.scrollIntoViewIfNeeded()
   await shot('switch')
   await vibration.tap()
-  await section('Today')
+  await section('Focus')
   await tap(/^Make the bed/)
   // The XP shows a moment after the tap, so by then a buzz would have come too.
   await page.locator('.xp-gain', { hasText: '+2 XP' }).waitFor()
@@ -841,7 +841,7 @@ async function buzzed(me) {
   await page.reload({ waitUntil: 'load' })
   await page.getByRole('switch', { name: 'Reduce motion' }).waitFor()
   check('a phone without it has no switch', (await vibration.count()) === 0)
-  await section('Today')
+  await section('Focus')
   await tap(/^Make the bed/)
   check('and everything still works', await page.getByRole('button', { name: /^Make the bed/, pressed: false }).isVisible())
 }
@@ -888,7 +888,7 @@ async function listener(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await tap(/^Make the bed/)
   check('silent until turned on', (await heard()) === 0)
   await tap(/^Make the bed/)
@@ -901,7 +901,7 @@ async function listener(me) {
   await sounds.tap()
   check('turning it on plays a cast', (await heard()) === 9)
   await shot('switch')
-  await section('Today')
+  await section('Focus')
   check('moving around is silent', (await heard()) === 0)
   await tap(/^Make the bed/)
   check('a cantrip has its own', (await heard()) === 8)
@@ -939,7 +939,7 @@ async function listener(me) {
   await section('Character')
   await top('Settings')
   await sounds.tap()
-  await section('Today')
+  await section('Focus')
   await tap(/^Make the bed/)
   check('turned off, it is silent', (await heard()) === 0)
 }
@@ -957,7 +957,7 @@ async function holder(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   if (!(await button(/^Walk 10 minutes/).count())) {
     await tap(/^Prepare a spell/)
     await choose(/^Walk 10 minutes/)
@@ -1024,7 +1024,7 @@ async function holder(me) {
   check('holding has a switch, on to start with', await setting.isChecked())
   await setting.scrollIntoViewIfNeeded()
   await shot('setting')
-  await section('Today')
+  await section('Focus')
   await walk.tap()
   await page.waitForTimeout(100)
   await walk.tap()
@@ -1054,7 +1054,7 @@ async function resting(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Today')
+  await tap('Go to Focus')
   await levelUp(3)
   await tap(/^Prepare a spell/)
   check('the sheet says fewer is fine', await sees('Choose up to 3 spells. Fewer is fine.'))
@@ -1114,7 +1114,7 @@ async function atDesk() {
   await page.getByRole('button', { name: 'Skip for now' }).click()
   await page.getByRole('button', { name: 'Skip for now' }).click()
   await page.getByRole('button', { name: 'Next', exact: true }).click()
-  await page.getByRole('button', { name: 'Go to Today', exact: true }).click()
+  await page.getByRole('button', { name: 'Go to Focus', exact: true }).click()
   await page.getByRole('navigation').getByRole('button', { name: 'Character' }).click()
   await page.locator('.segments').first().getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('switch', { name: 'Reduce motion' }).waitFor()

@@ -14,7 +14,7 @@ import { useKeepFocus } from './ui/useKeepFocus'
 import { BookIcon, SunIcon, StarIcon } from './ui/icons'
 
 const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
-  { id: 'today', label: 'Today', Icon: SunIcon },
+  { id: 'today', label: 'Focus', Icon: SunIcon },
   { id: 'spellbook', label: 'Spellbook', Icon: BookIcon },
   { id: 'character', label: 'Character', Icon: StarIcon },
 ]

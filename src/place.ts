@@ -9,7 +9,7 @@ const PAGES = {
 export type Place = { [Part in keyof typeof PAGES]: (typeof PAGES)[Part][number] }
 export type Tab = Place['tab']
 
-/** Today, with every section on its first page. */
+/** The Focus tab, whose id is still 'today', with every section on its first page. */
 export const START: Place = { tab: 'today', day: 'today', shelf: 'spells', page: 'profile' }
 
 const KEY = 'spell-slots/place'
@@ -25,7 +25,7 @@ export function readPlace(saved: string | null): Place {
   }
 }
 
-/** A refresh stays where it was. Opening the app any other way starts on Today. */
+/** A refresh stays where it was. Opening the app any other way starts on Focus. */
 export function firstPlace(): Place {
   const [opened] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
   if (opened?.type !== 'reload') return START
@@ -40,6 +40,6 @@ export function keepPlace(place: Place) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(place))
   } catch {
-    // Without storage, a refresh starts on Today.
+    // Without storage, a refresh starts on Focus.
   }
 }

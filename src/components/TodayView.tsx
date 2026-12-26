@@ -127,7 +127,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   return (
     <div className="view">
       <SubTabs
-        section="Today"
+        section="Focus"
         pages={[['today', 'Today'], ['tomorrow', 'Tomorrow', planned.items.length]]}
         value={shown}
         onChange={onDay}

@@ -1163,6 +1163,21 @@ spells. Either in a tree or they should have their own tree."
   there. Everything else they wrote stays as it is.
 - On the tree wards are shields, the same as on Today.
 
+## The first tab is called Focus (2026-12-26)
+
+The owner asked to change the Today tab to Focus. The tab holds both Today and Tomorrow, so
+its old name was also the name of one of its own pages.
+
+- Only the tab changed. Its sub-tabs are still Today and Tomorrow, and "today" still means
+  the day everywhere else.
+- Text that sends someone to the tab says Focus, such as "Go to Focus" at the end of setup
+  and "3 of 5 on Focus" for cantrips.
+- Leaving concentration still says "Back to Today". "Back to Focus" there would read as
+  going back to concentrating. Concentration keeps its own name for the same reason.
+- The code still calls the tab `today`, because `focus` there already means keyboard focus
+  and the spell being concentrated on.
+- Notes on this page from before this change call the tab Today.
+
 ## Every section starts with its sub-tabs (2026-12-26)
 
 The owner pointed out that the three sections work a little
