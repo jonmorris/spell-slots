@@ -4,7 +4,7 @@ import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  canSwap, capacity, concentratingOn, emptyDay, freeSlots, getDay, hasCast, initialState, lastSpells, preparedLater, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, ownCantrips, totals,
+  canSwap, capacity, concentratingOn, emptyDay, freeSlots, getDay, hasCast, initialState, lastSpells, levelReady, preparedLater, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, ownCantrips, totals,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -69,13 +69,34 @@ describe('first session and XP', () => {
     expect([s.xp, s.level]).toEqual([14, 1])
   })
 
-  it('takes back a level that the undone cast caused, and gives it again', () => {
-    const ready = add({ ...fresh(), xp: 20 }, 'A')
-    const up = run(cast(ready), { type: 'seeLevel' })
-    expect([up.level, capacity(up), up.seenLevel, up.levelLog.length]).toEqual([2, 2, 2, 2])
+  it('keeps a level waiting until it is claimed', () => {
+    const ready = cast(add({ ...fresh(), xp: 20 }, 'A'))
+    expect([ready.xp, ready.level, capacity(ready), levelReady(ready), ready.levelLog.length]).toEqual([30, 1, 1, true, 1])
+    const later = run(ready, { type: 'tick', now: NOW + 5 * 864e5 })
+    expect([later.level, levelReady(later)]).toEqual([1, true])
+    const up = run(later, { type: 'claimLevel' })
+    expect([up.level, capacity(up), levelReady(up), up.levelLog[1]]).toEqual([2, 2, false, { level: 2, date: up.today }])
+    expect(run(up, { type: 'claimLevel' })).toBe(up)
+  })
+
+  it('stops waiting when the cast that reached it is undone', () => {
+    const undone = cast(cast(add({ ...fresh(), xp: 20 }, 'A')))
+    expect([undone.xp, undone.level, levelReady(undone)]).toEqual([20, 1, false])
+  })
+
+  it('takes back a claimed level that the undone cast caused, and gives it back without asking again', () => {
+    const up = run(cast(add({ ...fresh(), xp: 20 }, 'A')), { type: 'claimLevel' })
     const undone = cast(up)
-    expect([undone.xp, undone.level, undone.seenLevel, undone.levelLog.length]).toEqual([20, 1, 1, 1])
-    expect(cast(undone).level).toBe(2)
+    expect([undone.xp, undone.level, capacity(undone), undone.levelLog.length]).toEqual([20, 1, 1, 1])
+    const again = cast(undone)
+    expect([again.level, levelReady(again), again.levelLog.length]).toEqual([2, false, 2])
+  })
+
+  it('claims two waiting levels one at a time', () => {
+    let s = run(cast(add({ ...fresh(), xp: 80 }, 'A')), { type: 'claimLevel' })
+    expect([s.level, levelReady(s)]).toEqual([2, true])
+    s = run(s, { type: 'claimLevel' })
+    expect([s.level, levelReady(s)]).toEqual([3, false])
   })
 
   it('keeps XP from earlier days when the date changes or a spell is deleted', () => {
@@ -344,11 +365,13 @@ describe('custom ladders', () => {
 })
 
 describe('the debug level up', () => {
-  it('goes up one level at a time, then stops at the last', () => {
+  it('readies one more level each time, then stops at the last', () => {
     let s = run(fresh(), { type: 'debugLevelUp' })
-    expect([s.level, s.xp, s.seenLevel, s.levelLog.length]).toEqual([2, 30, 1, 2])
+    expect([s.level, s.xp, levelReady(s)]).toEqual([1, 30, true])
     for (let i = 0; i < 30; i++) s = run(s, { type: 'debugLevelUp' })
-    expect([s.level, s.xp, s.levelLog.length]).toEqual([20, 13500, 20])
+    expect([s.level, s.xp]).toEqual([1, levelInfo(20).xp])
+    for (let i = 0; i < 30; i++) s = run(s, { type: 'claimLevel' })
+    expect([s.level, s.levelLog.length]).toEqual([20, 20])
   })
 
   it('leaves today\'s XP still to earn', () => {

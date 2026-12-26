@@ -64,9 +64,15 @@ async function person(name, run, reducedMotion = 'reduce') {
       await me.top('Settings')
       for (let i = 0; i < times; i++) {
         await me.tap(label)
-        if (label === 'Level up') await me.tap('Continue')
       }
       await me.section('Today')
+    },
+    levelUp: async (times = 1) => {
+      await me.debug('Fill the XP bar', times)
+      for (let i = 0; i < times; i++) {
+        await me.tap('Level up')
+        await me.tap('Continue')
+      }
     },
   }
   try {
@@ -235,13 +241,25 @@ async function returning(me) {
 
 /** Someone who has used it for a while: more slots, a book to open, a harder spell. */
 async function regular(me) {
-  const { page, button, check, tap, section, sees, debug, shot } = me
+  const { page, button, check, tap, section, sees, debug, levelUp, shot } = me
   await tap('Get started')
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
   await tap('Skip for now')
-  await debug('Level up', 4)
+  const top = async () => (await page.locator('.subtabs').boundingBox()).y
+  const before = await top()
+  await debug('Fill the XP bar')
+  check('a level waits without opening anything', (await page.getByRole('dialog').count()) === 0 && (await sees('Level 2 is ready')))
+  check('and moves nothing on the page', (await top()) === before)
+  await shot('level-ready')
+  await page.reload()
+  await tap('Level up')
+  await shot('level-up')
+  check('it says what the level gives', await sees(/2 slots a day/))
+  await tap('Continue')
+  check('the button goes once it is used', (await button('Level up').count()) === 0)
+  await levelUp(3)
   check('a higher level has more slots', await sees(/^[3-5] slots free$/))
   await debug('Earn a harder spell')
   await shot('move-up')
@@ -486,7 +504,11 @@ async function sipper(me) {
   const levelLog = Array.from({ length: 10 }, (_, i) => ({ level: i + 1, date: save.today }))
   await page.evaluate((s) => localStorage.setItem('spell-slots/v2', s), JSON.stringify({ ...save, level: 10, seenLevel: 10, xp: 4300, levelLog }))
   await page.reload({ waitUntil: 'load' })
-  await tap('Continue')
+  check('new levels wait to be claimed', (await stored()).level === 10)
+  for (let i = 0; i < 2; i++) {
+    await tap('Level up')
+    await tap('Continue')
+  }
   const moved = await stored()
   check('a level 10 save moves up and keeps its XP', moved.level === 12 && moved.xp === 4300)
 

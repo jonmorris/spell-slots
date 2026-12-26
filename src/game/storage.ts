@@ -1,5 +1,5 @@
 import { cantripById, CANTRIPS, RETIRED_CANTRIPS } from './catalog'
-import { CONFIG_VERSION, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
 import { emptyDay, initialState, knownCantrips, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
 import { matchTier } from './tiers'
@@ -50,12 +50,6 @@ function rebalance(state: GameState): GameState {
   const xp = next === undefined ? base + into : base + Math.min(gap - 1, Math.floor((into / (next - floor)) * gap))
   return reachXp({ ...state, balance: CONFIG_VERSION, xpFrom: state.today }, xp + xpEarned(state, state.today))
 }
-
-/**
- * Gives the levels a save's XP reaches now, for when the totals have come down. The XP stays
- * as it is. Levels gained this way are announced like any others, with all they bring.
- */
-const catchUp = (state: GameState): GameState => (levelForXp(state.xp) > state.level ? reachXp(state, state.xp) : state)
 
 const oldLevel = (xp: number) => {
   let level = 1
@@ -301,7 +295,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
   const current = followNames(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, xpFrom: data.xpFrom ?? BALANCE_BEGAN, spells, cantrips, days, settings }))
-  return listCantrips(catchUp(rebalance(rollOver({ ...current, spells: matchWards(current.spells.map(matchTier)) }, now))))
+  return listCantrips(rebalance(rollOver({ ...current, spells: matchWards(current.spells.map(matchTier)) }, now)))
 }
 
 /** The save as this tab last read or wrote it. */
