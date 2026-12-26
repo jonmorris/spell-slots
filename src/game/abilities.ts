@@ -24,7 +24,7 @@ export const ABILITIES: Ability[] = [
     level: 7,
     name: 'Mastery review',
     intro: 'Some spells become second nature.',
-    about: 'After you’ve practiced a spell for a while, a question under Progress on this screen asks if it still takes effort to start. If it doesn’t, you can learn it as a cantrip. The first one you have on gets a place of its own.',
+    about: 'After you’ve practiced a spell for a while, a question in the Spellbook asks if it still takes effort to start. If it doesn’t, you can learn it as a cantrip. The first one you have on gets a place of its own.',
   },
   {
     id: 'ladders',
@@ -66,7 +66,7 @@ export const ABILITIES: Ability[] = [
     level: 16,
     name: 'Collections',
     intro: 'A good library needs its own shelves.',
-    about: 'Group your spells and cantrips any way you like, in the Spellbook.',
+    about: 'Group your spells and cantrips any way you like, then show one group at a time in the Spellbook.',
   },
   {
     id: 'signature',

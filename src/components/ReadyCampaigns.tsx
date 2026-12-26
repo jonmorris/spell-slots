@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { hasSpell, isMonth, nextDay, nextFirst, notNow, openRuns, planOf, prepareDate, readyCampaign, READY_CAMPAIGNS, runDates, type ReadyCampaign } from '../game/campaigns'
+import { hasSpell, isMonth, nextDay, nextFirst, notNow, planOf, prepareDate, readyCampaign, READY_CAMPAIGNS, runDates, type ReadyCampaign } from '../game/campaigns'
 import { formatDate, formatDay } from '../game/date'
 import { isOpen } from '../game/state'
 import type { CampaignRun, GameState } from '../game/types'
@@ -16,47 +16,16 @@ const daysSoFar = (state: GameState, run: CampaignRun) =>
   `${count(runDates(state, run).length, 'day')} ${isWardRun(state, run) ? 'held' : 'done'}`
 
 /** Where a campaign stands. It says what is next and what was done, never what wasn't. */
-function standing(state: GameState, run: CampaignRun): string {
+export function standing(state: GameState, run: CampaignRun): string {
+  if (run.doneOn) return daysSoFar(state, run)
   if (!isMonth(run)) return `Day ${nextDay(state, run)?.day ?? 1} of ${planOf(state, run).length} is next`
   if (run.startsOn > state.today) return `Starts ${formatDate(run.startsOn)}`
   const until = `Until ${formatDate(run.endsOn!)}`
   return runDates(state, run).length > 0 ? `${daysSoFar(state, run)} · ${until}` : until
 }
 
-/** The ready-made campaigns under way, and a way to choose one. What they prepare is only completed on Focus. */
-export function ReadyCampaigns() {
-  const { state } = useGame()
-  const [choosing, setChoosing] = useState(false)
-  const [openId, setOpenId] = useState<string | null>(null)
-  const runs = openRuns(state)
-  const opened = runs.find((r) => r.id === openId)
-  return (
-    <section className="section" aria-label="Campaigns">
-      <div className="section-head">
-        <h2 className="section-title">Campaigns</h2>
-        <span className="section-note">Ready-made, a day at a time</span>
-      </div>
-      {runs.map((run) => (
-        <div className="book-row" key={run.id}>
-          <button className="book-open with-chevron" aria-haspopup="dialog" onClick={() => setOpenId(run.id)}>
-            <span>
-              <span className="pick-name">{run.name}</span>
-              <span className="section-note">{standing(state, run)}</span>
-            </span>
-            <ChevronRightIcon />
-          </button>
-        </div>
-      ))}
-      <button className="btn wide gap-top" onClick={() => setChoosing(true)}>
-        Choose a campaign
-      </button>
-      {choosing ? <ChooseCampaign onClose={() => setChoosing(false)} /> : null}
-      {opened ? <RunSheet run={opened} onClose={() => setOpenId(null)} /> : null}
-    </section>
-  )
-}
-
-function ChooseCampaign({ onClose }: { onClose: () => void }) {
+/** The ready-made campaigns, to look through and start. */
+export function ChooseCampaign({ onClose }: { onClose: () => void }) {
   const { state } = useGame()
   const [picked, setPicked] = useState<ReadyCampaign | null>(null)
   if (picked) return <StartCampaign key={picked.id} campaign={picked} onBack={() => setPicked(null)} onClose={onClose} />
@@ -155,23 +124,24 @@ function PlanDays({ days, next, onSkip }: PlanDaysProps) {
   )
 }
 
-/** A campaign under way. */
-function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => void }) {
+/** A campaign under way, or a finished one to look back on. What it prepares is only completed on Focus. */
+export function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => void }) {
   const { state, dispatch } = useGame()
   const [confirming, setConfirming] = useState(false)
   const days = planOf(state, run)
   const left = days.flatMap((d) => d.steps).filter((s) => !s.done && !s.skipped).length
   const dates = runDates(state, run)
-  const date = prepareDate(state, run)
+  const date = run.doneOn ? null : prepareDate(state, run)
   const about = readyCampaign(run.campaignId)?.about
   return (
     <Sheet
       title={run.name}
-      subtitle={isMonth(run) ? standing(state, run) : about}
+      subtitle={isMonth(run) || run.doneOn ? standing(state, run) : about}
+      textOnly={run.doneOn !== null}
       onClose={onClose}
       footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
     >
-      {hasSpell(state, run) ? null : <p className="section-note block">Its spell isn’t in your Spellbook now, so there’s nothing to prepare. Put it back, or end this campaign.</p>}
+      {run.doneOn || hasSpell(state, run) ? null : <p className="section-note block">Its spell isn’t in your Spellbook now, so there’s nothing to prepare. Put it back, or end this campaign.</p>}
       {date ? (
         <button className="btn wide" onClick={() => dispatch({ type: 'prepareRun', runId: run.id, date })}>
           Prepare for {formatDay(date, state.today).toLowerCase()}
@@ -188,7 +158,7 @@ function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => void }) {
       ) : (
         <PlanDays days={days} next={nextDay(state, run)?.day} onSkip={left > 1 ? (stepId) => dispatch({ type: 'skipStep', runId: run.id, stepId }) : undefined} />
       )}
-      <div className="danger-zone">
+      {run.doneOn ? null : <div className="danger-zone">
         {confirming ? (
           <>
             <button
@@ -205,7 +175,7 @@ function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => void }) {
         ) : (
           <button className="btn ghost small" onClick={() => setConfirming(true)}>End campaign</button>
         )}
-      </div>
+      </div>}
     </Sheet>
   )
 }

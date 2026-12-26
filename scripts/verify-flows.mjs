@@ -191,7 +191,7 @@ async function newcomer(me) {
 
 /** Skips setup, types something and taps the big button instead of the small one. */
 async function hurried(me) {
-  const { page, button, check, tap, section, line, sees, toBottom, scrolled, shot } = me
+  const { page, button, check, tap, choose, top, section, line, sees, toBottom, scrolled, shot } = me
   await tap('Get started')
   await tap('Skip for now')
   await toBottom()
@@ -219,6 +219,19 @@ async function hurried(me) {
   check('a search that found something adds nothing', (await line()) === 'Your spellbook is open')
   await section('Spellbook')
   check('and no second spell is made', (await page.locator('.book-row').count()) === 1)
+
+  await tap('New spell, ward or cantrip')
+  await choose(/^Ward/)
+  await page.getByLabel('Name', { exact: true }).fill('No phone at dinner')
+  await tap('Save')
+  check('a new ward is saved from the Spellbook', await button('Prepare No phone at dinner for today').isVisible())
+  await tap('Wards')
+  check('Wards shows only those', (await page.locator('.book-row').count()) === 1)
+  await tap('Cantrips')
+  await page.reload()
+  check('a refresh keeps showing cantrips', (await button('Cantrips').getAttribute('aria-pressed')) === 'true' && (await sees('Add a cantrip')))
+  await top('Spells')
+  check('Spells shows everything again', await sees('Known'))
 
   await button('Skill tree').tap()
   await toBottom()
@@ -341,7 +354,7 @@ async function refresher(me) {
   ].join(' > ')
   for (const [name, pages] of [
     ['Focus', ['Today', 'Tomorrow']],
-    ['Spellbook', ['Spells', 'Cantrips', 'Skill tree']],
+    ['Spellbook', ['Spells', 'Quests', 'Skill tree']],
     ['Character', ['Profile', 'Progress', 'Settings']],
   ]) {
     await section(name)
@@ -684,7 +697,7 @@ async function sipper(me) {
   await page.keyboard.press('Escape')
 
   await section('Spellbook')
-  await top('Cantrips')
+  await tap('Cantrips')
   await tap(/^Make the bed/)
   await tap('More')
   await shot('switch')
@@ -695,11 +708,12 @@ async function sipper(me) {
   check("any cantrip's limit can be changed", (await page.getByText('2 today').count()) === 2)
 
   await section('Spellbook')
-  await top('Cantrips')
+  await tap('Cantrips')
   await page.locator('summary', { hasText: 'Mind' }).click()
   check('cantrips are added by category', await button('Add Read one page').isVisible())
   await shot('cantrip-list')
-  await tap('Add your own')
+  await tap('New spell, ward or cantrip')
+  await choose(/^Cantrip/)
   check('writing a cantrip leaves the keyboard closed', await page.evaluate(() => document.activeElement.tagName !== 'INPUT'))
   await page.getByLabel('Name').fill('make the bed')
   check('it says when there is one already', await sees('You already have a cantrip with that name.'))
@@ -713,7 +727,7 @@ async function sipper(me) {
   await tap(/^Practice one song/)
   check('and is on Today with its own limit', (await page.getByText('2 today').count()) === 3)
   await section('Spellbook')
-  await top('Cantrips')
+  await tap('Cantrips')
   await tap(/^Practice one song/)
   await tap('Delete cantrip')
   check('and can be deleted', !(await sees('Practice one song')))
@@ -1110,7 +1124,7 @@ async function quester(me) {
   await tap('Go to Focus')
   await section('Spellbook')
   await top('Quests')
-  await tap('New quest')
+  await tap(/^Quest /)
   await tap(/^Shop for gifts/)
   await tap('Next')
   check('asks for someone first', await sees('Add at least one person first.'))
@@ -1176,6 +1190,7 @@ async function quester(me) {
   check('and it is gone the next day', !(await sees(/Gift shopping/)))
   await section('Spellbook')
   await top('Quests')
+  await page.getByText('Finished (1)').tap()
   await tap(/^Gift shopping/)
   await tap('Delete quest')
   await tap('Delete, keeping its XP')
@@ -1197,13 +1212,13 @@ async function campaigner(me) {
   await levelUp(2)
   await section('Spellbook')
   await top('Quests')
-  await tap('Choose a campaign')
+  await tap(/^Campaign/)
   await shot('choosing')
   await tap(/^A calmer house/)
   await shot('plan')
   await choose('Start today')
   check('a plan says which day is next', await sees('Day 1 of 14 is next'))
-  await tap('Choose a campaign')
+  await tap(/^Campaign/)
   await tap(/^A month of one thing/)
   await choose('Start today')
   check('asks for a spell first', await sees('Pick a spell or ward first.'))
@@ -1211,7 +1226,7 @@ async function campaigner(me) {
   await tap(/^A dry month/)
   await shot('month')
   await choose('Start today')
-  check('a new month says when it ends', await sees(/^Until /))
+  check('a new month says when it ends', await sees(/· Until/))
   await shot('under-way')
   check('nothing can be completed in the Spellbook', (await page.locator('main [aria-pressed]:not(.segments *)').count()) === 0)
 
@@ -1232,14 +1247,14 @@ async function campaigner(me) {
   check('one can be skipped for today', !(await sees('A calmer house, day 2')))
   await section('Spellbook')
   await top('Quests')
-  await tap(/^A calmer house/)
+  await tap('Open A calmer house')
   await choose('Prepare for today')
   await shot('running')
   await choose('Leave out Clear the space by the front door')
   await choose('Done')
   check('a step can be left out', await sees('Day 3 of 14 is next'))
-  check('a month counts the days held', await sees(/^1 day held · Until/))
-  await tap(/^A dry month/)
+  check('a month counts the days held', await sees(/1 day held · Until/))
+  await tap('Open A dry month')
   await shot('days-held')
   await tap('End campaign')
   await tap('End it, keeping what you did')

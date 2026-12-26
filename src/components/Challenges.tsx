@@ -3,9 +3,10 @@ import { abilityOn } from '../game/abilities'
 import { CHALLENGES, challengeById, type Challenge } from '../game/challenges'
 import { INTERESTS, interestById } from '../game/interests'
 import { challengeName, challengeProgress } from '../game/longterm'
-import type { InterestId } from '../game/types'
+import type { GameState, InterestId } from '../game/types'
 import { useGame } from '../store'
 import { Select } from '../ui/Select'
+import { Sheet } from '../ui/Sheet'
 import { AddBook } from './ShelfBook'
 import { SpellPicker } from './SpellPicker'
 
@@ -69,48 +70,36 @@ export function ChallengeProgress() {
   )
 }
 
-/** Starting and leaving challenges. How far they have come is on Character. */
-export function Challenges() {
-  const { state, dispatch } = useGame()
+/** The challenges the player could take on now. */
+export function challengesOffered(state: GameState): Challenge[] {
   const running = state.challenges.filter((r) => !r.doneOn)
-  const offered = CHALLENGES.filter((c) =>
+  return CHALLENGES.filter((c) =>
     c.interest
       ? abilityOn(state, 'interest') && c.interest === state.interest && !running.some((r) => r.challengeId === c.id)
       : abilityOn(state, 'challenges'),
   )
-  if (running.length === 0 && offered.length === 0) return null
+}
 
+/** Chooses a challenge to start. */
+export function NewChallenge({ onClose }: { onClose: () => void }) {
+  const { state } = useGame()
   return (
-    <section className="section">
-      <div className="section-head">
-        <h2 className="section-title">Challenges</h2>
-      </div>
-      {running.map((run) => {
-        const name = challengeName(state, run)
-        return (
-          <div className="planned-row" key={run.id}>
-            <b>{name}</b>
-            <button className="btn ghost small" aria-label={`Leave ${name}`} onClick={() => dispatch({ type: 'leaveChallenge', id: run.id })}>
-              Leave
-            </button>
-          </div>
-        )
-      })}
-      {offered.map((c) => (
-        <Offer key={c.id} challenge={c} />
+    <Sheet title="New challenge" subtitle="There is no deadline, and you can leave at any time." onClose={onClose}>
+      {challengesOffered(state).map((c) => (
+        <Offer key={c.id} challenge={c} onStart={onClose} />
       ))}
-    </section>
+    </Sheet>
   )
 }
 
-function Offer({ challenge }: { challenge: Challenge }) {
+function Offer({ challenge, onStart }: { challenge: Challenge; onStart: () => void }) {
   const { state, dispatch } = useGame()
   const [choosing, setChoosing] = useState(false)
   const themed = challenge.interest !== undefined
   const taken = state.challenges.filter((r) => !r.doneOn && r.challengeId === challenge.id).map((r) => r.spellId)
   const start = (spellId?: string) => {
     dispatch({ type: 'startChallenge', challengeId: challenge.id, spellId })
-    setChoosing(false)
+    onStart()
   }
   return (
     <div className="entry">

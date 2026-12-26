@@ -2,18 +2,19 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
 import { booksLeft, skillPoints } from '../game/books'
-import { goalProgress } from '../game/longterm'
+import { collectionMastery, goalProgress } from '../game/longterm'
 import { masteryReviews } from '../game/mastery'
-import { canSwap, freeSlots, getDay, isOpen, isRitual, preparedLater, spellNote } from '../game/state'
-import type { Item, Spell } from '../game/types'
+import { canSwap, freeSlots, getDay, isOpen, isRitual, newId, ownCantrips, preparedLater, spellNote } from '../game/state'
+import type { Collection, Item, Spell } from '../game/types'
 import type { Place } from '../place'
 import { useGame } from '../store'
 import { CheckIcon, ShieldIcon } from '../ui/icons'
-import { Campaigns } from './Campaigns'
-import { CantripShelf } from './CantripShelf'
-import { Challenges, ThemedSpells } from './Challenges'
-import { Collections } from './Collections'
+import { CantripList, MoreCantrips, NewCantrip } from './CantripShelf'
+import { ThemedSpells } from './Challenges'
+import { CollectionEditor, MasteredCount } from './Collections'
+import { CombinationRow } from './CombinationOffer'
 import { MasteryReviews } from './Mastery'
+import { NewSomething, type Something } from './NewSomething'
 import { QuestShelf } from './QuestShelf'
 import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
@@ -21,17 +22,21 @@ import { SpellSheet } from './SpellSheet'
 import { SubTabs } from './SubTabs'
 
 type Shelf = Place['shelf']
+type List = 'combinations' | 'books'
 
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],
-  ['cantrips', 'Cantrips'],
   ['quests', 'Quests'],
   ['tree', 'Skill tree'],
 ]
 
 export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shelf: Shelf) => void }) {
   const { state, dispatch } = useGame()
-  const [editing, setEditing] = useState<string | 'new' | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
+  const [adding, setAdding] = useState<Something | 'choose' | null>(null)
+  const [grouping, setGrouping] = useState<{ list: List; collection: Collection } | null>(null)
+  /** The filter on Spells: wards, or the id of a collection. Cantrips are a shelf of their own, so a refresh keeps it. */
+  const [only, setOnly] = useState<string | null>(null)
   const [opened, setOpened] = useState<string | null>(null)
   const [text, setText] = useState('')
 
@@ -43,12 +48,23 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const forTomorrow = Boolean(today.rest) || (free === 0 && !canSwap(state, state.today))
   const why = today.rest ? 'Today is a rest day' : "Today's slots are used"
   const room = forTomorrow ? freeSlots(state, tomorrow) : free
+  const when = forTomorrow ? 'tomorrow' : 'today'
   const slots = `${room} slot${room === 1 ? '' : 's'} free`
   const points = skillPoints(state)
   const spell = state.spells.find((s) => s.id === opened)
-  const found = state.spells.filter((s) => s.name.toLowerCase().includes(text.trim().toLowerCase()))
+  const collections = abilityOn(state, 'books') ? state.books : []
+  const collection = collections.find((c) => c.id === only)
+  const wards = state.spells.some((s) => s.ward && !s.archived)
+  const wardsOnly = only === 'wards' && wards
+  const all = !collection && !wardsOnly
+  const matches = (name: string) => name.toLowerCase().includes(text.trim().toLowerCase())
   const holds = (list: Item[], s: Spell) => list.some((i) => i.spellId === s.id)
   const isPrepared = (s: Spell) => holds(today.items, s) || holds(next.items, s)
+  // One learned as a cantrip is listed with those, unless it is still in a slot.
+  const found = state.spells.filter((s) => (!s.learned || isPrepared(s)) && matches(s.name) && (!wardsOnly || s.ward) && (!collection || collection.members.some((m) => m.id === s.id)))
+  const combinations = all && abilityOn(state, 'combinations') ? state.combinations.filter((c) => matches(c.name)) : []
+  const inCollection = collection?.members.map((m) => m.id)
+  const cantrips = wardsOnly ? [] : ownCantrips(state).filter((c) => matches(c.name) && (!inCollection || inCollection.includes(c.id)))
   const prepared = found.filter(isPrepared)
   const waiting = found.filter((s) => !isPrepared(s) && !s.archived)
   const away = found.filter((s) => !isPrepared(s) && s.archived)
@@ -56,7 +72,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
   const row = (s: Spell) => {
     const item = today.items.find((i) => i.spellId === s.id)
     const later = preparedLater(state, s.id)
-    const note = [later ? `Prepared for ${formatDay(later, state.today)}` : '', progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.learned ? 'Cantrip' : '', s.archived ? 'Archived' : ''].filter(Boolean).join(' · ')
+    const note = [later ? `Prepared for ${formatDay(later, state.today)}` : '', progressOf(s), isRitual(s) ? 'Ritual' : '', spellNote(s, state.today), s.archived ? 'Archived' : ''].filter(Boolean).join(' · ')
     return (
       <div className="book-row" key={s.id}>
         <button className="book-open" onClick={() => setOpened(s.id)}>
@@ -75,7 +91,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         ) : !isOpen(s) ? null : (
           <button
             className="btn small"
-            aria-label={`Prepare ${s.name} for ${forTomorrow ? 'tomorrow' : 'today'}`}
+            aria-label={`Prepare ${s.name} for ${when}`}
             // With no slot free, the spell's own sheet offers a swap.
             onClick={() => (room > 0 ? dispatch({ type: 'prepare', date: forTomorrow ? tomorrow : state.today, spellId: s.id }) : setOpened(s.id))}
           >
@@ -91,65 +107,126 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
       ? `${goalProgress(state, spell)}/${spell.goal.total} ${spell.goal.unit}${spell.goal.finishedOn ? ', finished' : ''}`
       : ''
 
+  const show = (to: Shelf, filter: string | null = null) => {
+    setOnly(filter)
+    if (to !== shelf) onShelf(to)
+  }
+  const filter = (label: string, on: boolean, press: () => void, key = label) => (
+    <button key={key} aria-pressed={on} onClick={press}>{label}</button>
+  )
+  const onSpells = shelf === 'spells' || shelf === 'cantrips'
+  // Stays while there is something typed, so it can always be cleared.
+  const searchable = state.spells.length > 6 || text !== ''
+  // Nothing to say while Prepare does just what it says.
+  const hint = forTomorrow
+    ? next.rest
+      ? 'Tomorrow is a rest day, and you can still prepare something for it.'
+      : room > 0
+        ? `${why}, so tap Prepare to do one tomorrow. ${slots}.`
+        : `${why} and tomorrow's slots are full, so preparing one means swapping.`
+    : room > 0 ? '' : "Today's slots are full, so preparing one means swapping."
+
   return (
     <div className="view">
-      <SubTabs section="Spellbook" pages={SHELVES.map(([id, label]) => [id, label, id === 'spells' ? masteryReviews(state).length : 0])} value={shelf} onChange={onShelf} />
+      <SubTabs
+        section="Spellbook"
+        pages={SHELVES.map(([id, label]) => [id, label, id === 'spells' ? masteryReviews(state).length : 0])}
+        value={onSpells ? 'spells' : shelf}
+        onChange={(to) => {
+          setText('')
+          show(to)
+        }}
+      />
+
+      {onSpells ? (
+        <>
+          <div className="book-tools">
+            {searchable ? (
+              <input className="pick-search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a spell or cantrip" aria-label="Find a spell or cantrip" />
+            ) : null}
+            <button className="btn" aria-haspopup="dialog" onClick={() => setAdding('choose')}>
+              {searchable ? 'New' : 'New spell, ward or cantrip'}
+            </button>
+          </div>
+          <div className="filters" role="group" aria-label="Show">
+            {filter('All', shelf === 'spells' && all, () => show('spells'))}
+            {wards ? filter('Wards', shelf === 'spells' && wardsOnly, () => show('spells', 'wards')) : null}
+            {filter('Cantrips', shelf === 'cantrips', () => show('cantrips'))}
+            {collections.map((c) => filter(c.name, shelf === 'spells' && c === collection, () => show('spells', c.id), c.id))}
+          </div>
+          <MasteryReviews />
+        </>
+      ) : null}
 
       {shelf === 'spells' ? (
         <>
-          <MasteryReviews />
-          <p className="day-sub">
-            Everything you might want to do.{' '}
-            {forTomorrow && next.rest
-              ? 'Tomorrow is a rest day, and you can still prepare something for it.'
-              : forTomorrow
-              ? room > 0
-                ? `${why}, so tap Prepare to do one tomorrow. ${slots}.`
-                : `${why} and tomorrow's slots are full, so preparing one means swapping.`
-              : room > 0
-                ? `Tap Prepare to do one today. ${slots}.`
-                : "Today's slots are full, so preparing one means swapping."}
-          </p>
-          <button className="btn wide gap-top" onClick={() => setEditing('new')}>
-            New spell or ward
-          </button>
-          {state.spells.length > 6 ? (
-            <input className="pick-search gap-top" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a spell" aria-label="Find a spell" />
-          ) : null}
-          {state.spells.length === 0 ? (
+          {hint && state.spells.length > 0 ? <p className="day-sub gap-top">{hint}</p> : null}
+          {collection && abilityOn(state, 'campaigns') ? <MasteredCount {...collectionMastery(state, collection)} /> : null}
+          {all && state.spells.length === 0 ? (
             <p className="empty-note gap-top">Blank pages. Write a spell of your own, or add some from the Skill tree.</p>
-          ) : (
-            <>
-              <section className="section">
-                <div className="section-head">
-                  <h2 className="section-title">Prepared</h2>
-                </div>
-                {prepared.length === 0 ? <p className="section-note">Nothing prepared for today or tomorrow.</p> : prepared.map(row)}
-              </section>
-              {waiting.length > 0 ? (
-                <section className="section">
-                  <div className="section-head">
-                    <h2 className="section-title">Known</h2>
-                  </div>
-                  {waiting.map(row)}
-                </section>
+          ) : text.trim() && found.length + combinations.length + cantrips.length === 0 ? (
+            <p className="empty-note gap-top">Nothing matches.</p>
+          ) : collection && found.length + cantrips.length === 0 ? (
+            <p className="empty-note gap-top">An empty shelf. Edit it to choose what goes here.</p>
+          ) : null}
+          {prepared.length > 0 || (all && !text.trim() && state.spells.length > 0) ? (
+            <section className="section">
+              <div className="section-head">
+                <h2 className="section-title">Prepared</h2>
+                {hint ? null : <span className="section-note">{slots}</span>}
+              </div>
+              {prepared.length === 0 ? <p className="section-note">Nothing prepared for today or tomorrow.</p> : prepared.map(row)}
+            </section>
+          ) : null}
+          {waiting.length + combinations.length > 0 ? (
+            <section className="section">
+              <div className="section-head">
+                <h2 className="section-title">Known</h2>
+              </div>
+              {combinations.map((c) => (
+                <CombinationRow
+                  key={c.id}
+                  combination={c}
+                  date={forTomorrow ? tomorrow : state.today}
+                  label={when}
+                  onEdit={() => setGrouping({ list: 'combinations', collection: c })}
+                />
+              ))}
+              {waiting.map(row)}
+            </section>
+          ) : null}
+          {cantrips.length > 0 || (all && !text.trim()) ? (
+            <CantripList title="Cantrips" text={text} ids={inCollection} onEditSpell={setEditing}>
+              {all ? (
+                <button className="btn ghost small gap-top" onClick={() => {
+                  show('cantrips')
+                  window.scrollTo(0, 0)
+                }}>
+                  More cantrips
+                </button>
               ) : null}
-            </>
-          )}
+            </CantripList>
+          ) : null}
           {away.length > 0 ? (
             <details className="section">
               <summary className="section-title">Archived ({away.length})</summary>
               {away.map(row)}
             </details>
           ) : null}
-      {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <Challenges /> : null}
-      {abilityOn(state, 'campaigns') ? <Campaigns /> : null}
-      {abilityOn(state, 'combinations') ? <Collections list="combinations" /> : null}
-      {abilityOn(state, 'books') ? <Collections list="books" onOpen={setOpened} /> : null}
+          {collection ? (
+            <button className="btn ghost small gap-top" onClick={() => setGrouping({ list: 'books', collection })}>
+              Edit collection
+            </button>
+          ) : null}
         </>
       ) : null}
 
-      {shelf === 'cantrips' ? <CantripShelf /> : null}
+      {shelf === 'cantrips' ? (
+        <>
+          <CantripList title="Your cantrips" text={text} onEditSpell={setEditing} />
+          <MoreCantrips text={text} />
+        </>
+      ) : null}
 
       {shelf === 'quests' ? <QuestShelf /> : null}
 
@@ -176,7 +253,21 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           }}
         />
       ) : null}
-      {editing ? <SpellEditor spellId={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? <SpellEditor spellId={editing} onClose={() => setEditing(null)} /> : null}
+
+      {adding === 'choose' ? (
+        <NewSomething
+          onClose={() => setAdding(null)}
+          onPick={(kind) => {
+            const list: List | null = kind === 'combination' ? 'combinations' : kind === 'collection' ? 'books' : null
+            setAdding(list ? null : kind)
+            if (list) setGrouping({ list, collection: { id: newId(), name: '', members: [] } })
+          }}
+        />
+      ) : null}
+      {adding === 'spell' || adding === 'ward' ? <SpellEditor spellId={null} startAsWard={adding === 'ward'} onClose={() => setAdding(null)} /> : null}
+      {adding === 'cantrip' ? <NewCantrip onClose={() => setAdding(null)} /> : null}
+      {grouping ? <CollectionEditor {...grouping} onClose={() => setGrouping(null)} /> : null}
     </div>
   )
 }
