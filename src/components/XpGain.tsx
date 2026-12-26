@@ -40,7 +40,7 @@ export function XpGain() {
   // Said with the amount, so a level or milestone that waits is heard without a second interruption.
   const ready = useRef('')
   const milestone = milestoneReached(state)
-  ready.current = `${milestone ? `. ${milestoneText(milestone).title}` : ''}${levelReady(state) ? `. Level ${state.level + 1} is ready` : ''}`
+  ready.current = `${milestone ? `. ${milestoneText(milestone).title}` : ''}${levelReady(state) ? `. You reached level ${state.level + 1}` : ''}`
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

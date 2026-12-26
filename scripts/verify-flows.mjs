@@ -321,7 +321,7 @@ async function regular(me) {
   const top = async () => (await page.locator('.subtabs').boundingBox()).y
   const before = await top()
   await debug('Fill the XP bar')
-  check('a level waits without opening anything', (await page.getByRole('dialog').count()) === 0 && (await sees('Level 2 is ready')))
+  check('a level waits without opening anything', (await page.getByRole('dialog').count()) === 0 && (await sees('You reached level 2')))
   check('and moves nothing on the page', (await top()) === before)
   await shot('level-ready')
   await page.reload()

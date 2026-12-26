@@ -424,7 +424,7 @@ And it's not obnoxious", and so nobody misses it by looking away after a tap.
 
 Before this, a pop-up opened over whatever was being ticked off. Now:
 
-- **Waiting is quiet.** The XP bar stays full, its text says the level is ready, and a
+- **Waiting is quiet.** The XP bar stays full, its text says "You reached level 6", and a
   **Level up** button is there. Nothing keeps pulsing, counts or opens.
 - **The button is around the bar, not beside it.** Beside it, the bar got shorter just as it
   filled, and the owner didn't love that. Now the bar and its text stay exactly where they
