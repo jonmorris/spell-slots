@@ -1598,6 +1598,31 @@ The lines and rules are in `src/game/cheers.ts`. To take it out, delete that fil
 `cheer` on `Item` and in `backup.ts`, and whatever then fails to build. Lines already in saves
 are ignored.
 
+## Milestones (2026-12-26)
+
+The owner said "We should have milestones, little announcements, when you pass certain
+thresholds of 10, 25, 50, 100, 1,000 tasks completed", then that the numbers were "just an
+example" and there could be others "for other things, like days or whatever". It is on trial,
+and the rest is `status: proposed`.
+
+- **Spells: 10, 25, 50, 100, 250, 500 and 1,000, then every 1,000.** Wards held count, because
+  a ward is a spell. Cantrips and quest tasks don't. A few glasses of water a day would reach
+  every number too soon for it to mean anything.
+- **Days: 7, 30, 100, 200 and 365, then every 365.** These are days with a spell cast or a ward
+  held, in a row or not, so there is nothing to lose. The card says so.
+- **It doesn't interrupt.** A small card sits under the day's slots, so no spell moves. While
+  that place is off the screen, the card waits at the bottom of the screen instead.
+- **It can't be missed.** It stays, through a refresh or a new day, until it is closed.
+- **Once each.** Undoing the cast takes a waiting one back. A closed one never returns. If two
+  are waiting, the second shows when the first is closed, and only the highest of each kind shows.
+- **No XP.** It marks what was done, and isn't a reason to do more.
+- **Old saves start quiet.** What was passed before milestones existed isn't announced.
+- **Read out with the XP,** so a screen reader hears it once, after the cast.
+
+The numbers and lines are in `src/game/milestones.ts`. The save holds the last one closed of
+each kind. To take it out, delete that file, its test and `MilestoneNote.tsx`, then
+`milestones` on `GameState`, and whatever then fails to build.
+
 ## Each section has one job (2026-12-26)
 
 The owner set this as a rule: "Tasks only get completed on the today tab". Then: "Spellbook

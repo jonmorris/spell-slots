@@ -90,6 +90,8 @@ Bug reports go in GitHub issues.
   or remove the name, and choose where it goes. The app sends nothing itself.
 - **Kind words.** On trial. Now and then a spell you've cast says something short, such as
   “Nicely done” or “3 this week”. Most casts say nothing.
+- **Milestones.** On trial. Focus says so when you pass a round number of spells, such as your
+  50th, or of days with a spell cast, in a row or not. It stays until you close it.
 - **Vibration.** On an Android phone, casting gives a short buzz, the last spell of the
   day a double one and a level up a longer one. The switch is in **Character → Settings**.
 - **Sounds.** Off until you turn them on in **Character → Settings**. Then casting, holding

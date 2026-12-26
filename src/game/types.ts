@@ -328,6 +328,8 @@ export interface GameState {
   sideQuest: SideQuest | null
   quests: Quest[]
   runs: CampaignRun[]
+  /** The highest milestone of each kind the player has seen and closed. On trial: see game/milestones.ts. */
+  milestones: { spells: number; days: number }
   settings: { reduceMotion: boolean; vibrate: boolean; sound: boolean; holdToCast: boolean; frame: FrameId }
   /** For testing: how many days ahead of the real date the app is. Never on a real save. */
   debugDays?: number

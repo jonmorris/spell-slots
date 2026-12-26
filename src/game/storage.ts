@@ -3,6 +3,7 @@ import { cantripById, CANTRIPS, RETIRED_CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { addDays, dayKey } from './date'
 import { emptyDay, findCantrip, initialState, knownCantrips, lateXp, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
+import { milestonesPassed } from './milestones'
 import { matchTier } from './tiers'
 import { matchWards } from './tree'
 import type { Day, Enrollment, GameState, Spell } from './types'
@@ -307,6 +308,11 @@ function followSwitch(saved: GameState & { repeats?: Record<string, boolean> }):
 /** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
   if (!looksLikeSave(raw)) return initialState(now)
+  const state = bringUpToDate(raw, now)
+  return (raw as Partial<GameState>).milestones ? state : { ...state, milestones: milestonesPassed(state) }
+}
+
+function bringUpToDate(raw: unknown, now: number): GameState {
   if ((raw as { version?: number }).version !== 2) return listCantrips(rebalance(migrate(raw as OldSave, now)))
   const data = followSwitch(dropPlanWhen(dropWeek(raw as GameState)))
   const fresh = initialState(now)

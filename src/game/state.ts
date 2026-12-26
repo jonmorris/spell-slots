@@ -8,6 +8,7 @@ import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { openBook, openSpells } from './books'
+import { closeMilestone, type ReachedMilestone } from './milestones'
 import { practiceDates } from './practice'
 import { applyQuest, type QuestAction } from './quests'
 import { fillRepeats, setRepeat } from './repeats'
@@ -82,6 +83,7 @@ export function initialState(now = Date.now()): GameState {
     sideQuest: null,
     quests: [],
     runs: [],
+    milestones: { spells: 0, days: 0 },
     settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal' },
   }
 }
@@ -413,6 +415,7 @@ export type Action =
   | { type: 'setFrame'; frame: FrameId }
   /** Takes the next level the XP has reached. Two waiting are claimed one at a time. */
   | { type: 'claimLevel' }
+  | { type: 'closeMilestone'; milestone: ReachedMilestone }
   /** For testing: gives enough XP for the next level, which then waits to be claimed. */
   | { type: 'debugLevelUp' }
   /** For testing: goes straight to a level, up or down, with nothing left to claim. */
@@ -1166,6 +1169,9 @@ function apply(state: GameState, action: Action): GameState {
       const debugDays = daysBetween(dayKey(action.now), state.today) + 1
       return apply({ ...state, debugDays }, { type: 'tick', now: action.now })
     }
+
+    case 'closeMilestone':
+      return closeMilestone(state, action.milestone)
 
     case 'replaceState':
       return action.state

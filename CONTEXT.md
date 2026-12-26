@@ -155,6 +155,11 @@ The one mastered spell featured on Profile, with an **emblem**.
 **Accomplishment**:
 The permanent record of something finished.
 
+**Milestone** (on trial):
+A round number of spells or days the player has passed in all, announced once on Focus. A
+campaign and a challenge have milestones of their own, so say which when it isn't clear.
+_Avoid_: Achievement, badge, streak
+
 **Win**:
 Something done that can be shared as a picture: the days a spell, ward or cantrip was done
 on, or a level.

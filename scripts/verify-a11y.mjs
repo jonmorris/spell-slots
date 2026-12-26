@@ -60,6 +60,7 @@ function saveAt(level) {
         { cantripId: 'water', name: 'Drink a glass of water', done: true, doneAt: null, times: 7 },
       ],
     } },
+    milestones: { spells: 0, days: 0 },
     xp: 0, level, seenLevel: level, levelLog: [{ level, date: today }], preferredLimit: null,
     combinations: [{ id: 'm', name: 'Slow morning', members: [{ kind: 'spell', id: 'b' }, { kind: 'cantrip', id: 'bed' }] }],
     books: [{ id: 'n', name: 'Phone calls and appointments', members: [{ kind: 'spell', id: 'b' }, { kind: 'cantrip', id: 'bed' }] }],
@@ -131,6 +132,15 @@ async function screens(level) {
   const page = await open(saveAt(level))
   const at = (name) => `${name} at level ${level}`
   await scan(page, at('Today'))
+  // Twenty earlier days bring one milestone of each kind, shown one after the other.
+  if (level === 20) {
+    await page.getByRole('heading', { name: '7 days of magic' }).waitFor()
+    await button(page, 'Close milestone').press('Enter')
+    await page.getByRole('heading', { name: 'Your 10th spell' }).waitFor()
+    await button(page, 'Close milestone').press('Enter')
+    await page.getByRole('group', { name: 'Milestone' }).waitFor({ state: 'detached' })
+    check('closing a milestone keeps the keyboard’s place', await page.evaluate(() => document.activeElement !== document.body))
+  }
   // Too short to cast it, so after the second Today offers a tap instead.
   for (let i = 0; i < 2; i++) await button(page, /^Read five pages/).click()
   await button(page, 'Use a tap instead').waitFor()
