@@ -51,6 +51,15 @@ function rebalance(state: GameState): GameState {
   return reachXp({ ...state, balance: CONFIG_VERSION, xpFrom: state.today }, xp + xpEarned(state, state.today))
 }
 
+/**
+ * Tops the XP up to the level a save already has, for when the totals have gone up. What
+ * today gave is added on top, so undoing it can't cost the level.
+ */
+function keepLevel(state: GameState): GameState {
+  const least = levelInfo(state.level).xp
+  return state.xp >= least ? state : { ...state, xp: least + xpEarned(state, state.today) }
+}
+
 const oldLevel = (xp: number) => {
   let level = 1
   while (level < 20 && xp >= 75 * level * level + 75 * level) level++
@@ -306,7 +315,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
   const current = followNames(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, xpFrom: data.xpFrom ?? BALANCE_BEGAN, spells, cantrips, days, settings }))
-  return listCantrips(rebalance(rollOver({ ...current, spells: matchWards(current.spells.map(matchTier)) }, now)))
+  return listCantrips(keepLevel(rebalance(rollOver({ ...current, spells: matchWards(current.spells.map(matchTier)) }, now))))
 }
 
 /** The save as this tab last read or wrote it. */

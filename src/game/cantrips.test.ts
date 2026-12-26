@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS, PAID_CASTS, XP, levelForXp, levelInfo } from './config'
+import { LEVELS, PAID_CASTS, TIER_DAYS, XP, levelForXp, levelInfo, tierXp } from './config'
 import { skillPoints } from './books'
 import { progressGrid } from './grid'
 import { activityRecords } from './practice'
@@ -82,19 +82,29 @@ describe('cantrips cast more than once a day', () => {
 })
 
 describe('how fast levels come', () => {
-  /** Days to level 20 doing this share of everything there is to do. */
-  const days = (share: number) => {
+  /**
+   * Days to level 20 doing this share of everything there is to do. `moving` is the share of
+   * spells that go up a tier as soon as they can: after 5 days, then 10 more.
+   */
+  const days = (share: number, moving: number) => {
     let xp = 0
     let day = 0
     for (; levelForXp(xp) < 20; day++) {
       const { slots, cantrips } = levelInfo(levelForXp(xp))
-      xp += share * (slots * XP.spell + cantrips * PAID_CASTS * XP.cantrip + XP.extra + XP.ahead)
+      const done = day * share
+      const tier = done < TIER_DAYS[2] ? 1 : done < TIER_DAYS[2] + TIER_DAYS[3] ? 2 : 3
+      const spell = (1 - moving) * XP.spell + moving * tierXp(tier)
+      xp += share * (slots * spell + cantrips * PAID_CASTS * XP.cantrip + XP.extra + XP.ahead)
     }
     return day
   }
 
   it('takes about 6 months doing everything, and about 9 at two thirds', () => {
-    expect([days(1), days(2 / 3)]).toEqual([180, 269])
+    expect([days(1, 0.5), days(2 / 3, 0.5)]).toEqual([180, 269])
+  })
+
+  it('is neither rushed by moving everything up nor stalled by staying at tier 1', () => {
+    expect([days(1, 1), days(1, 0)]).toEqual([160, 206])
   })
 })
 
