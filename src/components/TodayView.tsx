@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
@@ -128,7 +128,11 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
                   {signature?.spellId === item.spellId ? <Emblem art={signature.art} /> : <Orb state={item.done ? 'spent' : 'ready'} ward={item.ward} />}
                   <span className="slot-body">
                     <span className="slot-name">{item.name}</span>
-                    <span className="slot-meta">{[status(item, item === focus, signature?.spellId === item.spellId), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+                    <span className="slot-meta">
+                      <Cheered item={item}>
+                        {[status(item, item === focus, signature?.spellId === item.spellId), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}
+                      </Cheered>
+                    </span>
                   </span>
                 </button>
                 {item.done && !spellOf(item) ? null : (
@@ -248,6 +252,17 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
         />
       ) : null}
     </div>
+  )
+}
+
+/** A cast spell's details, or in their place the kind word it was cast with. They keep their room, so the row stays the same height. */
+function Cheered({ item, children }: { item: Item; children: ReactNode }) {
+  if (!item.done || !item.cheer) return <>{children}</>
+  return (
+    <span className="cheered">
+      <span className="cheered-room">{children}</span>
+      <span>{item.ward ? 'Held' : 'Cast'} · <span className="cheer">{item.cheer}</span></span>
+    </span>
   )
 }
 

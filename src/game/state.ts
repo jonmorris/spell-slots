@@ -1,4 +1,5 @@
 import { ABILITIES, abilityOn } from './abilities'
+import { cheerFor } from './cheers'
 import { cantripById, HIGHER, type CatalogEntry } from './catalog'
 import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
 import { VARIATIONS } from './interests'
@@ -937,13 +938,16 @@ function apply(state: GameState, action: Action): GameState {
       const session = goal ? sessionOf(goal, done, action.amount) : {}
       // Casting meets a due date. One session doesn't finish a multi-day spell, so its date stays.
       const met = done && !goal ? (spell?.due ?? undefined) : undefined
-      const next = mapItems(state, state.today, item.id, (i) => ({
+      const cast = mapItems(state, state.today, item.id, (i) => ({
         ...i,
         ...session,
         due: met,
         xp: done ? xpToCast(state, i) : undefined,
+        cheer: undefined,
         ...stamp(done, action.now ?? Date.now()),
       }))
+      const cheer = done ? cheerFor(cast, item) : undefined
+      const next = cheer ? mapItems(cast, state.today, item.id, (i) => ({ ...i, cheer })) : cast
       if (met) return patchSpell(next, item.spellId, { due: null })
       return !done && item.due && !spell?.due ? patchSpell(next, item.spellId, { due: item.due }) : next
     }

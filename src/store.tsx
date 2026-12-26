@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNo
 import { abilityOn } from './game/abilities'
 import { msUntilNextDay } from './game/date'
 import { momentOf, type Moment } from './game/moments'
-import { reducer, xpChange, type Action } from './game/state'
+import { getDay, reducer, xpChange, type Action } from './game/state'
 import { changedElsewhere, load, save } from './game/storage'
 import type { GameState } from './game/types'
 import { playFor, readySound } from './ui/sound'
@@ -12,6 +12,8 @@ import { vibrateFor } from './ui/vibrate'
 export interface XpGained {
   n: number
   xp: number
+  /** The kind word that came with it, to be read out along with the amount. */
+  cheer?: string
 }
 
 interface GameContextValue {
@@ -32,10 +34,11 @@ function play(before: Played, action: Action): Played {
   const state = reducer(before.state, action)
   if (state === before.state) return before
   const xp = action.type === 'replaceState' ? 0 : xpChange(before.state, state)
+  const cheer = action.type === 'toggleItem' ? getDay(state, state.today).items.find((i) => i.id === action.itemId)?.cheer : undefined
   const kind = momentOf(before.state, action, state)
   return {
     state,
-    gained: xp === 0 ? before.gained : { n: before.gained.n + 1, xp },
+    gained: xp === 0 ? before.gained : { n: before.gained.n + 1, xp, cheer },
     moment: kind ? { kind } : before.moment,
   }
 }

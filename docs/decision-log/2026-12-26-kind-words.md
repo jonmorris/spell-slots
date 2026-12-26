@@ -1,0 +1,1 @@
+| 2026-12-26 | Design | On trial: a few casts leave a short kind word on the card. It counts only what was done, never a gap or a streak, and wards get no counts | DECISIONS.md → A kind word, now and then |

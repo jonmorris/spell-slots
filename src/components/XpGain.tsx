@@ -35,6 +35,7 @@ export function XpGain() {
   const seen = useRef(gained.n)
   const toShow = useRef(0)
   const toRead = useRef(0)
+  const cheer = useRef('')
   // Said with the amount, so a level that waits is heard without a second interruption.
   const ready = useRef('')
   ready.current = levelReady(state) ? `. Level ${state.level + 1} is ready` : ''
@@ -52,7 +53,11 @@ export function XpGain() {
     seen.current = gained.n
     toShow.current = Math.max(0, toShow.current + gained.xp)
     toRead.current = Math.max(0, toRead.current + gained.xp)
-    if (gained.xp < 0) setShown(null)
+    if (gained.cheer) cheer.current = `. ${gained.cheer}`
+    if (gained.xp < 0) {
+      cheer.current = ''
+      setShown(null)
+    }
   }, [gained])
 
   // An open pop-up covers the page and silences it for a screen reader, so both wait for it to close.
@@ -80,7 +85,8 @@ export function XpGain() {
         timer = window.setTimeout(read, 150)
         return
       }
-      setSpoken(`+${toRead.current} XP${ready.current}`)
+      setSpoken(`+${toRead.current} XP${cheer.current}${ready.current}`)
+      cheer.current = ''
       toRead.current = 0
     }
     timer = window.setTimeout(read, READ_AFTER)
