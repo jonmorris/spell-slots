@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cheerFor } from './cheers'
-import { cantripById, HIGHER, type CatalogEntry } from './catalog'
+import { cantripById, HIGHER, TREE, type CatalogEntry } from './catalog'
 import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_LEVEL, MAX_TIERS, PAID_CASTS, PAID_TASKS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
@@ -856,7 +856,7 @@ function apply(state: GameState, action: Action): GameState {
         const back = apply(state, { type: 'updateSpell', id: had.id, patch: { archived: false } })
         return action.prepare ? prepare(back, action.prepare, had.id) : back
       }
-      const entry = [...openSpells(state), ...VARIATIONS, ...HIGHER.filter((e) => isEarned(state, e.id))].find((s) => s.id === action.catalogId)
+      const entry = [...openSpells(state), ...VARIATIONS, ...TREE.filter((e) => isEarned(state, e.id))].find((s) => s.id === action.catalogId)
       if (!entry) return state
       const existing = state.spells.find((s) => s.catalogId === entry.id && !s.archived)
       if (existing) return action.prepare ? prepare(state, action.prepare, existing.id) : state

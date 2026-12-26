@@ -70,7 +70,8 @@ export function matchWards(spells: Spell[]): Spell[] {
 
 /** A spell, followed by the tiers above it. */
 const grown = (state: GameState, spell: CatalogEntry, open: boolean): SpellNode[] => [
-  node(state, spell, open),
+  // One earned before it moved to a book stays open.
+  node(state, spell, open || isEarned(state, spell.id)),
   ...tiersAbove(spell.id)
     .flatMap((id) => HIGHER.find((e) => e.id === id) ?? [])
     .map((entry) => node(state, entry, isEarned(state, entry.id), entry)),

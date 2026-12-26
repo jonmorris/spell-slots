@@ -4,9 +4,9 @@ import { practiceDates } from './practice'
 import type { GameState, Spell } from './types'
 
 /* Tiers of the spells on the skill tree. Each is a spell of its own, earned by doing the one
-   below it. What it takes is in the catalog, and only `reached` reads it. */
+   below it. What it takes is in the catalog, and only `reached` and `paidTier` read it. */
 
-/** The tiers above a starter spell, lowest first. */
+/** The tiers above a spell, lowest first. */
 export const tiersAbove = (catalogId: string): string[] =>
   HIGHER.filter((e) => e.needs.spell === catalogId).flatMap((e) => [e.id, ...tiersAbove(e.id)])
 
@@ -42,6 +42,9 @@ export const daysTowards = (state: GameState, entry: HigherEntry): number =>
 
 const reached = (state: GameState, entry: HigherEntry) => daysTowards(state, entry) >= entry.needs.times
 
+/** Earned by practice, not by saying they could already do it. */
+export const isPracticed = (state: GameState, catalogId: string) => state.earned.some((e) => e.catalogId === catalogId && !e.said)
+
 export const isEarned = (state: GameState, catalogId: string) => state.earned.some((e) => e.catalogId === catalogId)
 
 /** Whether someone can open a tier by saying they can already do it. A book has to be open first. */
@@ -51,8 +54,10 @@ export const canSayReady = (state: GameState, catalogId: string) =>
 /** Opens a tier someone says they can already do, and any they skipped on the way to it. */
 export function sayReady(state: GameState, catalogId: string): GameState {
   if (!canSayReady(state, catalogId)) return state
-  const skipped = chainTo(catalogId).slice(1).filter((id) => !isEarned(state, id))
-  return { ...state, earned: [...state.earned, ...skipped.map((id) => ({ catalogId: id, on: state.today, answered: true, said: true }))] }
+  const climbed = chainTo(catalogId).slice(1)
+  const opened = climbed.filter((id) => !isEarned(state, id)).map((id) => ({ catalogId: id, on: state.today, answered: true, said: true }))
+  // An easier one still waiting to be offered isn't any more.
+  return { ...state, earned: [...state.earned.map((e) => (climbed.includes(e.catalogId) ? { ...e, answered: true } : e)), ...opened] }
 }
 
 /**
@@ -64,9 +69,13 @@ export function paidTier(state: GameState, catalogId: string): number {
   const chain = chainTo(catalogId)
   if (!state.earned.some((e) => e.said && chain.includes(e.catalogId))) return tier
   const days = datesFor(state, copiesOf(state, [chain[0], ...tiersAbove(chain[0])])).filter((d) => d < state.today).length
+  let paid = tierOf(chain[0])
   let climb = 0
-  const reachedSoFar = chain.slice(1).filter((id) => days >= (climb += HIGHER.find((e) => e.id === id)!.needs.times))
-  return tierOf(chain[0]) + reachedSoFar.length
+  for (const id of chain.slice(1)) {
+    climb += HIGHER.find((e) => e.id === id)!.needs.times
+    if (days >= climb) paid++
+  }
+  return paid
 }
 
 export const isAdded = (state: GameState, catalogId: string) =>
@@ -98,12 +107,15 @@ export function settleTiers(state: GameState): GameState {
 
 /** An earned tier the player hasn't been asked about yet. One at a time. One they took out themselves isn't offered. */
 export function offeredTier(state: GameState): HigherEntry | null {
-  const next = state.earned.find((e) => !e.answered && copiesOf(state, [e.catalogId]).length === 0)
+  // Nor is one easier than a spell they already have.
+  const next = state.earned.find(
+    (e) => !e.answered && HIGHER.some((h) => h.id === e.catalogId) && copiesOf(state, [e.catalogId, ...tiersAbove(e.catalogId)]).length === 0,
+  )
   return HIGHER.find((e) => e.id === next?.catalogId) ?? null
 }
 
 /** Earned, but not in the Spellbook. */
-export const tiersToAdd = (state: GameState) => HIGHER.filter((e) => isEarned(state, e.id) && !isAdded(state, e.id))
+export const tiersToAdd = (state: GameState) => TREE.filter((e) => isEarned(state, e.id) && !isAdded(state, e.id))
 
 export const answerTier = (state: GameState, catalogId: string): GameState =>
   isEarned(state, catalogId)

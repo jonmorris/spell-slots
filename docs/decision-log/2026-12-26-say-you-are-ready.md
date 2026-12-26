@@ -1,1 +1,1 @@
-| 2026-12-26 | Product | A harder spell also opens when someone says they can already do it, and pays what climbing there would have | DECISIONS.md → Fuller skill trees |
+| 2026-12-26 | Reversed | A harder spell also opens when someone says they can already do it, not by practice alone | DECISIONS.md → Fuller skill trees |

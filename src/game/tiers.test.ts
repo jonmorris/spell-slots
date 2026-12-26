@@ -130,6 +130,26 @@ describe('saying you can already do it', () => {
 })
 
 describe('an older save', () => {
+  const earnedBefore = (s: GameState, catalogId: string): GameState => ({ ...s, earned: [...s.earned, { catalogId, on: '2026-05-01', answered: false }] })
+
+  it('keeps a spell open that was earned before it moved to a book, and still offers others', () => {
+    const s = earnedBefore(castDays(begin(), 'walk', 5), 'room')
+    const first = { ...s, earned: [...s.earned].reverse() }
+    expect(offeredTier(first)?.id).toBe('walk-20')
+    expect(tiersToAdd(first).map((e) => e.id)).toContain('room')
+    expect(byCatalog(run(first, { type: 'addFromBook', catalogId: 'room' }), 'room').name).toBe('Clear out a whole room')
+  })
+
+  it('never offers a spell easier than one they have', () => {
+    const runner = run(begin(), { type: 'openBook', bookId: 'endurance' })
+    const spell = { ...runner.spells[0], id: 'runner', catalogId: 'run', name: 'Run for 20 minutes' }
+    const s = castDays({ ...runner, spells: [spell] }, 'run', 5)
+    expect(isEarned(s, 'run-5')).toBe(true)
+    expect(offeredTier(s)).toBeNull()
+    const ready = run(castDays(begin(), 'walk', 5), { type: 'sayReady', catalogId: 'walk-40' })
+    expect(offeredTier(ready)).toBeNull()
+  })
+
   it('earns what was already done', () => {
     const { earned: _, ...old } = JSON.parse(JSON.stringify(castDays(begin(), 'walk', 6)))
     const s = run(hydrate(old, NOW + clock * DAY), { type: 'tick', now: NOW + clock * DAY })

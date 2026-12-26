@@ -84,7 +84,7 @@ others are opened with a skill point.
 _Avoid_: Tome, market
 
 **Tier**:
-How hard a version of a spell is. A starter spell's higher tiers are spells of their
+How hard a version of a spell is. A spell's higher tiers are spells of their
 own, **earned** by doing the one below, or opened early by someone who says they can already do
 it. With custom tiers it is the chosen
 difficulty. It is not a slot size.

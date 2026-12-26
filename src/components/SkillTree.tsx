@@ -3,7 +3,7 @@ import { abilityOn } from '../game/abilities'
 import { starterMastery } from '../game/longterm'
 import { canOpen, skillPoints } from '../game/books'
 import type { PointBook } from '../game/catalog'
-import { canSayReady } from '../game/tiers'
+import { canSayReady, isPracticed } from '../game/tiers'
 import { skillTree, type BookNode, type SpellNode } from '../game/tree'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -87,7 +87,7 @@ function SpellButton({ node, name, ward, onPick }: { node: SpellNode; name: stri
   const { state } = useGame()
   const { status, needs, tier } = node
   const part = needs !== null && needs.done > 0
-  const note = status === 'open' ? (state.earned.some((e) => e.catalogId === node.entry.id && !e.said) ? 'Earned, add it' : 'Add') : needs && !part ? `${needs.times} days of tier ${tier - 1}` : null
+  const note = status === 'open' ? (isPracticed(state, node.entry.id) ? 'Earned, add it' : 'Add') : needs && !part ? `${needs.times} days of tier ${tier - 1}` : null
   const said = status === 'added' ? 'in your Spellbook' : status === 'open' ? 'open to add' : part ? `${needs.done} of ${needs.times} days` : 'locked'
   return (
     <button className={`node is-${part ? 'part' : status}${ward ? ' is-ward' : ''}`} onClick={onPick}>

@@ -1,1 +1,1 @@
-| 2026-12-26 | Product | The skill tree has nine branches, adding Calm, Craft and Ledger, with two books to open on each | DECISIONS.md → Fuller skill trees |
+| 2026-12-26 | Product | The skill tree gets three more branches, Calm, Craft and Ledger, and its spells go in as drafts to adjust | DECISIONS.md → Fuller skill trees |
