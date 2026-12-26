@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import { CANTRIPS, FIRST_SPELLS } from '../game/catalog'
+import { CANTRIP_GROUPS, CANTRIPS, FIRST_SPELLS } from '../game/catalog'
 import { cantripLimit, getDay, knownCantrips, newId } from '../game/state'
 import { useGame } from '../store'
 import { Orb } from './Orb'
@@ -173,9 +173,13 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           </div>
           <PickList
             label="Find a cantrip"
-            groups={[
-              {
-                rows: CANTRIPS.map((c) => {
+            groups={CANTRIP_GROUPS.map(({ name, cantrips }) => {
+              const picks = cantrips.filter((c) => habits.includes(c)).length
+              return {
+                title: name,
+                folded: true,
+                note: `${cantrips.length} cantrips${picks > 0 ? ` · ${picks} picked` : ''}`,
+                rows: cantrips.map((c) => {
                   const on = habits.includes(c)
                   return {
                     id: c.id,
@@ -187,8 +191,8 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
                     },
                   }
                 }),
-              },
-            ]}
+              }
+            })}
           />
           <div className="sheet-actions pinned">
             <button
