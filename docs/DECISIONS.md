@@ -1832,6 +1832,9 @@ The owner registered dailyspellslots.com and dailyspellslots.app. How they are u
 - Headers do what the page can't do for itself: they stop other sites from showing the
   app inside their own page, and keep browsers on https. The rest of the content policy
   stays in `vite.config.ts`, so both sites get it.
+- Cloudflare adds a visitor tracking script to pages by default. It was there on the first
+  release, and the content policy kept it from loading. A `no-transform` header now stops
+  Cloudflare from adding it, because usage counts are to be opt-in.
 - Wrangler, Cloudflare's tool, is a development package so that its version is pinned
   and the headers can be tested before a release. None of it reaches the app.
 
