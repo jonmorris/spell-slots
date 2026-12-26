@@ -7,7 +7,7 @@ import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { buyBook, openSpells } from './market'
 import { applySideQuest, type SideQuestAction } from './sidequests'
-import { answerTier, isAdded, isEarned, putAway } from './tiers'
+import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
 import type { AbilityId, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
 
 export function newId(): string {
@@ -276,6 +276,7 @@ export type Action =
   | { type: 'addFromBook'; catalogId: string; prepare?: string; replace?: string }
   /** Leaves an earned tier on the skill tree for later. */
   | { type: 'declineTier'; catalogId: string }
+  | { type: 'moveUp'; catalogId: string }
   | { type: 'buyBook'; bookId: string }
   | { type: 'updateSpell'; id: string; patch: Partial<Spell> }
   | { type: 'deleteSpell'; id: string }
@@ -311,6 +312,7 @@ export type Action =
   | { type: 'seeLevel' }
   /** For testing: jumps to the start of the next level. */
   | { type: 'debugLevelUp' }
+  | { type: 'debugEarnTier' }
   /** For testing: moves to the next date and stays that far ahead of the real one. */
   | { type: 'debugNextDay'; now: number }
   | { type: 'replaceState'; state: GameState }
@@ -490,6 +492,46 @@ export function reducer(state: GameState, action: Action): GameState {
   return next.concentration && !concentratingOn(next) ? { ...next, concentration: null } : next
 }
 
+/** Adds an earned spell and prepares it for tomorrow, in place of the easier one if that is there. */
+function moveUp(state: GameState, catalogId: string): { state: GameState; place: 'swap' | 'free' | 'full' } {
+  const added = apply(state, { type: 'addFromBook', catalogId })
+  const spell = added.spells.find((s) => s.catalogId === catalogId && !s.archived)
+  if (!spell) return { state, place: 'full' }
+  const date = addDays(state.today, 1)
+  const below = HIGHER.find((e) => e.id === catalogId)?.needs.spell
+  const easier = getDay(added, date).items.find((i) => added.spells.some((s) => s.id === i.spellId && s.catalogId === below))
+  if (easier) {
+    const swapped = apply(added, { type: 'swap', date, itemId: easier.id, spellId: spell.id })
+    // When to do it comes along.
+    if (swapped !== added) {
+      const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue } : i))
+      return { state: putDay(swapped, { ...getDay(swapped, date), items }), place: 'swap' }
+    }
+  }
+  const next = prepare(added, date, spell.id)
+  return { state: next, place: next === added ? 'full' : 'free' }
+}
+
+/** Where moving up would put the harder spell tomorrow, so the prompt can say so first. */
+export const moveUpPlace = (state: GameState, catalogId: string) => moveUp(state, catalogId).place
+
+/** For testing. Fills earlier days with a starter spell until its next tier is earned. */
+function earnNextTier(state: GameState): GameState {
+  const untouched = (id: string) => !isEarned(state, id) && !state.spells.some((s) => s.catalogId === id)
+  const next = HIGHER.find((e) => untouched(e.id) && isAdded(state, e.needs.spell)) ?? HIGHER.find((e) => untouched(e.id) && tierOf(e.id) === 2)
+  if (!next) return state
+  let s = apply(state, { type: 'addFromBook', catalogId: next.needs.spell })
+  const spell = s.spells.find((x) => x.catalogId === next.needs.spell && !x.archived)
+  if (!spell) return state
+  for (let back = 1; daysTowards(s, next) < next.needs.times; back++) {
+    const day = getDay(s, addDays(s.today, -back))
+    if (day.items.some((i) => i.spellId === spell.id)) continue
+    const item: Item = { id: newId(), spellId: spell.id, name: spell.name, cue: '', target: null, tier: null, done: true, doneAt: null }
+    s = putDay(s, { ...day, items: [...day.items, item] })
+  }
+  return s
+}
+
 function apply(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'tick': {
@@ -534,6 +576,9 @@ function apply(state: GameState, action: Action): GameState {
         },
       })
     }
+
+    case 'moveUp':
+      return moveUp(state, action.catalogId).state
 
     case 'declineTier':
       return answerTier(state, action.catalogId)
@@ -764,6 +809,9 @@ function apply(state: GameState, action: Action): GameState {
     case 'debugLevelUp':
       if (state.level >= MAX_LEVEL) return state
       return reachXp(state, Math.max(state.xp, levelInfo(state.level + 1).xp))
+
+    case 'debugEarnTier':
+      return earnNextTier(state)
 
     case 'debugNextDay': {
       const debugDays = daysBetween(dayKey(action.now), state.today) + 1

@@ -105,10 +105,11 @@ Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Testing levels and days
 
-**Character → Settings → Debug** has two buttons. **Level up** jumps to the start
+**Character → Settings → Debug** has three buttons. **Level up** jumps to the start
 of the next level. **Next day** moves the whole app to the next date, and it stays
-that many days ahead of the real one, even after a restart. The first press of
-either sets your real save aside on the device, and **Put my save back** returns
+that many days ahead of the real one, even after a restart. **Earn a harder
+spell** fills in enough earlier days for Today to ask about moving up. The first
+press of any of them sets your real save aside on the device, and **Put my save back** returns
 to it and to the real date, undoing everything done since. They are there while
 the published site is a development preview, and should come out before the app is
 released.
