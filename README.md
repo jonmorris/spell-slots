@@ -65,6 +65,8 @@ Bug reports go in GitHub issues.
 - **Progress.** A grid under Character: a row for each thing you've done, under
   its branch, and a square for each day you did it. Days with nothing are plain
   background, and nothing counts them.
+- **Hold to cast.** Press and hold a prepared spell or ward to cast it. Cantrips take a tap.
+  A switch in **Character → Settings** makes spells a tap too.
 - **Sharing a win.** After three days of a spell, ward or cantrip, its sheet offers a
   picture with a star for each day. A new level has one too. You see it first, can change
   or remove the name, and choose where it goes. The app sends nothing itself.
