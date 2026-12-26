@@ -458,3 +458,4 @@ against that found two buttons in the Spellbook that could finish something, and
 | 2026-12-26 | 13 | Tried an occasional kind word on a spell once it's cast |
 | 2026-12-26 | 13 | Replaced the first sounds with one the owner picked for each moment |
 | 2026-12-26 | 13 | Gave each section one job, with everything completed on Focus |
+| 2026-12-26 | 13 | Hid the cantrip pictures the same day, because they were close but not right |
