@@ -3,7 +3,7 @@ import { WAITING, planProblems, tricks } from './incentives'
 
 /* Each problem is a sentence, so a failure says what is wrong. `npm run balance` shows everything. */
 
-it('rewards casting more, and never a bigger plan over a finished one', () => {
+it('rewards casting more, and finishing a plan over leaving part of a bigger one', () => {
   expect(planProblems()).toEqual([])
 })
 

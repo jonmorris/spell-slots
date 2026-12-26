@@ -1,7 +1,7 @@
 import { ABILITIES } from '../abilities'
 import { LEVELS, MAX_LEVEL, XP } from '../config'
 import { MASTERY } from '../mastery'
-import { WAITING, cantripsADay, finishingPays, planProblems, tricks } from './incentives'
+import { WAITING, cantripsADay, planProblems, tricks } from './incentives'
 import { CANTRIPS_MOSTLY, EVERYTHING, LIGHT, PLAYERS, TWO_THIRDS, daysToLevels, type Player } from './players'
 import { branches, broken, castsToEarnAll, coverage, deadRewards, freeBookSpells, levelGifts, unused } from './structure'
 
@@ -38,7 +38,6 @@ export function report(): string {
 
   const notes: string[] = []
   for (const t of pays) notes.push(`From level ${t.level}: ${t.name.toLowerCase()}. It gives ${t.trick.toLocaleString('en')} XP a month, and the ordinary way gives ${t.ordinary.toLocaleString('en')}.`)
-  if (finishingPays() <= 0) notes.push('Finishing a small plan gives no more XP than casting the same spells from a plan that was too big.')
   const [cantripDays, lightDays] = [total(CANTRIPS_MOSTLY), total(LIGHT)]
   if (cantripDays && lightDays && cantripDays < lightDays) notes.push(`One spell a day and every cantrip three times reaches level ${MAX_LEVEL} sooner than two finished spells a day: ${cantripDays} days against ${lightDays}. At the top level, cantrips can give ${cantripsADay()} XP a day, as much as ${cantripsADay() / XP.spell} spells.`)
   const spare = gifts.find((g) => g.sparePoints > 0)

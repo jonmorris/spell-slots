@@ -17,7 +17,7 @@ export function planProblems(): string[] {
     for (let c = 1; c <= p; c++) {
       if (table[p][c] <= table[p][c - 1]) problems.push(`Casting ${c} of ${p} gives no more than casting ${c - 1}`)
       if (table[p][c] <= table[c - 1][c - 1]) problems.push(`Casting ${c} of ${p} gives no more than finishing a plan of ${c - 1}`)
-      if (table[c][c] < table[p][c]) problems.push(`Finishing a plan of ${c} gives less than casting ${c} of ${p}`)
+      if (c < p && table[c][c] <= table[p][c]) problems.push(`Finishing a plan of ${c} gives no more than casting ${c} of ${p}`)
     }
   }
   return problems
@@ -28,9 +28,6 @@ export function planProblems(): string[] {
  * any other, and on one here that no longer works, so take it off once it is fixed.
  */
 export const WAITING = ['campaigns', 'goals', 'custom-tiers']
-
-/** What finishing a plan of two adds in a month, over casting two from a full plan. */
-export const finishingPays = (): number => monthOfPlans(MAX_LEVEL, 2, 2) - monthOfPlans(MAX_LEVEL, levelInfo(MAX_LEVEL).slots, 2)
 
 export interface Trick {
   id: string
