@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { PAID_CASTS, TIER_XP, XP } from '../game/config'
+import { BONUS, PAID_CASTS, TIER_XP, XP } from '../game/config'
 import { formatDay } from '../game/date'
 import { xpLog } from '../game/state'
 import { tierOf } from '../game/tiers'
@@ -26,6 +26,8 @@ function rules(state: GameState): [string, number][] {
     [`Cantrip, first ${PAID_CASTS} times a day each`, XP.cantrip],
     ['Side quest', XP.extra],
     ['Preparing for tomorrow, once a day', XP.ahead],
+    ['Doing everything you prepared for a day', BONUS.day],
+    ['Every third day you do that, in a row or not', BONUS.third],
     ...(finish.length > 0 ? [[`Finishing a ${finish.join(', ').replace(/, (\w+)$/, ' or $1')}`, XP.finish] as [string, number]] : []),
   ]
 }
@@ -36,7 +38,7 @@ export function XpLog({ onClose }: { onClose: () => void }) {
   const [shown, setShown] = useState(PAGE)
   const { days, other } = xpLog(state)
   return (
-    <Sheet title="XP log" subtitle={`${state.xp.toLocaleString()} XP in total`} onClose={onClose}>
+    <Sheet title="XP log" subtitle={`${state.xp.toLocaleString()} XP in total`} onClose={onClose} textOnly>
       <section className="xp-day">
         <h3>How you earn XP</h3>
         <dl className="facts">

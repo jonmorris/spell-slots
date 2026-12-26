@@ -102,7 +102,7 @@ describe('multi-day spells', () => {
     expect(done.accomplishments.map((a) => a.name)).toEqual(['book'])
     // Undoing the cast the same day takes it back.
     expect(toggle(done, 'book').accomplishments).toEqual([])
-    expect(done.xp - toggle(done, 'book').xp).toBe(30)
+    expect(done.xp - toggle(done, 'book').xp).toBe(35)
     expect(run(done, tomorrow).accomplishments).toHaveLength(1)
   })
 })
@@ -128,7 +128,7 @@ describe('challenges', () => {
     expect(done.challenges[0].doneOn).toBe(TODAY)
     expect(done.accomplishments).toHaveLength(1)
     expect(toggle(done, 'a').accomplishments).toEqual([])
-    expect(done.xp - toggle(done, 'a').xp).toBe(30)
+    expect(done.xp - toggle(done, 'a').xp).toBe(35)
     const kept = run(done, tomorrow, { type: 'leaveChallenge', id: done.challenges[0].id })
     expect(kept.challenges).toHaveLength(1)
   })

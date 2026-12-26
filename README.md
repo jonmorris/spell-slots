@@ -55,7 +55,9 @@ Bug reports go in GitHub issues.
 - **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest,
   2 each for the first three casts of a cantrip in a day,
   2 once a day for preparing at least one spell for tomorrow,
-  20 for finishing a multi-day spell, challenge or campaign. Undoing something takes its XP
+  20 for finishing a multi-day spell, challenge or campaign. Doing everything you prepared
+  for a day gives 5 more, however much or little that was, and every third day you do that
+  gives 10 more, whether or not they are in a row. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
   the XP log: what gives XP, and everything that gave it, by day. The amount also shows
   by what you tapped as you earn it.
@@ -71,7 +73,7 @@ A day ends at local midnight. A plan made for tomorrow takes over then.
 
 | Level | 1 | 2  | 3  | 4   | 5   | 10    | 15    | 20    |
 | ----- | - | -- | -- | --- | --- | ----- | ----- | ----- |
-| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 7,650 | 15,650 |
+| XP    | 0 | 30 | 80 | 200 | 420 | 2,650 | 8,100 | 17,100 |
 | Slots | 1 | 2  | 3  | 3   | 4   | 5     | 5     | 5     |
 | Cantrips | 2 | 2 | 2 | 3 | 3 | 4 | 5 | 5 |
 
