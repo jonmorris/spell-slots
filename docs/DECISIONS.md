@@ -86,15 +86,34 @@ and left neutral grey, with colour only on the orbs. That was clearer, but it
 lost character.
 
 So the purple came back as flat colour: dark violet surfaces, violet main
-buttons, and a deep purple character card, level badge and cast spells. Gold is
-still for progress and switches, and for the level's frame (below). There are no gradients or washes behind
-content, and a cast orb is the only thing that glows.
+buttons, and a deep purple character card, level badge and cast spells. There are
+no gradients or washes behind content, and a cast orb is the only thing that glows.
+Gold was for progress and switches, and for the level's frame (below). It has since
+grown: see "Gold for what you've done".
 
 Spacing sits on a 4px grid, text comes in a short set of sizes with two weights,
 and labels are in sentence case. Text keeps at least 4.5 to 1 contrast.
 
 The review used [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky
 (CC BY 4.0).
+
+## Gold for what you've done (2026-12-26)
+
+The owner wanted more gold: "Purple and gold is a solid combo". Three amounts were
+drawn on the real screens, each adding to the one before: gold for where you are,
+gold for what you've done, and gold for buttons. The owner picked the second.
+
+- **Where you are is gold:** the open tab and sub-tab, the chosen skill tree branch,
+  section headings and your rank.
+- **What you've done is gold:** cast spells, held wards, the squares on Progress, days
+  done in a campaign, and practice and added spells on the skill tree. A spell turns
+  from purple to gold as it is cast, so gold is something you did.
+- **What you can still do is purple:** main buttons, prepared spells, and spells you
+  could add. Gold buttons were turned down, which also keeps the frame's rule below.
+- **Cantrips keep their own color,** so they still look different from spells.
+- **An interest or signature spell keeps its color as a tint** on the row once it is
+  cast, but its orb and edge turn gold like the rest. An interest still colors
+  everything waiting to be done.
 
 ## The level's frame grows with you (2026-12-25)
 
@@ -817,6 +836,12 @@ first set is small. The rest is a starting point too:
   before starting, on the campaign and from ⋯ on Focus.
 - **The money one stops at day 14.** What to do with what is left over depends on yes and no
   answers and on payday, and a plan can't ask or repeat yet.
+- **A quest board features three for the time of year.** The owner: "a sort of job board that gets
+  updated based on the time of year. Totally optional". It is at the bottom of Quests, since
+  choosing is management. Nothing on it runs out, no campaign is locked out of season, and
+  nothing announces a change. Seasons are flipped south of the equator, so a button there says
+  "It's summer where I am" instead of the app working out where someone is. That one choice is
+  kept with the settings. The picks are Claude's, in `src/game/board.ts`.
 - **One plan and one month at a time.** The owner: "We should probably limit what you can commit
   to in a week." The numbers are Claude's, in `RUN_LIMITS`. Starting another says which one it
   ends and does it in the same tap, so nobody is stuck with a choice. A plan that was ended can
@@ -835,6 +860,7 @@ plan on one screen, as stops on a path that winds back and forth.
 - **Daily rewards push people to come back, and this doesn't.** The path moves on when a day's
   work is done, not when a day passes. There is no countdown, no prize on the stops and no mark
   for a day off.
+- **The path is gold as far as you've come** and purple from there, as in the rest of the app.
 - **It is for looking.** Tapping a stop shows what it holds. Steps are only done on Focus.
 - **A day that was left out keeps its number** on the finished part of the path, so the line has no break.
 - **A row on the Quests page has the same path as a line of dots.** The words under it say the
@@ -1271,7 +1297,7 @@ It has a row for each thing done, a column for each day, and a square where they
   weekly targets, because missed days don't count (see "Nothing repeats"). The gaps can
   still be seen, which a strip of only practiced days would have avoided.
 - Something with nothing in the weeks shown has no row, so one-off spells drop away.
-- Each row is under its branch's name. The squares are all purple: they first had branch
+- Each row is under its branch's name. The squares are all one color, now gold: they first had branch
   colors, and the owner then said "I might take back the multi color skill trees
   everywhere it's a little busy". Spells with
   no branch are under "Other spells". Side quests share one row, since each is only done once.

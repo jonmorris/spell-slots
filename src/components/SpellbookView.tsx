@@ -85,7 +85,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           ) : null}
         </button>
         {item ? (
-          <span className="on-today">{item.done ? (item.ward ? 'Held' : 'Cast') : 'Today'} <CheckIcon /></span>
+          <span className={item.done ? 'on-today is-done' : 'on-today'}>{item.done ? (item.ward ? 'Held' : 'Cast') : 'Today'} <CheckIcon /></span>
         ) : holds(next.items, s) ? (
           <span className="on-today">Tomorrow <CheckIcon /></span>
         ) : !isOpen(s) ? null : (

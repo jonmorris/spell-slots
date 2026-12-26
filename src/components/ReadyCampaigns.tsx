@@ -59,7 +59,7 @@ export function ChooseCampaign({ onClose }: { onClose: () => void }) {
 }
 
 /** What a campaign holds, before starting it. */
-function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign; onBack: () => void; onClose: () => void }) {
+export function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign; onBack: () => void; onClose: () => void }) {
   const { state, dispatch } = useGame()
   const [spellId, setSpellId] = useState<string>()
   const [missing, setMissing] = useState('')

@@ -37,6 +37,8 @@ export function CampaignMap({ plan, days, next, onSkip }: CampaignMapProps) {
   const rows = mapRows(days.length, plan.parts)
   const across = Math.max(...rows.map((r) => r.days.length))
   const passed = (day: number) => next === undefined || day < next
+  /** How much of a row's line is behind the player, from 0 to 1. */
+  const walked = (row: number[]) => row.length < 2 ? 0 : Math.min(1, Math.max(0, here - row[0]) / (row.length - 1))
   const state = (d: PlanDay) => (d.day === next ? ', next' : isDone(d) ? ', done' : passed(d.day) ? ', left out' : '')
 
   // Said once for a whole day, and beside a step only when its day is mixed.
@@ -51,7 +53,10 @@ export function CampaignMap({ plan, days, next, onSkip }: CampaignMapProps) {
         {rows.map((row, i) => (
           <div className={`map-row${i % 2 ? ' is-back' : ''}${passed(row.days[0]) || row.days[0] === next ? ' is-walked' : ''}`} key={row.days[0]}>
             {row.part ? <h3 className="map-part">{row.part}</h3> : null}
-            <ol className="map-stops">
+            <ol
+              className={i === rows.length - 1 ? 'map-stops is-last' : 'map-stops'}
+              style={{ '--stops': row.days.length, '--walked': walked(row.days) } as CSSProperties}
+            >
               {row.days.map((day) => {
                 const d = days[day - 1]
                 const look = [day === next ? 'is-next' : passed(day) ? 'is-walked' : '', isDone(d) ? 'is-done' : '', d === shown ? 'is-shown' : '']

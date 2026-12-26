@@ -73,10 +73,11 @@ const stepsLeft = (day: PlanDay) => day.steps.filter((s) => !s.done && !s.skippe
 export const nextDay = (state: GameState, run: CampaignRun): PlanDay | null =>
   planOf(state, run).find((d) => stepsLeft(d).length > 0) ?? null
 
-/** The first date a plan's next day can go on, which leaves its days off free. */
+/** The first date a plan's next day can go on, which leaves its days off free. A run or a lifting
+    session of any campaign counts, so starting over or switching between them doesn't skip the rest. */
 export function nextDate(state: GameState, run: CampaignRun): string {
-  const last = runDates(state, run).pop()
   const gap = planFor(run)?.gap
+  const last = gap && state.runs.filter((r) => planFor(r)?.gap).flatMap((r) => runDates(state, r)).sort().pop()
   const date = last && gap ? addDays(last, gap + 1) : state.today
   return date > state.today ? date : state.today
 }
