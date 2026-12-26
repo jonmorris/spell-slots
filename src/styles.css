@@ -698,7 +698,7 @@ h1, h2, h3, b { font-weight: 500; }
  * ------------------------------------------------------------------ */
 /* The box completes the task and the rest of the line opens the list. */
 .quest-line { padding: 0 0 0 12px; min-height: 60px; gap: 0; }
-.quest-tick { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-left: -11px; background: none; }
+.quest-tick { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: 0 calc(12px - (var(--tap) - 21px) / 2) 0 calc((var(--tap) - 21px) / -2); background: none; }
 .quest-line > .quest-suggested { margin-right: 12px; border-style: dashed; }
 .quest-open { flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 0; text-align: left; background: none; }
 .quest-open > svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
