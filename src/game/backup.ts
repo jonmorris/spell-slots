@@ -99,6 +99,7 @@ const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
       skipped: { list: 'text' }, doneOn: 'date?', leftOn: 'date?',
     },
   },
+  milestones: { spells: 'number', days: 'number' },
   concentration: { maybe: { itemId: 'text', timer: { maybe: { elapsed: 'number', runningSince: 'number?' } } } },
 }
 

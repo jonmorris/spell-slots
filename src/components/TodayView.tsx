@@ -15,6 +15,7 @@ import { CantripRow } from './CantripRow'
 import { CastButton, HoldOffer } from './CastButton'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
+import { MilestoneNote } from './MilestoneNote'
 import { Orb } from './Orb'
 import { dayName, PrepareSheet } from './PrepareSheet'
 import { Quests } from './Quests'
@@ -188,6 +189,8 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
               </p>
             ) : null}
             <HoldOffer shorts={shorts} />
+
+            <MilestoneNote />
 
             {resting ? null : <TierOffer />}
 

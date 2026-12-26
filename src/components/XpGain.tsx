@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { milestoneReached, milestoneText } from '../game/milestones'
 import { levelReady } from '../game/state'
 import { useGame } from '../store'
 
@@ -36,9 +37,10 @@ export function XpGain() {
   const toShow = useRef(0)
   const toRead = useRef(0)
   const cheer = useRef('')
-  // Said with the amount, so a level that waits is heard without a second interruption.
+  // Said with the amount, so a level or milestone that waits is heard without a second interruption.
   const ready = useRef('')
-  ready.current = levelReady(state) ? `. Level ${state.level + 1} is ready` : ''
+  const milestone = milestoneReached(state)
+  ready.current = `${milestone ? `. ${milestoneText(milestone).title}` : ''}${levelReady(state) ? `. Level ${state.level + 1} is ready` : ''}`
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

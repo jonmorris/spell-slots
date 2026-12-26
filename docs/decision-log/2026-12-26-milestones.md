@@ -1,0 +1,1 @@
+| 2026-12-26 | Design | On trial: a small announcement when a total passes a round number of spells or days. Only totals count, never a run of days, and it waits until it is closed | DECISIONS.md → Milestones |

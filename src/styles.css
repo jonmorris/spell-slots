@@ -1239,6 +1239,17 @@ details > summary { cursor: pointer; min-height: var(--tap); padding: 12px 0; }
 .card { margin-top: 16px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); }
 .card-title { margin-top: 4px; font-size: 1rem; }
 .card + .slot { margin-top: 16px; }
+/* It has its own place under the slots, and waits at the bottom of the screen while that is out of view. */
+.milestone { position: sticky; bottom: calc(5.75rem + env(safe-area-inset-bottom)); z-index: 2; display: flex; align-items: center; gap: 12px; padding: 12px 4px 12px 16px; border-color: color-mix(in srgb, var(--gold) 45%, transparent); animation: rise 260ms var(--ease); }
+/* So the slot the keyboard moves to is never behind it. */
+html:has(.milestone) { scroll-padding-bottom: 14rem; }
+.milestone-star { flex: none; width: 28px; height: 28px; color: var(--gold); }
+.milestone-text { flex: 1; min-width: 0; }
+.milestone .card-title { margin-top: 0; }
+.milestone-close { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--control); color: var(--muted); }
+.milestone-close svg { width: 22px; height: 22px; }
+.reduce-motion .milestone { animation: none; }
+@media (prefers-reduced-motion: reduce) { .milestone { animation: none; } }
 .tier-next { margin: 8px 0 4px; font-weight: 500; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .tab { position: relative; }
