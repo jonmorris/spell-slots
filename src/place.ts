@@ -2,7 +2,7 @@
 const PAGES = {
   tab: ['today', 'spellbook', 'character'],
   day: ['today', 'tomorrow'],
-  shelf: ['spells', 'cantrips', 'tree'],
+  shelf: ['spells', 'cantrips', 'quests', 'tree'],
   page: ['profile', 'progress', 'settings'],
 } as const
 

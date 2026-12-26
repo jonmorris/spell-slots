@@ -693,8 +693,32 @@ h1, h2, h3, b { font-weight: 500; }
   border-style: solid;
 }
 
-/* The heading above it already leaves the space. */
-.card.side-quest { margin-top: 0; }
+/* ------------------------------------------------------------------ *
+ * Quests
+ * ------------------------------------------------------------------ */
+/* The box completes the task and the rest of the line opens the list. */
+.quest-line { padding: 0 0 0 12px; min-height: 60px; gap: 0; }
+.quest-tick { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: 0 calc(12px - (var(--tap) - 21px) / 2) 0 calc((var(--tap) - 21px) / -2); background: none; }
+.quest-line > .quest-suggested { margin-right: 12px; border-style: dashed; }
+.quest-open { flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 0; text-align: left; background: none; }
+.quest-open > svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.quest-body { flex: 1; min-width: 0; padding: 6px 0; line-height: 1.3; }
+.quest-body small { display: block; font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
+.quest-line .btn { flex: none; margin-left: 8px; }
+.sheet > .section-note:not(:empty) { margin-top: 12px; }
+.quest-group { margin-top: 20px; }
+.quest-group:first-child { margin-top: 0; }
+.quest-group .section-head { align-items: center; margin-bottom: 4px; }
+.quest-group .planned-row { min-height: 48px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.quest-group .planned-row > span:first-child { min-width: 0; }
+.quest-group .slot-drop { margin: 0; }
+.cantrip-box.picked { background: var(--cantrip); border-color: var(--cantrip); }
+.book-open.with-chevron { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.with-chevron > svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.quest-group .slot-drop svg { width: 16px; height: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.chip { display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 14px; border-radius: 22px; background: var(--violet-deep); border: 1px solid var(--violet-line); text-align: left; overflow-wrap: anywhere; }
+.chip svg { flex: none; width: 14px; height: 14px; color: var(--muted); }
 
 /* ------------------------------------------------------------------ *
  * Buttons

@@ -6,6 +6,7 @@ import { interestById } from './interests'
 import { ownedBooks } from './books'
 import { isMastered } from './mastery'
 import { practiceDates } from './practice'
+import { questDates } from './quests'
 import { isOpen, newId } from './state'
 import { settleTiers, tiersAbove } from './tiers'
 import type {
@@ -98,6 +99,9 @@ export function starterMastery(state: GameState, bookId: string): BookMastery {
 
 /* ------------------------------------------------------------- finishing */
 
+/** What only gives XP for finishing once enough days went into it. */
+const NEEDS_DAYS: Accomplishment['kind'][] = ['goal', 'campaign', 'quest']
+
 const accomplish = (
   state: GameState,
   kind: Accomplishment['kind'],
@@ -105,7 +109,7 @@ const accomplish = (
   name: string,
 ): GameState => ({
   ...state,
-  accomplishments: [...state.accomplishments, { id: newId(), kind, sourceId, name, date: state.today, ...(kind === 'goal' || kind === 'campaign' ? { xp: 0 } : {}) }],
+  accomplishments: [...state.accomplishments, { id: newId(), kind, sourceId, name, date: state.today, ...(NEEDS_DAYS.includes(kind) ? { xp: 0 } : {}) }],
 })
 
 const withdraw = (state: GameState, kind: Accomplishment['kind'], sourceId: string): GameState => ({
@@ -114,18 +118,23 @@ const withdraw = (state: GameState, kind: Accomplishment['kind'], sourceId: stri
 })
 
 /**
- * What finishing a multi-day spell or a campaign gives. It takes a few days of casting for it,
+ * What finishing a multi-day spell, a campaign or a quest gives. It takes a few days of work on it,
  * and each day pays for one finish only, so quick ones can't be finished over and over.
  */
 function finishXp(state: GameState, a: Accomplishment): number {
   const campaign = state.campaigns.find((c) => c.id === a.sourceId)
   const dates = a.kind === 'goal'
     ? practiceDates(state, a.sourceId)
+    : a.kind === 'quest' ? questDates(state, a.sourceId)
     : completions(state, (campaign?.milestones ?? []).flatMap((m) => m.spellIds), campaign?.startedOn ?? state.today)
   const paid = state.accomplishments
-    .filter((x) => x.id !== a.id && x.kind === a.kind && x.xp !== 0 && (a.kind === 'campaign' || x.sourceId === a.sourceId))
-    .map((x) => x.date)
-  return new Set(dates.filter((d) => paid.every((p) => d > p))).size >= FINISH_DAYS ? XP.finish : 0
+    .filter((x) => x.id !== a.id && x.kind === a.kind && x.xp !== 0 && (a.kind !== 'goal' || x.sourceId === a.sourceId))
+  // Quests often overlap, so only the days a paid one was worked on are used up, not every day before it.
+  if (a.kind === 'quest') {
+    const used = new Set(paid.flatMap((x) => questDates(state, x.sourceId)))
+    return dates.filter((d) => !used.has(d)).length >= FINISH_DAYS ? XP.finish : 0
+  }
+  return new Set(dates.filter((d) => paid.every((x) => d > x.date))).size >= FINISH_DAYS ? XP.finish : 0
 }
 
 /** Works out again what was finished today, since casting or undoing can still change it. */
@@ -133,8 +142,9 @@ const settleFinishes = (state: GameState): GameState =>
   state.accomplishments.reduce((s, a) => {
     if (a.date !== s.today || a.xp === undefined) return s
     const xp = finishXp(s, a)
-    // A campaign deleted since keeps what it gave.
-    if (xp === a.xp || (a.kind === 'campaign' && !s.campaigns.some((c) => c.id === a.sourceId))) return s
+    // A campaign or quest deleted since keeps what it gave.
+    const gone = (a.kind === 'campaign' && !s.campaigns.some((c) => c.id === a.sourceId)) || (a.kind === 'quest' && !s.quests.some((q) => q.id === a.sourceId))
+    if (xp === a.xp || gone) return s
     return { ...s, accomplishments: s.accomplishments.map((x) => (x.id === a.id ? { ...x, xp } : x)) }
   }, state)
 
@@ -176,6 +186,12 @@ export function settle(state: GameState): GameState {
     }
     if (doneOn && !campaign.doneOn) next = accomplish(next, 'campaign', campaign.id, campaign.name)
     if (!doneOn && campaign.doneOn) next = withdraw(next, 'campaign', campaign.id)
+  }
+
+  for (const quest of state.quests) {
+    const noted = state.accomplishments.some((a) => a.kind === 'quest' && a.sourceId === quest.id)
+    if (noted === (quest.doneOn !== null)) continue
+    next = quest.doneOn ? accomplish(next, 'quest', quest.id, quest.name) : withdraw(next, 'quest', quest.id)
   }
 
   return settleFinishes(next)

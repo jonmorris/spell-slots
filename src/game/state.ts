@@ -1,13 +1,14 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cheerFor } from './cheers'
 import { cantripById, HIGHER, type CatalogEntry } from './catalog'
-import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
+import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, PAID_TASKS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { openBook, openSpells } from './books'
 import { practiceDates } from './practice'
+import { applyQuest, type QuestAction } from './quests'
 import { fillRepeats, setRepeat } from './repeats'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
@@ -78,6 +79,7 @@ export function initialState(now = Date.now()): GameState {
     earned: [],
     bought: [],
     sideQuest: null,
+    quests: [],
     settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal' },
   }
 }
@@ -340,6 +342,7 @@ export type SpellDraft = Partial<Omit<Spell, 'id'>> & { name: string }
 export type Action =
   | LongTermAction
   | SideQuestAction
+  | QuestAction
   /** Prepares several in order, as far as the slots go. */
   | { type: 'prepareAll'; date: string; spellIds: string[] }
   /** Prepares spells from the last day that had any, as far as the slots go. */
@@ -459,7 +462,7 @@ export function xpEntries(state: GameState, date: string): XpEntry[] {
       const times = timesCast(c)
       return { id: c.cantripId, name: times > 1 ? `${c.name} · ${times} times` : c.name, xp: XP.cantrip * Math.min(times, PAID_CASTS) }
     }),
-    ...day.extras.map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
+    ...day.extras.slice(0, PAID_TASKS).map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
     ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: a.xp ?? XP.finish })),
     ...(day.ahead ? [{ id: 'ahead', name: 'Prepared for tomorrow', xp: XP.ahead }] : []),
     ...bonuses(state, date),
@@ -1133,6 +1136,13 @@ function apply(state: GameState, action: Action): GameState {
     case 'toggleSideQuest':
     case 'dropSideQuest':
       return applySideQuest(state, action)
+
+    case 'saveQuest':
+    case 'toggleTask':
+    case 'finishQuest':
+    case 'setAside':
+    case 'deleteQuest':
+      return applyQuest(state, action)
 
     default:
       return applyLongTerm(state, action)
