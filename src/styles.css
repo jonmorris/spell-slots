@@ -1277,6 +1277,20 @@ progress::-moz-progress-bar { background: var(--gold); }
 .subtabs { margin-bottom: 20px; }
 .subtabs + :not(.hero) { margin-top: 0; padding-top: 0; }
 
+.book-tools { display: flex; gap: 8px; }
+.book-tools .pick-search { flex: 1; min-width: 0; }
+.book-tools .btn { flex: none; }
+.book-tools .btn:only-child { flex: 1; }
+/* One line that scrolls sideways to the edges of the screen. The spare space keeps a focus ring from being cut off. */
+.filters { display: flex; gap: 8px; margin: 8px -16px 0; padding: 4px 16px; overflow-x: auto; scroll-padding: 0 16px; scrollbar-width: none; }
+.filters button { flex: none; max-width: 14rem; min-height: 44px; padding: 0 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 22px; border: 1px solid var(--line-strong); font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+.filters button[aria-pressed='true'] { background: var(--violet-deep); border-color: var(--violet-line); color: var(--text); }
+.filters + .section { margin-top: 20px; }
+.ask { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 8px 12px 8px 16px; border-radius: var(--radius); background: var(--violet-deep); border: 1px solid var(--violet-line); }
+.ask p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ask .btn { flex: none; }
+.ask + .section { margin-top: 24px; }
+
 .slot.empty { border-style: dashed; border-color: var(--edge); background: none; }
 .slot.empty .slot-name { color: var(--muted); }
 .orb.is-empty { border: 2px dashed var(--edge); color: var(--muted); font-size: 1.125rem; line-height: 1; }
@@ -1307,6 +1321,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .book-row { display: flex; align-items: center; gap: 8px; padding-right: 12px; margin-top: 8px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
 .book-row:hover { border-color: var(--line-strong); }
 .book-open { flex: 1; min-width: 0; min-height: 60px; padding: 12px 0 12px 16px; text-align: left; }
+.book-open .section-note { overflow-wrap: anywhere; }
 .book-row .btn { flex: none; }
 .book-row .switch { margin-right: 4px; }
 .on-today { display: flex; align-items: center; gap: 4px; flex: none; font-size: 0.8125rem; font-weight: 500; color: var(--tier-2); }
