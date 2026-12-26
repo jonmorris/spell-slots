@@ -358,6 +358,28 @@ async function wards() {
   await page.context().close()
 }
 
+/** The quest new players get, on Focus and in the Spellbook. */
+async function intro() {
+  const page = await open(null)
+  await button(page, 'Get started').click()
+  for (let i = 0; i < 3; i++) await button(page, 'Skip for now').click()
+  await button(page, 'Next').click()
+  await button(page, 'Go to Focus').click()
+  await scan(page, 'Focus with the intro quest')
+  await button(page, /Learn the ropes/).click()
+  await scan(page, 'the list of the intro quest')
+  await button(page, 'Show me: Visit the skill tree').click()
+  await section(page, 'Focus').click()
+  await button(page, /Learn the ropes/).click()
+  await scan(page, 'the intro quest with a step done')
+  await button(page, 'Done', true).click()
+  await section(page, 'Spellbook').click()
+  await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
+  await button(page, 'Open Learn the ropes').click()
+  await scan(page, 'managing the intro quest')
+  await page.context().close()
+}
+
 /** Starting a quest from a template and from scratch, doing some of it, and changing it. */
 async function quests() {
   const page = await open(saveAt(5))
@@ -437,6 +459,8 @@ async function campaigns() {
   await button(page, 'Close', true).click()
   await button(page, 'Open A calmer house').click()
   await scan(page, 'a plan under way')
+  await button(page, 'Day 5', true).click()
+  await scan(page, 'another day on the map')
   await button(page, 'End campaign').click()
   await scan(page, 'ending a campaign')
   await button(page, 'Done', true).click()
@@ -566,7 +590,7 @@ async function focusKept() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), focusKept(), wards(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
+  await Promise.all([setup(), popups(), focusKept(), wards(), intro(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

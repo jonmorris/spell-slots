@@ -20,6 +20,24 @@ export function CheckIcon({ className }: IconProps) {
   )
 }
 
+export function FlagIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M7 21V4M7 5h11l-3 3.5 3 3.5H7" />
+    </svg>
+  )
+}
+
+/** A wizard's hat, which marks where the player is on a campaign's map. */
+export function HatIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 21" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M5.5 17C7 10 10 4 16 0c-1 5 1 12 2.5 17z" />
+      <ellipse cx="12" cy="17.5" rx="11" ry="3" />
+    </svg>
+  )
+}
+
 export function SunIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>

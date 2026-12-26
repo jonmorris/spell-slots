@@ -256,8 +256,9 @@ function CantripEditor({ title, id, onClose, onSave, onDelete, ...before }: Cant
       >
         <div className="field">
           <label htmlFor="cantrip-name">Name</label>
-          <input id="cantrip-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Practice one song" enterKeyHint="done" />
+          <input id="cantrip-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Take your vitamins" enterKeyHint="done" />
         </div>
+        {id ? null : <p className="section-note block">A cantrip takes a minute or two. Make anything bigger a spell.</p>}
         <p className="section-note block" role="status"><Room of={[TAKEN]}>{taken ? TAKEN : null}</Room></p>
         <TierPicker label="Most you can cast it in a day" tiers={TIMES} value={limit} onChange={setLimit} />
         <p className="section-note block">The first {PAID_CASTS} each day give XP.</p>
@@ -278,6 +279,7 @@ function CantripEditor({ title, id, onClose, onSave, onDelete, ...before }: Cant
 function CantripActions({ cantrip, onEditSpell, onClose }: { cantrip: OwnCantrip; onEditSpell: (spellId: string) => void; onClose: () => void }) {
   const { state, dispatch } = useGame()
   const learned = state.spells.some((s) => s.id === cantrip.id)
+  const offered = CANTRIPS.some((c) => c.id === cantrip.id)
   return (
     <>
       <TierPicker
@@ -288,7 +290,11 @@ function CantripActions({ cantrip, onEditSpell, onClose }: { cantrip: OwnCantrip
       />
       <p className="section-note block">The first {PAID_CASTS} each day give XP.</p>
       <p className="section-note block">
-        {learned ? 'You learned this from a spell. As a spell, it needs a slot again.' : 'You can add it again any time.'}
+        {learned
+          ? 'You learned this from a spell. As a spell, it needs a slot again.'
+          : offered
+            ? 'You can add it again any time.'
+            : 'This one is no longer on the list, so once removed it can’t be added again. What you’ve done stays in your history.'}
       </p>
       {learned ? (
         <button

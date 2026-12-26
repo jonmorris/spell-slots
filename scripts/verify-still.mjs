@@ -198,6 +198,14 @@ const RUNS = [
     const rows = page.locator('.cantrip-main').last()
     if (await rows.count()) await still('casting a cantrip', new RegExp(await rows.locator('.cantrip-name').textContent()))
   }],
+  ['the intro quest', save(), async ({ page, still, section, tap }) => {
+    await section('Character')
+    await tap('Settings')
+    await tap('Start the intro quest')
+    await section('Focus')
+    await page.getByRole('button', { name: /First steps|Apprentice|to do/ }).first().waitFor()
+    await still('a cast that moves it on', /^Call the dentist/, { hold: true, wait: WATCH })
+  }],
   ['the Spellbook', save({ today: { items: [item('s0', NAMES[0])] }, level: 5 }), async ({ page, still, section, tap }) => {
     await section('Spellbook')
     await still('preparing one with room left', 'Prepare Sort the kitchen drawer for today')

@@ -653,6 +653,14 @@ tree never showed cantrips at all, so the branches only sorted the Add list.
   So they are in five that open and close, in the Spellbook and in setup: Health, Self-care,
   Home, Mind and People. The names are a draft. They aren't the skill tree's branches,
   because half the cantrips would fall under Vitality and none under Strength or Wards.
+- The owner then said "we need to be sure our cantrips aren't actually skill sized tasks",
+  with doing the dishes as the example. So a cantrip takes a minute or two,
+  needs nothing first and is as small on a bad day. Six were bigger. Five minutes of
+  stretching, walking or tidying became one minute, two minutes and "Put one thing away".
+  The dishes, the counters and the plants became one of each. "Do the dishes" is now a
+  spell in Hearth. The test and the new names are proposed.
+- Anyone who has one of the six keeps it, with its limit and history. The small ones are new
+  cantrips, because renaming the old ones would change what was already done.
 - **Add your own** takes a name and a daily limit, and earns XP like any other. It opens a
   sheet, so the keyboard stays away until the name is tapped. This reopens the earlier
   choice of a curated catalog only.
@@ -782,6 +790,33 @@ replace them. Ready-made campaigns are a separate thing: see below.
 A finished task is stored as an extra, like a side quest, so the history and XP stay right if
 quests are taken out.
 
+## The intro quest
+
+`status: proposed` on 2026-12-26. The owner had the idea: "an intro quest that works as
+further on boarding with things to try and checkout in the app". It is on the preview site as
+a trial for them to judge, and has no log entry until they settle it.
+
+"Learn the ropes" starts when setup ends, as a line in the quest list. Starting points to
+test, none of them chosen by the owner:
+
+- **Steps complete when the player does the thing**, wherever that is. Ticking a box to say
+  you cast a spell would teach nothing. Tasks are otherwise only completed on Focus (*Each section has one job*), and
+  that still holds for anything ticked by hand: this quest's steps can't be.
+- **A step stays done if what did it is undone.** It was tried, which is the point.
+- **Show me goes to the screen** a step is done on. Steps done on Focus itself have none.
+- **It never asks.** No dot, reminder or message, and it can be set aside or deleted.
+- **The usual quest XP**, 2 a step for the first three a day, so there is no rule of its own
+  to explain. Three steps on the first day add 6 of the 30 XP level 2 needs.
+- **The name, the eight steps and their order are drafts**, in `src/game/intro.ts`.
+
+Only people finishing setup get it. Everyone else can start it from Debug.
+
+Setup is unchanged for now. If this works, its last two screens, the skill tree and what earns
+XP, could go, because two steps cover them.
+
+To take it out, remove `src/game/intro.ts` and what imports it. Finished steps are stored as
+extras, so XP stays right.
+
 ## Ready-made campaigns
 
 `status: proposed` on 2026-12-26. They are on the preview site for the owner to judge, and have
@@ -848,6 +883,30 @@ first set is small. The rest is a starting point too:
   go on from the day it had reached. A month set for later lets the one under way run up to it. Ones already under way when the limit came in carry on.
 - **One can be retired** by marking it so in its list. It is no longer offered, and anyone in the
   middle of it can finish.
+
+### The map
+
+`status: proposed`, a trial. The owner wanted a campaign mapped like the daily rewards in other
+apps: "a little like linear progression you work through, like you're actually progressing in an
+adventure", with "a little status of where you are in the whole thing". Of three drawings they
+said "Go with B for now, but keep all the rest as concepts. I'm not sure yet." B is the whole
+plan on one screen, as stops on a path that winds back and forth.
+
+- **Daily rewards push people to come back, and this doesn't.** The path moves on when a day's
+  work is done, not when a day passes. There is no countdown, no prize on the stops and no mark
+  for a day off.
+- **The path is gold as far as you've come** and purple from there, as in the rest of the app.
+- **It is for looking.** Tapping a stop shows what it holds. Steps are only done on Focus.
+- **A day that was left out keeps its number** on the finished part of the path, so the line has no break.
+- **A row on the Quests page has the same path as a line of dots.** The words under it say the
+  same, for anyone who can't see it.
+- **A longer plan can name its parts,** such as a room each, with `parts`. Each starts a row.
+- **Before starting, a plan is still a list,** because that is when someone reads all of it.
+- **Months have no map yet.** They end on a date, so stops for the days still to come would turn
+  into gaps.
+
+The two kept as concepts: a trail that winds down the page with every day's task beside it, which
+is easier to read but takes scrolling, and a small landscape above a list grouped by part.
 
 An ended campaign stays in the save, so the Progress grid can still name its row.
 

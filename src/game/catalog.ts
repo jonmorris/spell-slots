@@ -81,6 +81,7 @@ export const BOOKS: Book[] = [
     name: 'Hearth',
     ...grow(1, [
       [{ id: 'dinner', name: 'Cook dinner at home' }, { id: 'dinner-new', name: 'Cook something you’ve never made' }, { id: 'dinner-friends', name: 'Cook dinner for friends' }],
+      [{ id: 'all-dishes', name: 'Do the dishes', finish: 'Sink empty' }],
       [{ id: 'laundry', name: 'Do one load of laundry', finish: 'One load washed and put away' }],
       [{ id: 'bathroom', name: 'Clean the bathroom', finish: 'Sink, toilet and shower cleaned' }],
       [{ id: 'bedding', name: 'Change the sheets' }],
@@ -341,15 +342,16 @@ export const POINT_BOOKS: PointBook[] = [
 ]
 
 /* Apart from the skill tree. The categories only sort the list to choose from. Each cantrip
-   is small enough for any day, and its limit is a sensible most for one day, not a target. */
+   takes a minute or two, needs nothing first and is as small on a bad day: one dish, not the
+   dishes. Anything bigger is a spell. A limit is a sensible most for one day, not a target. */
 export const CANTRIP_GROUPS: { name: string; cantrips: CatalogEntry[] }[] = [
   {
     name: 'Health',
     cantrips: [
       { id: 'water', name: 'Drink a glass of water', limit: 8 },
       { id: 'fruit', name: 'Eat a fruit or vegetable', limit: 5 },
-      { id: 'stretch', name: 'Stretch for five minutes', limit: 3 },
-      { id: 'short-walk', name: 'Walk for five minutes', limit: 3 },
+      { id: 'stretch-1', name: 'Stretch for one minute', limit: 3 },
+      { id: 'walk-2', name: 'Walk for two minutes', limit: 3 },
       { id: 'fresh-air', name: 'Step outside for some air', limit: 3 },
     ],
   },
@@ -366,10 +368,10 @@ export const CANTRIP_GROUPS: { name: string; cantrips: CatalogEntry[] }[] = [
     name: 'Home',
     cantrips: [
       { id: 'bed', name: 'Make the bed' },
-      { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', limit: 3 },
-      { id: 'counters', name: 'Wipe the kitchen counters', limit: 3 },
-      { id: 'tidy', name: 'Tidy up for five minutes', limit: 3 },
-      { id: 'plants', name: 'Water the plants' },
+      { id: 'dish', name: 'Wash one dish', limit: 3 },
+      { id: 'counter', name: 'Wipe one counter', limit: 3 },
+      { id: 'put-away', name: 'Put one thing away', limit: 5 },
+      { id: 'plant', name: 'Water one plant', limit: 3 },
     ],
   },
   {
@@ -392,8 +394,14 @@ export const CANTRIP_GROUPS: { name: string; cantrips: CatalogEntry[] }[] = [
 
 export const CANTRIPS = CANTRIP_GROUPS.flatMap((g) => g.cantrips)
 
-/** No longer suggested, but still known to anyone who picked them. */
+/** No longer suggested, most of them for being too big, but still known to anyone who picked them. */
 export const RETIRED_CANTRIPS: CatalogEntry[] = [
+  { id: 'stretch', name: 'Stretch for five minutes', limit: 3 },
+  { id: 'short-walk', name: 'Walk for five minutes', limit: 3 },
+  { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', limit: 3 },
+  { id: 'counters', name: 'Wipe the kitchen counters', limit: 3 },
+  { id: 'tidy', name: 'Tidy up for five minutes', limit: 3 },
+  { id: 'plants', name: 'Water the plants' },
   { id: 'flashcards', name: 'Review flashcards', finish: 'Every card in the set reviewed', options: ['5 cards', '10 cards'], limit: 3 },
   { id: 'dishwasher', name: 'Empty the dishwasher', finish: 'Everything put away', limit: 2 },
 ]

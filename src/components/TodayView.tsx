@@ -10,7 +10,7 @@ import { currentSideQuest } from '../game/sidequests'
 import { milestoneReached } from '../game/milestones'
 import { offeredTier } from '../game/tiers'
 import type { Item } from '../game/types'
-import type { Place } from '../place'
+import type { Place, Tab } from '../place'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { Keep, Room } from '../ui/Still'
@@ -58,9 +58,12 @@ interface TodayViewProps {
   day: Place['day']
   onDay: (day: Place['day']) => void
   openCantrips: () => void
+  /** Goes to a page of any section. */
+  open: (tab: Tab, page?: Partial<Place>) => void
+  openLog: () => void
 }
 
-export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
+export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: TodayViewProps) {
   const { state, dispatch } = useGame()
   const day = getDay(state, state.today)
   const tomorrow = addDays(state.today, 1)
@@ -139,7 +142,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   /** What needs no slot. */
   const small = (
     <>
-      <Quests />
+      <Quests open={open} openLog={openLog} />
       <section className="section" data-tier="0">
         <div className="section-head">
           <h2 className="section-title">Cantrips</h2>

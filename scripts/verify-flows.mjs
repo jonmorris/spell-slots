@@ -51,6 +51,14 @@ async function person(name, run, reducedMotion = 'reduce') {
     button,
     check: (what, ok, detail = '') => results.push([`${name}: ${what}`, Boolean(ok), detail]),
     tap: (label) => button(label).tap(),
+    /** Ends setup without the intro quest, whose XP and place on Focus would be in every other check. The explorer keeps it. */
+    begin: async () => {
+      await button('Go to Focus').tap()
+      await button(/Learn the ropes/).tap()
+      await button('Delete quest').tap()
+      await button('Delete, keeping its XP').tap()
+      await page.getByRole('dialog').waitFor({ state: 'detached' })
+    },
     /** Puts a finger on something and leaves it there for this long. */
     hold: async (label, ms = 600) => {
       const spot = button(label)
@@ -138,7 +146,7 @@ async function newcomer(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await shot('today')
   check('setup ends with one spell and two cantrips', (await line()) === '0 of 1 spell cast' && (await sees('0/2 cantrips')))
   const gain = page.locator('.xp-gain')
@@ -201,7 +209,7 @@ async function hurried(me) {
   await shot('cantrips')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await tap(/^Prepare a spell/)
   await tap('New spell')
   await page.getByLabel('Name your new spell').fill('Clean the garage')
@@ -254,7 +262,7 @@ async function ownThing(me) {
   await tap('Next')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   check('what they typed can be their first spell', (await line()) === '0 of 1 spell cast' && (await sees('Clean the garage')))
 }
 
@@ -274,7 +282,7 @@ async function returning(me) {
   await tap('Floss')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await debug('Next day', 7)
   await shot('back')
   check('a new day is open', (await line()) === 'Your spellbook is open')
@@ -309,7 +317,7 @@ async function regular(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   const top = async () => (await page.locator('.subtabs').boundingBox()).y
   const before = await top()
   await debug('Fill the XP bar')
@@ -392,7 +400,7 @@ async function holdingOff(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await tap(/^Prepare a spell/)
   await tap('New spell')
   await tap('Ward')
@@ -436,7 +444,7 @@ async function curious(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   const touch = await page.context().newCDPSession(page)
   const finger = (type, x, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
   const drag = async (dx, dy, from = 500) => {
@@ -524,7 +532,7 @@ async function keeper(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await section('Spellbook')
   await tap(/^Walk 10 minutes/)
   const { id } = (await stored()).spells[0]
@@ -606,7 +614,7 @@ async function sharer(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await section('Spellbook')
   await tap('Go to bed on time')
   check('nothing to share before anything is done', (await button(/^Share/).count()) === 0)
@@ -666,7 +674,7 @@ async function sipper(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   const save = await stored()
   const levelLog = Array.from({ length: 10 }, (_, i) => ({ level: i + 1, date: save.today }))
   await page.evaluate((s) => localStorage.setItem('spell-slots/v2', s), JSON.stringify({ ...save, spells: [{ ...save.spells[0], name: 'Walk 40 minutes', catalogId: 'walk-40' }], level: 10, seenLevel: 10, xp: 4300, levelLog }))
@@ -762,7 +770,7 @@ async function daily(me) {
   await tap('Next')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await me.levelUp()
   check('nothing mentions repeating until the menu is opened', !(await page.getByText(/repeat/i).count()))
   await tap('Change Walk 10 minutes')
@@ -809,7 +817,7 @@ async function buzzed(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   if (!(await page.getByRole('button', { name: /^Walk 10 minutes/ }).count())) {
     await tap(/^Prepare a spell/)
     await choose(/^Walk 10 minutes/)
@@ -903,7 +911,7 @@ async function listener(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await tap(/^Make the bed/)
   check('silent until turned on', (await heard()) === 0)
   await tap(/^Make the bed/)
@@ -971,7 +979,7 @@ async function holder(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   if (!(await button(/^Walk 10 minutes/).count())) {
     await tap(/^Prepare a spell/)
     await choose(/^Walk 10 minutes/)
@@ -1067,7 +1075,7 @@ async function resting(me) {
   await tap('Make the bed')
   await tap('Next')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await levelUp(3)
   await tap(/^Prepare a spell/)
   check('the sheet says fewer is fine', await sees('Choose up to 3 spells. Fewer is fine.'))
@@ -1114,6 +1122,57 @@ async function resting(me) {
   await shot('progress')
 }
 
+/** Follows the quest new players get, by doing things and by being shown where, then deletes it. */
+async function explorer(me) {
+  const { page, button, check, tap, hold, choose, section, sees, shot } = me
+  const done = () => page.evaluate(() => {
+    const quest = JSON.parse(localStorage.getItem('spell-slots/v2')).quests.find((q) => q.id === 'intro')
+    return quest ? quest.groups.flatMap((g) => g.tasks).filter((t) => t.doneOn).map((t) => t.id.replace('intro-', '')).join() : 'gone'
+  })
+  const list = () => tap(/Learn the ropes/)
+  await tap('Get started')
+  await tap('Skip for now')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Prepare a spell 1 slot free')
+  await page.getByRole('dialog').getByRole('button', { name: 'Walk 10 minutes' }).tap()
+  await choose('Done')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Next')
+  check('setup’s look at the skill tree doesn’t count', !(await sees('Learn the ropes')))
+  await tap('Go to Focus')
+  await shot('start')
+  check('it waits on Focus with nothing done', (await sees(/8 tasks to do/)) && (await done()) === '')
+  await hold(/^Walk 10 minutes/)
+  await button(/^Prepare a spell for tomorrow|^Cast a cantrip/).waitFor()
+  check('casting completes its step', (await done()) === 'cast')
+  await list()
+  await shot('list')
+  check('no step can be ticked by hand', (await page.locator('dialog [aria-pressed]').count()) === 0)
+  await choose('Show me: Visit the skill tree')
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  check('it shows the skill tree', (await done()) === 'cast,tree' && (await button('Skill tree').getAttribute('aria-pressed')) === 'true')
+  check('and keeps the keyboard’s place', await page.evaluate(() => document.activeElement !== document.body))
+  await section('Focus')
+  await list()
+  await choose('Show me: See what earned you XP')
+  await page.getByRole('dialog', { name: 'XP log' }).waitFor()
+  check('it opens the XP log', (await done()) === 'cast,tree,xp')
+  await page.keyboard.press('Escape')
+  await list()
+  await choose('Show me: Prepare a spell for tomorrow')
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  check('it goes to Tomorrow', (await button(/^Tomorrow/).getAttribute('aria-pressed')) === 'true')
+  await section('Focus')
+  await list()
+  await choose('Delete quest')
+  await choose('Delete, keeping its XP')
+  check('deleting it takes it off Focus', !(await sees(/Learn the ropes/)) && (await done()) === 'gone')
+  await page.reload()
+  check('and it stays gone', !(await sees(/Learn the ropes/)))
+}
+
 /** Has gifts to buy: makes a quest, does it out of order over a few days, sets it aside, and finishes it. */
 async function quester(me) {
   const { page, button, check, tap, choose, section, top, sees, debug, shot } = me
@@ -1125,7 +1184,7 @@ async function quester(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await section('Spellbook')
   await top('Quests')
   await tap(/^Quest /)
@@ -1146,7 +1205,7 @@ async function quester(me) {
   await tap('Next')
   check('going back and on keeps the edits', await sees('Ask what Ben likes'))
   await tap('Create quest')
-  check('the quest is kept with what was typed last', (await sees('4 tasks to do')) && (await state()).quests[0].groups[1].tasks.length === 2)
+  check('the quest is kept with what was typed last', (await sees('4 tasks to do')) && (await state()).quests.find((q) => q.name === 'Gift shopping').groups[1].tasks.length === 2)
   check('nothing can be ticked in the Spellbook', (await page.locator('main [aria-pressed]:not(.segments *)').count()) === 0)
 
   await section('Focus')
@@ -1169,14 +1228,14 @@ async function quester(me) {
   await debug('Next day')
   await tap(/^Ana: Buy it Gift shopping/)
   await page.getByRole('dialog').getByRole('button', { name: 'Choose a gift' }).tap({ force: true })
-  check('an earlier day can’t be undone', (await state()).quests[0].groups[0].tasks[0].doneOn !== null)
+  check('an earlier day can’t be undone', (await state()).quests.find((q) => q.name === 'Gift shopping').groups[0].tasks[0].doneOn !== null)
   await choose('Done')
   await section('Spellbook')
   await top('Quests')
   await tap('Edit Gift shopping')
   await page.getByLabel('Add to Ben').fill('Write a card')
   await choose('Set aside')
-  check('setting aside keeps what was typed', (await state()).quests[0].groups[1].tasks.length === 3)
+  check('setting aside keeps what was typed', (await state()).quests.find((q) => q.name === 'Gift shopping').groups[1].tasks.length === 3)
   await section('Focus')
   check('one set aside leaves today', !(await sees(/Gift shopping/)))
   await section('Spellbook')
@@ -1212,7 +1271,7 @@ async function campaigner(me) {
   await tap('Skip for now')
   await tap('Skip for now')
   await tap('Next')
-  await tap('Go to Focus')
+  await me.begin()
   await levelUp(2)
   await section('Spellbook')
   await top('Quests')
@@ -1253,9 +1312,14 @@ async function campaigner(me) {
   await top('Quests')
   await tap('Open A calmer house')
   await choose('Prepare for today')
+  check('the map marks the day that is next', (await page.locator('.map [aria-current="step"]').getAttribute('aria-label')) === 'Day 2, next')
+  check('the map shows nothing missed after days off', (await page.locator('.map .is-done').count()) === 1 && !(await sees(/missed/i)))
+  await choose('Day 5')
+  check('a stop shows what its day holds', await sees('Vacuum the living room'))
   await shot('running')
+  await choose('Day 2, next')
   await choose('Leave out Clear the space by the front door')
-  await choose('Done')
+  await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).tap()
   check('a step can be left out', await sees('Day 3 of 14 is next'))
   check('a month counts the days held', await sees(/1 day held · Until/))
   await tap('Open A dry month')
@@ -1348,6 +1412,7 @@ try {
     person('hurried', hurried),
     person('own-thing', ownThing),
     person('resting', resting),
+    person('explorer', explorer),
     person('quester', quester),
     person('campaigner', campaigner),
     person('returning', returning),

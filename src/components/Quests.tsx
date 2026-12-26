@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { nextTask, questsToday, taskLabel, tasksOf } from '../game/quests'
+import { hintFor } from '../game/intro'
+import { isIntro, nextTask, questsToday, taskLabel, tasksOf } from '../game/quests'
+import { knownCantrips } from '../game/state'
 import type { Quest, QuestTask } from '../game/types'
+import type { Place, Tab } from '../place'
 import { useGame } from '../store'
 import { count } from '../ui/count'
 import { CheckIcon, ChevronRightIcon } from '../ui/icons'
@@ -19,8 +22,13 @@ export function tally(tasks: QuestTask[]): string {
   return done === 0 ? `${count(tasks.length, 'task')} to do` : `${done} of ${tasks.length} done`
 }
 
+interface ShowProps {
+  open: (tab: Tab, page?: Partial<Place>) => void
+  openLog: () => void
+}
+
 /** Everything on today that needs no slot and is only done once: a line for each open quest, then the side quest. */
-export function Quests() {
+export function Quests({ open, openLog }: ShowProps) {
   const { state } = useGame()
   const [openId, setOpenId] = useState<string | null>(null)
   const quests = questsToday(state)
@@ -32,17 +40,32 @@ export function Quests() {
         <span className="section-note">No slot needed</span>
       </div>
       {quests.map((q) => (
-        <QuestLine quest={q} onOpen={() => setOpenId(q.id)} key={q.id} />
+        isIntro(q) && !q.doneOn
+          ? <IntroLine quest={q} onOpen={() => setOpenId(q.id)} key={q.id} />
+          : <QuestLine quest={q} onOpen={() => setOpenId(q.id)} key={q.id} />
       ))}
       <SideQuest />
-      {opened ? <QuestSheet quest={opened} onClose={() => setOpenId(null)} /> : null}
+      {opened && isIntro(opened) ? <IntroSheet quest={opened} open={open} openLog={openLog} onClose={() => setOpenId(null)} /> : null}
+      {opened && !isIntro(opened) ? <QuestSheet quest={opened} onClose={() => setOpenId(null)} /> : null}
     </section>
+  )
+}
+
+/** What a quest's line says. It changes by itself, so it keeps room for the longest thing it can say today. */
+function LineText({ quest, name, note }: { quest: Quest; name: string; note: string }) {
+  const { state } = useGame()
+  const names = quest.groups.flatMap((g) => g.tasks.filter((t) => !t.doneOn || t.doneOn === state.today).map((t) => taskLabel(g, t)))
+  return (
+    <span className="quest-body">
+      <span className="cantrip-name"><Room of={[quest.name, ...names]}>{name}</Room></span>
+      <small><Room of={[`${quest.name} · ${tally(tasksOf(quest))}`, FINISH]}>{note}</Room></small>
+    </span>
   )
 }
 
 /** A quest's next task. The box completes it, and the rest of the line opens the whole list. */
 function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
-  const { state, dispatch } = useGame()
+  const { dispatch } = useGame()
   /** Read out when the line moves on by itself. */
   const [said, setSaid] = useState('')
   const [ticked, setTicked] = useState<string | null>(null)
@@ -62,14 +85,7 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
   const just = group ? { group, task: group.tasks.find((t) => t.id === ticked)! } : null
   const shown = just ?? nextTask(quest)
 
-  // The line changes by itself, so it keeps room for the longest thing it can say today.
-  const names = [quest.name, ...quest.groups.flatMap((g) => g.tasks.filter((t) => !t.doneOn || t.doneOn === state.today).map((t) => taskLabel(g, t)))]
-  const body = (name: string, note: string) => (
-    <span className="quest-body">
-      <span className="cantrip-name"><Room of={names}>{name}</Room></span>
-      <small><Room of={[`${quest.name} · ${tally(tasksOf(quest))}`, FINISH]}>{note}</Room></small>
-    </span>
-  )
+  const body = (name: string, note: string) => <LineText quest={quest} name={name} note={note} />
 
   const announced = <span className="sr-only" aria-live="polite">{said}</span>
 
@@ -124,6 +140,74 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
   )
 }
 
+/** The intro's next step. Its box isn't a button, because the step completes when it is done in the app. */
+function IntroLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
+  const next = nextTask(quest)
+  const first = useRef(next?.task.id)
+  if (!next) return null
+  return (
+    <div className="cantrip quest-line">
+      <span className="sr-only" aria-live="polite">{next.task.id === first.current ? '' : `Next: ${next.task.name}`}</span>
+      <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
+        <span className="cantrip-box" />
+        <LineText quest={quest} name={next.task.name} note={`${quest.name} · ${tally(tasksOf(quest))}`} />
+        <ChevronRightIcon />
+      </button>
+    </div>
+  )
+}
+
+/** Every step of the intro, with a way to the screen each is done on. */
+function IntroSheet({ quest, open, openLog, onClose }: ShowProps & { quest: Quest; onClose: () => void }) {
+  const { state } = useGame()
+  /** Steps done right here, or by carrying on, have nowhere to go. */
+  const ways: Record<string, (() => void) | undefined> = {
+    'intro-cantrip': knownCantrips(state).length === 0 ? () => open('spellbook', { shelf: 'cantrips' }) : undefined,
+    'intro-ahead': () => open('today', { day: 'tomorrow' }),
+    'intro-tree': () => open('spellbook', { shelf: 'tree' }),
+    'intro-own': () => open('spellbook'),
+    'intro-xp': openLog,
+    'intro-ward': () => open('today', { day: 'tomorrow' }),
+  }
+  return (
+    <Sheet
+      title={quest.name}
+      subtitle={quest.doneOn ? 'Quest complete' : `${tally(tasksOf(quest))}. Each step ticks itself when you do it.`}
+      onClose={onClose}
+      footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
+    >
+      {quest.groups.map((g) => (
+        <section className="quest-group" data-tier="0" key={g.id}>
+          <div className="section-head">
+            <h3 className="section-title">{g.name}</h3>
+            <span className="section-note">{tally(g.tasks)}</span>
+          </div>
+          {g.tasks.map((t) => {
+            const show = t.doneOn ? undefined : ways[t.id]
+            return (
+              <div className={t.doneOn ? 'cantrip done' : 'cantrip'} key={t.id}>
+                <div className="cantrip-main">
+                  <span className="cantrip-box">{t.doneOn ? <CheckIcon /> : null}</span>
+                  <span className="quest-body">
+                    <span className="cantrip-name">{t.name}</span>
+                    {t.doneOn ? <span className="sr-only"> Done</span> : <small>{hintFor(t.id)}</small>}
+                  </span>
+                </div>
+                {show ? (
+                  <button className="btn small quest-show" aria-label={`Show me: ${t.name}`} onClick={() => { onClose(); show() }}>
+                    Show me
+                  </button>
+                ) : null}
+              </div>
+            )
+          })}
+        </section>
+      ))}
+      {quest.doneOn ? null : <DeleteQuest quest={quest} onDelete={onClose} />}
+    </Sheet>
+  )
+}
+
 function QuestSheet({ quest, onClose }: { quest: Quest; onClose: () => void }) {
   const { dispatch } = useGame()
   return (
@@ -175,5 +259,30 @@ export function TaskList({ quest, onToggle }: { quest: Quest; onToggle?: (taskId
         </section>
       ))}
     </>
+  )
+}
+
+export function DeleteQuest({ quest, onDelete }: { quest: Quest; onDelete: () => void }) {
+  const { dispatch } = useGame()
+  const [confirming, setConfirming] = useState(false)
+  return (
+    <div className="danger-zone">
+      {confirming ? (
+        <>
+          <button
+            className="btn danger small"
+            onClick={() => {
+              dispatch({ type: 'deleteQuest', questId: quest.id })
+              onDelete()
+            }}
+          >
+            Delete, keeping its XP
+          </button>
+          <button className="btn ghost small" onClick={() => setConfirming(false)}>Keep it</button>
+        </>
+      ) : (
+        <button className="btn ghost small" onClick={() => setConfirming(true)}>Delete quest</button>
+      )}
+    </div>
   )
 }

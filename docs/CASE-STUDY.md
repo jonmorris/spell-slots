@@ -380,6 +380,7 @@ At level 10 the owner found the climb slow. The numbers agreed: a level there to
 down to reach level 20 in about six months, and nobody lost a level. Cantrips such as a
 glass of water became repeatable at the same time, with a count but no target. Soon after,
 cantrips left the skill tree they never appeared on: now 20 in five simple categories, plus your own.
+Then six of them shrank, because doing the dishes is a real task and washing one dish isn't.
 
 The owner then asked for a reward for finishing everything prepared, so that a busy day is
 planned small. A streak was the obvious form, and the wrong one, because one bad day would
@@ -491,5 +492,7 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Sorted the Spellbook into three pages by how long things take |
 | 2026-12-26 | 9 | Got the app ready for its own address, with releases kept apart from the preview |
 | 2026-12-26 | 13 | Tried small announcements for round numbers of spells and days, counted in total and never in a row |
+| 2026-12-26 | 13 | Tried an intro quest that goes on teaching after setup, with steps that complete when you do them |
 | 2026-12-26 | 13 | Gave gold a meaning: where you are and what you've done |
+| 2026-12-26 | 13 | Shrank the cantrips that were really spells |
 | 2026-12-26 | 13 | Stopped text that comes and goes from moving the page, with a check that measures it |

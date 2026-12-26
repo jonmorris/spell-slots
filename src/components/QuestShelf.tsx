@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { openRuns, runDates } from '../game/campaigns'
+import { isMonth, nextDay, openRuns, planOf, runDates } from '../game/campaigns'
 import { challengeById } from '../game/challenges'
 import { formatDay } from '../game/date'
 import { challengeName } from '../game/longterm'
-import { openQuests, tasksOf } from '../game/quests'
+import { isIntro, openQuests, tasksOf } from '../game/quests'
 import type { Campaign, Quest } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { CampaignLine } from './CampaignMap'
 import { CampaignSheet, NewCampaign } from './Campaigns'
 import { challengesOffered, NewChallenge } from './Challenges'
 import { KindRow, UnderWayRow } from './LongerWork'
@@ -15,7 +16,7 @@ import { NewQuest } from './NewQuest'
 import { QuestBoard } from './QuestBoard'
 import { QuestEditor } from './QuestEditor'
 import { ChooseCampaign, RunSheet, standing } from './ReadyCampaigns'
-import { tally, TaskList } from './Quests'
+import { DeleteQuest, tally, TaskList } from './Quests'
 
 type Kind = 'quest' | 'ready' | 'campaign' | 'challenge'
 
@@ -40,14 +41,14 @@ export function QuestShelf() {
   const close = () => setOpenId(null)
   const changeable = (q: Quest) => !q.doneOn || q.doneOn === state.today
 
-  const row = (id: string, name: string, note: string) => (
+  const row = (id: string, name: string, note: string, label = 'Edit') => (
     <UnderWayRow name={name} note={note} key={id}>
-      <button className="btn small" aria-label={`Edit ${name}`} onClick={() => setOpenId(id)}>
-        Edit
+      <button className="btn small" aria-label={`${label} ${name}`} onClick={() => setOpenId(id)}>
+        {label}
       </button>
     </UnderWayRow>
   )
-  const questRow = (q: Quest) => row(q.id, q.name, `Quest · ${tally(tasksOf(q))}`)
+  const questRow = (q: Quest) => row(q.id, q.name, `Quest · ${tally(tasksOf(q))}`, isIntro(q) ? 'Open' : 'Edit')
   const campaignRow = (c: Campaign) =>
     row(c.id, c.name, `Campaign · ${c.milestones.filter((m) => m.doneOn).length} of ${c.milestones.length} milestones`)
 
@@ -68,7 +69,7 @@ export function QuestShelf() {
         {quests.length + runs.length + campaigns.length + challenges.length === 0 ? <p className="empty-note">The road is clear. Start one when something comes up.</p> : null}
         {quests.map(questRow)}
         {runs.map((r) => (
-          <UnderWayRow name={r.name} note={`Campaign · ${standing(state, r)}`} key={r.id}>
+          <UnderWayRow name={r.name} note={`Campaign · ${standing(state, r)}`} line={isMonth(r) ? undefined : <CampaignLine length={planOf(state, r).length} next={nextDay(state, r)?.day ?? planOf(state, r).length} />} key={r.id}>
             <button className="btn small" aria-label={`Open ${r.name}`} onClick={() => setOpenId(r.id)}>
               Open
             </button>
@@ -135,14 +136,35 @@ export function QuestShelf() {
       ) : null}
       {campaign ? <CampaignSheet campaign={campaign} onClose={close} /> : null}
       {/* One finished today can still change, in case a task was forgotten. */}
-      {quest && changeable(quest) ? <EditQuest quest={quest} onClose={close} /> : null}
-      {quest?.doneOn && !changeable(quest) ? (
+      {quest && isIntro(quest) && !quest.doneOn ? <ManageIntro quest={quest} onClose={close} /> : null}
+      {quest && changeable(quest) && !isIntro(quest) ? <EditQuest quest={quest} onClose={close} /> : null}
+      {quest?.doneOn && (isIntro(quest) || !changeable(quest)) ? (
         <Sheet title={quest.name} subtitle={`Finished ${formatDay(quest.doneOn, state.today).replace('Yesterday', 'yesterday')}`} onClose={close}>
           <TaskList quest={quest} />
           <DeleteQuest quest={quest} onDelete={close} />
         </Sheet>
       ) : null}
     </>
+  )
+}
+
+/** The intro has nothing to edit, so it can only be set aside or deleted. */
+function ManageIntro({ quest, onClose }: { quest: Quest; onClose: () => void }) {
+  const { dispatch } = useGame()
+  return (
+    <Sheet
+      title={quest.name}
+      subtitle={`${tally(tasksOf(quest))}. Each step ticks itself when you do it.`}
+      onClose={onClose}
+      footer={
+        <button className="btn wide gap-top" onClick={() => { dispatch({ type: 'setAside', questId: quest.id, aside: !quest.aside }); onClose() }}>
+          {quest.aside ? 'Bring back' : 'Set aside'}
+        </button>
+      }
+    >
+      <TaskList quest={quest} />
+      <DeleteQuest quest={quest} onDelete={onClose} />
+    </Sheet>
   )
 }
 
@@ -169,30 +191,5 @@ function EditQuest({ quest, onClose }: { quest: Quest; onClose: () => void }) {
     >
       <DeleteQuest quest={quest} onDelete={onClose} />
     </QuestEditor>
-  )
-}
-
-function DeleteQuest({ quest, onDelete }: { quest: Quest; onDelete: () => void }) {
-  const { dispatch } = useGame()
-  const [confirming, setConfirming] = useState(false)
-  return (
-    <div className="danger-zone">
-      {confirming ? (
-        <>
-          <button
-            className="btn danger small"
-            onClick={() => {
-              dispatch({ type: 'deleteQuest', questId: quest.id })
-              onDelete()
-            }}
-          >
-            Delete, keeping its XP
-          </button>
-          <button className="btn ghost small" onClick={() => setConfirming(false)}>Keep it</button>
-        </>
-      ) : (
-        <button className="btn ghost small" onClick={() => setConfirming(true)}>Delete quest</button>
-      )}
-    </div>
   )
 }
