@@ -3,6 +3,7 @@ import { isEligible, MASTERY, masteryProgress, masteryReviews } from '../game/ma
 import { cantripInfo, cantripLimit, knownCantrips } from '../game/state'
 import type { GameState, Spell } from '../game/types'
 import { useGame } from '../store'
+import { Select } from '../ui/Select'
 import { SpellEditor } from './SpellEditor'
 
 /** The spells asking whether they still take effort. */
@@ -120,12 +121,12 @@ function Learn({ spell, onCancel }: { spell: Spell; onCancel: () => void }) {
       {full ? (
         <div className="field">
           <label htmlFor={`replace-${spell.id}`}>Your cantrips are full. Swap out</label>
-          <select id={`replace-${spell.id}`} value={replace} onChange={(e) => setReplace(e.target.value)}>
+          <Select id={`replace-${spell.id}`} value={replace} onChange={(e) => setReplace(e.target.value)}>
             <option value="">Choose one</option>
             {known.map((e) => (
               <option key={e.cantripId} value={e.cantripId}>{cantripInfo(state, e)?.name}</option>
             ))}
-          </select>
+          </Select>
         </div>
       ) : null}
       <div className="card-actions">

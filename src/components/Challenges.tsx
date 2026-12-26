@@ -5,6 +5,7 @@ import { INTERESTS, interestById } from '../game/interests'
 import { challengeName, challengeProgress } from '../game/longterm'
 import type { InterestId } from '../game/types'
 import { useGame } from '../store'
+import { Select } from '../ui/Select'
 import { AddBook } from './ShelfBook'
 import { SpellPicker } from './SpellPicker'
 
@@ -17,7 +18,7 @@ export function Specialization() {
       </div>
       <div className="field">
         <label htmlFor="interest">Your interest</label>
-        <select
+        <Select
           id="interest"
           value={state.interest ?? ''}
           onChange={(e) => dispatch({ type: 'setInterest', interest: (e.target.value || null) as InterestId | null })}
@@ -26,7 +27,7 @@ export function Specialization() {
           {INTERESTS.map((i) => (
             <option key={i.id} value={i.id}>{i.name}</option>
           ))}
-        </select>
+        </Select>
       </div>
     </section>
   )
