@@ -38,7 +38,7 @@ export function SessionSheet({ item, onClose }: { item: Item; onClose: () => voi
       }
     >
       <div className="field">
-        <label htmlFor="session-amount">How many {goal.unit}?</label>
+        <label htmlFor="session-amount">How many {goal.unit} this time?</label>
         <input id="session-amount" type="number" min={0} step="any" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </div>
       {/* Keeps its room, so the box above stays put while someone types in it. */}

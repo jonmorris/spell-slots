@@ -23,7 +23,7 @@ export function standing(state: GameState, run: CampaignRun): string {
   if (run.doneOn) return daysSoFar(state, run)
   if (!isMonth(run)) {
     const from = nextDate(state, run)
-    return `${unitOf(planFor(run))} ${nextDay(state, run)?.day ?? 1} of ${planOf(state, run).length} is next${from > addDays(state.today, 1) ? `, from ${formatDate(from)}` : ''}`
+    return `Next up: ${unitOf(planFor(run)).toLowerCase()} ${nextDay(state, run)?.day ?? 1} of ${planOf(state, run).length}${from > addDays(state.today, 1) ? `, any time from ${formatDate(from)}` : ''}`
   }
   if (run.startsOn > state.today) return `Starts ${formatDate(run.startsOn)}`
   const until = `Until ${formatDate(run.endsOn!)}`
@@ -37,7 +37,7 @@ export function ChooseCampaign({ onClose }: { onClose: () => void }) {
   if (picked) return <StartCampaign key={picked.id} campaign={picked} onBack={() => setPicked(null)} onClose={onClose} />
   const why = (c: ReadyCampaign) => notNow(state, c)?.replace(/^./, (x) => x.toUpperCase())
   return (
-    <Sheet key="choose" title="Choose a campaign" subtitle="Each one puts its spells in your slots for you. Do one at a time, plus a month of one thing if you like. A day off costs nothing." onClose={onClose}>
+    <Sheet key="choose" title="Choose a campaign" subtitle="Pick one, and each day’s spells go into your slots for you. You can do one at a time, plus a month-long one from the end of this list. Rest whenever you need to." onClose={onClose}>
       {CAMPAIGN_GROUPS.map((group) => (
         <section className="campaign-group" key={group.name}>
           <h3 className="section-title">{group.name}</h3>
@@ -86,12 +86,12 @@ export function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCa
           <p className="section-note" role="status">{missing}</p>
           {now.length + later.length > 0 ? (
             <p className="section-note block">
-              {now.length > 0 ? `Starting today ends ${names(now)}. ` : ''}
-              {later.length > 0 ? `Starting on ${formatDate(first)} ends ${names(later)} by then. ` : ''}
-              What you did counts{campaign.kind === 'plan' ? ', and you can pick it up again later' : ''}.
+              {now.length > 0 ? `If you start today, ${names(now)} will end. ` : ''}
+              {later.length > 0 ? `If you start on ${formatDate(first)}, ${names(later)} will end first. ` : ''}
+              You keep what you’ve done{campaign.kind === 'plan' ? ', and you can pick it up again later' : ''}.
             </p>
           ) : null}
-          {old ? <button className="btn primary wide gap-top" onClick={() => start(undefined, true)}>Go on from {unitOf(planFor(old)).toLowerCase()} {nextDay(state, old)?.day}</button> : null}
+          {old ? <button className="btn primary wide gap-top" onClick={() => start(undefined, true)}>Carry on from {unitOf(planFor(old)).toLowerCase()} {nextDay(state, old)?.day}</button> : null}
           <button className={old ? 'btn wide gap-top' : 'btn primary wide gap-top'} onClick={() => start()}>{old ? 'Start over' : 'Start today'}</button>
           {campaign.kind === 'month' ? <button className="btn wide gap-top" onClick={() => start(first)}>Start on {formatDate(first)}</button> : null}
           <button className="btn ghost wide gap-top" onClick={onBack}>Back</button>
@@ -99,14 +99,14 @@ export function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCa
       )}
     >
       {campaign.kind === 'plan' && campaign.days.flat().some((s) => s.how) ? (
-        <p className="day-sub">The ⋯ on Focus shows how to do each one, and a smaller version that counts the same.</p>
+        <p className="day-sub">On Focus, tap ⋯ to see how to do a step. There’s a smaller version for hard days, and it counts the same.</p>
       ) : null}
       {campaign.kind === 'plan' && campaign.note ? <p className="day-sub">{campaign.note}</p> : null}
       {campaign.kind === 'plan' ? <Guide plan={campaign} /> : null}
       {campaign.kind === 'plan' ? (
         <PlanDays plan={campaign} />
       ) : (
-        <p className="day-sub">It uses 1 slot a day for a month. Only the days you {campaign.catalogId ? 'hold' : 'do'} it are counted.</p>
+        <p className="day-sub">It uses 1 slot a day for a month. Every day you {campaign.catalogId ? 'hold' : 'do'} it counts.</p>
       )}
       {pick ? (
         <PickList
@@ -171,7 +171,7 @@ export function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => vo
       onClose={onClose}
       footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
     >
-      {run.doneOn || hasSpell(state, run) ? null : <p className="section-note block">Its spell isn’t in your Spellbook now, so there’s nothing to prepare. Put it back, or end this campaign.</p>}
+      {run.doneOn || hasSpell(state, run) ? null : <p className="section-note block">This campaign’s spell isn’t in your Spellbook anymore. Put it back to carry on, or end the campaign.</p>}
       {date ? (
         <button className="btn wide" onClick={() => dispatch({ type: 'prepareRun', runId: run.id, date })}>
           Prepare for {formatDay(date, state.today).toLowerCase()}
@@ -201,7 +201,7 @@ export function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => vo
                 onClose()
               }}
             >
-              End it, keeping what you did
+              End it, but keep what you did
             </button>
             <button className="btn ghost small" onClick={() => setConfirming(false)}>Keep going</button>
           </>

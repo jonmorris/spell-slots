@@ -150,7 +150,6 @@ interface NodeSheetProps {
 function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetProps) {
   const { state, dispatch } = useGame()
   const { entry, needs, status, tier } = node
-  const below = needs && state.spells.some((s) => s.catalogId === needs.spell && !s.archived)
   return (
     <Sheet title={entry.name} subtitle={`${from?.name ?? branch} · Tier ${tier}`} onClose={onClose}>
       {status === 'open' ? (
@@ -171,8 +170,8 @@ function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetPro
           {needs.done > 0 ? (
             <div className="tree-bar" aria-hidden="true"><i style={{ width: `${(needs.done / needs.times) * 100}%` }} /></div>
           ) : null}
-          <p>{needs.done > 0 ? `${needs.done} of ${needs.times} days of ${needs.name}` : `Opens after ${needs.times} days of ${needs.name}`}</p>
-          <p className="section-note">The days don’t have to be in a row, and you keep both.</p>
+          <p>{needs.done > 0 ? `You’ve done “${needs.name}” on ${needs.done} day${needs.done === 1 ? '' : 's'}. This opens at ${needs.times}.` : `Do “${needs.name}” on ${needs.times} days to open this.`}</p>
+          <p className="section-note">The days don’t have to be in a row, and you keep the easier spell too.</p>
           <button
             className="btn primary wide gap-top"
             onClick={() => {
@@ -180,7 +179,7 @@ function NodeSheet({ node, branch, from, onPick, onBook, onClose }: NodeSheetPro
               onPick(needs.spell)
             }}
           >
-            {below ? `Prepare ${needs.name}` : `See ${needs.name}`}
+            See {needs.name}
           </button>
           <button
             className="btn wide gap-top"

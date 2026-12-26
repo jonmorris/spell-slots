@@ -44,31 +44,31 @@ const off = (...names: string[]) => names.map((name) => ({ name, on: false }))
 /** Drafts. Each is a start the player can change, not a plan to follow. */
 export const TEMPLATES: QuestTemplate[] = [
   {
-    id: 'gifts', name: 'Shop for gifts', about: 'Who is it for?',
+    id: 'gifts', name: 'Shop for gifts', about: 'A short list for each person',
     ask: { title: 'Who are you shopping for?', label: 'Add a person', many: true },
     called: () => 'Gift shopping',
     choose: 'What does each gift need?',
     tasks: [...on('Choose a gift', 'Buy it', 'Wrap it'), ...off('Mail it')],
   },
   {
-    id: 'trip', name: 'Plan a trip', about: 'Where are you going?',
+    id: 'trip', name: 'Plan a trip', about: 'Travel, a place to stay and packing',
     ask: { title: 'Where are you going?', label: 'Place', example: 'The coast', many: false },
     called: (place) => (place ? `Trip: ${place}` : 'Plan a trip'),
     choose: 'What needs doing?',
-    tasks: [...on('Pick the dates', 'Book how to get there', 'Book somewhere to stay', 'Write a packing list', 'Pack'), ...off('Check passports', 'Ask someone to water the plants')],
+    tasks: [...on('Pick the dates', 'Book your travel', 'Book somewhere to stay', 'Write a packing list', 'Pack'), ...off('Check passports', 'Ask someone to water the plants')],
   },
   {
-    id: 'party', name: 'Throw a party', about: 'What needs sorting?',
+    id: 'party', name: 'Throw a party', about: 'Guests, food and getting ready',
     called: () => 'Throw a party',
-    choose: 'What needs sorting?',
+    choose: 'What needs doing?',
     tasks: [...on('Pick a date', 'Invite people', 'Plan the food', 'Buy food and drinks', 'Tidy up'), ...off('Order a cake', 'Make a playlist', 'Put up decorations')],
   },
   {
-    id: 'room', name: 'Clear out a room', about: 'Which room?',
+    id: 'room', name: 'Clear out a room', about: 'What to keep, what goes, and a clean floor',
     ask: { title: 'Which room?', label: 'Room', example: 'Garage', many: false },
     called: (room) => (room ? `Clear out: ${room}` : 'Clear out a room'),
     choose: 'What needs doing?',
-    tasks: [...on('Take out the trash', 'Sort what to keep', 'Give away what you don’t need', 'Put everything back', 'Clean the floor'), ...off('Sell something', 'Book a trip to the dump')],
+    tasks: [...on('Take out the trash', 'Decide what to keep', 'Give away what you don’t need', 'Put everything back', 'Clean the floor'), ...off('Sell something', 'Take a load to the dump')],
   },
 ]
 

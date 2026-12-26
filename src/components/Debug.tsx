@@ -50,10 +50,10 @@ export function Debug() {
       <p className="section-note block">
         {testing
           ? 'You are testing. Putting your save back undoes everything since you started, including spells you cast.'
-          : 'Sets your level, gives enough XP for the next level, moves to the next day, fills in enough days to be asked about a harder spell on Focus, or gives you the quest new players get. Your save is set aside first, so you can put it back.'}
+          : 'These are for testing. Your save is set aside first, so you can put it back.'}
       </p>
       {state.debugDays ? <p className="section-note block">The app thinks today is {formatLong(state.today)}.</p> : null}
-      {failed ? <p className="section-note block" role="alert">That did not work, so nothing was changed.</p> : null}
+      {failed ? <p className="section-note block" role="alert">That didn’t work, so nothing changed.</p> : null}
     </section>
   )
 }

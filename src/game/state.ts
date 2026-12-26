@@ -465,7 +465,7 @@ const finishedDaysUpTo = (state: GameState, date: string) => Object.values(state
 function bonuses(state: GameState, date: string): XpEntry[] {
   if (!isFinished(getDay(state, date))) return []
   const day = { id: 'day', name: 'Did everything you prepared', xp: BONUS.day }
-  return finishedDaysUpTo(state, date) % 3 === 0 ? [day, { id: 'third', name: 'Three finished days', xp: BONUS.third }] : [day]
+  return finishedDaysUpTo(state, date) % 3 === 0 ? [day, { id: 'third', name: 'Bonus for every 3rd day', xp: BONUS.third }] : [day]
 }
 
 /** Everything completed on a date, with what each is worth. The XP paid and the XP log both come from this. */
@@ -480,7 +480,7 @@ export function xpEntries(state: GameState, date: string): XpEntry[] {
     }),
     ...day.extras.slice(0, PAID_TASKS).map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
     ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: a.xp ?? XP.finish })),
-    ...(day.ahead ? [{ id: 'ahead', name: 'Prepared for tomorrow', xp: XP.ahead }] : []),
+    ...(day.ahead ? [{ id: 'ahead', name: 'Planned tomorrow', xp: XP.ahead }] : []),
     ...bonuses(state, date),
   ]
 }

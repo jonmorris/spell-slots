@@ -14,7 +14,7 @@ import { SideQuest } from './SideQuest'
 /** How long a task stays ticked on its line before the next one takes its place, so a slip can be undone right there. */
 const STAYS = 1600
 
-const FINISH = 'Nothing left to do. Tick it to finish.'
+const FINISH = 'Nothing left to do. Check it off to finish.'
 
 /** How far along a list of tasks is. One not begun says how much there is instead. */
 export function tally(tasks: QuestTask[]): string {
@@ -172,7 +172,7 @@ function IntroSheet({ quest, open, openLog, onClose }: ShowProps & { quest: Ques
   return (
     <Sheet
       title={quest.name}
-      subtitle={quest.doneOn ? 'Quest complete' : `${tally(tasksOf(quest))}. Each step ticks itself when you do it.`}
+      subtitle={quest.doneOn ? 'Quest complete' : `${tally(tasksOf(quest))}. Each one checks itself off when you do it.`}
       onClose={onClose}
       footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
     >
@@ -276,7 +276,7 @@ export function DeleteQuest({ quest, onDelete }: { quest: Quest; onDelete: () =>
               onDelete()
             }}
           >
-            Delete, keeping its XP
+            Delete it, but keep the XP
           </button>
           <button className="btn ghost small" onClick={() => setConfirming(false)}>Keep it</button>
         </>

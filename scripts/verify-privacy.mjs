@@ -65,7 +65,7 @@ try {
   await button('Next').click()
   await button('Next').click()
   await button('Go to Focus').click()
-  await button('Write my own').click()
+  await button('Write your own').click()
   await page.getByLabel('What is it?').fill(SECRET)
   await page.keyboard.press('Enter')
   await section('Spellbook').click()

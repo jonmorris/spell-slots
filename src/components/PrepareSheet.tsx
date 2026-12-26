@@ -9,6 +9,7 @@ import { isAdded, tiersToAdd } from '../game/tiers'
 import type { Item, Spell } from '../game/types'
 import { branchOf, isWard } from '../game/tree'
 import { useGame } from '../store'
+import { count } from '../ui/count'
 import { Sheet } from '../ui/Sheet'
 import { Keep, Room } from '../ui/Still'
 import { CombinationOffer } from './CombinationOffer'
@@ -137,7 +138,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
     // One branch at a time, since the whole tree is too long to scan.
     ...BOOKS.map((branch): PickGroup => {
       const rows = ownOnly ? [] : books.filter((b) => branchOf(b.id) === branch)
-      return { heading: 'Add from the skill tree', title: branch.name, rows, folded: true, ...(branch.ward ? { note: `${rows.length} wards` } : {}) }
+      return { heading: 'Add from the skill tree', title: branch.name, rows, folded: true, ...(branch.ward ? { note: count(rows.length, 'ward') } : {}) }
     }),
   ]
 
@@ -166,7 +167,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   }
 
   const fullLine = `${limit === 1 ? 'Your slot is' : `All ${limit} slots are`} full. Tap a prepared spell to free its slot.`
-  const someLine = `${items.length} prepared. Stop here, or add up to ${free} more.`
+  const someLine = `${items.length} prepared. Stop here, or add ${free > 1 ? 'up to ' : ''}${free} more.`
   const noneLine = limit === 1 ? 'Choose what you want to do.' : `Choose up to ${limit} spells. Fewer is fine.`
 
   return (

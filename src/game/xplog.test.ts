@@ -36,7 +36,7 @@ describe('the XP log', () => {
     s = run(s, { type: 'toggleItem', itemId: getDay(s, s.today).items[0].id })
     expect(names(s)).toEqual([])
     s = run(s, { type: 'prepare', date: '2027-03-02', spellId: s.spells[0].id })
-    expect(names(s)).toEqual([['Prepared for tomorrow']])
+    expect(names(s)).toEqual([['Planned tomorrow']])
     expect(total(s)).toBe(s.xp)
   })
 
@@ -46,7 +46,7 @@ describe('the XP log', () => {
     const s = reload(saved, at(1))
     expect(names(s)).toEqual([['B', ALL]])
     expect(xpLog(s).other).toBe(s.xp - 15)
-    expect(names(cast(run(s, { type: 'tick', now: at(2) }), 'C'))).toEqual([['C', ALL, 'Three finished days'], ['B', ALL]])
+    expect(names(cast(run(s, { type: 'tick', now: at(2) }), 'C'))).toEqual([['C', ALL, 'Bonus for every 3rd day'], ['B', ALL]])
   })
 
   it('never lists more than was paid, in a save that had already moved', () => {

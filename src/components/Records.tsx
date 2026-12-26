@@ -24,8 +24,8 @@ export function Records() {
             <summary>{r.name}</summary>
             <dl className="facts">
               <div>
-                <dt>Longest run</dt>
-                <dd>{count(r.weeks, 'week')}</dd>
+                <dt>Most weeks in a row</dt>
+                <dd>{r.weeks}</dd>
               </div>
               {r.highest.length > 0 ? (
                 <div>

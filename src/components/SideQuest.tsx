@@ -51,7 +51,7 @@ export function SideQuest() {
       <Keep>
         {quest ? null : (
           <button className="btn ghost small" onClick={() => setWriting(true)}>
-            Write my own side quest
+            Write your own side quest
           </button>
         )}
       </Keep>
@@ -70,7 +70,7 @@ function WriteSheet({ onClose }: { onClose: () => void }) {
     onClose()
   }
   return (
-    <Sheet title="Your side quest" subtitle="Something you want to do once. It stays here until you do it or drop it." onClose={onClose}>
+    <Sheet title="Your side quest" subtitle="Something you want to do once. It stays on Focus until you do it or drop it." onClose={onClose}>
       <form onSubmit={add}>
         <div className="field">
           <label htmlFor="side-quest">What is it?</label>

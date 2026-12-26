@@ -23,14 +23,14 @@ function rules(state: GameState): [string, number][] {
   return [
     ['Spell or ward', XP.spell],
     ...(hasTiers(state) ? TIER_XP.slice(1).map((xp, i): [string, number] => [`At tier ${i + 2}${i + 2 === TIER_XP.length ? ' or higher' : ''}`, xp]) : []),
-    [`Cantrip, first ${PAID_CASTS} times a day each`, XP.cantrip],
-    [`Side quest or quest task, first ${PAID_TASKS} a day`, XP.extra],
-    ['Preparing for tomorrow, or making it a rest day, once a day', XP.ahead],
+    [`Each cantrip, the first ${PAID_CASTS} times a day`, XP.cantrip],
+    [`Side quest or quest task, up to ${PAID_TASKS} a day`, XP.extra],
+    ['Planning tomorrow, even as a rest day', XP.ahead],
     ['Doing everything you prepared for a day', BONUS.day],
-    ['Every third day you do that, in a row or not', BONUS.third],
-    ...(finish.length > 0 ? [[`Finishing a ${finish.join(' or ')} you cast for on ${FINISH_DAYS} days or more`, XP.finish] as [string, number]] : []),
-    ...(state.runs.length > 0 ? [[`Finishing a ready-made campaign you worked on for ${FINISH_DAYS} days or more`, XP.finish] as [string, number]] : []),
-    ...(state.quests.length > 0 ? [[`Finishing a quest you worked on for ${FINISH_DAYS} days or more`, XP.finish] as [string, number]] : []),
+    ['Every 3rd day you do that, in a row or not', BONUS.third],
+    ...(finish.length > 0 ? [[`Finishing a ${finish.join(' or ')} after ${FINISH_DAYS} or more days of casting`, XP.finish] as [string, number]] : []),
+    ...(state.runs.length > 0 ? [[`Finishing a ready-made campaign after ${FINISH_DAYS} or more days of work`, XP.finish] as [string, number]] : []),
+    ...(state.quests.length > 0 ? [[`Finishing a quest after ${FINISH_DAYS} or more days of work`, XP.finish] as [string, number]] : []),
     ...(abilityOn(state, 'challenges') || abilityOn(state, 'interest') ? [['Finishing a challenge', XP.finish] as [string, number]] : []),
   ]
 }
@@ -87,7 +87,7 @@ export function XpLog({ onClose }: { onClose: () => void }) {
             <span>+{other.toLocaleString()} XP</span>
           </h3>
           <p className="section-note block">
-            From before the current XP rules, or from the debug buttons. It can’t be split up by day.
+            XP from before this log started, or from the debug buttons.
           </p>
         </section>
       ) : null}

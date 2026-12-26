@@ -31,7 +31,7 @@ const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
   [
     spells > 0 ? `${spells} spell${spells === 1 ? '' : 's'}` : '',
     cantrips > 0 ? `${cantrips} cantrip${cantrips === 1 ? '' : 's'}` : '',
-    extras > 0 ? `${extras} other` : '',
+    extras > 0 ? `${extras} from quests` : '',
   ].filter(Boolean).join(' · ')
 
 export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Page) => void }) {
@@ -88,7 +88,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
 
           <section className="section">
             <div className="section-head">
-              <h2 className="section-title">Level record</h2>
+              <h2 className="section-title">Levels reached</h2>
             </div>
             <dl className="facts">
               {[...state.levelLog].reverse().map((l) => (
@@ -110,7 +110,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
             </div>
             {max > 1 ? (
               <div className="field">
-                <label htmlFor="limit">Spells to prepare in a day</label>
+                <label htmlFor="limit">Slots to use each day</label>
                 <Select
                   id="limit"
                   value={state.preferredLimit ?? ''}
@@ -162,7 +162,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
             ) : null}
             <Switch
               label="Hold to cast"
-              note="Off, a tap casts a spell. Keyboards and screen readers never need to hold."
+              note="When this is off, a tap casts a spell. You never need to hold with a keyboard or screen reader."
               on={state.settings.holdToCast}
               onChange={(value) => dispatch({ type: 'setHoldToCast', value })}
             />

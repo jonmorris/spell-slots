@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_TIERS } from '../game/config'
+import { formatDay } from '../game/date'
 import { freeSlots, getDay } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -79,7 +80,7 @@ export function SpellEditor({ spellId, startAsWard = false, onClose }: Props) {
           </button>
           {room ? (
             <button className="btn grow" onClick={() => save(true)} disabled={blocked || tiers.length > MAX_TIERS}>
-              Save for today
+              Save and prepare
             </button>
           ) : null}
           <button className="btn primary grow" onClick={() => save()} disabled={blocked || tiers.length > MAX_TIERS}>
@@ -94,11 +95,11 @@ export function SpellEditor({ spellId, startAsWard = false, onClose }: Props) {
         <label htmlFor="spell-name">Name</label>
         <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={ward ? 'No alcohol' : 'Call the dentist'} />
       </div>
-      {ward && !spell ? <p className="section-note block">The Wards branch of the skill tree has some to start from.</p> : null}
+      {ward && !spell ? <p className="section-note block">Want ideas? The Wards branch of the skill tree has some.</p> : null}
       {ward ? (
         <div className="field">
           <label htmlFor="ward-notes">Notes (optional)</label>
-          <textarea id="ward-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What counts, and what doesn't" />
+          <textarea id="ward-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What counts, and what doesn’t" />
         </div>
       ) : <>
       <div className="field">
@@ -164,14 +165,14 @@ export function SpellEditor({ spellId, startAsWard = false, onClose }: Props) {
               id="spell-tiers"
               value={tierText}
               onChange={(e) => setTierText(e.target.value)}
-              placeholder={'One per line, up to nine (optional)\n10 minutes\n20 minutes'}
+              placeholder={'One per line, up to 9 (optional)\n10 minutes\n20 minutes'}
             />
-            {tiers.length > MAX_TIERS ? <p className="section-note block">Nine tiers at most. There are {tiers.length}.</p> : null}
+            {tiers.length > MAX_TIERS ? <p className="section-note block">You can have up to {MAX_TIERS} tiers. This has {tiers.length}.</p> : null}
             {spell && spell.pastTiers.length > 0 ? (
               <details className="log">
                 <summary>Earlier tiers</summary>
                 {spell.pastTiers.map((past, i) => (
-                  <p className="section-note block" key={i}>Until {past.until}: {past.tiers.join(', ')}</p>
+                  <p className="section-note block" key={i}>Until {formatDay(past.until, state.today)}: {past.tiers.join(', ')}</p>
                 ))}
               </details>
             ) : null}

@@ -244,7 +244,7 @@ const RUNS = [
     await tap(/^Read the long book/)
     await still('looking at the amount', 'Close')
     await tap(/^Read the long book/)
-    await watch('typing another amount', () => page.getByLabel('How many pages?').tap().then(() => page.keyboard.type('5')), 300)
+    await watch('typing another amount', () => page.getByLabel('How many pages this time?').tap().then(() => page.keyboard.type('5')), 300)
     await tap('Cast')
     await still('answering the question after it', 'Not yet')
   }],

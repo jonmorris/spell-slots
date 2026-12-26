@@ -50,23 +50,23 @@ export function QuestShelf() {
   )
   const questRow = (q: Quest) => row(q.id, q.name, `Quest · ${tally(tasksOf(q))}`, isIntro(q) ? 'Open' : 'Edit')
   const campaignRow = (c: Campaign) =>
-    row(c.id, c.name, `Campaign · ${c.milestones.filter((m) => m.doneOn).length} of ${c.milestones.length} milestones`)
+    row(c.id, c.name, `Campaign · ${c.milestones.length === 0 ? 'No milestones yet' : `${c.milestones.filter((m) => m.doneOn).length} of ${c.milestones.length} milestones`}`)
 
   const ways: [Kind, string, string][] = [
-    ['quest', 'Quest', 'A list of tasks you do once, such as for a trip'],
-    ['ready', 'Campaign', 'A ready-made plan, put in your slots a day at a time'],
+    ['quest', 'Quest', 'A to-do list for one big thing, like planning a trip'],
+    ['ready', 'Campaign', 'A ready-made plan to follow a day at a time. It uses your slots.'],
   ]
-  if (abilityOn(state, 'campaigns')) ways.push(['campaign', 'Your own campaign', 'Milestones, reached by casting spells'])
-  if (challengesOffered(state).length > 0) ways.push(['challenge', 'Challenge', 'A number of casts to reach, with no deadline'])
+  if (abilityOn(state, 'campaigns')) ways.push(['campaign', 'Your own campaign', 'A big project, split into milestones'])
+  if (challengesOffered(state).length > 0) ways.push(['challenge', 'Challenge', 'Aim for a number of casts, at your own pace'])
 
   return (
     <>
-      <p className="day-sub">For anything longer than a day. Do it on Focus.</p>
+      <p className="day-sub">Plan the bigger things here, then do them on Focus.</p>
       <section className="section">
         <div className="section-head">
           <h2 className="section-title">Under way</h2>
         </div>
-        {quests.length + runs.length + campaigns.length + challenges.length === 0 ? <p className="empty-note">The road is clear. Start one when something comes up.</p> : null}
+        {quests.length + runs.length + campaigns.length + challenges.length === 0 ? <p className="empty-note">The road is clear. When something comes up, start it below.</p> : null}
         {quests.map(questRow)}
         {runs.map((r) => (
           <UnderWayRow name={r.name} note={`Campaign · ${standing(state, r)}`} line={isMonth(r) ? undefined : <CampaignLine length={planOf(state, r).length} next={nextDay(state, r)?.day ?? planOf(state, r).length} />} key={r.id}>
@@ -139,7 +139,7 @@ export function QuestShelf() {
       {quest && isIntro(quest) && !quest.doneOn ? <ManageIntro quest={quest} onClose={close} /> : null}
       {quest && changeable(quest) && !isIntro(quest) ? <EditQuest quest={quest} onClose={close} /> : null}
       {quest?.doneOn && (isIntro(quest) || !changeable(quest)) ? (
-        <Sheet title={quest.name} subtitle={`Finished ${formatDay(quest.doneOn, state.today).replace('Yesterday', 'yesterday')}`} onClose={close}>
+        <Sheet title={quest.name} subtitle={`Finished ${formatDay(quest.doneOn, state.today).replace('Today', 'today').replace('Yesterday', 'yesterday')}`} onClose={close}>
           <TaskList quest={quest} />
           <DeleteQuest quest={quest} onDelete={close} />
         </Sheet>
@@ -154,7 +154,7 @@ function ManageIntro({ quest, onClose }: { quest: Quest; onClose: () => void }) 
   return (
     <Sheet
       title={quest.name}
-      subtitle={`${tally(tasksOf(quest))}. Each step ticks itself when you do it.`}
+      subtitle={`${tally(tasksOf(quest))}. Each one checks itself off when you do it.`}
       onClose={onClose}
       footer={
         <button className="btn wide gap-top" onClick={() => { dispatch({ type: 'setAside', questId: quest.id, aside: !quest.aside }); onClose() }}>

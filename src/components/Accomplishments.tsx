@@ -38,10 +38,10 @@ export function Retrospective() {
   const records = activityRecords(state)
   const milestones = state.campaigns.flatMap((c) => c.milestones).filter((m) => m.doneOn).length
   const facts: [string, string | number][] = [
-    ['Began', formatDay(state.enrolledOn, state.today)],
-    ['Days with a spell cast', Object.values(state.days).filter((d) => d.items.some((i) => i.done)).length],
-    ['Different activities', records.length],
-    ['Longest run of weeks', Math.max(0, ...records.map((r) => r.weeks))],
+    ['First day', formatDay(state.enrolledOn, state.today)],
+    ['Days you cast a spell', Object.values(state.days).filter((d) => d.items.some((i) => i.done)).length],
+    ['Different spells and cantrips', records.length],
+    ['Most weeks in a row at one thing', Math.max(0, ...records.map((r) => r.weeks))],
     ['Campaign milestones', milestones],
   ]
   return (

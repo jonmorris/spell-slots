@@ -85,7 +85,7 @@ export function CollectionEditor({ list, collection, onClose }: { list: 'combina
             onClose()
           }}
         >
-          Delete, keeping what's in it
+          Delete, but keep what’s in it
         </button>
       ) : null}
     </Sheet>

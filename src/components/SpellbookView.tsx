@@ -165,7 +165,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
           ) : text.trim() && found.length + combinations.length + cantrips.length === 0 ? (
             <p className="empty-note gap-top">Nothing matches.</p>
           ) : collection && found.length + cantrips.length === 0 ? (
-            <p className="empty-note gap-top">An empty shelf. Edit it to choose what goes here.</p>
+            <p className="empty-note gap-top">An empty shelf. Edit the collection to choose what goes here.</p>
           ) : null}
           {prepared.length > 0 || (!text.trim() && found.length > 0) ? (
             <section className="section">
@@ -173,7 +173,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
                 <h2 className="section-title">Prepared</h2>
                 <span className="section-note">{standing}</span>
               </div>
-              {prepared.length === 0 ? <p className="section-note">{found.some(isPrepared) ? 'Marked in the list below.' : all ? 'Nothing prepared for today or tomorrow.' : 'None of these are prepared.'}</p> : prepared.map(row)}
+              {prepared.length === 0 ? <p className="section-note">{found.some(isPrepared) ? 'What you just prepared is marked below.' : all ? 'Spells you prepare show up here.' : 'None of these are prepared.'}</p> : prepared.map(row)}
             </section>
           ) : null}
           {waiting.length + combinations.length > 0 ? (
@@ -231,7 +231,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
       {shelf === 'tree' ? (
         <>
           <p className="day-sub">
-            Practice a spell to earn the next one.
+            Practice a spell to earn a harder one.
             {booksLeft(state) ? <> <span className="points">{points} skill point{points === 1 ? '' : 's'}</span></> : null}
           </p>
           <SkillTree onOpen={setOpened} />

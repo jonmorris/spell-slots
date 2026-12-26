@@ -1,3 +1,4 @@
+import { count } from '../ui/count'
 import { useState, type ReactNode } from 'react'
 import { CheckIcon } from '../ui/icons'
 import { KindPicker } from './KindPicker'
@@ -123,7 +124,7 @@ export function PickList({ groups, label, create }: PickListProps) {
             {group.heading && group.heading !== shown[i - 1]?.heading ? <h3 className="section-title">{group.heading}</h3> : null}
             <button className="pick-fold" type="button" aria-expanded={unfolded.includes(group.title)} onClick={() => toggle(group.title!)}>
               <span className="pick-name">{group.title}</span>
-              <span className="section-note">{group.note ?? `${group.rows.length} spells`}</span>
+              <span className="section-note">{group.note ?? count(group.rows.length, 'spell')}</span>
             </button>
             {unfolded.includes(group.title) ? group.rows.map(draw) : null}
           </section>

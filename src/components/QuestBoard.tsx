@@ -16,7 +16,7 @@ export function QuestBoard() {
       <div className="section-head">
         <h2 className="section-title">Quest board</h2>
       </div>
-      <p className="section-note block" role="status">Campaigns for {seasonOf(state.today, southern)}. Take one if you like. You can start any of them all year.</p>
+      <p className="section-note block" role="status">A few campaigns that suit {seasonOf(state.today, southern)}. You can start them at any time of year.</p>
       {questBoard(state).map((c) => <KindRow name={c.name} about={c.about} onPick={() => setPicked(c)} key={c.id} />)}
       <button className="btn ghost small gap-top" onClick={() => dispatch({ type: 'setSouthern', value: !southern })}>
         It’s {seasonOf(state.today, !southern)} where I am

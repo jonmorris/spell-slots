@@ -107,7 +107,7 @@ export function CampaignMap({ plan, days, next, onSkip }: CampaignMapProps) {
           ))}
         </div>
       </div>
-      <p className="section-note block">Tap a stop to see what it holds.</p>
+      <p className="section-note block">Tap any {unit.toLowerCase()} to see what’s in it.</p>
     </>
   )
 }

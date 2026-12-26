@@ -55,8 +55,8 @@ export function LevelUpModal({ from, onClose }: { from: number; onClose: () => v
   const gains = [
     now.slots > before.slots ? `Your magic runs deeper: ${now.slots} slots a day` : null,
     now.cantrips > before.cantrips ? `Room for ${now.cantrips} cantrips` : null,
-    booksLeft(state) ? `${count(level - from, 'skill point')} for your skill tree` : null,
-    ...ABILITIES.filter((a) => a.level > from && a.level <= level).map((a) => `New ability: ${a.name}, on your Character screen`),
+    booksLeft(state) ? `${count(level - from, 'skill point')} to open ${level - from === 1 ? 'a new book' : 'new books'}` : null,
+    ...ABILITIES.filter((a) => a.level > from && a.level <= level).map((a) => `New ability: ${a.name}. Turn it on in Character`),
   ].filter(Boolean)
 
   return (

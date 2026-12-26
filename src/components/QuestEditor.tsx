@@ -88,7 +88,7 @@ export function QuestEditor({ title, subtitle, start, saveLabel, onSave, onClose
       <section className="quest-group" aria-label="Another group">
         <InlineAdd
           addOnLeave
-          label="Add a group, like a person"
+          label="Add a group, such as Kitchen"
           onAdd={(group) => setGroups((all) => [...all, { id: newId(), name: group.trim(), tasks: [] }])}
         />
       </section>

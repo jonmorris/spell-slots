@@ -9,7 +9,7 @@ export function WardsToMark({ onShort }: { onShort: () => void }) {
   const { state, dispatch } = useGame()
   const wards = wardsToMark(state)
   if (wards.length === 0) return null
-  const ask = `From yesterday · ${state.settings.holdToCast ? 'Press and hold' : 'Tap'} if it held`
+  const ask = `Held yesterday? ${state.settings.holdToCast ? 'Press and hold' : 'Tap'} to mark it`
   return (
     <section className="section from-yesterday" aria-label="From yesterday">
       {wards.map((item) => (
