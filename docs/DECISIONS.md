@@ -394,8 +394,9 @@ work the same way, as the owner asked: pick any number, then choose the ones to
 start with, and the rest wait in the Spellbook under Not in use. With no more
 picks than places, the choosing step is skipped. The first focus is worded
 as a choice for today only, since the owner wants switching to cost nothing. The
-planning question goes, because nothing uses its answer; the setting stays on the
-Character screen.
+planning question goes, because nothing uses its answer. The setting on the Character screen went
+too on 2026-12-26: the owner pointed out that choosing evening never stops anyone
+planning in the morning.
 
 The suggestions were rewritten the same day. The owner found some, such as
 "Complete one lesson", both vague and specific, and wants the list to show what
