@@ -1,5 +1,6 @@
 import { ABILITIES } from '../abilities'
 import { POINT_BOOKS } from '../books'
+import { CHALLENGES } from '../challenges'
 import { BOOKS, CANTRIPS, HIGHER, SPELLS, type CatalogEntry } from '../catalog'
 import { LEVELS, MAX_LEVEL, XP, tierXp } from '../config'
 import { INTERESTS, VARIATIONS } from '../interests'
@@ -41,9 +42,20 @@ export function broken(): string[] {
   return out
 }
 
-/** Ids an interest names that the catalog no longer has. */
-export const interestLeftovers = () =>
-  INTERESTS.flatMap((i) => i.related.filter((id) => !TREE.some((e) => e.id === id)).map((id) => ({ interest: i.name, id })))
+/** Taken out of the catalog, but still counted for anyone who has a copy. */
+const RETIRED_SPELLS = ['lesson']
+
+/** Rewards that do nothing, or that point to something the app no longer has. */
+export function deadRewards(): string[] {
+  const code = appCode().filter(([path]) => path.includes('/components/')).map(([, text]) => text).join('\n')
+  return [
+    ...ABILITIES.filter((a) => !code.includes(`abilityOn(state, '${a.id}')`)).map((a) => `${a.name}, at level ${a.level}, doesn’t show or change anything`),
+    ...INTERESTS.flatMap((i) => i.related
+      .filter((id) => !RETIRED_SPELLS.includes(id) && !TREE.some((e) => e.id === id))
+      .map((id) => `The ${i.name} specialization counts “${id}”, which isn’t in the catalog`)),
+    ...INTERESTS.filter((i) => !CHALLENGES.some((c) => c.interest === i.id)).map((i) => `The ${i.name} specialization has no challenge`),
+  ]
+}
 
 /** Specialization spells that are also in a book that costs a point. */
 export const freeBookSpells = () =>
@@ -152,10 +164,15 @@ export function levelGifts(): LevelGift[] {
 /** Casts it takes to earn every harder spell there is. */
 export const castsToEarnAll = () => HIGHER.reduce((sum, e) => sum + e.needs.times, 0)
 
+/** The app's own code by file, without tests or this check. */
+function appCode(): [string, string][] {
+  const files = import.meta.glob<string>('../../**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true })
+  return Object.entries(files).filter(([path]) => !path.includes('.test.') && !path.startsWith('./') && !path.includes('/balance/'))
+}
+
 /** Things the rules define that nothing else in the app uses. */
 export function unused(): string[] {
-  const files = import.meta.glob<string>('../../**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true })
-  const app = Object.entries(files).filter(([path]) => !path.includes('.test.') && !path.startsWith('./') && !path.includes('/balance/'))
+  const app = appCode()
   const text = app.map(([, code]) => code).join('\n')
   return app
     .filter(([path]) => /^\.\.\/[^/]+$/.test(path))

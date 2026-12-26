@@ -261,7 +261,7 @@ export interface GameState {
   earned: Earned[]
   bought: Bought[]
   sideQuest: SideQuest | null
-  settings: { reduceMotion: boolean; frame: FrameId }
+  settings: { reduceMotion: boolean; vibrate: boolean; frame: FrameId }
   /** For testing: how many days ahead of the real date the app is. Never on a real save. */
   debugDays?: number
 }

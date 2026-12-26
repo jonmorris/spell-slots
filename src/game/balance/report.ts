@@ -1,7 +1,9 @@
-import { MAX_LEVEL, XP } from '../config'
+import { ABILITIES } from '../abilities'
+import { LEVELS, MAX_LEVEL, XP } from '../config'
+import { MASTERY } from '../mastery'
 import { WAITING, cantripsADay, finishingPays, planProblems, tricks } from './incentives'
 import { CANTRIPS_MOSTLY, EVERYTHING, LIGHT, PLAYERS, TWO_THIRDS, daysToLevels, type Player } from './players'
-import { branches, broken, castsToEarnAll, coverage, freeBookSpells, interestLeftovers, levelGifts, unused } from './structure'
+import { branches, broken, castsToEarnAll, coverage, deadRewards, freeBookSpells, levelGifts, unused } from './structure'
 
 /** Days to the top level the owner agreed to, with the room it has before the check fails. */
 export const TARGETS: { player: Player; from: number; to: number }[] = [
@@ -27,6 +29,7 @@ export function report(): string {
 
   const fails = [
     ...broken(),
+    ...deadRewards(),
     ...planProblems(),
     ...TARGETS.filter((t) => !((total(t.player) ?? Infinity) >= t.from && (total(t.player) ?? Infinity) <= t.to)).map(
       (t) => `${t.player.name}: level ${MAX_LEVEL} takes ${total(t.player) ?? 'over 1,000'} days, not ${t.from} to ${t.to}`),
@@ -42,6 +45,11 @@ export function report(): string {
   if (spare) notes.push(`From level ${spare.level} on, skill points have nothing left to open. ${gifts[gifts.length - 1].sparePoints} of the ${MAX_LEVEL - 1} are never needed.`)
   const empty = gifts.filter((g) => g.gives.length === 0).map((g) => String(g.level))
   if (empty.length) notes.push(`Nothing new comes with level${empty.length > 1 ? 's' : ''} ${list(empty)}, apart from a skill point.`)
+  const lastSlot = LEVELS.filter((l, i) => i > 0 && l.slots > LEVELS[i - 1].slots).pop()!
+  if (lastSlot.level <= MAX_LEVEL / 2) notes.push(`The last new slot comes at level ${lastSlot.level}, on day ${daysFor(EVERYTHING)[lastSlot.level - 1]} of ${total(EVERYTHING)} doing everything. Later levels give mostly optional abilities.`)
+  const mastery = ABILITIES.find((a) => a.id === 'mastery')!
+  const [opens, ready] = [daysFor(EVERYTHING)[mastery.level - 1], MASTERY.historyDays]
+  if (opens < ready) notes.push(`${mastery.name} opens on day ${opens} doing everything, but nothing can be mastered before day ${ready}.`)
   const left = kinds.filter((k) => k.themed === 0 && k.name !== 'Cantrips').map((k) => k.name.toLowerCase())
   if (left.length) notes.push(`Never counted towards a specialization: ${list(left)}.`)
   for (const b of sizes.filter((b) => b.themed > 0 && b.themed < b.total / 2)) notes.push(`${b.name}: only ${b.themed} of its ${b.total} spells count towards a specialization.`)
@@ -52,7 +60,6 @@ export function report(): string {
   if (ends.length) notes.push(`Never lead to a harder one: ${list(ends)}.`)
   const free = freeBookSpells().map((f) => `“${f.name}” (${f.book})`)
   if (free.length) notes.push(`Free with a specialization, though their book costs a skill point: ${list(free)}.`)
-  for (const l of interestLeftovers()) notes.push(`The ${l.interest} specialization still counts “${l.id}”, which isn’t in the catalog.`)
   if (unused().length) notes.push(`Defined in the rules but never used: ${list(unused())}.`)
 
   return [
@@ -70,6 +77,8 @@ export function report(): string {
     `## Which rules reach what\n\nHow many of each kind a rule applies to. A row of zeros may be something left behind. Cantrips are off the skill tree on purpose.\n\n${table(
       ['Kind', 'How many', 'On the skill tree', 'Leads to a harder one', 'Extra XP for its tier', 'Counts for a specialization', 'Can become a cantrip'],
       kinds.map((k) => [k.name, k.total, k.onTree, k.leadsOn, k.tierXp, k.themed, k.becomesCantrip]))}`,
-    `## What each level brings\n\n${table(['Level', 'Brings', 'Points with nothing to open'], gifts.map((g) => [g.level, g.gives.join(', ') || 'nothing new', g.sparePoints]))}`,
+    `## What each level brings\n\n${table(['Level', 'Doing everything', 'Two days out of three', 'Brings', 'Points with nothing to open'], gifts.map((g) => [
+      g.level, `day ${daysFor(EVERYTHING)[g.level - 1]}`, `day ${daysFor(TWO_THIRDS)[g.level - 1]}`, g.gives.join(', ') || 'nothing new', g.sparePoints,
+    ]))}`,
   ].join('\n\n') + '\n'
 }

@@ -595,6 +595,80 @@ async function sipper(me) {
   await shot('tier-log')
 }
 
+/** Feels for a buzz on a phone that has them, then opens the app on ones that don't. */
+async function buzzed(me) {
+  const { page, check, tap, choose, section, top, sees, shot } = me
+  // Notes what the phone is asked to do, since nothing here can feel it.
+  await page.addInitScript(() => {
+    window.buzzes = []
+    navigator.vibrate = (pattern) => window.buzzes.push(pattern.length) > 0
+  })
+  await page.reload({ waitUntil: 'load' })
+  const felt = async () => (await page.evaluate(() => window.buzzes.splice(0))).join(' ')
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Make the bed')
+  await tap('Go to Today')
+  if (!(await page.getByRole('button', { name: /^Walk 10 minutes/ }).count())) {
+    await tap(/^Prepare a spell/)
+    await choose(/^Walk 10 minutes/)
+    await tap('Done')
+  }
+  check('getting ready is silent', (await felt()) === '')
+  await tap(/^Make the bed/)
+  check('casting is one short tap', (await felt()) === '1')
+  await tap(/^Make the bed/)
+  check('undoing is silent', (await felt()) === '')
+  await tap(/^Walk 10 minutes/)
+  check('the last spell of the day is two', (await felt()) === '3')
+  await me.debug('Fill the XP bar')
+  check('a level that waits is silent', (await felt()) === '')
+  await tap('Level up')
+  check('claiming it is the big one', (await felt()) === '5')
+  await tap('Continue')
+
+  await section('Character')
+  await top('Settings')
+  const vibration = page.getByRole('switch', { name: 'Vibration' })
+  await vibration.scrollIntoViewIfNeeded()
+  await shot('switch')
+  await vibration.tap()
+  await section('Today')
+  await tap(/^Make the bed/)
+  check('turned off, it is silent', (await felt()) === '' && (await sees('+2 XP')))
+  await section('Character')
+  await top('Settings')
+  await vibration.tap()
+  check('turning it on gives one to feel', (await felt()) === '1')
+
+  await page.addInitScript(() => { navigator.vibrate = undefined })
+  await page.reload({ waitUntil: 'load' })
+  await page.getByRole('switch', { name: 'Reduce motion' }).waitFor()
+  check('a phone without it has no switch', (await vibration.count()) === 0)
+  await section('Today')
+  await tap(/^Make the bed/)
+  check('and everything still works', await page.getByRole('button', { name: /^Make the bed/, pressed: false }).isVisible())
+}
+
+/** On a computer, whose browser has the call but nothing to shake. */
+async function atDesk() {
+  const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
+  const page = await context.newPage()
+  await page.goto(ORIGIN, { waitUntil: 'load' })
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Walk 10 minutes' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Skip for now' }).click()
+  await page.getByRole('button', { name: 'Skip for now' }).click()
+  await page.getByRole('navigation').getByRole('button', { name: 'Character' }).click()
+  await page.locator('.segments').first().getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Reduce motion' }).waitFor()
+  results.push(['at-desk: a computer has no Vibration switch', (await page.getByRole('switch', { name: 'Vibration' }).count()) === 0, ''])
+  await context.close()
+}
+
 try {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true })
   await waitForServer()
@@ -610,6 +684,8 @@ try {
     person('curious', curious, 'no-preference'),
     person('keeper', keeper),
     person('sipper', sipper),
+    person('buzzed', buzzed),
+    atDesk(),
   ])
 } finally {
   await browser?.close()

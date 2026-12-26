@@ -1110,7 +1110,8 @@ did with cantrips". It is in `src/game/balance/`, and the app never loads it.
 - It plays the real game, a day at a time, through the same rules the app uses. A change
   to XP, levels or bonuses counts here without copying any numbers.
 - `npm test` fails only on clear breaks: a catalog that contradicts itself, level 20 far
-  from the agreed 6 and 9 months, casting more that gives less, a big unfinished plan that
+  from the agreed 6 and 9 months, an ability or specialization that does nothing or points
+  to something removed, casting more that gives less, a big unfinished plan that
   beats a small finished one, or a trick that pays better than ordinary days.
 - `npm run balance` prints the rest, worst first. A thin branch or an empty level isn't a
   failure, because the skills are still a draft.
@@ -1124,3 +1125,22 @@ did with cantrips". It is in `src/game/balance/`, and the app never loads it.
   by itself.
 - The 160 to 200 and 240 to 300 days it allows, and what counts as thin, are
   `status: proposed`.
+
+## A small buzz for what you finish (2026-12-26)
+
+The owner asked "Can we add a haptic feedback?" Which moments get one, and how strong, is
+`status: proposed`.
+
+- **Three buzzes.** One tap of 20 ms for a spell, a ward held, a cantrip or a side quest.
+  Two for the last prepared spell of the day. A longer run for claiming a level.
+- **Everything else is silent.** Preparing, undoing, a level that waits, and anything not
+  done. A buzz for those would be a nudge or a scolding.
+- **It is never the only sign.** Everything it marks also shows on the screen, so nobody
+  misses out with it off or without a phone that has it.
+- **It starts on, with a switch.** Turning the switch on gives one buzz, to show what it
+  feels like. Reduce motion doesn't turn it off, because that is about what you see.
+- **Android only, mostly.** Chrome, Edge and Samsung Internet can do it there. No browser on
+  an iPhone can, and Firefox took it out. Browsers on computers accept the call and do
+  nothing, so the switch also needs a screen that is mainly used by touch.
+
+`src/game/moments.ts` decides what counts, and `src/ui/vibrate.ts` holds the lengths.
