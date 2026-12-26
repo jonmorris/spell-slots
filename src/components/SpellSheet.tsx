@@ -17,7 +17,7 @@ interface SpellSheetProps {
 /** What you can do with a saved spell. Editing is one of the choices, not what a tap does. */
 export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSheetProps) {
   const { state, dispatch } = useGame()
-  const about = [progress, targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · ')
+  const about = [spell.ward ? 'Ward' : null, progress, targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · ')
   const usable = isOpen(spell)
 
   return (
@@ -34,7 +34,7 @@ export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSh
         </p>
       )}
       <button className="btn ghost wide gap-top" onClick={onEdit}>
-        Edit spell
+        {spell.ward ? 'Edit ward' : 'Edit spell'}
       </button>
       {/* Casting never puts a spell away, so finishing with one for good is a choice of its own. */}
       {spell.learned ? null : (
@@ -63,7 +63,7 @@ function PrepareOn({ spell, date, label, primary }: { spell: Spell; date: string
   if (item)
     return (
       <div className="planned-row prepared-on">
-        <span>{item.done ? `Cast ${label}` : `Prepared for ${label}`}</span>
+        <span>{item.done ? `${item.ward ? 'Held' : 'Cast'} ${label}` : `Prepared for ${label}`}</span>
         {item.done ? null : (
           <button className="btn ghost small" onClick={() => dispatch({ type: 'unprepare', date, itemId: item.id })}>
             Unprepare

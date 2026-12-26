@@ -348,6 +348,13 @@ h1, h2, h3, b { font-weight: 500; }
   to { transform: none; }
 }
 
+.shield { position: relative; display: grid; place-items: center; width: 34px; height: 34px; flex: none; }
+.shield-shape { position: absolute; inset: 0; overflow: visible; }
+.shield-shape path { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.shield.is-spent { animation: ignite 420ms var(--ease); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.shield.is-spent .shield-shape path { fill: var(--accent); }
+.shield .orb-check { position: relative; }
+
 .orb-check {
   width: 15px;
   height: 15px;
@@ -1038,6 +1045,8 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 [data-branch='calm'] { --branch: #b6a0ff; }
 [data-branch='affairs'] { --branch: #b9c2d0; }
 [data-branch='own'] { --branch: var(--tier-2); }
+/* A ward is told apart by its shield, not a color of its own. */
+[data-branch='ward'] { --branch: var(--tier-2); }
 [data-branch='quests'] { --branch: var(--cantrip); }
 
 /* What was done each day. It reaches the edges of the screen, to fit more days. */
@@ -1073,6 +1082,11 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .slot[data-branch].spent .slot-name { color: var(--text); }
 .slot[data-branch].spent .slot-meta { color: #d6d0e4; }
 .branch-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--branch); }
+
+.ward-mark { width: 14px; height: 14px; margin: 0 4px -2px 0; stroke-width: 2; color: var(--branch); }
+.from-yesterday { margin-top: 0; margin-bottom: 24px; }
+.from-yesterday .slot-drop svg { width: 18px; height: 18px; }
+.kind { margin-bottom: 12px; }
 
 /* Above the name, so eight branches still fit in two rows. */
 .branches .branch-dot { display: block; margin: 0 auto 3px; }

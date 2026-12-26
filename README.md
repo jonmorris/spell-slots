@@ -18,6 +18,9 @@ Bug reports go in GitHub issues.
 - **Spells.** Prepare a few for today or tomorrow. Each takes one slot. Casting
   spends it; tap ⋯ on a pending one to swap, move or unprepare it at no cost. Today
   and tomorrow sit side by side on the Today screen.
+- **Wards.** Something to hold off from, like "No alcohol". It takes a slot and gives
+  the same XP as any spell, with a shield instead of an orb. Mark it held that night or
+  the next morning. If you don't, nothing is shown or counted.
 - **Same spells again.** One button on Tomorrow fills it with today's spells, and
   you untick any you don't want. If there isn't room for them all, you choose which.
   An empty Today offers the last day's spells the same way. The ⋯ on a cast spell
@@ -45,7 +48,7 @@ Bug reports go in GitHub issues.
 - **Side quests.** On trial. Today offers one small optional thing, or you can write
   your own. It uses no slot, and there is one at a time and at most one done a day.
   Yours waits until you do it or remove it. Ignoring the suggestion costs nothing.
-- **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip or side quest,
+- **XP.** Everything you complete gives some: 10 for a spell or ward, 2 for a cantrip or side quest,
   2 once a day for preparing at least one spell for tomorrow,
   20 for finishing a goal, challenge or campaign. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
