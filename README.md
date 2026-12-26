@@ -157,11 +157,12 @@ Set `BASE_PATH` to verify a subpath build (see Deploying).
 
 ## Testing levels and days
 
-**Character → Settings → Debug** has three buttons. **Fill the XP bar** gives
-enough XP for the next level, which then waits for the **Level up** button at the top. **Next day** moves the whole app to the next date, and it stays
+**Character → Settings → Debug** has a level picker and three buttons. **Level** goes
+straight to any level from 1 to 20, up or down, without the level up screens.
+Going down keeps the spellbooks you opened. **Fill the XP bar** gives enough XP for the next level, which then waits for the **Level up** button at the top. **Next day** moves the whole app to the next date, and it stays
 that many days ahead of the real one, even after a restart. **Earn a harder
 spell** fills in enough earlier days for Focus to ask about moving up. The first
-press of any of them sets your real save aside on the device, and **Put my save back** returns
+use of any of them sets your real save aside on the device, and **Put my save back** returns
 to it and to the real date, undoing everything done since. They are there while
 the published site is a development preview, and should come out before the app is
 released.

@@ -381,6 +381,29 @@ describe('the debug level up', () => {
   })
 })
 
+describe('the debug level picker', () => {
+  const set = (level: number): Action => ({ type: 'debugSetLevel', level })
+
+  it('goes straight to the last level with nothing left to claim', () => {
+    const s = run(fresh(), set(20))
+    expect([s.level, s.xp, levelReady(s), s.levelLog.length]).toEqual([20, levelInfo(20).xp, false, 20])
+  })
+
+  it('keeps the level when something cast before it is undone', () => {
+    const s = run(cast(add(fresh(), 'A')), set(20))
+    expect(s.xp).toBe(levelInfo(20).xp + 15)
+    expect(run(s, { type: 'toggleItem', itemId: items(s)[0].id, now: NOW })).toMatchObject({ level: 20, xp: levelInfo(20).xp })
+  })
+
+  it('goes back down, where the next level is claimed and its abilities offered again', () => {
+    const high = run(fresh(), set(20), { type: 'setAbility', id: 'archmage', on: true })
+    const s = run(high, set(3))
+    expect([s.level, s.levelLog.length, s.abilities]).toEqual([3, 3, {}])
+    const ready = run(s, { type: 'debugLevelUp' })
+    expect([ready.level, levelReady(ready)]).toEqual([3, true])
+  })
+})
+
 describe('the debug next day', () => {
   const next: Action = { type: 'debugNextDay', now: NOW }
 
