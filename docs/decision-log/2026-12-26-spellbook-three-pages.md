@@ -1,0 +1,1 @@
+| 2026-12-26 | Product | The Spellbook has three pages: Spells for what fits in a day, Quests for what takes longer, Skill tree for what could be added | docs/DECISIONS.md → The Spellbook has three pages |

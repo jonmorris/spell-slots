@@ -39,6 +39,9 @@ Bug reports go in GitHub issues.
   shown.
 - **A place for each job.** Things are done, and marked done, only on Focus, the first tab. The Spellbook
   is for managing what you do, and Character is for you, your progress and your settings.
+- **Three pages in the Spellbook.** Spells has what fits in a day, cantrips included, with
+  filters to show less of it. Quests has what takes longer: quests, campaigns and
+  challenges. The skill tree has what you could add.
 - **Unplanned things.** Prepare them for today and cast them like any other
   spell. Nothing is logged without being prepared.
 - **Rituals.** A spell can carry a list of things to get ready. It can be cast

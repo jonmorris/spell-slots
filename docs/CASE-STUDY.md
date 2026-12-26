@@ -410,6 +410,11 @@ The owner answered it for the whole app: things are completed only on the first 
 the Spellbook is for managing, and Character is for meta and settings. Checking the app
 against that found two buttons in the Spellbook that could finish something, and both went.
 
+Quests brought up the Spellbook itself. Each new kind of thing had gone under the last, and by
+level 20 the first page was more than three screens long. Three layouts were drawn on day one
+and at level 20, since a layout that suits one can fail the other. The owner picked the one
+that sorts by a single question: does it fit in a day, or take longer?
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -472,3 +477,4 @@ against that found two buttons in the Spellbook that could finish something, and
 | 2026-12-26 | 13 | Hid the cantrip pictures the same day, because they were close but not right |
 | 2026-12-26 | 13 | Tried quests, for projects with several tasks, after turning down a dungeon with locked rooms |
 | 2026-12-26 | 13 | Filled in the skill tree, and let people skip steps they can already do |
+| 2026-12-26 | 13 | Sorted the Spellbook into three pages by how long things take |

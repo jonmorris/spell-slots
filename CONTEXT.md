@@ -71,7 +71,7 @@ _Avoid_: Focus mode, and Focus alone, which is the tab
 Everything the player has saved.
 
 **Collection**:
-A group of spells and cantrips the player makes in the Spellbook.
+A group of spells and cantrips the player makes in the Spellbook, shown as a filter on Spells.
 _Avoid_: Custom spellbook
 
 **Archive**:
@@ -192,7 +192,7 @@ cast. Its sub-tabs are Today and Tomorrow.
 _Avoid_: Nav bar, menu
 
 **Sub-tabs**:
-The pages of a tab, in a row under the level bar, such as Spells, Cantrips, Quests and Skill tree.
+The pages of a tab, in a row under the level bar, such as Spells, Quests and Skill tree.
 
 **Hint**:
 A line of small text that says what to do on a screen.
@@ -236,6 +236,13 @@ The cantrips under the slots. Each has a checkbox or, if its daily limit is more
 
 **Prepared list** and **Known list**:
 The two groups on Spells: what is in a slot for today or tomorrow, and the rest.
+
+**Filters**:
+The row of round buttons on Spells that show only wards, only cantrips, or one collection.
+_Avoid_: Tags, chips
+
+**Under way list**:
+The quests, campaigns and challenges on the Quests page that aren't finished.
 
 **Spell row**:
 One spell in either list.

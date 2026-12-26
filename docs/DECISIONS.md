@@ -1593,8 +1593,37 @@ Challenges and mastery reviews had moved to Character with the rest of progress 
 earlier (see *Progress is in one place*). Asked whether to move them again, the owner chose
 "Move the managing, keep progress":
 
-- Challenges are started and left in the Spellbook, under the spells. How far each one has
+- Challenges are started and left in the Spellbook. How far each one has
   come stays on Progress.
 - Mastery reviews are answered at the top of Spells. The dot and the count moved with them,
   so a dot on Character now only means a new ability. Progress towards mastery stays on
   Character.
+
+## The Spellbook has three pages (2026-12-26)
+
+The owner asked to rethink the Spellbook, "especially with the addition of quests and
+campaigns". By level 20 the Spells page was more than three screens long, with challenges,
+campaigns, combinations and collections at the very bottom, because each new kind of thing
+had been added under the last. From three layouts drawn on day one and at level 20, the
+owner picked "A. Spells, Quests, Skill tree".
+
+A new kind of thing has a home by one question: does it fit in a day, or take longer?
+
+- **Spells** is what fits in a day: spells, wards and cantrips. A collection is a filter
+  above the list, and a combination is a row that is prepared like a spell.
+- **Quests** is what takes longer: quests, campaigns and challenges, in one list of what is
+  under way. Each kind says how it differs where one is started.
+- **Skill tree** is what could be added.
+
+The two not picked: a contents page of chapters, which put everything one more tap away, and
+two pages for "yours" and "find more", which put the skill tree deeper.
+
+Claude's calls to build it, for the owner to judge:
+
+- The filters are always there, because Cantrips is also where the starter ones are added.
+- One **New** button asks what kind to write. Making a spell is one more tap, and every kind
+  says what it is.
+- A mastery review is one line until it is answered.
+- With only quests to start, the Quests page has a plain button instead of a list of one.
+- A spell learned as a cantrip is listed only with the cantrips.
+- The level 19 campaigns keep working. Whether quests replace them is still open.

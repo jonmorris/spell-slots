@@ -8,40 +8,42 @@ import { InlineAdd } from '../ui/InlineAdd'
 import { Sheet } from '../ui/Sheet'
 import { SpellPicker } from './SpellPicker'
 
-export function Campaigns() {
+/** Names a campaign. Its milestones come next. */
+export function NewCampaign({ onCreate, onClose }: { onCreate: (id: string) => void; onClose: () => void }) {
   const { state, dispatch } = useGame()
-  const [open, setOpen] = useState<string | null>(null)
-  const campaign = state.campaigns.find((c) => c.id === open)
-
+  const [name, setName] = useState('')
   return (
-    <section className="section">
-      <div className="section-head">
-        <h2 className="section-title">Campaigns</h2>
-      </div>
-      {state.campaigns.map((c) => (
-        <button className="book-entry" key={c.id} onClick={() => setOpen(c.id)}>
-          <span className="book-body">
-            <span className="book-name">{c.name}</span>
-            <span className="section-note">
-              {c.milestones.filter((m) => m.doneOn).length} of {c.milestones.length} milestones{c.doneOn ? ' · finished' : ''}
-            </span>
-          </span>
-        </button>
-      ))}
-      <InlineAdd
-        label="Start a campaign"
-        onAdd={(name) => {
+    <Sheet
+      title="New campaign"
+      subtitle="Milestones and their spells come next."
+      onClose={onClose}
+      footer={
+        <div className="sheet-actions">
+          <button className="btn ghost" onClick={onClose}>Cancel</button>
+          <button className="btn primary grow" type="submit" form="campaign-form" disabled={!name.trim()}>Create campaign</button>
+        </div>
+      }
+    >
+      <form
+        id="campaign-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!name.trim()) return
           const id = newId()
-          dispatch({ type: 'saveCampaign', campaign: { id, name, startedOn: state.today, milestones: [], doneOn: null } })
-          setOpen(id)
+          dispatch({ type: 'saveCampaign', campaign: { id, name: name.trim(), startedOn: state.today, milestones: [], doneOn: null } })
+          onCreate(id)
         }}
-      />
-      {campaign ? <CampaignSheet campaign={campaign} onClose={() => setOpen(null)} /> : null}
-    </section>
+      >
+        <div className="field">
+          <label htmlFor="campaign-name">Name</label>
+          <input id="campaign-name" type="text" autoComplete="off" value={name} placeholder="Learn five songs" onChange={(e) => setName(e.target.value)} enterKeyHint="done" />
+        </div>
+      </form>
+    </Sheet>
   )
 }
 
-function CampaignSheet({ campaign, onClose }: { campaign: Campaign; onClose: () => void }) {
+export function CampaignSheet({ campaign, onClose }: { campaign: Campaign; onClose: () => void }) {
   const { state, dispatch } = useGame()
   const [confirming, setConfirming] = useState(false)
   const next = state.spells.find((s) => campaign.milestones.some((m) => !m.doneOn && m.spellIds.includes(s.id)) && nextSteps(state).includes(s.id))
