@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { offeredAbility } from './game/abilities'
+import { Beneath } from './components/Beneath'
 import { CharacterView } from './components/CharacterView'
 import { LevelUpModal } from './components/LevelUpModal'
 import { Onboarding } from './components/Onboarding'
@@ -60,6 +61,7 @@ export default function App() {
       </main>
 
       <nav className="tabs" aria-label="Sections">
+        <Beneath />
         {TABS.map(({ id, label, Icon }) => (
           <button
             className="tab"
