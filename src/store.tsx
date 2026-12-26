@@ -1,19 +1,39 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { abilityOn } from './game/abilities'
 import { msUntilNextDay } from './game/date'
-import { reducer, type Action } from './game/state'
+import { reducer, xpChange, type Action } from './game/state'
 import { load, save } from './game/storage'
 import type { GameState } from './game/types'
 
+/** The last XP given, or taken back when it is below 0. `n` tells two of the same amount apart. */
+export interface XpGained {
+  n: number
+  xp: number
+}
+
 interface GameContextValue {
   state: GameState
+  gained: XpGained
   dispatch: (action: Action) => void
+}
+
+interface Played {
+  state: GameState
+  gained: XpGained
+}
+
+/** Plays an action, and notes the XP it gave. Bringing in a backup isn't earning what is in it. */
+function play(before: Played, action: Action): Played {
+  const state = reducer(before.state, action)
+  if (state === before.state) return before
+  const xp = action.type === 'replaceState' ? 0 : xpChange(before.state, state)
+  return { state, gained: xp === 0 ? before.gained : { n: before.gained.n + 1, xp } }
 }
 
 const GameContext = createContext<GameContextValue | null>(null)
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, () => load())
+  const [{ state, gained }, dispatch] = useReducer(play, undefined, () => ({ state: load(), gained: { n: 0, xp: 0 } }))
 
   useEffect(() => {
     save(state)
@@ -51,7 +71,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     else delete document.documentElement.dataset.interest
   }, [interest])
 
-  const value = useMemo(() => ({ state, dispatch }), [state])
+  const value = useMemo(() => ({ state, gained, dispatch }), [state, gained])
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>
 }

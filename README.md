@@ -52,7 +52,8 @@ Bug reports go in GitHub issues.
   2 once a day for preparing at least one spell for tomorrow,
   20 for finishing a goal, challenge or campaign. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
-  the XP log: everything that gave XP, by day.
+  the XP log: what gives XP, and everything that gave it, by day. The amount also shows
+  by what you tapped as you earn it.
 - **Progress.** A grid under Character: a row for each thing you've done, under
   its branch, and a square for each day you did it. Days with nothing are plain
   background, and nothing counts them.

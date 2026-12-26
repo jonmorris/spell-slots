@@ -400,3 +400,4 @@ spells that use a slot and are held instead of cast, and can be marked the next 
 | 2026-12-26 | 13 | Added the Progress grid and the XP log |
 | 2026-12-26 | 13 | Added simulated user runs |
 | 2026-12-26 | 13 | Added wards, for things to hold off from |
+| 2026-12-26 | 13 | Showed XP as it is earned, and what gives it |
