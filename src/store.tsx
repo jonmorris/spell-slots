@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { abilityOn } from './game/abilities'
 import { msUntilNextDay } from './game/date'
+import { momentOf, type Moment } from './game/moments'
 import { reducer, xpChange, type Action } from './game/state'
 import { changedElsewhere, load, save } from './game/storage'
 import type { GameState } from './game/types'
+import { vibrateFor } from './ui/vibrate'
 
 /** The last XP given, or taken back when it is below 0. `n` tells two of the same amount apart. */
 export interface XpGained {
@@ -20,6 +22,8 @@ interface GameContextValue {
 interface Played {
   state: GameState
   gained: XpGained
+  /** The last moment worth a buzz. A new object each time, so two of the same kind both count. */
+  moment: { kind: Moment } | null
 }
 
 /** Plays an action, and notes the XP it gave. Bringing in a backup isn't earning what is in it. */
@@ -27,17 +31,28 @@ function play(before: Played, action: Action): Played {
   const state = reducer(before.state, action)
   if (state === before.state) return before
   const xp = action.type === 'replaceState' ? 0 : xpChange(before.state, state)
-  return { state, gained: xp === 0 ? before.gained : { n: before.gained.n + 1, xp } }
+  const kind = momentOf(before.state, action, state)
+  return {
+    state,
+    gained: xp === 0 ? before.gained : { n: before.gained.n + 1, xp },
+    moment: kind ? { kind } : before.moment,
+  }
 }
 
 const GameContext = createContext<GameContextValue | null>(null)
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [{ state, gained }, dispatch] = useReducer(play, undefined, () => ({ state: load(), gained: { n: 0, xp: 0 } }))
+  const [{ state, gained, moment }, dispatch] = useReducer(play, undefined, () => ({ state: load(), gained: { n: 0, xp: 0 }, moment: null }))
 
   useEffect(() => {
     save(state)
   }, [state])
+
+  const { vibrate } = state.settings
+  useEffect(() => {
+    if (moment && vibrate) vibrateFor(moment.kind)
+    // Only a new moment, so changing the setting doesn't repeat the last one.
+  }, [moment])
 
   // Move to a new date on its own, and again whenever the app comes back into
   // view: a phone that slept through midnight never fired the timer.

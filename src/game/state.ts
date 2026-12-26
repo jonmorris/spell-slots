@@ -1,5 +1,5 @@
 import { ABILITIES, abilityOn } from './abilities'
-import { cantripById, HIGHER } from './catalog'
+import { cantripById, HIGHER, type CatalogEntry } from './catalog'
 import { CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierXp } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
@@ -9,7 +9,7 @@ import { openBook, openSpells } from './books'
 import { applySideQuest, type SideQuestAction } from './sidequests'
 import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
 import { isWard, matchWards } from './tree'
-import type { AbilityId, CantripRecord, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
+import type { AbilityId, CantripRecord, Collection, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -52,6 +52,7 @@ export function initialState(now = Date.now()): GameState {
     spells: [],
     cantrips: [],
     savedCantrips: [],
+    writtenCantrips: [],
     castLimits: {},
     days: { [today]: emptyDay(today) },
     xp: 0,
@@ -73,7 +74,7 @@ export function initialState(now = Date.now()): GameState {
     earned: [],
     bought: [],
     sideQuest: null,
-    settings: { reduceMotion: false, frame: 'metal' },
+    settings: { reduceMotion: false, vibrate: true, frame: 'metal' },
   }
 }
 
@@ -100,6 +101,10 @@ const enrolledOnDate = (e: Enrollment, date: string) =>
 /** Cantrips that are still known, counted against the limit. */
 export const knownCantrips = (state: GameState) => state.cantrips.filter((e) => e.endsOn === null)
 
+/** A cantrip from the starter list or one the player wrote. Not one learned from a spell. */
+export const findCantrip = (state: GameState, id: string): CatalogEntry | undefined =>
+  state.writtenCantrips.find((c) => c.id === id) ?? cantripById(id)
+
 /** How many times a day a cantrip can be cast. One learned from a spell starts at once. */
 export const castLimit = (state: GameState, cantripId: string): number =>
   state.castLimits[cantripId] ?? cantripById(cantripId)?.limit ?? 1
@@ -112,6 +117,8 @@ export interface OwnCantrip {
   name: string
   finish: string
   on: boolean
+  /** Written by the player, so it can be renamed, and removing it deletes it. */
+  written: boolean
   /** A change that waits for tomorrow, because today's place is already used. */
   tomorrow: 'starts' | 'stops' | null
 }
@@ -125,13 +132,13 @@ export function ownCantrips(state: GameState): OwnCantrip[] {
     if (!info) return []
     const on = e.endsOn === null
     const tomorrow = on && e.startsOn > state.today ? 'starts' : !on && e.endsOn! > state.today ? 'stops' : null
-    return [{ id, ...info, on, tomorrow }]
+    return [{ id, ...info, on, written: state.writtenCantrips.some((c) => c.id === id), tomorrow }]
   })
 }
 
 /** What a known cantrip is called and what finishes it, from the catalog or the spell it was. */
 export function cantripInfo(state: GameState, e: Enrollment): { name: string; finish: string } | null {
-  const entry = cantripById(e.cantripId)
+  const entry = findCantrip(state, e.cantripId)
   if (entry) return { name: e.option ? `${entry.name} (${e.option})` : entry.name, finish: entry.finish ?? '' }
   const spell = state.spells.find((s) => s.id === e.cantripId)
   return spell ? { name: spell.name, finish: spell.learned?.minimum ?? '' } : null
@@ -337,6 +344,8 @@ export type Action =
   /** Takes back one cast of a cantrip. */
   | { type: 'uncastCantrip'; cantripId: string }
   | { type: 'setCastLimit'; cantripId: string; limit: number }
+  /** Writes a cantrip, off until it is turned on, or changes one the player wrote. */
+  | { type: 'writeCantrip'; cantripId: string; name: string; limit: number }
   | { type: 'enroll'; cantripId: string; option?: string | null }
   /** `keep` leaves a learned one as a cantrip that is off, instead of a spell again. */
   | { type: 'unenroll'; cantripId: string; keep?: boolean }
@@ -354,6 +363,7 @@ export type Action =
   | { type: 'setAbility'; id: AbilityId; on: boolean }
   | { type: 'setLimit'; limit: number | null }
   | { type: 'setReduceMotion'; value: boolean }
+  | { type: 'setVibrate'; value: boolean }
   | { type: 'setFrame'; frame: FrameId }
   /** Takes the next level the XP has reached. Two waiting are claimed one at a time. */
   | { type: 'claimLevel' }
@@ -557,6 +567,30 @@ function keepLadder(before: Spell, after: Spell, today: string): Spell {
 const keepCantrip = (state: GameState, id: string): GameState =>
   state.savedCantrips.includes(id) ? state : { ...state, savedCantrips: [...state.savedCantrips, id] }
 
+/** Adds a cantrip the player wrote, or renames it, along with what is still to do today. What was done keeps the name it had. */
+function writeCantrip(state: GameState, id: string, name: string, limit: number): GameState {
+  if (!name || cantripById(id) || state.spells.some((s) => s.id === id)) return state
+  const known = state.writtenCantrips.some((c) => c.id === id)
+  const writtenCantrips = known
+    ? state.writtenCantrips.map((c) => (c.id === id ? { id, name } : c))
+    : [...state.writtenCantrips, { id, name }]
+  const day = getDay(state, state.today)
+  const cantrips = day.cantrips.map((c) => (c.cantripId === id && !c.done ? { ...c, name } : c))
+  return apply(keepCantrip(putDay({ ...state, writtenCantrips }, { ...day, cantrips }), id), { type: 'setCastLimit', cantripId: id, limit })
+}
+
+/** Deletes a cantrip the player wrote, wherever it is listed. The history has its own copy of the name. */
+function forgetWritten(state: GameState, id: string): GameState {
+  if (!state.writtenCantrips.some((c) => c.id === id)) return state
+  const without = (list: Collection[]) => list.map((c) => ({ ...c, members: c.members.filter((m) => m.id !== id) }))
+  return {
+    ...state,
+    writtenCantrips: state.writtenCantrips.filter((c) => c.id !== id),
+    combinations: without(state.combinations),
+    books: without(state.books),
+  }
+}
+
 /** Adds a known cantrip if there is room, starting today unless today is already taken. */
 function enroll(
   state: GameState,
@@ -567,7 +601,7 @@ function enroll(
   const current = state.cantrips.find((e) => e.cantripId === cantripId)
   if (current?.endsOn === null) return state
   if (knownCantrips(state).length >= cantripLimit(state)) return state
-  if (cantripById(cantripId)) state = keepCantrip(state, cantripId)
+  if (findCantrip(state, cantripId)) state = keepCantrip(state, cantripId)
   if (current && current.endsOn === tomorrow) {
     const cantrips = state.cantrips.map((e) => (e === current ? { ...e, endsOn: null } : e))
     return refreshToday({ ...state, cantrips })
@@ -877,20 +911,26 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'enroll': {
-      const entry = cantripById(action.cantripId)
+      const entry = findCantrip(state, action.cantripId)
       if (!entry && !state.spells.some((s) => s.id === action.cantripId && s.learned)) return state
       const before = state.cantrips.find((e) => e.cantripId === action.cantripId)?.option
       return enroll(state, action.cantripId, { option: action.option ?? before ?? entry?.options?.[0] ?? null })
     }
 
     case 'saveCantrip': {
-      if (!cantripById(action.cantripId)) return state
+      if (!findCantrip(state, action.cantripId)) return state
       if (action.on) return keepCantrip(state, action.cantripId)
-      return {
-        ...apply(state, { type: 'unenroll', cantripId: action.cantripId }),
-        savedCantrips: state.savedCantrips.filter((id) => id !== action.cantripId),
-      }
+      return forgetWritten(
+        {
+          ...apply(state, { type: 'unenroll', cantripId: action.cantripId }),
+          savedCantrips: state.savedCantrips.filter((id) => id !== action.cantripId),
+        },
+        action.cantripId,
+      )
     }
+
+    case 'writeCantrip':
+      return writeCantrip(state, action.cantripId, action.name.trim(), action.limit)
 
     case 'answerMastery': {
       const askAfter = addDays(state.today, ASK_AGAIN[action.answer])
@@ -954,6 +994,8 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'setReduceMotion':
       return { ...state, settings: { ...state.settings, reduceMotion: action.value } }
+    case 'setVibrate':
+      return { ...state, settings: { ...state.settings, vibrate: action.value } }
     case 'setFrame':
       return { ...state, settings: { ...state.settings, frame: action.frame } }
 

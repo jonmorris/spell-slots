@@ -615,6 +615,29 @@ async function sipper(me) {
   await button(/^Make the bed/).tap()
   check("any cantrip's limit can be changed", (await page.getByText('2 today').count()) === 2)
 
+  await section('Spellbook')
+  await top('Cantrips')
+  await shot('cantrip-list')
+  await tap('Add your own')
+  check('writing a cantrip leaves the keyboard closed', await page.evaluate(() => document.activeElement.tagName !== 'INPUT'))
+  await page.getByLabel('Name').fill('make the bed')
+  check('it says when there is one already', await sees('You already have a cantrip with that name.'))
+  await page.getByLabel('Name').fill('Practice one song')
+  await tap('More')
+  await shot('cantrip-written')
+  await tap('Save')
+  check('a written cantrip is turned on', await page.getByRole('switch', { name: 'Practice one song on Today' }).isChecked())
+  await section('Today')
+  await tap(/^Practice one song/)
+  await tap(/^Practice one song/)
+  check('and is on Today with its own limit', (await page.getByText('2 today').count()) === 3)
+  await section('Spellbook')
+  await top('Cantrips')
+  await tap(/^Practice one song/)
+  await tap('Delete cantrip')
+  check('and can be deleted', !(await sees('Practice one song')))
+  await section('Today')
+
   await tap(/^Prepare a spell/)
   await choose(/^Walk 40 minutes/)
   await tap('Done')
@@ -624,6 +647,80 @@ async function sipper(me) {
   await tap('XP log')
   check('the XP log lists what each tier gives', (await sees('At tier 2')) && (await sees('At tier 3 or higher')))
   await shot('tier-log')
+}
+
+/** Feels for a buzz on a phone that has them, then opens the app on ones that don't. */
+async function buzzed(me) {
+  const { page, check, tap, choose, section, top, sees, shot } = me
+  // Notes what the phone is asked to do, since nothing here can feel it.
+  await page.addInitScript(() => {
+    window.buzzes = []
+    navigator.vibrate = (pattern) => window.buzzes.push(pattern.length) > 0
+  })
+  await page.reload({ waitUntil: 'load' })
+  const felt = async () => (await page.evaluate(() => window.buzzes.splice(0))).join(' ')
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Make the bed')
+  await tap('Go to Today')
+  if (!(await page.getByRole('button', { name: /^Walk 10 minutes/ }).count())) {
+    await tap(/^Prepare a spell/)
+    await choose(/^Walk 10 minutes/)
+    await tap('Done')
+  }
+  check('getting ready is silent', (await felt()) === '')
+  await tap(/^Make the bed/)
+  check('casting is one short tap', (await felt()) === '1')
+  await tap(/^Make the bed/)
+  check('undoing is silent', (await felt()) === '')
+  await tap(/^Walk 10 minutes/)
+  check('the last spell of the day is two', (await felt()) === '3')
+  await me.debug('Fill the XP bar')
+  check('a level that waits is silent', (await felt()) === '')
+  await tap('Level up')
+  check('claiming it is the big one', (await felt()) === '5')
+  await tap('Continue')
+
+  await section('Character')
+  await top('Settings')
+  const vibration = page.getByRole('switch', { name: 'Vibration' })
+  await vibration.scrollIntoViewIfNeeded()
+  await shot('switch')
+  await vibration.tap()
+  await section('Today')
+  await tap(/^Make the bed/)
+  check('turned off, it is silent', (await felt()) === '' && (await sees('+2 XP')))
+  await section('Character')
+  await top('Settings')
+  await vibration.tap()
+  check('turning it on gives one to feel', (await felt()) === '1')
+
+  await page.addInitScript(() => { navigator.vibrate = undefined })
+  await page.reload({ waitUntil: 'load' })
+  await page.getByRole('switch', { name: 'Reduce motion' }).waitFor()
+  check('a phone without it has no switch', (await vibration.count()) === 0)
+  await section('Today')
+  await tap(/^Make the bed/)
+  check('and everything still works', await page.getByRole('button', { name: /^Make the bed/, pressed: false }).isVisible())
+}
+
+/** On a computer, whose browser has the call but nothing to shake. */
+async function atDesk() {
+  const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
+  const page = await context.newPage()
+  await page.goto(ORIGIN, { waitUntil: 'load' })
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Walk 10 minutes' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Skip for now' }).click()
+  await page.getByRole('button', { name: 'Skip for now' }).click()
+  await page.getByRole('navigation').getByRole('button', { name: 'Character' }).click()
+  await page.locator('.segments').first().getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Reduce motion' }).waitFor()
+  results.push(['at-desk: a computer has no Vibration switch', (await page.getByRole('switch', { name: 'Vibration' }).count()) === 0, ''])
+  await context.close()
 }
 
 try {
@@ -642,6 +739,8 @@ try {
     person('keeper', keeper),
     person('sipper', sipper),
     person('sharer', sharer),
+    person('buzzed', buzzed),
+    atDesk(),
   ])
 } finally {
   await browser?.close()

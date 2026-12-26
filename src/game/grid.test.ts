@@ -39,11 +39,11 @@ describe('the progress grid', () => {
     expect(progressGrid({ ...state, days: { [TODAY]: day } }, 12).groups).toEqual([])
   })
 
-  it('puts cantrips in their branch and all side quests in one row', () => {
+  it('puts cantrips in a group of their own and all side quests in one row', () => {
     const extras = [{ id: '1', name: 'One', spellId: null }, { id: '2', name: 'Two', spellId: null }]
     const day = { ...emptyDay(TODAY), extras, cantrips: [{ cantripId: 'bed', name: 'Make the bed', done: true, doneAt: null }] }
     const { groups } = progressGrid({ ...having(), days: { [TODAY]: day } }, 12)
-    expect(groups.map((g) => [g.id, g.rows.map((r) => r.name)])).toEqual([['hearth', ['Make the bed']], ['quests', ['Side quests']]])
+    expect(groups.map((g) => [g.id, g.rows.map((r) => r.name)])).toEqual([['cantrips', ['Make the bed']], ['quests', ['Side quests']]])
   })
 
   it('starts at the first week with something in it, and keeps what was done with a deleted spell', () => {

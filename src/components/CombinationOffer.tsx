@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { cantripById } from '../game/catalog'
-import { freeSlots, getDay, isOpen, knownCantrips } from '../game/state'
+import { findCantrip, freeSlots, getDay, isOpen, knownCantrips } from '../game/state'
 import type { Collection } from '../game/types'
 import { useGame } from '../store'
 import { count } from '../ui/count'
@@ -14,7 +13,7 @@ export function CombinationOffer({ combination, date }: { combination: Collectio
 
   const members = combination.members.flatMap((m) => {
     const spell = state.spells.find((s) => s.id === m.id)
-    const name = spell?.name ?? cantripById(m.id)?.name
+    const name = spell?.name ?? findCantrip(state, m.id)?.name
     if (!name) return []
     const cantrip = m.kind === 'cantrip' || Boolean(spell?.learned)
     return [{ id: m.id, name, cantrip, open: spell !== undefined && isOpen(spell) && !planned.has(m.id) }]

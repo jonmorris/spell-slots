@@ -550,6 +550,31 @@ it's not just once", and agreed to this. The defaults are `status: proposed`:
 - A cantrip that can be cast again has a plus. At its limit it gets the check and line of
   any finished one, and only **Undo** still works. Nothing says how many are left.
 
+### One simple list of cantrips (2026-12-26)
+
+`status: proposed` on 2026-12-26. It is on the preview site for the owner to judge, and
+has no log entry until they settle it.
+
+The owner doubted that cantrips had stayed aligned with the skill trees, and asked whether
+they need to be, or could be "a pretty basic set of things": "like 20 defaults, and then
+you can add ones". They had drifted. Strength had none, Kinship had one, and the skill
+tree never showed cantrips at all, so the branches only sorted the Add list.
+
+- There are 20 starter cantrips in one list, in `CANTRIPS`, apart from the books. The ten
+  there were are all in it, and wiping the counters is back. The new names, limits and
+  order are drafts.
+- **Add your own** takes a name and a daily limit, and earns XP like any other. It opens a
+  sheet, so the keyboard stays away until the name is tapped. This reopens the earlier
+  choice of a curated catalog only.
+- One the player wrote can be renamed or deleted. What was done keeps its name and XP, and
+  the place it had today opens tomorrow, so deleting never makes room for more XP.
+- A name that is on the starter list adds that one, so there are never two of the same.
+- On the Progress grid cantrips have their own group. One learned from a spell stays in
+  that spell's row, so its history isn't split.
+- Mastering a book on the skill tree now takes only its spells.
+- Levels come exactly as fast as before, because the places for cantrips and the three
+  paid casts a day are the same.
+
 ## A warmer opening
 
 `status: proposed` on 2026-12-25. It is on the preview site for the owner to
@@ -1098,3 +1123,22 @@ you go to bed on time every day". Everything below is `status: proposed`.
 - **The crest is copied line by line from the page.** Turning it into an image first would
   be shorter, but the page would have to allow image addresses made up on the spot, which
   the planned content policy blocks.
+
+## A small buzz for what you finish (2026-12-26)
+
+The owner asked "Can we add a haptic feedback?" Which moments get one, and how strong, is
+`status: proposed`.
+
+- **Three buzzes.** One tap of 20 ms for a spell, a ward held, a cantrip or a side quest.
+  Two for the last prepared spell of the day. A longer run for claiming a level.
+- **Everything else is silent.** Preparing, undoing, a level that waits, and anything not
+  done. A buzz for those would be a nudge or a scolding.
+- **It is never the only sign.** Everything it marks also shows on the screen, so nobody
+  misses out with it off or without a phone that has it.
+- **It starts on, with a switch.** Turning the switch on gives one buzz, to show what it
+  feels like. Reduce motion doesn't turn it off, because that is about what you see.
+- **Android only, mostly.** Chrome, Edge and Samsung Internet can do it there. No browser on
+  an iPhone can, and Firefox took it out. Browsers on computers accept the call and do
+  nothing, so the switch also needs a screen that is mainly used by touch.
+
+`src/game/moments.ts` decides what counts, and `src/ui/vibrate.ts` holds the lengths.
