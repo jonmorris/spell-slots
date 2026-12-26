@@ -13,10 +13,12 @@ export const lines = (text: string) => [...new Set(text.split('\n').map((l) => l
 interface Props {
   /** The spell being edited, or null to create a new one. */
   spellId: string | null
+  /** What a new one is to begin with. */
+  startAsWard?: boolean
   onClose: () => void
 }
 
-export function SpellEditor({ spellId, onClose }: Props) {
+export function SpellEditor({ spellId, startAsWard = false, onClose }: Props) {
   const { state, dispatch } = useGame()
   const spell = state.spells.find((s) => s.id === spellId) ?? null
   const [name, setName] = useState(spell?.name ?? '')
@@ -34,7 +36,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
     unit: spell?.goal?.unit ?? 'pages',
     session: String(spell?.goal?.session ?? ''),
   })
-  const [ward, setWard] = useState(spell?.ward ?? false)
+  const [ward, setWard] = useState(spell?.ward ?? startAsWard)
   const [confirming, setConfirming] = useState(false)
 
   const goals = abilityOn(state, 'goals')

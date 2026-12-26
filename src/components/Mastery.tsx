@@ -4,17 +4,25 @@ import { cantripInfo, cantripLimit, knownCantrips } from '../game/state'
 import type { GameState, Spell } from '../game/types'
 import { useGame } from '../store'
 import { Select } from '../ui/Select'
+import { Sheet } from '../ui/Sheet'
 import { SpellEditor } from './SpellEditor'
 
 /** The spells asking whether they still take effort. */
 export function MasteryReviews() {
   const { state } = useGame()
   const [adjusting, setAdjusting] = useState<string | null>(null)
+  const [answering, setAnswering] = useState<string | null>(null)
+  const waiting = masteryReviews(state)
+  const asked = waiting.find((s) => s.id === answering)
   return (
     <>
-      {masteryReviews(state).map((spell) => (
-        <Review key={spell.id} spell={spell} onAdjust={() => setAdjusting(spell.id)} />
+      {waiting.map((spell) => (
+        <div className="ask" role="group" aria-label={`Review ${spell.name}`} key={spell.id}>
+          <p>Does “{spell.name}” still take effort to start?</p>
+          <button className="btn small" aria-label={`Answer for ${spell.name}`} onClick={() => setAnswering(spell.id)}>Answer</button>
+        </div>
       ))}
+      {asked ? <Review key={asked.id} spell={asked} onAdjust={() => setAdjusting(asked.id)} onClose={() => setAnswering(null)} /> : null}
       {adjusting ? <SpellEditor spellId={adjusting} onClose={() => setAdjusting(null)} /> : null}
     </>
   )
@@ -62,15 +70,13 @@ export function masteryNote(state: GameState, spell: Spell): string {
   ].filter(Boolean).join(' · ')
 }
 
-function Review({ spell, onAdjust }: { spell: Spell; onAdjust: () => void }) {
+function Review({ spell, onAdjust, onClose }: { spell: Spell; onAdjust: () => void; onClose: () => void }) {
   const { dispatch } = useGame()
   const [learning, setLearning] = useState(false)
   const answer = (value: 'keep' | 'adjust' | 'later') => dispatch({ type: 'answerMastery', spellId: spell.id, answer: value })
 
   return (
-    <div className="card" role="group" aria-label={`Review ${spell.name}`}>
-      <h2 className="card-title">{spell.name}</h2>
-      <p className="day-sub">Does this still take effort to start?</p>
+    <Sheet title={spell.name} subtitle="Does this still take effort to start?" onClose={onClose}>
       {learning ? (
         <Learn spell={spell} onCancel={() => setLearning(false)} />
       ) : (
@@ -89,7 +95,7 @@ function Review({ spell, onAdjust }: { spell: Spell; onAdjust: () => void }) {
           <button className="btn ghost small" onClick={() => answer('later')}>Later</button>
         </div>
       )}
-    </div>
+    </Sheet>
   )
 }
 

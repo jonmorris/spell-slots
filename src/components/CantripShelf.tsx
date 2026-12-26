@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CANTRIP_GROUPS, CANTRIPS } from '../game/catalog'
 import { HIGHEST_LIMIT, PAID_CASTS } from '../game/config'
 import { castLimit, cantripLimit, cantripsFit, knownCantrips, newId, ownCantrips, type OwnCantrip } from '../game/state'
@@ -10,101 +10,107 @@ import { TierPicker } from './TierPicker'
 
 const TIMES = Array.from({ length: HIGHEST_LIMIT }, (_, i) => (i === 0 ? 'Once' : `${i + 1} times`))
 
-/** The player's cantrips, each with a switch, the starter ones left to add by category, and a way to write more. */
-export function CantripShelf() {
+/** Turns cantrips on and off. With no place left it asks which one comes off, in the sheet it returns. */
+function useCantrips(onSettled?: () => void) {
   const { state, dispatch } = useGame()
-  const [openId, setOpenId] = useState<string | null>(null)
   const [choosingFor, setChoosingFor] = useState<string | null>(null)
-  const [writing, setWriting] = useState(false)
   const mine = ownCantrips(state)
-  const left = CANTRIPS.filter((c) => !state.savedCantrips.includes(c.id))
   const limit = cantripLimit(state)
-  const on = knownCantrips(state).length
-  const opened = mine.find((c) => c.id === openId)
   const wanted = mine.find((c) => c.id === choosingFor)
+  const known = knownCantrips(state).map((e) => e.cantripId)
 
   const turnOff = (id: string) => dispatch({ type: 'unenroll', cantripId: id, keep: true })
   const turnOn = (id: string) => {
-    if (cantripsFit(state, [...knownCantrips(state).map((e) => e.cantripId), id])) dispatch({ type: 'enroll', cantripId: id })
-    else setChoosingFor(id)
+    if (cantripsFit(state, [...known, id])) {
+      dispatch({ type: 'enroll', cantripId: id })
+      onSettled?.()
+    } else setChoosingFor(id)
   }
   const add = (id: string) => {
     dispatch({ type: 'saveCantrip', cantripId: id, on: true })
     turnOn(id)
   }
+  const settle = () => {
+    setChoosingFor(null)
+    onSettled?.()
+  }
+
+  const swap = wanted ? (
+    <Sheet
+      title="Which one comes off?"
+      subtitle={`You can have ${limit} on at once, so ${wanted.name} needs to replace one.`}
+      onClose={settle}
+    >
+      {mine.filter((c) => c.on && cantripsFit(state, [...known.filter((id) => id !== c.id), wanted.id])).map((c) => (
+        <button
+          className="pick-row pick-new"
+          key={c.id}
+          onClick={() => {
+            turnOff(c.id)
+            dispatch({ type: 'enroll', cantripId: wanted.id })
+            settle()
+          }}
+        >
+          <span className="book-body">{c.name}</span>
+        </button>
+      ))}
+      <button className="btn ghost wide gap-top" onClick={settle}>
+        Leave it off
+      </button>
+    </Sheet>
+  ) : null
+
+  return { turnOn, turnOff, add, swap, asking: wanted !== undefined }
+}
+
+const matches = (name: string, text: string) => name.toLowerCase().includes(text.trim().toLowerCase())
+
+interface CantripListProps {
+  title: string
+  /** Only the ones with this in their name. */
+  text: string
+  /** Only these, for a collection. Everything the player has when left out. */
+  ids?: string[]
+  /** Opens the editor of a spell that was learned as a cantrip. */
+  onEditSpell: (spellId: string) => void
+  children?: ReactNode
+}
+
+/** The player's cantrips, each with a switch. */
+export function CantripList({ title, text, ids, onEditSpell, children }: CantripListProps) {
+  const { state, dispatch } = useGame()
+  const [openId, setOpenId] = useState<string | null>(null)
+  const { turnOn, turnOff, swap } = useCantrips()
+  const mine = ownCantrips(state)
+  const shown = mine.filter((c) => (!ids || ids.includes(c.id)) && matches(c.name, text))
+  const opened = mine.find((c) => c.id === openId)
 
   return (
-    <>
-      <p className="day-sub">Small magic for every day. Turn one on and it’s on Focus, no slot needed.</p>
-      <section className="section" data-tier="0">
-        <div className="section-head">
-          <h2 className="section-title">Your cantrips</h2>
-          <span className="section-note">{on} of {limit} on Focus</span>
-        </div>
-        {mine.length === 0 ? <p className="empty-note">None yet. Add some below.</p> : null}
-        {mine.map((c) => {
-          const note = noteFor(c)
-          return (
-            <div className="book-row" key={c.id}>
-              <button className="book-open" onClick={() => setOpenId(c.id)}>
-                <span className="pick-name">{c.name}</span>
-                {note ? <span className="section-note">{note}</span> : null}
-              </button>
-              <button
-                className="switch"
-                role="switch"
-                aria-checked={c.on}
-                aria-label={`${c.name} on Focus`}
-                onClick={() => (c.on ? turnOff(c.id) : turnOn(c.id))}
-              />
-            </div>
-          )
-        })}
-      </section>
-
-      <section className="section" data-tier="0">
-        <div className="section-head">
-          <h2 className="section-title">Add a cantrip</h2>
-        </div>
-        <button className="btn wide" onClick={() => setWriting(true)}>
-          Add your own
-        </button>
-        {CANTRIP_GROUPS.map(({ name, cantrips }) => {
-          const rest = cantrips.filter((c) => left.includes(c))
-          return rest.length === 0 ? null : (
-            <ShelfBook key={name} shelf="cantrips" title={name} note={`${rest.length} cantrip${rest.length === 1 ? '' : 's'}`}>
-              {rest.map((c) => (
-                <div className="entry" key={c.id}>
-                  <span className="book-body">
-                    <span className="book-name">{c.name}</span>
-                    {c.finish ? <span className="section-note">{c.finish}</span> : null}
-                  </span>
-                  <button className="btn small" aria-label={`Add ${c.name}`} onClick={() => add(c.id)}>
-                    Add
-                  </button>
-                </div>
-              ))}
-            </ShelfBook>
-          )
-        })}
-      </section>
-
-      {writing ? (
-        <CantripEditor
-          title="New cantrip"
-          name=""
-          limit={1}
-          onClose={() => setWriting(false)}
-          onSave={(name, limit) => {
-            // One that is on the list already is added from there, so there are never two.
-            const listed = left.find((c) => same(c.name, name))
-            const id = listed?.id ?? newId()
-            dispatch(listed ? { type: 'setCastLimit', cantripId: id, limit } : { type: 'writeCantrip', cantripId: id, name, limit })
-            add(id)
-            setWriting(false)
-          }}
-        />
-      ) : null}
+    <section className="section" data-tier="0">
+      <div className="section-head">
+        <h2 className="section-title">{title}</h2>
+        <span className="section-note">{knownCantrips(state).length} of {cantripLimit(state)} on Focus</span>
+      </div>
+      {mine.length === 0 ? <p className="empty-note">Small magic for any day, no slot needed.</p> : null}
+      {shown.map((c) => {
+        const note = noteFor(c)
+        return (
+          <div className="book-row" key={c.id}>
+            <button className="book-open" onClick={() => setOpenId(c.id)}>
+              <span className="pick-name">{c.name}</span>
+              {note ? <span className="section-note">{note}</span> : null}
+            </button>
+            <button
+              className="switch"
+              role="switch"
+              aria-checked={c.on}
+              aria-label={`${c.name} on Focus`}
+              onClick={() => (c.on ? turnOff(c.id) : turnOn(c.id))}
+            />
+          </div>
+        )
+      })}
+      {children}
 
       {opened?.written ? (
         <CantripEditor
@@ -124,36 +130,71 @@ export function CantripShelf() {
         />
       ) : opened ? (
         <Sheet title={opened.name} subtitle={noteFor(opened) || undefined} onClose={() => setOpenId(null)}>
-          <CantripActions cantrip={opened} onClose={() => setOpenId(null)} />
+          <CantripActions cantrip={opened} onEditSpell={onEditSpell} onClose={() => setOpenId(null)} />
           <ShareDays id={opened.id} name={opened.name} />
         </Sheet>
       ) : null}
+      {swap}
+    </section>
+  )
+}
 
-      {wanted ? (
-        <Sheet
-          title="Which one comes off?"
-          subtitle={`You can have ${limit} on at once, so ${wanted.name} needs to replace one.`}
-          onClose={() => setChoosingFor(null)}
-        >
-          {mine.filter((c) => c.on && cantripsFit(state, [...knownCantrips(state).map((e) => e.cantripId).filter((id) => id !== c.id), wanted.id])).map((c) => (
-            <button
-              className="pick-row pick-new"
-              key={c.id}
-              onClick={() => {
-                turnOff(c.id)
-                dispatch({ type: 'enroll', cantripId: wanted.id })
-                setChoosingFor(null)
-              }}
-            >
-              <span className="book-body">{c.name}</span>
-            </button>
+/** The starter cantrips left to add, by category. */
+export function MoreCantrips({ text }: { text: string }) {
+  const { state } = useGame()
+  const { add, swap } = useCantrips()
+  const groups = CANTRIP_GROUPS.flatMap(({ name, cantrips }) => {
+    const rest = cantrips.filter((c) => !state.savedCantrips.includes(c.id) && matches(c.name, text))
+    return rest.length > 0 ? [{ name, rest }] : []
+  })
+  return (
+    <>
+      {groups.length > 0 ? (
+        <section className="section" data-tier="0">
+          <div className="section-head">
+            <h2 className="section-title">Add a cantrip</h2>
+          </div>
+          {groups.map(({ name, rest }) => (
+            <ShelfBook key={name} shelf="cantrips" title={name} note={`${rest.length} cantrip${rest.length === 1 ? '' : 's'}`}>
+              {rest.map((c) => (
+                <div className="entry" key={c.id}>
+                  <span className="book-body">
+                    <span className="book-name">{c.name}</span>
+                    {c.finish ? <span className="section-note">{c.finish}</span> : null}
+                  </span>
+                  <button className="btn small" aria-label={`Add ${c.name}`} onClick={() => add(c.id)}>
+                    Add
+                  </button>
+                </div>
+              ))}
+            </ShelfBook>
           ))}
-          <button className="btn ghost wide gap-top" onClick={() => setChoosingFor(null)}>
-            Leave it off
-          </button>
-        </Sheet>
+        </section>
       ) : null}
+      {swap}
     </>
+  )
+}
+
+/** Writes a cantrip and turns it on. */
+export function NewCantrip({ onClose }: { onClose: () => void }) {
+  const { state, dispatch } = useGame()
+  const { add, swap, asking } = useCantrips(onClose)
+  if (asking) return swap
+  return (
+    <CantripEditor
+      title="New cantrip"
+      name=""
+      limit={1}
+      onClose={onClose}
+      onSave={(name, limit) => {
+        // One that is on the list already is added from there, so there are never two.
+        const listed = CANTRIPS.find((c) => !state.savedCantrips.includes(c.id) && same(c.name, name))
+        const id = listed?.id ?? newId()
+        dispatch(listed ? { type: 'setCastLimit', cantripId: id, limit } : { type: 'writeCantrip', cantripId: id, name, limit })
+        add(id)
+      }}
+    />
   )
 }
 
@@ -221,7 +262,7 @@ function CantripEditor({ title, id, onClose, onSave, onDelete, ...before }: Cant
   )
 }
 
-function CantripActions({ cantrip, onClose }: { cantrip: OwnCantrip; onClose: () => void }) {
+function CantripActions({ cantrip, onEditSpell, onClose }: { cantrip: OwnCantrip; onEditSpell: (spellId: string) => void; onClose: () => void }) {
   const { state, dispatch } = useGame()
   const learned = state.spells.some((s) => s.id === cantrip.id)
   return (
@@ -236,6 +277,17 @@ function CantripActions({ cantrip, onClose }: { cantrip: OwnCantrip; onClose: ()
       <p className="section-note block">
         {learned ? 'You learned this from a spell. As a spell, it needs a slot again.' : 'You can add it again any time.'}
       </p>
+      {learned ? (
+        <button
+          className="btn wide gap-top"
+          onClick={() => {
+            onClose()
+            onEditSpell(cantrip.id)
+          }}
+        >
+          Edit
+        </button>
+      ) : null}
       <button
         className="btn wide gap-top"
         onClick={() => {

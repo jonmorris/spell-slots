@@ -1,65 +1,22 @@
 import { useState } from 'react'
-import { collectionMastery, type BookMastery } from '../game/longterm'
-import { cantripInfo, findCantrip, knownCantrips, newId } from '../game/state'
-import { abilityOn } from '../game/abilities'
+import type { BookMastery } from '../game/longterm'
+import { cantripInfo, findCantrip, knownCantrips } from '../game/state'
 import type { Collection, Member } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { PickList } from './PickList'
 
 const WORDS = {
-  combinations: { title: 'Combinations', add: 'New combination', edit: 'Edit combination', name: 'Morning routine' },
-  books: { title: 'Collections', add: 'New collection', edit: 'Edit collection', name: 'Music' },
+  combinations: { add: 'New combination', edit: 'Edit combination', name: 'Morning routine' },
+  books: { add: 'New collection', edit: 'Edit collection', name: 'Music' },
 }
 
 export function MasteredCount({ mastered, total }: BookMastery) {
   return total > 0 ? <p className="section-note block">{mastered} of {total} mastered</p> : null
 }
 
-interface CollectionsProps {
-  list: 'combinations' | 'books'
-  /** Opens one of the spells in it. */
-  onOpen?: (spellId: string) => void
-}
-
-export function Collections({ list, onOpen }: CollectionsProps) {
-  const { state } = useGame()
-  const [editing, setEditing] = useState<Collection | null>(null)
-  const words = WORDS[list]
-
-  return (
-    <section className="section">
-      <div className="section-head">
-        <h2 className="section-title">{words.title}</h2>
-      </div>
-      {state[list].map((c) => (
-        <details className="known" key={c.id}>
-          <summary>
-            <b>{c.name}</b>
-          </summary>
-          {list === 'books' && abilityOn(state, 'campaigns') ? <MasteredCount {...collectionMastery(state, c)} /> : null}
-          {c.members.map((m) => {
-            const spell = state.spells.find((s) => s.id === m.id)
-            const name = spell?.name ?? findCantrip(state, m.id)?.name
-            if (!name) return null
-            return spell && onOpen ? (
-              <button className="book-entry" key={m.id} onClick={() => onOpen(m.id)}>{name}</button>
-            ) : (
-              <p className="block" key={m.id}>{name}</p>
-            )
-          })}
-          <button className="btn ghost small" onClick={() => setEditing(c)}>Edit</button>
-        </details>
-      ))}
-      <button className="btn small gap-top" onClick={() => setEditing({ id: newId(), name: '', members: [] })}>
-        {words.add}
-      </button>
-      {editing ? <CollectionEditor list={list} collection={editing} onClose={() => setEditing(null)} /> : null}
-    </section>
-  )
-}
-
-function CollectionEditor({ list, collection, onClose }: { list: 'combinations' | 'books'; collection: Collection; onClose: () => void }) {
+/** Makes or changes a combination or one of the player's collections. */
+export function CollectionEditor({ list, collection, onClose }: { list: 'combinations' | 'books'; collection: Collection; onClose: () => void }) {
   const { state, dispatch } = useGame()
   const [name, setName] = useState(collection.name)
   const [members, setMembers] = useState<Member[]>(collection.members)
