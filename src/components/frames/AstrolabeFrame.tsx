@@ -1,5 +1,5 @@
 import { MAX_LEVEL, rankIndex } from '../../game/config'
-import { AroundNumber, Corners, Crown, Diamond, GOLD, SOFT_GOLD, Line, Star, both, outline, type Point } from './parts'
+import { AroundNumber, Corners, Crown, Diamond, SOFT_GOLD, Line, Star, both, outline, type Point } from './parts'
 
 /** A point this far from the middle, turned clockwise from the top. */
 const at = (radius: number, angle: number): Point => [radius * Math.sin(angle), -radius * Math.cos(angle)]
@@ -143,71 +143,27 @@ function Ray({ angle, length, width, colors }: { angle: number; length: number; 
   )
 }
 
-const VIOLET: [string, string] = ['#b79bff', '#7c4fe0']
-const GOLDEN: [string, string] = [GOLD.light, '#d99a3c']
+const VIOLET: [string, string] = ['#a48be0', '#6a47bd']
+const GOLDEN: [string, string] = [SOFT_GOLD.light, SOFT_GOLD.main]
 
-/** A moon that fills out, then a compass, then a star, then the sun. */
+/** A moon, then a compass, then a star, then the sun. */
 export function AstrolabeBadge({ level }: { level: number }) {
-  if (level < 5) {
-    // The dark side slides off as the levels go by.
-    const slide = level * 2.2
+  const rank = rankIndex(level)
+  if (rank === 0)
     return (
       <>
-        <circle r={26} fill="var(--violet-deep)" stroke="var(--violet-line)" strokeWidth={1} />
-        <mask id="badge-moon">
-          <circle r={26} fill="#fff" />
-          <circle cx={slide} cy={-slide / 3} r={25.5} fill="#000" />
-        </mask>
-        <circle r={26} fill={GOLD.main} mask="url(#badge-moon)" />
-        {level >= 3 ? <Star x={17} y={-27} size={5} fill={GOLD.light} /> : null}
-        {level >= 4 ? <Star x={28} y={-17} size={3.5} fill={GOLD.light} /> : null}
-      </>
-    )
-  }
-
-  const quarters = [0, 1, 2, 3].map((i) => (i * Math.PI) / 2)
-  const diagonals = quarters.map((angle) => angle + Math.PI / 4)
-  const middle = (ring: string) => (
-    <>
-      <circle r={20} fill={ring} />
-      <circle r={18} fill="var(--violet-deep)" />
-    </>
-  )
-
-  if (level < 11)
-    return (
-      <>
-        {level >= 9 ? <circle r={29} fill="none" stroke={GOLD.main} strokeWidth={1} /> : null}
-        {level >= 6 ? diagonals.map((angle) => <Ray key={angle} angle={angle} length={level >= 8 ? 30 : 26} width={0.32} colors={['#8460d8', '#5b35b8']} />) : null}
-        {quarters.map((angle) => <Ray key={angle} angle={angle} length={level >= 7 ? 38 : 34} width={0.42} colors={VIOLET} />)}
-        {level >= 10 ? diagonals.map((angle) => { const [x, y] = at(29, angle); return <circle key={angle} cx={x} cy={y} r={2.5} fill={GOLD.main} /> }) : null}
-        {middle('#b79bff')}
+        <circle r={25} fill="var(--violet-deep)" stroke="var(--violet-line)" strokeWidth={1.5} />
+        <path d="M4 -24.7A25 25 0 1 0 4 24.7A25 25 0 0 1 4 -24.7Z" fill={SOFT_GOLD.main} />
       </>
     )
 
-  if (level < 17) {
-    const between = around(16).filter((_, i) => i % 2)
-    return (
-      <>
-        {level >= 12 ? between.map((angle) => <Ray key={angle} angle={angle} length={level >= 14 ? 31 : 27} width={0.2} colors={GOLDEN} />) : null}
-        {diagonals.map((angle) => <Ray key={angle} angle={angle} length={level >= 13 ? 37 : 33} width={0.36} colors={['#9a75f0', '#5b35b8']} />)}
-        {quarters.map((angle) => <Ray key={angle} angle={angle} length={38} width={0.36} colors={VIOLET} />)}
-        {level >= 15 ? <circle r={23} fill="none" stroke={GOLD.main} strokeWidth={1} /> : null}
-        {middle(GOLD.main)}
-        {level >= 16 ? quarters.map((angle) => { const [x, y] = at(19, angle); return <Diamond key={angle} x={x} y={y} width={3} height={3} fill={GOLD.light} /> }) : null}
-      </>
-    )
-  }
-
+  const rays = [0, 4, 8, 12][rank]
   return (
     <>
-      {around(24).filter((_, i) => i % 3).map((angle) => <Ray key={angle} angle={angle} length={level >= 18 ? 32 : 29} width={0.13} colors={[GOLD.main, GOLD.dark]} />)}
-      {around(8).map((angle) => <Ray key={angle} angle={angle} length={39} width={0.3} colors={GOLDEN} />)}
-      {level >= 19 ? around(8).map((angle) => <Ray key={angle} angle={angle} length={29} width={0.16} colors={VIOLET} />) : null}
-      <circle r={22} fill={GOLD.dark} />
-      <circle r={21} fill={GOLD.light} />
-      <circle r={18.5} fill="var(--violet-deep)" />
-      {level >= 20 ? <g transform="translate(0 -25) scale(0.9)"><Crown /></g> : null}
+      {around(rays).map((angle) => (
+        <Ray key={angle} angle={angle} length={34} width={rank === 3 ? 0.24 : 0.36} colors={rank === 3 ? GOLDEN : VIOLET} />
+      ))}
+      <circle r={21} fill="var(--violet-deep)" stroke={rank === 3 ? SOFT_GOLD.main : '#a48be0'} strokeWidth={2} />
     </>
   )
 }

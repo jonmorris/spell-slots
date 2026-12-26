@@ -406,3 +406,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Gave every section the same sub-tabs |
 | 2026-12-26 | 13 | Showed XP as it is earned, and what gives it |
 | 2026-12-26 | 13 | Gave wards their own branch on the skill tree |
+| 2026-12-26 | 13 | Simplified the crest at the top to one shape for each rank |

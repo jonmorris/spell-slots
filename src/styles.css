@@ -783,7 +783,6 @@ h1, h2, h3, b { font-weight: 500; }
 /* Half of the number's line, down from the card's padding. */
 .hero[data-frame='book'] .around-number svg { top: 4rem; }
 .hero[data-frame='astrolabe'] .around-number svg { top: 2.875rem; }
-.frame-shape { stroke: var(--bg-deep); stroke-width: 1; stroke-linejoin: round; }
 .hero > :not(.level-frame) { position: relative; }
 
 .hero-level { font-size: 2.5rem; font-weight: 500; line-height: 1; }

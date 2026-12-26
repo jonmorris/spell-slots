@@ -117,10 +117,13 @@ for now; selling some of them is only an idea.
   level, so they are not used for buttons.
 - **The level at the top is a crest that changes shape with each rank.** A thin
   border with small details was tried first, and at that size the upgrades were
-  hard to see. Now metal goes from an iron plate to a shield, a winged shield and a
-  gold one; the book from a bookmark to a closed book, an open one and a gold one;
-  and the astrolabe from a moon to a compass, a star and the sun. It reaches into
-  the bar's own padding, so the bar is no taller.
+  hard to see. Crests that also gained details at every level came next, and the
+  owner asked for them to be simpler. Now there is one plain shape for each rank, with a thin
+  edge, and only the number changes in between: the card's frame shows each level.
+  Metal goes from an iron plate to a shield, a winged shield and a crowned gold one;
+  the book from a bookmark to a closed book, an open one and a gold one; and the
+  astrolabe from a moon to a compass, a star and the sun. It reaches into the bar's
+  own padding, so the bar is no taller.
 - **It never moves the card.** Every frame takes the same space at every level, so
   switching or levelling up shifts nothing below it.
 - **It is drawn in code, not images,** so it fits any width and text size.
