@@ -96,9 +96,27 @@ const enrolledOnDate = (e: Enrollment, date: string) =>
 /** Cantrips that are still known, counted against the limit. */
 export const knownCantrips = (state: GameState) => state.cantrips.filter((e) => e.endsOn === null)
 
-/** Cantrips the player has added but isn't using. */
-export const waitingCantrips = (state: GameState) =>
-  state.savedCantrips.filter((id) => !knownCantrips(state).some((e) => e.cantripId === id))
+export interface OwnCantrip {
+  id: string
+  name: string
+  finish: string
+  on: boolean
+  /** A change that waits for tomorrow, because today's place is already used. */
+  tomorrow: 'starts' | 'stops' | null
+}
+
+/** Every cantrip the player has, on or off, in an order that turning one on or off never changes. */
+export function ownCantrips(state: GameState): OwnCantrip[] {
+  const ids = [...state.savedCantrips, ...state.spells.filter((s) => s.learned).map((s) => s.id)]
+  return ids.flatMap((id) => {
+    const e = state.cantrips.find((c) => c.cantripId === id) ?? { cantripId: id, option: null, startsOn: state.today, endsOn: state.today }
+    const info = cantripInfo(state, e)
+    if (!info) return []
+    const on = e.endsOn === null
+    const tomorrow = on && e.startsOn > state.today ? 'starts' : !on && e.endsOn! > state.today ? 'stops' : null
+    return [{ id, ...info, on, tomorrow }]
+  })
+}
 
 /** What a known cantrip is called and what finishes it, from the catalog or the spell it was. */
 export function cantripInfo(state: GameState, e: Enrollment): { name: string; finish: string } | null {
@@ -273,7 +291,8 @@ export type Action =
   | { type: 'toggleItem'; itemId: string; now?: number; amount?: number }
   | { type: 'toggleCantrip'; cantripId: string; now?: number }
   | { type: 'enroll'; cantripId: string; option?: string | null }
-  | { type: 'unenroll'; cantripId: string }
+  /** `keep` leaves a learned one as a cantrip that is off, instead of a spell again. */
+  | { type: 'unenroll'; cantripId: string; keep?: boolean }
   /** Keeps a cantrip in the Spellbook for later, or stops keeping it. */
   | { type: 'saveCantrip'; cantripId: string; on: boolean }
   | { type: 'answerMastery'; spellId: string; answer: MasteryAnswer }
@@ -392,6 +411,10 @@ function keepLadder(before: Spell, after: Spell, today: string): Spell {
   }
 }
 
+/** Puts a cantrip on the player's list, where it stays whether it is on or off. */
+const keepCantrip = (state: GameState, id: string): GameState =>
+  state.savedCantrips.includes(id) ? state : { ...state, savedCantrips: [...state.savedCantrips, id] }
+
 /** Adds a known cantrip if there is room, starting today unless today is already taken. */
 function enroll(
   state: GameState,
@@ -402,6 +425,7 @@ function enroll(
   const current = state.cantrips.find((e) => e.cantripId === cantripId)
   if (current?.endsOn === null) return state
   if (knownCantrips(state).length >= cantripLimit(state)) return state
+  if (cantripById(cantripId)) state = keepCantrip(state, cantripId)
   if (current && current.endsOn === tomorrow) {
     const cantrips = state.cantrips.map((e) => (e === current ? { ...e, endsOn: null } : e))
     return refreshToday({ ...state, cantrips })
@@ -639,14 +663,18 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'enroll': {
       const entry = cantripById(action.cantripId)
-      if (!entry) return state
-      return enroll(state, entry.id, { option: action.option ?? entry.options?.[0] ?? null })
+      if (!entry && !state.spells.some((s) => s.id === action.cantripId && s.learned)) return state
+      const before = state.cantrips.find((e) => e.cantripId === action.cantripId)?.option
+      return enroll(state, action.cantripId, { option: action.option ?? before ?? entry?.options?.[0] ?? null })
     }
 
     case 'saveCantrip': {
       if (!cantripById(action.cantripId)) return state
-      const others = state.savedCantrips.filter((id) => id !== action.cantripId)
-      return { ...state, savedCantrips: action.on ? [...others, action.cantripId] : others }
+      if (action.on) return keepCantrip(state, action.cantripId)
+      return {
+        ...apply(state, { type: 'unenroll', cantripId: action.cantripId }),
+        savedCantrips: state.savedCantrips.filter((id) => id !== action.cantripId),
+      }
     }
 
     case 'answerMastery': {
@@ -673,7 +701,7 @@ function apply(state: GameState, action: Action): GameState {
       const records = day.cantrips.filter((c) => c.cantripId !== action.cantripId || c.done)
       // A learned cantrip goes back to being a spell, with everything it had.
       const spells = state.spells.map((s) =>
-        s.id === action.cantripId && s.learned ? { ...s, learned: null, askAfter: addDays(state.today, ASK_AGAIN.keep) } : s,
+        s.id === action.cantripId && s.learned && !action.keep ? { ...s, learned: null, askAfter: addDays(state.today, ASK_AGAIN.keep) } : s,
       )
       return refreshToday(putDay({ ...state, spells, cantrips }, { ...day, cantrips: records }))
     }
