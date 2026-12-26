@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
-import { PAID_CASTS, XP } from '../game/config'
+import { MAX_CASTS, XP } from '../game/config'
 import { formatDay } from '../game/date'
 import { xpLog } from '../game/state'
 import type { AbilityId, GameState } from '../game/types'
@@ -17,7 +17,7 @@ function rules(state: GameState): [string, number][] {
   const finish = FINISHABLE.filter(([id]) => abilityOn(state, id)).map(([, name]) => name)
   return [
     ['Spell or ward', XP.spell],
-    [`Cantrip, up to ${PAID_CASTS} times a day each`, XP.cantrip],
+    [`Cantrip, up to ${MAX_CASTS} times a day each`, XP.cantrip],
     ['Side quest', XP.extra],
     ['Preparing for tomorrow, once a day', XP.ahead],
     ...(finish.length > 0 ? [[`Finishing a ${finish.join(', ').replace(/, (\w+)$/, ' or $1')}`, XP.finish] as [string, number]] : []),

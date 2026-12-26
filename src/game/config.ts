@@ -11,8 +11,8 @@ export const MAX_LEVEL = 20
 /** `extra` pays for a side quest, and for things logged before "Also done" was removed. */
 export const XP = { spell: 10, cantrip: 2, extra: 2, finish: 20, ahead: 2 }
 
-/** A cantrip can be cast any number of times in a day, but only this many give XP. */
-export const PAID_CASTS = 3
+/** How many times one cantrip can be cast in a day, if it repeats. Each cast gives XP. */
+export const MAX_CASTS = 3
 
 export interface Level {
   level: number

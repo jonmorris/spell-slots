@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BOOKS } from '../game/catalog'
-import { PAID_CASTS } from '../game/config'
+import { MAX_CASTS } from '../game/config'
 import { canRepeat, cantripLimit, knownCantrips, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
@@ -125,7 +125,7 @@ function CantripActions({ cantrip, onClose }: { cantrip: OwnCantrip; onClose: ()
     <>
       <Switch
         label="More than once a day"
-        note={`Every tap on Today counts. The first ${PAID_CASTS} give XP.`}
+        note={`Up to ${MAX_CASTS} times, one for each tap on Today`}
         on={canRepeat(state, cantrip.id)}
         onChange={(on) => dispatch({ type: 'setRepeats', cantripId: cantrip.id, on })}
       />

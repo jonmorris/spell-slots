@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, HIGHER } from './catalog'
-import { CONFIG_VERSION, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, MAX_TIERS, MAX_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
@@ -332,7 +332,7 @@ export type Action =
   | { type: 'holdLate'; itemId: string; now?: number }
   /** Closes the question about yesterday's ward. */
   | { type: 'closeWard'; itemId: string }
-  /** Casts a cantrip, once more if it repeats. One that doesn't is undone by a second tap. */
+  /** Casts a cantrip, once more if it repeats and has casts left today. One that doesn't is undone by a second tap. */
   | { type: 'toggleCantrip'; cantripId: string; now?: number }
   /** Takes back one cast of a cantrip. */
   | { type: 'uncastCantrip'; cantripId: string }
@@ -384,7 +384,8 @@ export function xpEntries(state: GameState, date: string): XpEntry[] {
     ...day.items.filter((i) => i.done).map((i) => ({ id: i.id, name: [i.name, i.target].filter(Boolean).join(' · '), xp: XP.spell })),
     ...day.cantrips.filter((c) => c.done).map((c) => {
       const times = timesCast(c)
-      return { id: c.cantripId, name: times > 1 ? `${c.name} · ${times} times` : c.name, xp: XP.cantrip * Math.min(times, PAID_CASTS) }
+      // A day from before there was a limit can have more, and those were never paid for.
+      return { id: c.cantripId, name: times > 1 ? `${c.name} · ${times} times` : c.name, xp: XP.cantrip * Math.min(times, MAX_CASTS) }
     }),
     ...day.extras.map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
     ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: XP.finish })),
@@ -853,7 +854,7 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'toggleCantrip': {
       const repeats = canRepeat(state, action.cantripId)
-      return castTimes(state, action.cantripId, (n) => (repeats || n === 0 ? n + 1 : n - 1), action.now ?? Date.now())
+      return castTimes(state, action.cantripId, (n) => (repeats ? Math.max(n, Math.min(n + 1, MAX_CASTS)) : n === 0 ? 1 : n - 1), action.now ?? Date.now())
     }
 
     case 'uncastCantrip':
