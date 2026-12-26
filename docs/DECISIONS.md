@@ -672,6 +672,18 @@ people already want to do, fits in one day and has a clear end, and the step say
 so in one line. Kinship is a fourth starter book, for people. Cantrips that are no
 longer suggested still work for anyone who picked them.
 
+On 2026-12-26 the owner said setup should have a step that shows how to cast. The
+draft lets people do it: after preparing their first spell they hold a practice one,
+which is never saved, uses no slot and gives no XP. It is the same button as on Today,
+so it teaches the real gesture, and it offers a tap after two that were let go early.
+It can be skipped, and anyone who prepares nothing during setup doesn't see it.
+
+The same day they asked for three more: what spells, wards and cantrips are, a screenshot
+of the skill tree with a short explanation, and a preview of what gives XP. The skill tree
+is the real screen, faded and not tappable, so there is no picture to redo when it
+changes. The XP list is the one in the XP log. Setup is now up to nine screens, so its
+length is the thing to watch. The opening also said slots stop at five, and they stop at six.
+
 ## Side quests
 
 `status: proposed` on 2026-12-25. They are on the preview site for the owner to

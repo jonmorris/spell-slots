@@ -10,7 +10,7 @@ import type { Place } from '../place'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { CantripRow } from './CantripRow'
-import { CastButton } from './CastButton'
+import { CastButton, HoldOffer } from './CastButton'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
@@ -185,17 +185,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
                 {day.items.every((i) => i.ward) ? `If a ward holds all day, ${press} it to mark it held.` : `When you’ve done a spell, ${press} it to cast it.`}
               </p>
             ) : null}
-            {/* Always here, so screen readers notice when it fills. */}
-            <div aria-live="polite">
-              {hold && shorts >= 2 ? (
-                <div className="hold-offer">
-                  <p className="section-note">Would you rather tap? You can change it back in Settings.</p>
-                  <button className="btn small" onClick={() => dispatch({ type: 'setHoldToCast', value: false })}>
-                    Use a tap instead
-                  </button>
-                </div>
-              ) : null}
-            </div>
+            <HoldOffer shorts={shorts} />
 
             {resting ? null : <TierOffer />}
 

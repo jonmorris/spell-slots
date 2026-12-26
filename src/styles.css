@@ -380,6 +380,15 @@ h1, h2, h3, b { font-weight: 500; }
   margin: 32px 0 24px;
 }
 
+/* Setup: the three kinds of thing to do, and a look at the skill tree. */
+.kinds { margin: 0; padding: 0; list-style: none; }
+.kinds li { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.kinds li > :first-child { display: grid; place-items: center; width: 34px; flex: none; padding: 0; }
+.kinds b, .kinds .section-note { display: block; }
+.kinds .section-note { font-size: 0.875rem; color: var(--muted); }
+.peek { max-height: 380px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+.peek .view { animation: none; }
+
 .orb.is-spent {
   border: 2px solid var(--accent);
   background: radial-gradient(circle at 32% 28%, #fff 2%, var(--accent) 62%);
@@ -1198,6 +1207,21 @@ details > summary { cursor: pointer; min-height: var(--tap); padding: 12px 0; }
 .goal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .block-note { display: block; }
 select.cue { width: 100%; min-height: var(--tap); margin-top: 8px; padding: 8px 12px; border-radius: var(--control); border: 1px solid var(--edge); background: var(--surface-2); }
+/* The app's own chevron on every dropdown, the same as the one on a book, in --muted. */
+.field select, select.cue {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23aca4c4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 20px;
+}
+.field select option { background: var(--surface-2); color: var(--text); }
+@media (forced-colors: active) {
+  .field select, select.cue { appearance: auto; -webkit-appearance: auto; padding-right: 16px; background-image: none; }
+}
 .combination { margin-top: 8px; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--line); }
 .combination summary .section-note { margin-left: 8px; }
 progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color: var(--gold); }

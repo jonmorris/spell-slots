@@ -1,18 +1,31 @@
 import { useLayoutEffect, useState } from 'react'
 import { CANTRIP_GROUPS, CANTRIPS, FIRST_SPELLS } from '../game/catalog'
 import { cantripLimit, getDay, knownCantrips, newId } from '../game/state'
+import type { Item } from '../game/types'
 import { useGame } from '../store'
+import { CastButton, HoldOffer } from './CastButton'
+import { CheckIcon } from '../ui/icons'
 import { Orb } from './Orb'
 import { PickList, unsaved } from './PickList'
 import { PrepareSheet } from './PrepareSheet'
+import { SpellbookView } from './SpellbookView'
+import { XpRules } from './XpLog'
+
+/** Cast once during setup to learn how. It is never saved, uses no slot and gives no XP. */
+const PRACTICE: Item = { id: 'practice', spellId: 'practice', name: 'Take one slow breath', cue: '', target: null, tier: null, done: false, doneAt: null }
+
+type Step = 'welcome' | 'kinds' | 'pick' | 'prepare' | 'cast' | 'cantrips' | 'choose' | 'spellbook' | 'xp'
 
 export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const { state, dispatch } = useGame()
   const [first] = getDay(state, state.today).items
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState<Step>('welcome')
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
   const [preparing, setPreparing] = useState(false)
+  const [practiced, setPracticed] = useState(false)
+  /** Practice taps that should have been held. */
+  const [shorts, setShorts] = useState(0)
   const known = knownCantrips(state)
   const limit = cantripLimit(state)
   const isKnown = (id: string) => known.some((e) => e.cantripId === id)
@@ -56,7 +69,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
 
   return (
     <div className="view" key={step}>
-      {step === 0 ? (
+      {step === 'welcome' ? (
         <>
           <div className="day-head">
             <div className="day-date">Spell Slots</div>
@@ -66,23 +79,62 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               leave the rest for another day.
             </p>
           </div>
-          <div className="first-slots" data-tier="2" role="img" aria-label="One slot open, four still to earn">
+          <div className="first-slots" data-tier="2" role="img" aria-label="One slot open, five still to earn">
             <Orb state="ready" />
+            <span className="orb is-locked" />
             <span className="orb is-locked" />
             <span className="orb is-locked" />
             <span className="orb is-locked" />
             <span className="orb is-locked" />
           </div>
           <p className="day-sub">
-            You start with one slot. Doing what you planned earns XP, and leveling up gets you more slots, up to five.
+            You start with one slot. Doing what you planned earns XP, and leveling up gets you more slots, up to six.
           </p>
-          <button className="btn primary wide gap-top" onClick={() => setStep(1)}>
+          <p className="day-sub">
+            You never have to fill them all. Finish everything you planned for the day, even if it’s one thing, and you
+            get bonus XP.
+          </p>
+          <button className="btn primary wide gap-top" onClick={() => setStep('kinds')}>
             Get started
           </button>
         </>
       ) : null}
 
-      {step === 1 ? (
+      {step === 'kinds' ? (
+        <>
+          <div className="day-head">
+            <h1 className="day-line">Three kinds of magic</h1>
+          </div>
+          <ul className="kinds">
+            <li data-tier="2">
+              <Orb state="ready" />
+              <span>
+                <b>Spells</b>
+                <span className="section-note">Things to do, like a load of laundry. Each uses a slot.</span>
+              </span>
+            </li>
+            <li data-tier="2">
+              <Orb state="ready" ward />
+              <span>
+                <b>Wards</b>
+                <span className="section-note">Things to hold off from all day, like social media. Each uses a slot.</span>
+              </span>
+            </li>
+            <li data-tier="0">
+              <span className="cantrip done" aria-hidden="true"><span className="cantrip-box"><CheckIcon /></span></span>
+              <span>
+                <b>Cantrips</b>
+                <span className="section-note">Quick things you can do every day, like making the bed. No slot needed.</span>
+              </span>
+            </li>
+          </ul>
+          <button className="btn primary wide gap-top" onClick={() => setStep('pick')}>
+            Next
+          </button>
+        </>
+      ) : null}
+
+      {step === 'pick' ? (
         <>
           <div className="day-head">
             <h1 className="day-line">What would you like to do?</h1>
@@ -109,7 +161,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               className={`btn grow ${picked ? 'primary' : 'ghost'}`}
               onClick={() => {
                 if (typed) create(typed)
-                setStep(picked ? 2 : 3)
+                setStep(picked ? 'prepare' : 'cantrips')
               }}
             >
               {picked ? 'Next' : 'Skip for now'}
@@ -118,13 +170,13 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
         </>
       ) : null}
 
-      {step === 2 ? (
+      {step === 'prepare' ? (
         <>
           <div className="day-head">
             <h1 className="day-line">{first ? 'Today is ready' : 'Now choose one for today'}</h1>
             <p className="day-sub">
               {first
-                ? 'A spell in a slot is prepared. When you’ve done it, press and hold it on the Today screen to cast it.'
+                ? 'A spell in a slot is prepared. It waits there until you’ve done it.'
                 : 'Everything you picked is now a spell in your spellbook. You have one slot, so prepare one for today. Tomorrow you can choose another.'}
             </p>
           </div>
@@ -156,19 +208,47 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               Change
             </button>
           ) : null}
-          <button className={`btn wide gap-top ${first ? 'primary' : 'ghost'}`} onClick={() => setStep(3)}>
+          <button className={`btn wide gap-top ${first ? 'primary' : 'ghost'}`} onClick={() => setStep(first ? 'cast' : 'cantrips')}>
             {first ? 'Next' : 'Skip for now'}
           </button>
           {preparing ? <PrepareSheet date={state.today} ownOnly onClose={() => setPreparing(false)} /> : null}
         </>
       ) : null}
 
-      {step === 3 ? (
+      {step === 'cast' ? (
+        <>
+          <div className="day-head">
+            <h1 className="day-line">Try casting a spell</h1>
+            <p className="day-sub" role="status">
+              {practiced
+                ? 'That’s all it takes. Cast your own on the Today screen once you’ve done it. To undo a cast, tap it.'
+                : `When you’ve done a spell, you cast it. Take one slow breath, then ${state.settings.holdToCast ? 'press and hold the spell until it lights up' : 'tap the spell'}.`}
+            </p>
+          </div>
+          <div className={`slot filled gap-top${practiced ? ' spent' : ''}`} data-tier="2">
+            <CastButton
+              item={{ ...PRACTICE, done: practiced }}
+              meta={practiced ? 'Cast' : 'Just for practice'}
+              onPress={() => {
+                setShorts(0)
+                setPracticed(!practiced)
+              }}
+              onShort={() => setShorts(shorts + 1)}
+            />
+          </div>
+          <HoldOffer shorts={shorts} />
+          <button className={`btn wide gap-top ${practiced ? 'primary' : 'ghost'}`} onClick={() => setStep('cantrips')}>
+            {practiced ? 'Next' : 'Skip for now'}
+          </button>
+        </>
+      ) : null}
+
+      {step === 'cantrips' ? (
         <>
           <div className="day-head">
             <h1 className="day-line">Any small habits to keep up?</h1>
             <p className="day-sub">
-              Pick as many as interest you. These are cantrips: quick things that come back every day and don’t use a slot.
+              Pick as many cantrips as interest you. They come back every day.
             </p>
           </div>
           <PickList
@@ -198,19 +278,19 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             <button
               className={`btn grow ${habits.length > 0 ? 'primary' : 'ghost'}`}
               onClick={() => {
-                if (habits.length > limit) return setStep(4)
+                if (habits.length > limit) return setStep('choose')
                 // Few enough to start them all, so there is nothing to choose.
                 for (const c of habits) dispatch({ type: 'enroll', cantripId: c.id })
-                finish()
+                setStep('spellbook')
               }}
             >
-              {habits.length === 0 ? 'Skip for now' : habits.length > limit ? 'Next' : 'Go to Today'}
+              {habits.length === 0 ? 'Skip for now' : 'Next'}
             </button>
           </div>
         </>
       ) : null}
 
-      {step === 4 ? (
+      {step === 'choose' ? (
         <>
           <div className="day-head">
             <h1 className="day-line">Now choose {limit} to start with</h1>
@@ -235,8 +315,42 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               },
             ]}
           />
-          <button className={`btn wide gap-top ${known.length > 0 ? 'primary' : 'ghost'}`} onClick={finish}>
-            {known.length > 0 ? 'Go to Today' : 'Skip for now'}
+          <button className={`btn wide gap-top ${known.length > 0 ? 'primary' : 'ghost'}`} onClick={() => setStep('spellbook')}>
+            {known.length > 0 ? 'Next' : 'Skip for now'}
+          </button>
+        </>
+      ) : null}
+
+      {step === 'spellbook' ? (
+        <>
+          <div className="day-head">
+            <h1 className="day-line">Your spellbook grows with you</h1>
+            <p className="day-sub">
+              Everything you pick is kept in the Spellbook tab. On its Skill tree, practicing a spell opens a harder one,
+              and each level gives you a skill point to open a book of new spells.
+            </p>
+          </div>
+          {/* The real screen and not a picture of it, so it can't go out of date. It can't be tapped here. */}
+          <div className="peek" role="img" aria-label="The Skill tree in the Spellbook, with rows of spells that lead to harder ones">
+            <div ref={(el) => el?.setAttribute('inert', '')}>
+              <SpellbookView shelf="tree" onShelf={() => {}} />
+            </div>
+          </div>
+          <button className="btn primary wide gap-top" onClick={() => setStep('xp')}>
+            Next
+          </button>
+        </>
+      ) : null}
+
+      {step === 'xp' ? (
+        <>
+          <div className="day-head">
+            <h1 className="day-line">What earns XP</h1>
+            <p className="day-sub">Tap the bar at the top of any screen to see this again.</p>
+          </div>
+          <XpRules />
+          <button className="btn primary wide gap-top" onClick={finish}>
+            Go to Today
           </button>
         </>
       ) : null}

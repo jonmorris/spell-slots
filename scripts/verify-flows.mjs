@@ -104,12 +104,19 @@ async function newcomer(me) {
   const { page, check, tap, hold, choose, section, top, line, sees, shot } = me
   await shot('opening')
   await tap('Get started')
+  await tap('Next')
   for (const name of ['Walk 10 minutes', 'Do one load of laundry', 'Call someone in your family']) await tap(name)
   await tap('Next')
   await tap(/^Prepare a spell/)
   await choose(/^Do one load of laundry/)
   await tap('Done')
   await shot('first-spell')
+  await tap('Next')
+  await tap(/^Take one slow breath/)
+  check('setup says to hold when the practice spell is only tapped', (await sees('Hold to cast')) && !(await sees('That’s all it takes')))
+  await hold(/^Take one slow breath/)
+  check('holding it casts it', await sees('That’s all it takes'))
+  await shot('practice')
   await tap('Next')
   await tap(/^Self-care/)
   await tap('Floss')
@@ -123,6 +130,8 @@ async function newcomer(me) {
   await tap('Next')
   await tap('Floss')
   await tap('Make the bed')
+  await tap('Next')
+  await tap('Next')
   await tap('Go to Today')
   await shot('today')
   check('setup ends with one spell and two cantrips', (await line()) === '0 of 1 spell cast' && (await sees('0/2 cantrips')))
@@ -179,11 +188,14 @@ async function newcomer(me) {
 async function hurried(me) {
   const { page, button, check, tap, section, line, sees, toBottom, scrolled, shot } = me
   await tap('Get started')
+  await tap('Next')
   await toBottom()
   await tap('Skip for now')
   check('the next setup step starts at its top', (await scrolled()) === 0)
   await shot('cantrips')
   await tap('Skip for now')
+  await tap('Next')
+  await tap('Go to Today')
   await tap(/^Prepare a spell/)
   await tap('New spell')
   await page.getByLabel('Name your new spell').fill('Clean the garage')
@@ -213,6 +225,7 @@ async function hurried(me) {
 async function ownThing(me) {
   const { page, check, tap, choose, line, sees } = me
   await tap('Get started')
+  await tap('Next')
   await tap('Add your own')
   await page.getByLabel('Name something you’d like to do').fill('Clean the garage')
   await tap('Next')
@@ -221,6 +234,9 @@ async function ownThing(me) {
   await tap('Done')
   await tap('Next')
   await tap('Skip for now')
+  await tap('Skip for now')
+  await tap('Next')
+  await tap('Go to Today')
   check('what they typed can be their first spell', (await line()) === '0 of 1 spell cast' && (await sees('Clean the garage')))
 }
 
@@ -228,6 +244,7 @@ async function ownThing(me) {
 async function returning(me) {
   const { page, check, tap, choose, section, line, sees, debug, shot } = me
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Read 10 pages')
   await tap('Next')
@@ -235,8 +252,11 @@ async function returning(me) {
   await choose(/^Walk 10 minutes/)
   await tap('Done')
   await tap('Next')
+  await tap('Skip for now')
   await tap(/^Self-care/)
   await tap('Floss')
+  await tap('Next')
+  await tap('Next')
   await tap('Go to Today')
   await debug('Next day', 7)
   await shot('back')
@@ -266,10 +286,13 @@ async function returning(me) {
 async function regular(me) {
   const { page, button, check, tap, section, sees, debug, levelUp, shot } = me
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
   await tap('Skip for now')
+  await tap('Next')
+  await tap('Go to Today')
   const top = async () => (await page.locator('.subtabs').boundingBox()).y
   const before = await top()
   await debug('Fill the XP bar')
@@ -304,8 +327,9 @@ async function regular(me) {
 async function refresher(me) {
   const { page, check, tap, section, top, toBottom, scrolled } = me
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
-  for (const label of ['Next', 'Skip for now', 'Skip for now']) await tap(label)
+  for (const label of ['Next', 'Skip for now', 'Skip for now', 'Next', 'Go to Today']) await tap(label)
   // Short enough that every page scrolls.
   await page.setViewportSize({ width: 390, height: 320 })
   const at = async () => [
@@ -345,8 +369,11 @@ async function holdingOff(me) {
   const { page, check, tap, hold, line, sees, debug, section, top, shot } = me
   const xp = () => page.locator('.xp-text').textContent()
   await tap('Get started')
+  await tap('Next')
   await tap('Skip for now')
   await tap('Skip for now')
+  await tap('Next')
+  await tap('Go to Today')
   await tap(/^Prepare a spell/)
   await tap('New spell')
   await tap('Ward')
@@ -386,8 +413,11 @@ async function holdingOff(me) {
 async function curious(me) {
   const { page, check, tap, shot } = me
   await tap('Get started')
+  await tap('Next')
   await tap('Skip for now')
   await tap('Skip for now')
+  await tap('Next')
+  await tap('Go to Today')
   const touch = await page.context().newCDPSession(page)
   const finger = (type, x, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
   const drag = async (dx, dy, from = 500) => {
@@ -469,10 +499,13 @@ async function keeper(me) {
     await page.reload({ waitUntil: 'load' })
   }
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
   await tap('Skip for now')
+  await tap('Next')
+  await tap('Go to Today')
   await section('Spellbook')
   await tap(/^Walk 10 minutes/)
   const { id } = (await stored()).spells[0]
@@ -540,11 +573,14 @@ async function sharer(me) {
   const { page, button, check, tap, section, sees, shot } = me
   const stored = () => page.evaluate(() => localStorage.getItem('spell-slots/v2'))
   await tap('Get started')
+  await tap('Next')
   await tap('Go to bed on time')
   await tap('Next')
   await tap('Skip for now')
   await tap(/^Home/)
   await tap('Make the bed')
+  await tap('Next')
+  await tap('Next')
   await tap('Go to Today')
   await section('Spellbook')
   await tap('Go to bed on time')
@@ -595,6 +631,7 @@ async function sipper(me) {
   const { page, button, check, tap, hold, choose, section, top, sees, shot } = me
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
@@ -602,6 +639,8 @@ async function sipper(me) {
   await tap('Drink a glass of water')
   await tap(/^Home/)
   await tap('Make the bed')
+  await tap('Next')
+  await tap('Next')
   await tap('Go to Today')
   const save = await stored()
   const levelLog = Array.from({ length: 10 }, (_, i) => ({ level: i + 1, date: save.today }))
@@ -691,6 +730,7 @@ async function sipper(me) {
 async function daily(me) {
   const { page, check, tap, choose, top, line, sees, shot, button } = me
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap(/^Prepare a spell/)
@@ -698,6 +738,9 @@ async function daily(me) {
   await tap('Done')
   await tap('Next')
   await tap('Skip for now')
+  await tap('Skip for now')
+  await tap('Next')
+  await tap('Go to Today')
   await me.levelUp()
   check('nothing mentions repeating until the menu is opened', !(await page.getByText(/repeat/i).count()))
   await tap('Change Walk 10 minutes')
@@ -736,11 +779,14 @@ async function buzzed(me) {
   await page.reload({ waitUntil: 'load' })
   const felt = async () => (await page.evaluate(() => window.buzzes.splice(0))).join(' ')
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
   await tap(/^Home/)
   await tap('Make the bed')
+  await tap('Next')
+  await tap('Next')
   await tap('Go to Today')
   if (!(await page.getByRole('button', { name: /^Walk 10 minutes/ }).count())) {
     await tap(/^Prepare a spell/)
@@ -812,11 +858,14 @@ async function listener(me) {
     return page.evaluate(() => { const n = window.notes / 2; window.notes = 0; return n })
   }
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
   await tap(/^Home/)
   await tap('Make the bed')
+  await tap('Next')
+  await tap('Next')
   await tap('Go to Today')
   await tap(/^Make the bed/)
   check('silent until turned on', (await heard()) === 0)
@@ -853,11 +902,14 @@ async function listener(me) {
 async function holder(me) {
   const { page, button, check, tap, hold, choose, section, top, line, sees, shot } = me
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
   await tap(/^Home/)
   await tap('Make the bed')
+  await tap('Next')
+  await tap('Next')
   await tap('Go to Today')
   if (!(await button(/^Walk 10 minutes/).count())) {
     await tap(/^Prepare a spell/)
@@ -945,12 +997,15 @@ async function resting(me) {
   // It moves there just after the tap.
   const atHeading = () => page.waitForFunction(() => scrollY === 0 && document.activeElement.className === 'day-line', null, { timeout: 1000 }).then(() => true, () => false)
   await tap('Get started')
+  await tap('Next')
   await tap('Walk 10 minutes')
   await tap('Read 10 pages')
   await tap('Next')
   await tap('Skip for now')
   await tap(/^Home/)
   await tap('Make the bed')
+  await tap('Next')
+  await tap('Next')
   await tap('Go to Today')
   await levelUp(3)
   await tap(/^Prepare a spell/)
@@ -1004,10 +1059,13 @@ async function atDesk() {
   const page = await context.newPage()
   await page.goto(ORIGIN, { waitUntil: 'load' })
   await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
   await page.getByRole('button', { name: 'Walk 10 minutes' }).click()
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await page.getByRole('button', { name: 'Skip for now' }).click()
   await page.getByRole('button', { name: 'Skip for now' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Go to Today', exact: true }).click()
   await page.getByRole('navigation').getByRole('button', { name: 'Character' }).click()
   await page.locator('.segments').first().getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('switch', { name: 'Reduce motion' }).waitFor()

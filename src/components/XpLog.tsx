@@ -33,6 +33,21 @@ function rules(state: GameState): [string, number][] {
   ]
 }
 
+/** The list of what gives XP. Setup shows it too. */
+export function XpRules() {
+  const { state } = useGame()
+  return (
+    <dl className="facts">
+      {rules(state).map(([name, xp]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>+{xp}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 /** What gives XP, then what gave it, by day. A day that gave none isn't listed. */
 export function XpLog({ onClose }: { onClose: () => void }) {
   const { state } = useGame()
@@ -42,14 +57,7 @@ export function XpLog({ onClose }: { onClose: () => void }) {
     <Sheet title="XP log" subtitle={`${state.xp.toLocaleString()} XP in total`} onClose={onClose} textOnly>
       <section className="xp-day">
         <h3>How you earn XP</h3>
-        <dl className="facts">
-          {rules(state).map(([name, xp]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>+{xp}</dd>
-            </div>
-          ))}
-        </dl>
+        <XpRules />
       </section>
       {state.xp === 0 ? <p className="empty-note gap-top">Cast a spell and it shows up here.</p> : null}
       {days.slice(0, shown).map((day) => (
