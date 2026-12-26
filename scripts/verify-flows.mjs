@@ -2,7 +2,7 @@
 // screen, tapping only what they can see. Each run starts with empty storage of its own.
 // It finds things that break or get lost, not whether anyone enjoys the app.
 // It runs weekly and before a release, not on every change: see docs/CHECKS.md.
-// Run: npm run build && npm run verify:flows
+// Run: npm run build:preview && npm run verify:flows
 // Add names to run only those people: npm run verify:flows -- newcomer daily
 // SHOTS=some/folder also saves a picture of each step, to look through by eye.
 import { spawn } from 'node:child_process'

@@ -5,6 +5,7 @@ import { formatDay } from '../game/date'
 import { xpLog } from '../game/state'
 import { tierOf } from '../game/tiers'
 import type { AbilityId, GameState } from '../game/types'
+import { PREVIEW } from '../preview'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 
@@ -87,7 +88,7 @@ export function XpLog({ onClose }: { onClose: () => void }) {
             <span>+{other.toLocaleString()} XP</span>
           </h3>
           <p className="section-note block">
-            XP from before this log started, or from the debug buttons.
+            {PREVIEW ? 'XP from before this log started, or from the debug buttons.' : 'XP from before this log started.'}
           </p>
         </section>
       ) : null}

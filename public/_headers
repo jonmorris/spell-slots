@@ -9,13 +9,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000
+  # no-transform, because Cloudflare adds its own visitor tracking script to pages otherwise.
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 
 # These have a new name whenever they change, so they never need checking again.
 /assets/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-
-# Cloudflare adds its own visitor tracking script to pages unless told not to change them.
-/
-  ! Cache-Control
-  Cache-Control: public, max-age=0, must-revalidate, no-transform

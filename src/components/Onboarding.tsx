@@ -103,6 +103,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <button className="btn primary wide gap-top" onClick={() => setStep('kinds')}>
             Get started
           </button>
+          <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
         </>
       ) : null}
 

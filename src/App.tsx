@@ -9,6 +9,8 @@ import { TopBar } from './components/TopBar'
 import { XpGain } from './components/XpGain'
 import { masteryReviews } from './game/mastery'
 import { START, firstPlace, keepPlace, type Place, type Tab } from './place'
+import { PREVIEW } from './preview'
+import { keepSaves } from './keepSaves'
 import { useGame } from './store'
 import { useKeepFocus } from './ui/useKeepFocus'
 import { BookIcon, SunIcon, StarIcon } from './ui/icons'
@@ -18,6 +20,11 @@ const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
   { id: 'spellbook', label: 'Spellbook', Icon: BookIcon },
   { id: 'character', label: 'Character', Icon: StarIcon },
 ]
+
+/** Tells the two sites apart, since each keeps its own save. */
+function PreviewNote() {
+  return <aside className="preview-note" aria-label="Preview"><b>Preview</b> The real app is at dailyspellslots.com.</aside>
+}
 
 export default function App() {
   const { state, dispatch } = useGame()
@@ -36,6 +43,7 @@ export default function App() {
   }
 
   useEffect(() => keepPlace(place), [place])
+  useEffect(() => { if (state.onboarded) keepSaves() }, [state.onboarded])
 
   // The intro quest has steps for looking at these.
   const seesTree = state.onboarded && tab === 'spellbook' && place.shelf === 'tree'
@@ -55,6 +63,7 @@ export default function App() {
   if (!state.onboarded) {
     return (
       <div className="app">
+        {PREVIEW ? <PreviewNote /> : null}
         <main>
           <Onboarding onFinish={() => open('today')} />
         </main>
@@ -65,6 +74,7 @@ export default function App() {
   return (
     <div className="app">
       <TopBar logOpen={logOpen} onLog={setLogOpen} />
+      {PREVIEW ? <PreviewNote /> : null}
 
       <main>
         {tab === 'today' ? <TodayView key={visit} day={place.day} onDay={(day) => turnTo({ day })} openCantrips={() => open('spellbook', { shelf: 'cantrips' })} open={open} openLog={() => setLogOpen(true)} /> : null}

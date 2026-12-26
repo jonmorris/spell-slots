@@ -57,3 +57,37 @@ export function Debug() {
     </section>
   )
 }
+
+/**
+ * On the real site, which has no debug buttons but once did. Anyone who was testing when they
+ * went away still has their real save set aside, and this is the only way back to it.
+ */
+export function TestEnd() {
+  const { dispatch } = useGame()
+  const [testing, setTesting] = useState(hasSetAside)
+  const [failed, setFailed] = useState(false)
+  if (!testing) return null
+
+  const restore = () => {
+    const saved = putBack()
+    setFailed(!saved)
+    if (!saved) return
+    dispatch({ type: 'replaceState', state: saved })
+    setTesting(false)
+  }
+
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2 className="section-title">Your save from before testing</h2>
+      </div>
+      <p className="section-note block">
+        You used the debug buttons, which are gone now. Putting your save back undoes everything since you started testing, including spells you cast.
+      </p>
+      <div className="danger-zone">
+        <button className="btn small" onClick={restore}>Put my save back</button>
+      </div>
+      {failed ? <p className="section-note block" role="alert">That didn’t work, so nothing changed.</p> : null}
+    </section>
+  )
+}

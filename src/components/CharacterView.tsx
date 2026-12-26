@@ -5,6 +5,7 @@ import { formatDay } from '../game/date'
 import { capacity, initialState, totals } from '../game/state'
 import { eraseCopies, exportFile, importFile } from '../game/storage'
 import type { Place } from '../place'
+import { PREVIEW } from '../preview'
 import { useGame } from '../store'
 import { Room } from '../ui/Still'
 import { Switch } from '../ui/Switch'
@@ -13,7 +14,7 @@ import { canVibrate, testVibration, vibrateFor } from '../ui/vibrate'
 import { Select } from '../ui/Select'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
-import { Debug } from './Debug'
+import { Debug, TestEnd } from './Debug'
 import { ChallengeProgress, Specialization } from './Challenges'
 import { FramePicker, LevelFrame, knownFrame } from './LevelFrame'
 import { Mastery } from './Mastery'
@@ -201,9 +202,10 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
               )}
             </div>
             {importError ? <p className="section-note block" role="alert">That file isn’t a Spell Slots backup, or it’s damaged. Choose another one.</p> : null}
+            <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
           </section>
 
-          <Debug />
+          {PREVIEW ? <Debug /> : <TestEnd />}
         </>
       ) : null}
 

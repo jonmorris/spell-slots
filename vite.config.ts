@@ -29,27 +29,53 @@ const contentPolicy: Plugin = {
   ],
 }
 
+/** The preview on GitHub Pages. Anything not told otherwise is the real site. See src/preview.ts. */
+const PREVIEW = process.env.PREVIEW === '1'
+
+/** Search engines get one address for each page, and are asked to leave the preview out. */
+const forSearch: Plugin = {
+  name: 'for-search',
+  apply: 'build',
+  transformIndexHtml(html, { path }) {
+    if (PREVIEW)
+      return {
+        html: html
+          .replace('<title>', '<title>Preview: ')
+          .replace('apple-mobile-web-app-title" content="Spell Slots"', 'apple-mobile-web-app-title" content="Slots preview"'),
+        tags: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }],
+      }
+    if (path === '/404.html') return
+    const address = path === '/index.html' ? '' : path.slice(1).replace('.html', '')
+    return [{ tag: 'link', attrs: { rel: 'canonical', href: `https://dailyspellslots.com/${address}` }, injectTo: 'head' }]
+  },
+}
+
 // Set BASE_PATH=/repo-name/ when deploying to a project GitHub Pages site.
 const base = process.env.BASE_PATH ?? '/'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base,
+  define: { __PREVIEW__: PREVIEW || command === 'serve' },
+  build: { rollupOptions: { input: ['index.html', 'privacy.html', '404.html'] } },
   plugins: [
     react(),
     contentPolicy,
+    forSearch,
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Only for other sites and for wrong addresses, so no phone needs to keep them.
+        globIgnores: ['link-picture.png', '404.html'],
         // Everything lives on-device, so the shell is all we need to cache.
         navigateFallback: `${base}index.html`,
       },
       manifest: {
-        name: 'Spell Slots',
-        short_name: 'Spell Slots',
+        name: PREVIEW ? 'Spell Slots preview' : 'Spell Slots',
+        short_name: PREVIEW ? 'Slots preview' : 'Spell Slots',
         description:
-          'A priority tracker that gives your day a finite pool of spell slots. Choose what matters and follow through.',
+          'A daily planner with a limit. You get a few slots a day. Put one thing that matters in each.',
         theme_color: '#14111f',
         background_color: '#14111f',
         display: 'standalone',
@@ -73,4 +99,4 @@ export default defineConfig({
     globals: true,
     environment: 'node',
   },
-})
+}))

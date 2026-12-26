@@ -49,8 +49,17 @@ try {
   check('the page is checked for a new version', /must-revalidate/.test(header('cache-control')))
   check('so is the service worker', /must-revalidate/.test((await fetch(`${ORIGIN}sw.js`)).headers.get('cache-control')))
   check('Cloudflare can’t add its own scripts to the page', /no-transform/.test(header('cache-control')))
-  const script = (await page.text()).match(/src="\/(assets\/[^"]+\.js)"/)?.[1]
+  const html = await page.text()
+  const script = html.match(/src="\/(assets\/[^"]+\.js)"/)?.[1]
   check('files with a version in their name are kept', (await fetch(ORIGIN + script)).headers.get('cache-control') === 'public, max-age=31536000, immutable')
+  const privacy = await fetch(`${ORIGIN}privacy`)
+  check('the privacy page has an address of its own, with nothing added by Cloudflare',
+    privacy.ok && (await privacy.text()).includes('<h1 class="day-line">Privacy</h1>') && /no-transform/.test(privacy.headers.get('cache-control')))
+  const missing = await fetch(`${ORIGIN}no/such/page`)
+  check('a wrong address says so', missing.status === 404 && (await missing.text()).includes('Open Spell Slots'))
+  const picture = await fetch(`${ORIGIN}link-picture.png`)
+  check('the picture for shared links is there', picture.ok && picture.headers.get('content-type') === 'image/png')
+  check('search engines may list it', !/noindex/.test(html) && html.includes('<link rel="canonical" href="https://dailyspellslots.com/">'))
   check('the headers file isn’t published', (await fetch(`${ORIGIN}_headers`)).status === 404)
   const manifest = await (await fetch(`${ORIGIN}manifest.webmanifest`)).json()
   check('it installs from the root', manifest.start_url === '/' && manifest.scope === '/')
@@ -63,12 +72,34 @@ try {
   app.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
   await app.goto(ORIGIN, { waitUntil: 'networkidle' })
   await app.waitForFunction(() => navigator.serviceWorker.controller)
+  check('nothing says preview', !/preview/i.test(await app.locator('body').innerText()))
   check('the app opens', await app.getByRole('button', { name: 'Get started' }).isVisible())
   check('with nothing blocked or broken', problems.length === 0)
   await context.setOffline(true)
   await app.reload()
   check('and opens again offline', await app.getByRole('button', { name: 'Get started' }).isVisible())
   await context.setOffline(false)
+
+  /* ---------- the privacy page, and no debug buttons ---------- */
+  await app.getByRole('link', { name: 'Privacy' }).click()
+  check('the privacy page opens from the first screen', await app.getByRole('heading', { name: 'Privacy' }).isVisible())
+  await app.getByRole('link', { name: 'Back to Spell Slots' }).click()
+  await app.getByRole('button', { name: 'Get started' }).waitFor()
+  // Someone who was testing when the debug buttons went away.
+  await app.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('spell-slots/v2'))
+    localStorage.setItem('spell-slots/before-debug', JSON.stringify({ ...save, onboarded: true, xp: 7 }))
+    localStorage.setItem('spell-slots/v2', JSON.stringify({ ...save, onboarded: true, debugDays: 3 }))
+  })
+  await app.reload()
+  await app.getByRole('navigation').getByRole('button', { name: 'Character' }).click()
+  await app.getByRole('button', { name: 'Settings' }).click()
+  check('the debug buttons are gone', (await app.getByRole('heading', { name: 'Debug' }).count()) === 0 && (await app.getByRole('button', { name: 'Next day' }).count()) === 0)
+  await app.getByRole('button', { name: 'Put my save back' }).click()
+  await app.getByRole('button', { name: 'Put my save back' }).waitFor({ state: 'detached' })
+  await app.waitForTimeout(300)
+  const back = await app.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
+  check('a save set aside by them can still be put back', back.xp === 7 && !back.debugDays)
 
   // Another site, trying to show the app inside its own page.
   other = createServer((_, res) => res.setHeader('content-type', 'text/html').end(`<iframe src="${ORIGIN}"></iframe>`))
