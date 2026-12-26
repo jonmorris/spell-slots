@@ -221,6 +221,8 @@ const RUNS = [
     await still('filling the XP bar', /^Call the dentist/, { hold: true, wait: 2200 })
     const after = await bar()
     results.push(['filling the XP bar leaves it where it was', ['x', 'y', 'width'].every((k) => Math.abs(before[k] - after[k]) < 1), JSON.stringify([before, after])])
+    await still('opening the XP log while a level waits', 'XP log')
+    await page.keyboard.press('Escape')
     await still('the Level up button', 'Level up')
     await page.getByRole('button', { name: 'Continue' }).tap()
     await page.waitForTimeout(400)
