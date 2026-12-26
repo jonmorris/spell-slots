@@ -490,3 +490,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Sorted the Spellbook into three pages by how long things take |
 | 2026-12-26 | 9 | Got the app ready for its own address, with releases kept apart from the preview |
 | 2026-12-26 | 13 | Tried small announcements for round numbers of spells and days, counted in total and never in a row |
+| 2026-12-26 | 13 | Tried an intro quest that goes on teaching after setup, with steps that complete when you do them |

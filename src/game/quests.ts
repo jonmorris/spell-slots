@@ -1,3 +1,4 @@
+import { INTRO_ID } from './intro'
 import { emptyDay, newId } from './state'
 import type { GameState, Quest, QuestGroup, QuestTask } from './types'
 
@@ -86,8 +87,11 @@ export const tasksOf = (quest: Quest): QuestTask[] => quest.groups.flatMap((g) =
 /** Whether no task is left. The quest itself is only finished on Focus. */
 export const isQuestDone = (quest: Quest): boolean => tasksOf(quest).length > 0 && tasksOf(quest).every((t) => t.doneOn)
 
-/** What a task is called away from its list, such as "Dad: Buy the book". */
-export const taskLabel = (group: QuestGroup, task: QuestTask): string => (group.name ? `${group.name}: ${task.name}` : task.name)
+/** Whether its steps complete by themselves. See game/intro.ts. */
+export const isIntro = (quest: Quest): boolean => quest.id === INTRO_ID
+
+/** What a task is called away from its list, such as "Dad: Buy the book". The intro's groups only sort its list. */
+export const taskLabel = (group: QuestGroup, task: QuestTask): string => (group.name && !group.id.startsWith(INTRO_ID) ? `${group.name}: ${task.name}` : task.name)
 
 /** The first task still to do, in the order of the list. It is only a suggestion: any of them can be done. */
 export function nextTask(quest: Quest): { group: QuestGroup; task: QuestTask } | null {
@@ -129,7 +133,8 @@ function tidy(draft: QuestDraft, before: Quest | undefined): Pick<Quest, 'name' 
   return name && groups.some((g) => g.tasks.length > 0) ? { name, groups } : null
 }
 
-function toggleTask(state: GameState, quest: Quest, taskId: string): GameState {
+/** Completes a task, or takes that back on the same day. */
+export function toggleTask(state: GameState, quest: Quest, taskId: string): GameState {
   const group = quest.groups.find((g) => g.tasks.some((t) => t.id === taskId))
   const task = group?.tasks.find((t) => t.id === taskId)
   // Only today can be undone.
@@ -149,6 +154,9 @@ export function applyQuest(state: GameState, action: QuestAction): GameState {
   if (action.type === 'deleteQuest') return quest ? { ...state, quests: state.quests.filter((q) => q !== quest) } : state
   // One finished on an earlier day stays as it was.
   if (quest?.doneOn && quest.doneOn !== state.today) return state
+
+  // The intro has nothing to edit, and no step to tick.
+  if (quest && isIntro(quest) && action.type !== 'setAside') return state
 
   if (action.type === 'saveQuest') {
     const saved = tidy(action.quest, quest)

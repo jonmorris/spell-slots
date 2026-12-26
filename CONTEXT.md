@@ -53,6 +53,11 @@ One thing to do in a quest. Ticking one off is not casting.
 **Group** (on trial):
 Some of a quest's tasks that belong together, such as those for one person.
 
+**Intro quest** (on trial):
+"Learn the ropes", the quest a new player gets after setup. Its tasks are **steps**, which complete by
+themselves when the player does them.
+_Avoid_: Tutorial, tour
+
 **Quest template** (on trial):
 A kind of quest the app can start for you. It asks a question or two and makes a list to change.
 

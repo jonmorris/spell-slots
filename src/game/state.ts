@@ -10,6 +10,7 @@ import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction }
 import { openBook, openSpells } from './books'
 import { closeMilestone, type ReachedMilestone } from './milestones'
 import { practiceDates } from './practice'
+import { noteIntro, startIntro, type IntroAction } from './intro'
 import { applyQuest, type QuestAction } from './quests'
 import { fillRepeats, setRepeat } from './repeats'
 import { applySideQuest, type SideQuestAction } from './sidequests'
@@ -348,6 +349,7 @@ export type Action =
   | LongTermAction
   | SideQuestAction
   | QuestAction
+  | IntroAction
   | CampaignAction
   /** Prepares several in order, as far as the slots go. */
   | { type: 'prepareAll'; date: string; spellIds: string[] }
@@ -780,7 +782,7 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
 }
 
 export function reducer(state: GameState, action: Action): GameState {
-  const settled = settle(apply(state, action))
+  const settled = settle(noteIntro(state, apply(state, action), action))
   const next = action.type === 'replaceState' ? settled : pay(state, noteFinished(noteAhead(state, settled), action))
   // Casting, removing, moving or a new day all end concentration.
   return next.concentration && !concentratingOn(next) ? { ...next, concentration: null } : next
@@ -845,7 +847,11 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'finishSetup':
-      return { ...state, onboarded: true }
+      return startIntro({ ...state, onboarded: true })
+
+    // Only noted by the intro, if it is waiting for it.
+    case 'look':
+      return state
 
     case 'addSpell': {
       const name = action.spell.name.trim()
@@ -1161,6 +1167,9 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'debugSetLevel':
       return jumpToLevel(state, action.level)
+
+    case 'debugIntro':
+      return startIntro(state)
 
     case 'debugEarnTier':
       return earnNextTier(state)

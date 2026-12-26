@@ -20,11 +20,13 @@ const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
 ]
 
 export default function App() {
-  const { state } = useGame()
+  const { state, dispatch } = useGame()
   const [place, setPlace] = useState(firstPlace)
   useKeepFocus()
   // Counts each opening of a section, so it always starts on its first page.
   const [visit, setVisit] = useState(0)
+
+  const [logOpen, setLogOpen] = useState(false)
 
   const { tab } = place
   const turnTo = (page: Partial<Place>) => setPlace((at) => ({ ...at, ...page }))
@@ -34,6 +36,11 @@ export default function App() {
   }
 
   useEffect(() => keepPlace(place), [place])
+
+  // The intro quest has steps for looking at these.
+  const seesTree = state.onboarded && tab === 'spellbook' && place.shelf === 'tree'
+  useEffect(() => { if (seesTree) dispatch({ type: 'look', at: 'tree' }) }, [seesTree])
+  useEffect(() => { if (logOpen) dispatch({ type: 'look', at: 'xp' }) }, [logOpen])
 
   // A section opens at its top, however far down the last one was.
   // Newer browsers return a promise from scrollTo, which React would take for a cleanup.
@@ -57,10 +64,10 @@ export default function App() {
 
   return (
     <div className="app">
-      <TopBar />
+      <TopBar logOpen={logOpen} onLog={setLogOpen} />
 
       <main>
-        {tab === 'today' ? <TodayView key={visit} day={place.day} onDay={(day) => turnTo({ day })} openCantrips={() => open('spellbook', { shelf: 'cantrips' })} /> : null}
+        {tab === 'today' ? <TodayView key={visit} day={place.day} onDay={(day) => turnTo({ day })} openCantrips={() => open('spellbook', { shelf: 'cantrips' })} open={open} openLog={() => setLogOpen(true)} /> : null}
         {tab === 'spellbook' ? <SpellbookView key={visit} shelf={place.shelf} onShelf={(shelf) => turnTo({ shelf })} /> : null}
         {tab === 'character' ? <CharacterView key={visit} page={place.page} onPage={(page) => turnTo({ page })} /> : null}
       </main>

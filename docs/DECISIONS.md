@@ -763,6 +763,33 @@ replace them. Ready-made campaigns are a separate thing: see below.
 A finished task is stored as an extra, like a side quest, so the history and XP stay right if
 quests are taken out.
 
+## The intro quest
+
+`status: proposed` on 2026-12-26. The owner had the idea: "an intro quest that works as
+further on boarding with things to try and checkout in the app". It is on the preview site as
+a trial for them to judge, and has no log entry until they settle it.
+
+"Learn the ropes" starts when setup ends, as a line in the quest list. Starting points to
+test, none of them chosen by the owner:
+
+- **Steps complete when the player does the thing**, wherever that is. Ticking a box to say
+  you cast a spell would teach nothing. Tasks are otherwise only completed on Focus (*Each section has one job*), and
+  that still holds for anything ticked by hand: this quest's steps can't be.
+- **A step stays done if what did it is undone.** It was tried, which is the point.
+- **Show me goes to the screen** a step is done on. Steps done on Focus itself have none.
+- **It never asks.** No dot, reminder or message, and it can be set aside or deleted.
+- **The usual quest XP**, 2 a step for the first three a day, so there is no rule of its own
+  to explain. Three steps on the first day add 6 of the 30 XP level 2 needs.
+- **The name, the eight steps and their order are drafts**, in `src/game/intro.ts`.
+
+Only people finishing setup get it. Everyone else can start it from Debug.
+
+Setup is unchanged for now. If this works, its last two screens, the skill tree and what earns
+XP, could go, because two steps cover them.
+
+To take it out, remove `src/game/intro.ts` and what imports it. Finished steps are stored as
+extras, so XP stays right.
+
 ## Ready-made campaigns
 
 `status: proposed` on 2026-12-26. They are on the preview site for the owner to judge, and have

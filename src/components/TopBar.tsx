@@ -6,9 +6,8 @@ import { BadgeFrame, knownFrame } from './LevelFrame'
 import { LevelUpModal } from './LevelUpModal'
 import { XpLog } from './XpLog'
 
-export function TopBar() {
+export function TopBar({ logOpen, onLog }: { logOpen: boolean; onLog: (open: boolean) => void }) {
   const { state, dispatch } = useGame()
-  const [open, setOpen] = useState(false)
   // The level just left, while the new one is being shown.
   const [left, setLeft] = useState<number | null>(null)
   const { level, xp } = state
@@ -46,7 +45,7 @@ export function TopBar() {
               {ready ? `Level ${level + 1} is ready` : atMax ? `${xp.toLocaleString()} XP. Max level` : `${into} / ${need} XP to level ${level + 1}`}
             </div>
           </div>
-          <button className="xp-open" aria-label="XP log" onClick={() => setOpen(true)} />
+          <button className="xp-open" aria-label="XP log" onClick={() => onLog(true)} />
         </div>
         {ready ? (
           <button className="btn small level-ready" onClick={() => { setLeft(level); dispatch({ type: 'claimLevel' }) }}>
@@ -55,7 +54,7 @@ export function TopBar() {
         ) : null}
       </div>
       {left !== null && level > left ? <LevelUpModal from={left} onClose={() => setLeft(null)} /> : null}
-      {open ? <XpLog onClose={() => setOpen(false)} /> : null}
+      {logOpen ? <XpLog onClose={() => onLog(false)} /> : null}
     </header>
   )
 }

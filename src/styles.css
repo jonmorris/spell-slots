@@ -703,6 +703,7 @@ h1, h2, h3, b { font-weight: 500; }
 .quest-body { flex: 1; min-width: 0; padding: 6px 0; line-height: 1.3; }
 .quest-body small { display: block; font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
 .quest-line .btn { flex: none; margin-left: 8px; }
+.quest-show { flex: none; margin: 0 8px 0 0; }
 .sheet > .section-note:not(:empty) { margin-top: 12px; }
 .quest-group { margin-top: 20px; }
 
