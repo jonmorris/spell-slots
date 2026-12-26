@@ -174,16 +174,8 @@ h1, h2, h3, b { font-weight: 500; }
 /* Covers the whole row, so the bar and its text can be tapped. */
 .xp-open { position: absolute; inset: -4px 0; padding: 0; border-radius: var(--radius-sm); }
 
-/* Wraps only for large text, where the button doesn't fit beside the bar. */
-.topbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-
-/* As tall as the row already is, so nothing under it moves when it comes and goes. */
-.level-ready { flex: none; margin-left: auto; margin-block: -4px; border-color: var(--gold); color: var(--gold); }
-
-.topbar-about {
+.topbar-row {
   position: relative;
-  flex: 1 1 11rem;
-  min-width: 0;
   display: flex;
   align-items: center;
   /* Grows with the crest, which reaches into it. */
@@ -205,7 +197,7 @@ h1, h2, h3, b { font-weight: 500; }
 .badge-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .level-badge b { position: relative; font-size: 1.25rem; line-height: 1; font-variant-numeric: tabular-nums; }
 
-.topbar-main { flex: 1; min-width: 0; }
+.topbar-main { position: relative; flex: 1; min-width: 0; }
 
 .topbar-title {
   display: flex;
@@ -256,6 +248,69 @@ h1, h2, h3, b { font-weight: 500; }
   border: solid;
   border-width: 0.125em 0.125em 0 0;
   transform: translateY(-0.125em) rotate(45deg);
+}
+
+/* A level waits: a button grows around the bar, which stays exactly where it was. Its label
+   takes the rank's line, and the crest alone opens the XP log. */
+.level-ready {
+  position: absolute;
+  inset: -6px -10px -6px -8px;
+  padding: 6px 10px 0 8px;
+  display: flex;
+  align-items: flex-start;
+  border-radius: var(--control);
+  background: var(--violet);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+}
+.ready .topbar-main > :not(.level-ready) { position: relative; pointer-events: none; }
+.ready .title-name { visibility: hidden; }
+.ready .xp-text { color: #fff; }
+.ready .xp-text::after { visibility: hidden; }
+.xp-ready { position: absolute; inset: 0 0 auto; }
+.ready .xp-meter { background: rgba(0, 0, 0, 0.3); }
+.ready .xp-open { right: auto; width: clamp(56px, 3.5rem, 96px); }
+
+/*
+ * The bar just filled: light runs along it, a spark leaves each step, and the button opens
+ * out of it. Written as it ends up, so with reduced motion the button is simply there.
+ */
+.filling .level-ready { animation: button-out 500ms 1000ms var(--ease) backwards; }
+.filling .title-name { animation: rank-out 1000ms linear; }
+.filling .xp-text { animation: words-gold 1500ms linear; }
+.filling .xp-meter { animation: bar-swell 700ms 400ms var(--ease); }
+.filling .xp-fill { position: relative; }
+.filling .xp-fill::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 25%; background: #fff; transform: translateX(-100%); animation: light-run 600ms 400ms linear; }
+.filling .level-badge { animation: crest-hop 600ms 950ms var(--ease); }
+.ready .topbar-main > .xp-sparks { position: absolute; inset: 0; }
+.xp-sparks i {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--step) * 10% + 5%);
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  opacity: 0;
+  animation: step-spark 650ms calc(430ms + var(--step) * 60ms) var(--ease);
+}
+@keyframes button-out { from { clip-path: inset(50% 0 round var(--control)); } to { clip-path: inset(0 round var(--control)); } }
+@keyframes rank-out { from, 80% { visibility: visible; opacity: 1; } to { visibility: visible; opacity: 0; } }
+@keyframes words-gold { from, 66% { color: var(--gold); } }
+@keyframes bar-swell { 40% { transform: scaleY(2.5); } }
+@keyframes light-run { to { transform: translateX(400%); } }
+@keyframes crest-hop { 40% { transform: scale(1.16); } }
+@keyframes step-spark {
+  from { opacity: 1; transform: translate(-50%, -50%) rotate(45deg); }
+  60% { opacity: 1; }
+  to { opacity: 0; transform: translate(-50%, -26px) rotate(45deg) scale(0.4); }
+}
+.reduce-motion .filling, .reduce-motion .filling * { animation: none !important; }
+.reduce-motion .xp-fill::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .filling, .filling * { animation: none !important; }
+  .filling .xp-fill::after { display: none; }
 }
 
 .xp-gain {

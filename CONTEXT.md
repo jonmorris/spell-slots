@@ -191,7 +191,7 @@ appear in it.
 
 **Level bar**:
 The strip at the top of every screen: the crest, the rank and the XP bar. Tapping it
-opens the **XP log**.
+opens the **XP log**. While a level is ready it is the **Level up** button, and the crest opens the log.
 _Avoid_: Header, top bar, level box
 
 **Crest**:
