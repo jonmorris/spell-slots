@@ -4,7 +4,7 @@ import { VARIATIONS } from './interests'
 import { LEVELS, levelForXp, levelInfo } from './config'
 import { addDays } from './date'
 import {
-  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, lastSpells, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, totals, waitingCantrips,
+  capacity, concentratingOn, emptyDay, freeSlots, getDay, initialState, lastSpells, reducer, suggestedTarget, suggestions, targetLabel, timerElapsed, ownCantrips, totals,
   type Action,
 } from './state'
 import { hydrate, looksLikeSave } from './storage'
@@ -357,6 +357,22 @@ describe('the debug level up', () => {
   })
 })
 
+describe('the debug next day', () => {
+  const next: Action = { type: 'debugNextDay', now: NOW }
+
+  it('moves to the plan made for tomorrow', () => {
+    const s = run(add(fresh(), 'A', '2026-03-02'), next)
+    expect([s.today, items(s).map((i) => i.name)]).toEqual(['2026-03-02', ['A']])
+  })
+
+  it('stays ahead when the app checks the real date or is reopened', () => {
+    const s = run(fresh(), next, next, { type: 'tick', now: NOW })
+    expect(s.today).toBe('2026-03-03')
+    expect(hydrate(JSON.parse(JSON.stringify(s)), NOW).today).toBe('2026-03-03')
+    expect(run(s, { type: 'tick', now: at(1) }).today).toBe('2026-03-04')
+  })
+})
+
 describe('the first version\'s save', () => {
   const old = {
     version: 1,
@@ -432,29 +448,45 @@ describe('swapping', () => {
   })
 })
 
-describe('cantrips kept for later', () => {
+describe("the player's list of cantrips", () => {
   const save = (cantripId: string, on = true): Action => ({ type: 'saveCantrip', cantripId, on })
+  const enroll = (cantripId: string): Action => ({ type: 'enroll', cantripId })
+  const off = (cantripId: string): Action => ({ type: 'unenroll', cantripId, keep: true })
+  const list = (s: GameState) => ownCantrips(s).map((c) => [c.id, c.on, c.tomorrow])
 
-  it('keeps any number without using a place or showing up today', () => {
+  it('keeps any number, off and not on Today', () => {
     const s = run(fresh(), save('bed'), save('counters'), save('stretch'), save('bed'), save('nonsense'))
-    expect(waitingCantrips(s)).toEqual(['counters', 'stretch', 'bed'])
-    expect(s.cantrips).toEqual([])
+    expect(list(s)).toEqual([['bed', false, null], ['counters', false, null], ['stretch', false, null]])
     expect(cantrips(s)).toEqual([])
   })
 
-  it('stops waiting while it is known, and waits again once swapped out', () => {
-    let s = run(fresh(), save('bed'), save('stretch'), { type: 'enroll', cantripId: 'bed' })
-    expect(waitingCantrips(s)).toEqual(['stretch'])
-    s = run(s, { type: 'unenroll', cantripId: 'bed' })
-    expect(waitingCantrips(s)).toEqual(['bed', 'stretch'])
-    expect(waitingCantrips(run(s, save('bed', false)))).toEqual(['stretch'])
+  it('keeps every one in its place as they are turned on and off', () => {
+    let s = run(fresh(), save('bed'), save('stretch'), enroll('stretch'), enroll('counters'))
+    expect(list(s)).toEqual([['bed', false, null], ['stretch', true, null], ['counters', true, null]])
+    s = run(s, off('stretch'), enroll('bed'))
+    expect(list(s)).toEqual([['bed', true, null], ['stretch', false, null], ['counters', true, null]])
+    expect(cantrips(s).map((c) => c.cantripId)).toEqual(['counters', 'bed'])
   })
 
-  it('loads a save from before they could be kept', () => {
-    const { savedCantrips: _, ...older } = run(fresh(), { type: 'enroll', cantripId: 'bed' })
-    const s = hydrate(older, NOW)
-    expect(s.savedCantrips).toEqual([])
-    expect(s.cantrips).toHaveLength(1)
+  it('says when a change waits for tomorrow', () => {
+    const s = run(fresh(), save('stretch'), enroll('bed'), enroll('counters'), { type: 'toggleCantrip', cantripId: 'bed' }, off('bed'), enroll('stretch'))
+    expect(list(s)).toEqual([['stretch', true, 'starts'], ['bed', false, 'stops'], ['counters', true, null]])
+  })
+
+  it('takes one off Today when it is removed', () => {
+    const s = run(fresh(), enroll('bed'), save('bed', false))
+    expect(list(s)).toEqual([])
+    expect(cantrips(s)).toEqual([])
+  })
+
+  it('remembers the choice made for one when it is turned on again', () => {
+    const s = run(fresh(), { type: 'enroll', cantripId: 'flashcards', option: '10 cards' }, off('flashcards'), enroll('flashcards'))
+    expect(cantrips(s).map((c) => c.name)).toEqual(['Review flashcards (10 cards)'])
+  })
+
+  it('lists the ones that were on in a save from before the list kept them', () => {
+    const { savedCantrips: _, ...older } = run(fresh(), enroll('bed'))
+    expect(list(hydrate(older, NOW))).toEqual([['bed', true, null]])
   })
 })
 
@@ -486,7 +518,8 @@ describe('bringing spells to the next day', () => {
     expect(names(s, tomorrow(s))).toEqual(['Read', 'Walk'])
     expect(items(s, tomorrow(s))[0]).toMatchObject({ done: false, cue: 'After dinner', checklist: [{ done: false }] })
     expect(items(s)).toHaveLength(2)
-    expect(s.xp).toBe(xp)
+    // Only what preparing for tomorrow gives.
+    expect(s.xp).toBe(xp + 2)
   })
 
   it('never brings anything by itself, and offers the last day with spells', () => {
@@ -546,4 +579,57 @@ it('drops the planning time from a save that has one, and keeps the rest', () =>
   const s = add(fresh(), 'Read')
   expect(hydrate({ ...s, planWhen: 'morning' }, NOW)).toEqual(hydrate(s, NOW))
   expect(hydrate({ ...s, planWhen: 'morning' }, NOW)).not.toHaveProperty('planWhen')
+})
+
+describe('XP for preparing for tomorrow', () => {
+  const tomorrow = (s: GameState) => addDays(s.today, 1)
+
+  it('gives 2 XP once, and takes it back when nothing is left there', () => {
+    let s = add(add(atLevel(10), 'A', false), 'B', false)
+    const start = s.xp
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id })
+    expect(s.xp).toBe(start + 2)
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[1].id })
+    expect(s.xp).toBe(start + 2)
+    s = run(s, { type: 'unprepare', date: tomorrow(s), itemId: items(s, tomorrow(s))[0].id })
+    expect(s.xp).toBe(start + 2)
+    s = run(s, { type: 'unprepare', date: tomorrow(s), itemId: items(s, tomorrow(s))[0].id })
+    expect(s.xp).toBe(start)
+  })
+
+  it('counts carrying over and moving a spell to tomorrow', () => {
+    const s = add(atLevel(10), 'A')
+    expect(run(s, { type: 'carryOver', date: tomorrow(s), spellIds: [s.spells[0].id] }).xp).toBe(s.xp + 2)
+    expect(run(s, { type: 'reschedule', itemId: items(s)[0].id, to: tomorrow(s) }).xp).toBe(s.xp + 2)
+  })
+
+  it('is kept once the day is over, and can be earned again the next day', () => {
+    let s = add(atLevel(10), 'A', false)
+    const start = s.xp
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id }, { type: 'tick', now: at(1) })
+    expect(s.xp).toBe(start + 2)
+    s = run(s, { type: 'unprepare', date: s.today, itemId: items(s)[0].id })
+    expect(s.xp).toBe(start + 2)
+    expect(run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id }).xp).toBe(start + 4)
+  })
+
+  it('never takes XP that was not given', () => {
+    // Moved two days ahead, so it is already there when that day is tomorrow.
+    let s = add(atLevel(10), 'A')
+    s = run(s, { type: 'reschedule', itemId: items(s)[0].id, to: addDays(s.today, 2) }, { type: 'tick', now: at(1) })
+    expect(s.xp).toBe(levelInfo(10).xp)
+    s = run(s, { type: 'unprepare', date: tomorrow(s), itemId: items(s, tomorrow(s))[0].id })
+    expect(s).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
+  })
+
+  it('leaves a save from before it alone, even with tomorrow prepared', () => {
+    let s = add(atLevel(10), 'A', false)
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id })
+    const { ahead: _, ...day } = getDay(s, s.today)
+    const old = { ...s, xp: levelInfo(10).xp, days: { ...s.days, [s.today]: day } }
+    const loaded = hydrate(JSON.parse(JSON.stringify(old)), NOW)
+    expect(loaded).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
+    const cleared = run(loaded, { type: 'unprepare', date: tomorrow(loaded), itemId: items(loaded, tomorrow(loaded))[0].id })
+    expect(cleared).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
+  })
 })

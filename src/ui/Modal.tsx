@@ -28,7 +28,8 @@ export function Modal({ label, className = '', onClose, tapOutside = false, chil
   useLayoutEffect(() => {
     const el = dialog.current!
     const onClosed = (e: Event) => {
-      if (e.target === el) close.current()
+      // Still open means it was closed and reopened at once, as React's strict mode does in development.
+      if (e.target === el && !el.open) close.current()
     }
     el.addEventListener('close', onClosed)
     const previous = document.body.style.overflow

@@ -46,6 +46,7 @@ Bug reports go in GitHub issues.
   your own. It uses no slot, and there is one at a time and at most one done a day.
   Yours waits until you do it or remove it. Ignoring the suggestion costs nothing.
 - **XP.** Everything you complete gives some: 10 for a spell, 2 for a cantrip or side quest,
+  2 once a day for preparing at least one spell for tomorrow,
   20 for finishing a goal, challenge or campaign. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day.
 
@@ -102,12 +103,16 @@ small tap areas and text that doesn't fit at double size, and checks that
 pop-ups work from the keyboard.
 Set `BASE_PATH` to verify a subpath build (see Deploying).
 
-## Testing levels
+## Testing levels and days
 
-**Character → Debug → Level up** jumps to the start of the next level. The first
-press sets your real save aside on the device, and **Put my save back** returns
-to it, undoing everything done since. It is there while the published site is a
-development preview, and should come out before the app is released.
+**Character → Settings → Debug** has three buttons. **Level up** jumps to the start
+of the next level. **Next day** moves the whole app to the next date, and it stays
+that many days ahead of the real one, even after a restart. **Earn a harder
+spell** fills in enough earlier days for Today to ask about moving up. The first
+press of any of them sets your real save aside on the device, and **Put my save back** returns
+to it and to the real date, undoing everything done since. They are there while
+the published site is a development preview, and should come out before the app is
+released.
 
 ## Deploying
 

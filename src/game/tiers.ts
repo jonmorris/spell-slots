@@ -65,9 +65,9 @@ export function settleTiers(state: GameState): GameState {
   return added.length === 0 && kept.length === state.earned.length ? state : { ...state, earned: [...kept, ...added] }
 }
 
-/** An earned tier the player hasn't been told about yet. One at a time. */
+/** An earned tier the player hasn't been asked about yet. One at a time. One they took out themselves isn't offered. */
 export function offeredTier(state: GameState): HigherEntry | null {
-  const next = state.earned.find((e) => !e.answered && !isAdded(state, e.catalogId))
+  const next = state.earned.find((e) => !e.answered && copiesOf(state, [e.catalogId]).length === 0)
   return HIGHER.find((e) => e.id === next?.catalogId) ?? null
 }
 

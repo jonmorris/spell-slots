@@ -3,11 +3,11 @@ import { cantripById, HIGHER } from './catalog'
 import { CONFIG_VERSION, MAX_LEVEL, MAX_TIERS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
-import { addDays, dayKey, formatDay } from './date'
+import { addDays, dayKey, daysBetween, formatDay } from './date'
 import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction } from './longterm'
 import { buyBook, openSpells } from './market'
 import { applySideQuest, type SideQuestAction } from './sidequests'
-import { answerTier, isAdded, isEarned, putAway } from './tiers'
+import { answerTier, daysTowards, isAdded, isEarned, putAway, tierOf } from './tiers'
 import type { AbilityId, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
 
 export function newId(): string {
@@ -96,9 +96,27 @@ const enrolledOnDate = (e: Enrollment, date: string) =>
 /** Cantrips that are still known, counted against the limit. */
 export const knownCantrips = (state: GameState) => state.cantrips.filter((e) => e.endsOn === null)
 
-/** Cantrips the player has added but isn't using. */
-export const waitingCantrips = (state: GameState) =>
-  state.savedCantrips.filter((id) => !knownCantrips(state).some((e) => e.cantripId === id))
+export interface OwnCantrip {
+  id: string
+  name: string
+  finish: string
+  on: boolean
+  /** A change that waits for tomorrow, because today's place is already used. */
+  tomorrow: 'starts' | 'stops' | null
+}
+
+/** Every cantrip the player has, on or off, in an order that turning one on or off never changes. */
+export function ownCantrips(state: GameState): OwnCantrip[] {
+  const ids = [...state.savedCantrips, ...state.spells.filter((s) => s.learned).map((s) => s.id)]
+  return ids.flatMap((id) => {
+    const e = state.cantrips.find((c) => c.cantripId === id) ?? { cantripId: id, option: null, startsOn: state.today, endsOn: state.today }
+    const info = cantripInfo(state, e)
+    if (!info) return []
+    const on = e.endsOn === null
+    const tomorrow = on && e.startsOn > state.today ? 'starts' : !on && e.endsOn! > state.today ? 'stops' : null
+    return [{ id, ...info, on, tomorrow }]
+  })
+}
 
 /** What a known cantrip is called and what finishes it, from the catalog or the spell it was. */
 export function cantripInfo(state: GameState, e: Enrollment): { name: string; finish: string } | null {
@@ -229,7 +247,7 @@ const refreshToday = (state: GameState) => putDay(state, materialize(state, stat
 
 /** Moves to the current date, recording the cantrips known on any days missed. */
 export function rollOver(state: GameState, now: number): GameState {
-  const today = dayKey(now)
+  const today = addDays(dayKey(now), state.debugDays ?? 0)
   if (today <= state.today) return refreshToday(state)
   let next = state
   // Bounded so a wildly wrong clock can't hang the app.
@@ -258,6 +276,7 @@ export type Action =
   | { type: 'addFromBook'; catalogId: string; prepare?: string; replace?: string }
   /** Leaves an earned tier on the skill tree for later. */
   | { type: 'declineTier'; catalogId: string }
+  | { type: 'moveUp'; catalogId: string }
   | { type: 'buyBook'; bookId: string }
   | { type: 'updateSpell'; id: string; patch: Partial<Spell> }
   | { type: 'deleteSpell'; id: string }
@@ -273,7 +292,8 @@ export type Action =
   | { type: 'toggleItem'; itemId: string; now?: number; amount?: number }
   | { type: 'toggleCantrip'; cantripId: string; now?: number }
   | { type: 'enroll'; cantripId: string; option?: string | null }
-  | { type: 'unenroll'; cantripId: string }
+  /** `keep` leaves a learned one as a cantrip that is off, instead of a spell again. */
+  | { type: 'unenroll'; cantripId: string; keep?: boolean }
   /** Keeps a cantrip in the Spellbook for later, or stops keeping it. */
   | { type: 'saveCantrip'; cantripId: string; on: boolean }
   | { type: 'answerMastery'; spellId: string; answer: MasteryAnswer }
@@ -292,6 +312,9 @@ export type Action =
   | { type: 'seeLevel' }
   /** For testing: jumps to the start of the next level. */
   | { type: 'debugLevelUp' }
+  | { type: 'debugEarnTier' }
+  /** For testing: moves to the next date and stays that far ahead of the real one. */
+  | { type: 'debugNextDay'; now: number }
   | { type: 'replaceState'; state: GameState }
 
 const stamp = (done: boolean, now: number): Done => ({
@@ -308,7 +331,8 @@ export function xpEarned(state: GameState, date: string): number {
     day.items.filter((i) => i.done).length * XP.spell +
     day.cantrips.filter((c) => c.done).length * XP.cantrip +
     day.extras.length * XP.extra +
-    finished.length * XP.finish
+    finished.length * XP.finish +
+    (day.ahead ? XP.ahead : 0)
   )
 }
 
@@ -318,6 +342,21 @@ export function reachXp(state: GameState, xp: number): GameState {
   const levelLog = state.levelLog.filter((l) => l.level <= level)
   for (let l = state.level + 1; l <= level; l++) levelLog.push({ level: l, date: state.today })
   return { ...state, xp, level, levelLog, seenLevel: Math.min(state.seenLevel, level) }
+}
+
+/**
+ * Notes that today was used to prepare for tomorrow, and takes the note off once nothing
+ * is left there. It is kept on the day, not worked out from tomorrow's spells, so ones
+ * moved there earlier were never paid for and can't cost XP when they are removed.
+ */
+function noteAhead(before: GameState, after: GameState): GameState {
+  if (before.today !== after.today) return after
+  const tomorrow = addDays(after.today, 1)
+  const had = getDay(before, tomorrow).items.length
+  const has = getDay(after, tomorrow).items.length
+  const day = getDay(after, after.today)
+  const ahead = has > had || (has > 0 && Boolean(day.ahead))
+  return ahead === Boolean(day.ahead) ? after : putDay(after, { ...day, ahead })
 }
 
 /** Pays the difference an action made to today, so undoing takes back exactly what was given. */
@@ -390,6 +429,10 @@ function keepLadder(before: Spell, after: Spell, today: string): Spell {
   }
 }
 
+/** Puts a cantrip on the player's list, where it stays whether it is on or off. */
+const keepCantrip = (state: GameState, id: string): GameState =>
+  state.savedCantrips.includes(id) ? state : { ...state, savedCantrips: [...state.savedCantrips, id] }
+
 /** Adds a known cantrip if there is room, starting today unless today is already taken. */
 function enroll(
   state: GameState,
@@ -400,6 +443,7 @@ function enroll(
   const current = state.cantrips.find((e) => e.cantripId === cantripId)
   if (current?.endsOn === null) return state
   if (knownCantrips(state).length >= cantripLimit(state)) return state
+  if (cantripById(cantripId)) state = keepCantrip(state, cantripId)
   if (current && current.endsOn === tomorrow) {
     const cantrips = state.cantrips.map((e) => (e === current ? { ...e, endsOn: null } : e))
     return refreshToday({ ...state, cantrips })
@@ -443,9 +487,49 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
 
 export function reducer(state: GameState, action: Action): GameState {
   const settled = settle(apply(state, action))
-  const next = action.type === 'replaceState' ? settled : pay(state, settled)
+  const next = action.type === 'replaceState' ? settled : pay(state, noteAhead(state, settled))
   // Casting, removing, moving or a new day all end concentration.
   return next.concentration && !concentratingOn(next) ? { ...next, concentration: null } : next
+}
+
+/** Adds an earned spell and prepares it for tomorrow, in place of the easier one if that is there. */
+function moveUp(state: GameState, catalogId: string): { state: GameState; place: 'swap' | 'free' | 'full' } {
+  const added = apply(state, { type: 'addFromBook', catalogId })
+  const spell = added.spells.find((s) => s.catalogId === catalogId && !s.archived)
+  if (!spell) return { state, place: 'full' }
+  const date = addDays(state.today, 1)
+  const below = HIGHER.find((e) => e.id === catalogId)?.needs.spell
+  const easier = getDay(added, date).items.find((i) => added.spells.some((s) => s.id === i.spellId && s.catalogId === below))
+  if (easier) {
+    const swapped = apply(added, { type: 'swap', date, itemId: easier.id, spellId: spell.id })
+    // When to do it comes along.
+    if (swapped !== added) {
+      const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue } : i))
+      return { state: putDay(swapped, { ...getDay(swapped, date), items }), place: 'swap' }
+    }
+  }
+  const next = prepare(added, date, spell.id)
+  return { state: next, place: next === added ? 'full' : 'free' }
+}
+
+/** Where moving up would put the harder spell tomorrow, so the prompt can say so first. */
+export const moveUpPlace = (state: GameState, catalogId: string) => moveUp(state, catalogId).place
+
+/** For testing. Fills earlier days with a starter spell until its next tier is earned. */
+function earnNextTier(state: GameState): GameState {
+  const untouched = (id: string) => !isEarned(state, id) && !state.spells.some((s) => s.catalogId === id)
+  const next = HIGHER.find((e) => untouched(e.id) && isAdded(state, e.needs.spell)) ?? HIGHER.find((e) => untouched(e.id) && tierOf(e.id) === 2)
+  if (!next) return state
+  let s = apply(state, { type: 'addFromBook', catalogId: next.needs.spell })
+  const spell = s.spells.find((x) => x.catalogId === next.needs.spell && !x.archived)
+  if (!spell) return state
+  for (let back = 1; daysTowards(s, next) < next.needs.times; back++) {
+    const day = getDay(s, addDays(s.today, -back))
+    if (day.items.some((i) => i.spellId === spell.id)) continue
+    const item: Item = { id: newId(), spellId: spell.id, name: spell.name, cue: '', target: null, tier: null, done: true, doneAt: null }
+    s = putDay(s, { ...day, items: [...day.items, item] })
+  }
+  return s
 }
 
 function apply(state: GameState, action: Action): GameState {
@@ -492,6 +576,9 @@ function apply(state: GameState, action: Action): GameState {
         },
       })
     }
+
+    case 'moveUp':
+      return moveUp(state, action.catalogId).state
 
     case 'declineTier':
       return answerTier(state, action.catalogId)
@@ -637,14 +724,18 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'enroll': {
       const entry = cantripById(action.cantripId)
-      if (!entry) return state
-      return enroll(state, entry.id, { option: action.option ?? entry.options?.[0] ?? null })
+      if (!entry && !state.spells.some((s) => s.id === action.cantripId && s.learned)) return state
+      const before = state.cantrips.find((e) => e.cantripId === action.cantripId)?.option
+      return enroll(state, action.cantripId, { option: action.option ?? before ?? entry?.options?.[0] ?? null })
     }
 
     case 'saveCantrip': {
       if (!cantripById(action.cantripId)) return state
-      const others = state.savedCantrips.filter((id) => id !== action.cantripId)
-      return { ...state, savedCantrips: action.on ? [...others, action.cantripId] : others }
+      if (action.on) return keepCantrip(state, action.cantripId)
+      return {
+        ...apply(state, { type: 'unenroll', cantripId: action.cantripId }),
+        savedCantrips: state.savedCantrips.filter((id) => id !== action.cantripId),
+      }
     }
 
     case 'answerMastery': {
@@ -671,7 +762,7 @@ function apply(state: GameState, action: Action): GameState {
       const records = day.cantrips.filter((c) => c.cantripId !== action.cantripId || c.done)
       // A learned cantrip goes back to being a spell, with everything it had.
       const spells = state.spells.map((s) =>
-        s.id === action.cantripId && s.learned ? { ...s, learned: null, askAfter: addDays(state.today, ASK_AGAIN.keep) } : s,
+        s.id === action.cantripId && s.learned && !action.keep ? { ...s, learned: null, askAfter: addDays(state.today, ASK_AGAIN.keep) } : s,
       )
       return refreshToday(putDay({ ...state, spells, cantrips }, { ...day, cantrips: records }))
     }
@@ -718,6 +809,14 @@ function apply(state: GameState, action: Action): GameState {
     case 'debugLevelUp':
       if (state.level >= MAX_LEVEL) return state
       return reachXp(state, Math.max(state.xp, levelInfo(state.level + 1).xp))
+
+    case 'debugEarnTier':
+      return earnNextTier(state)
+
+    case 'debugNextDay': {
+      const debugDays = daysBetween(dayKey(action.now), state.today) + 1
+      return apply({ ...state, debugDays }, { type: 'tick', now: action.now })
+    }
 
     case 'replaceState':
       return action.state

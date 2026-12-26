@@ -3,6 +3,7 @@ import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatLong } from '../game/date'
 import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
+import { XP } from '../game/config'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
@@ -114,6 +115,8 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
               </div>
             ))}
 
+            <TierOffer />
+
             {reached?.goal ? (
               <div className="card" role="group" aria-label={`Finish ${reached.name}`}>
                 <h2 className="card-title">{reached.name}</h2>
@@ -145,7 +148,6 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
 
             <EmptySlot free={free} onClick={() => setPreparing(true)} />
             {total === 0 ? <CarryOver date={state.today} onOpen={() => setPreparing(true)} /> : null}
-            <TierOffer />
           </section>
 
           <section className="section" data-tier="0">
@@ -271,7 +273,10 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
   return (
     <>
       <div className="day-head">
-        <div className="day-date">{formatLong(date)}</div>
+        <div className="day-date with-xp">
+          {formatLong(date)}
+          {getDay(state, state.today).ahead ? <span className="xp-earned">+{XP.ahead} XP</span> : null}
+        </div>
         <h1 className="day-line">
           {items.length === 0 ? 'Nothing planned yet' : `${items.length} spell${items.length === 1 ? '' : 's'} ready`}
         </h1>

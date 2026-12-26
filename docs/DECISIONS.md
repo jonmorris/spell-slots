@@ -379,6 +379,20 @@ Judgement calls made while building it:
 - Mastering a whole book is recorded but gives no XP, since it wasn't in the
   numbers the owner chose.
 
+### Preparing for tomorrow
+
+`status: proposed` on 2026-12-25. The owner said "You should get XP for preparing for
+tomorrow". The numbers are a starting point, not the owner's:
+
+- 2 XP, the same as a cantrip, once a day. It comes with the first spell prepared for
+  tomorrow, and more spells don't give more, so it never pays to overfill a day.
+- "Same as today" and "Move to tomorrow" count. Unpreparing everything the same day
+  takes it back. Once the day is over it is kept, whatever happens to the plan.
+- The XP shows on Tomorrow once it is earned. Nothing says it was missed.
+- It is recorded on the day it was earned. Working it out from tomorrow's spells would
+  take XP nobody was given, from a save made before this or a spell moved there days ago.
+- Level totals and saved XP don't change, so `CONFIG_VERSION` stays the same.
+
 ## A warmer opening
 
 `status: proposed` on 2026-12-25. It is on the preview site for the owner to
@@ -395,7 +409,7 @@ spellbook and none is planned. No text field shows until "Add your own" is tappe
 so the keyboard never covers the choices. The first prepare opens the app's own prepare
 sheet, so onboarding can't drift from the real thing. Cantrips
 work the same way, as the owner asked: pick any number, then choose the ones to
-start with, and the rest wait in the Spellbook under Not in use. With no more
+start with, and the rest wait in the Spellbook, turned off. With no more
 picks than places, the choosing step is skipped. The first focus is worded
 as a choice for today only, since the owner wants switching to cost nothing. The
 planning question goes, because nothing uses its answer. The setting on the Character screen went
@@ -456,9 +470,13 @@ and planning tomorrow hid behind a button at the bottom of Today.
   challenges. Character has the character, with settings and saves beside it.
 - The edit form shows the name, how often and how much. The rest is under More
   options, which starts open when any of it is filled in.
-- Cantrips are listed as In use and Not in use, and one you stop using always lands
-  under Not in use. Every button is a word that says what it does, because the
-  owner couldn't tell Remove from ×.
+- Cantrips are one list with an on/off switch on each. On means it is on Today. The
+  owner found every button label tried here confusing (Remove, Stop using, Stop), so
+  the state is shown instead of an action. A row never moves when it is switched. At
+  the limit, turning one on asks which one to turn off. Removing one is rare, so it
+  is inside the cantrip.
+- A cantrip learned from a spell stays a cantrip while it is off. Turning it back
+  into a spell is inside it too.
 - A spell or cantrip has a second line only when it adds something to the name.
   "Teeth flossed" under "Floss" said nothing new.
 
@@ -583,6 +601,11 @@ Judgement calls made while building it:
 - What was done before this counts. A walk already named "Walk 20 minutes" becomes
   the tier 2 spell.
 - The offer is a card on Today and is made once.
+- The owner then asked to be prompted to move up, not just told. Saying yes adds the harder
+  spell and prepares it for tomorrow, in place of the easier one if that was there. It
+  never goes over tomorrow's slots, and the card says beforehand where the spell will go.
+  "Not yet" costs nothing, and the spell stays open on the tree.
+- A harder spell that was taken out of the Spellbook isn't offered again.
 - Custom ladders at level 8 are unchanged. The owner asked if "ladders" was outdated, so
   the app now calls them custom tiers. The saved id is still `ladders`.
 

@@ -1,7 +1,7 @@
-import { CANTRIPS, RETIRED_CANTRIPS } from './catalog'
+import { cantripById, CANTRIPS, RETIRED_CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
-import { emptyDay, initialState, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
+import { emptyDay, initialState, knownCantrips, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
 import { matchTier } from './tiers'
 import type { Day, Enrollment, GameState, Spell } from './types'
 
@@ -9,7 +9,7 @@ export const STORAGE_KEY = 'spell-slots/v2'
 /** The first version's save. It is read once and never changed. */
 export const OLD_KEY = 'spell-slots/v1'
 
-/** The real save, set aside while levels are being tested. */
+/** The real save, set aside while levels and days are being tested. */
 export const DEBUG_KEY = 'spell-slots/before-debug'
 
 /* The shape the first version wrote. Everything is optional: it is untrusted. */
@@ -264,6 +264,12 @@ function dropWeek(saved: GameState & { tentative?: unknown }): GameState {
   return { ...state, abilities }
 }
 
+/** Lists the cantrips that were on before the list kept them too. */
+function listCantrips(state: GameState): GameState {
+  const on = knownCantrips(state).map((e) => e.cantripId).filter((id) => cantripById(id) && !state.savedCantrips.includes(id))
+  return on.length === 0 ? state : { ...state, savedCantrips: [...on, ...state.savedCantrips] }
+}
+
 /** Takes off the answer to when the player likes to plan. Nothing ever used it. */
 function dropPlanWhen(saved: GameState & { planWhen?: unknown }): GameState {
   const { planWhen: _, ...state } = saved
@@ -273,7 +279,7 @@ function dropPlanWhen(saved: GameState & { planWhen?: unknown }): GameState {
 /** Turns stored or imported data into a usable state, or a fresh one. */
 export function hydrate(raw: unknown, now = Date.now()): GameState {
   if (!looksLikeSave(raw)) return initialState(now)
-  if ((raw as { version?: number }).version !== 2) return rebalance(migrate(raw as OldSave, now))
+  if ((raw as { version?: number }).version !== 2) return listCantrips(rebalance(migrate(raw as OldSave, now)))
   const data = dropPlanWhen(dropWeek(raw as GameState))
   const fresh = initialState(now)
   // Fields added since a save was written start at their defaults.
@@ -282,7 +288,7 @@ export function hydrate(raw: unknown, now = Date.now()): GameState {
   const days = Object.fromEntries(Object.entries(data.days).map(([date, day]) => [date, dropRoutines(day)]))
   const settings = { ...fresh.settings, ...data.settings }
   const current = followNames(dropBuiltIn({ ...fresh, ...data, balance: data.balance ?? 1, spells, cantrips, days, settings }))
-  return rebalance(rollOver({ ...current, spells: current.spells.map(matchTier) }, now))
+  return listCantrips(rebalance(rollOver({ ...current, spells: current.spells.map(matchTier) }, now)))
 }
 
 export function load(now = Date.now()): GameState {

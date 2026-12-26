@@ -137,6 +137,8 @@ async function screens(level) {
   await scan(page, at('bringing spells to tomorrow'))
   await page.keyboard.press('Escape')
   check(`${at('Tomorrow')} has what today has`, await page.locator('.slot:not(.empty)').count() === (level > 1 ? 2 : 1))
+  check(`${at('Tomorrow')} shows the XP for preparing it`, await page.getByText('+2 XP').isVisible())
+  await scan(page, at('a prepared Tomorrow'))
   await page.locator('.segments').first().getByRole('button', { name: 'Today' }).click()
   if (level > 1) {
     await button(page, 'More for Walk 10 minutes').click()
