@@ -3,7 +3,7 @@ import { levelInfo } from './config'
 import { addDays } from './date'
 import { isEligible, masteryProgress, masteryReviews } from './mastery'
 import { practiceDates } from './practice'
-import { emptyDay, getDay, initialState, knownCantrips, makeSpell, reducer, suggestions, type Action } from './state'
+import { emptyDay, getDay, initialState, knownCantrips, ownCantrips, makeSpell, reducer, suggestions, type Action } from './state'
 import type { GameState, Spell } from './types'
 
 const NOW = new Date(2026, 5, 1, 12).getTime()
@@ -114,6 +114,15 @@ describe('learning a cantrip', () => {
     expect(getDay(s, s.today)).toMatchObject({ cantrips: [] })
     expect(practiceDates(s, ID)).toHaveLength(41)
     expect(masteryReviews(s)).toEqual([])
+  })
+
+  it('stays a cantrip while it is turned off, and comes back on', () => {
+    let s = run(ready(), learn, { type: 'unenroll', cantripId: ID, keep: true })
+    expect(spellOf(s).learned).not.toBeNull()
+    expect(knownCantrips(s)).toEqual([])
+    expect(ownCantrips(s)).toMatchObject([{ id: ID, on: false }])
+    s = run(s, { type: 'enroll', cantripId: ID })
+    expect(knownCantrips(s).map((c) => c.cantripId)).toEqual([ID])
   })
 
   it('exchanges with a known cantrip when the list is full', () => {
