@@ -743,6 +743,7 @@ async function listener(me) {
   await tap('Walk 10 minutes')
   await tap('Next')
   await tap('Skip for now')
+  await tap(/^Home/)
   await tap('Make the bed')
   await tap('Go to Today')
   await tap(/^Make the bed/)
