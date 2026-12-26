@@ -1859,3 +1859,22 @@ as long as the rule holds:
   yesterday's ward, dropping a side quest and switching to another page all do what was asked. So may an error.
 
 `npm run verify:still` checks this on every pull request, at two phone widths.
+
+## A fresh reader checks the copy (2026-12-26)
+
+The owner asked for "a subagent check to check copywriting choices" after "Level 5 is
+ready" reached the level bar: "That's not good copywriting." The writing guide existed
+and the line broke none of its ten rules, so more rules wouldn't have caught it.
+
+What was missing is a reader who doesn't already know what the line means. So text a
+player sees or hears is read before it merges by a subagent that didn't write it and isn't told
+why it is worded that way (`docs/agents/copy-review.md`). Its first question is whether
+anyone would say the line aloud. Tried on the whole app without being told what set this
+off, it put "Level 5 is ready" at the top of its list.
+
+- **It advises, and the author decides.** Taste calls, such as names and big moments, go
+  to the owner as before and after.
+- **The owner's ear is the baseline.** Lines they turn down go in a table in
+  `docs/WRITING.md`, which every review reads first.
+- **It isn't part of the automatic checks.** A script can't judge this, and it would need
+  a paid key in the public repository.

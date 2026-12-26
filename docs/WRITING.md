@@ -48,6 +48,18 @@ approved copy, and the app may not use them yet.
 | Button | Unprepare | Put back in Spellbook | Return to the tome |
 | Backup error | That file could not be read as a Spell Slots backup. | That file isn't a Spell Slots backup, or it's damaged. Choose another one. | This scroll cannot be deciphered |
 
+## Lines the owner turned down
+
+Their ear is the baseline. Each of these kept the rules below and still sounded wrong,
+so look for the same trouble elsewhere. Add to it whenever the owner turns a line down.
+
+| Line | What was wrong | Now |
+| --- | --- | --- |
+| "When you've done a spell, press and hold to cast it." | "A clunky sentence", in the owner's words. Nobody talks like that. | "Finished one? Press and hold to cast it." |
+| "What matters today?", as the first thing in the app | Cold. It asks for something before saying hello. | A welcome comes first. |
+| "Tree", on a tab | "Not a good enough label". It doesn't say what kind. | "Skill tree" |
+| "Complete one lesson", as a spell to pick | Vague and specific at once: which lesson? | Things people already want to do, such as "Clear out one drawer". |
+
 ## Ten rules
 
 1. **Make sense to someone who has never played D&D.** Players get an extra smile
@@ -92,6 +104,7 @@ plain, apart from the app's own words.
 - Does it say something the screen doesn't already show?
 - Read aloud, does it sound like a person?
 - Is it still fine on a bad day, and on day 100?
+- Has someone who didn't write it read it? `docs/agents/copy-review.md` says how.
 - If it renames a button, does `npm run verify` still pass? It finds buttons by
   their words.
 

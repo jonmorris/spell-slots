@@ -1,4 +1,4 @@
-# Accessibility, security and privacy checks
+# Accessibility, security, privacy and copy checks
 
 Do these before merging. Match the depth to the change: a wording fix needs the
 automatic checks and a glance at the lists, a new screen needs all of it.
@@ -52,6 +52,12 @@ GitHub also blocks pushes that contain passwords or keys it recognizes.
 - Is what the app says under **Your data** still true?
 - This repository is public. Are pictures, test data and examples made up, with no
   names, emails, health details or real tasks in them?
+
+**Copy**
+
+- Did the change add or reword text a player sees or hears? Then a fresh subagent reads
+  it before the merge: `docs/agents/copy-review.md`. One reworded line needs a quick pass,
+  a new screen a full one with a picture.
 
 ## Before release
 

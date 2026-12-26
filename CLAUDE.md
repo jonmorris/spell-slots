@@ -43,6 +43,9 @@ gets a new `Reversed` row; the old row stays.
 ## Conventions
 
 - Follow `docs/WRITING.md` when writing or changing any text people read.
+- Before merging new or reworded text that a player sees or hears, have a fresh subagent
+  review it: `docs/agents/copy-review.md`. This is a standing request from the owner, so
+  no need to ask first.
 - Before merging, go through `docs/CHECKS.md` for accessibility, security and
   privacy, as deeply as the change needs.
 - `src/game/` is pure logic with no React — keep it that way, and test it
