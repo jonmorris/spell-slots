@@ -120,4 +120,22 @@ describe('around a rest day', () => {
     const action: Action = { type: 'toggleItem', itemId: getDay(s, s.today).items[0].id }
     expect(momentOf(s, action, run(s, action))).toBe('cast')
   })
+
+  it('skips a repeating spell without stopping it', () => {
+    const repeat = (s: GameState, weekdays: number[]) => run(s, { type: 'setRepeat', spellId: s.spells[0].id, weekdays })
+    const every = [0, 1, 2, 3, 4, 5, 6]
+    const s = repeat(run(start(), { type: 'addSpell', spell: { name: 'A' } }), every)
+    const resting = rest(s, true, tomorrow(s))
+    expect(earned(resting)).toBe(XP.ahead)
+    expect(names(resting, tomorrow(s))).toEqual([])
+    const undone = rest(resting, false, tomorrow(s))
+    expect([names(undone, tomorrow(s)), earned(undone)]).toEqual([['A'], 0])
+    const day = later(resting)
+    expect([names(day), names(day, tomorrow(day))]).toEqual([[], ['A']])
+    // Changed while resting, it follows once the rest is undone.
+    expect(names(rest(repeat(resting, []), false, tomorrow(s)), tomorrow(s))).toEqual([])
+    const on = repeat(rest(repeat(s, []), true, tomorrow(s)), every)
+    expect(names(on, tomorrow(s))).toEqual([])
+    expect(names(rest(on, false, tomorrow(s)), tomorrow(s))).toEqual(['A'])
+  })
 })

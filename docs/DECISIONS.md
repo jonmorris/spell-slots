@@ -712,6 +712,8 @@ Cantrips avoid the word, so it has one meaning.
 
 ## Nothing repeats, and missed days don't count (2026-12-25)
 
+*Partly reopened, on trial: see Repeats, as a small option, below.*
+
 The owner dropped repeat schedules. Setting one up is work, nobody can
 anticipate their weeks, and not doing a repeating spell feels bad. You plan every
 day anyway, so you add what you want to do today or tomorrow. The goal is to
@@ -743,6 +745,33 @@ Judgement calls made while building it:
   days are removed, and one-offs already finished are archived. A build from
   before this change can't open a save written after it, so going back needs a
   conversion rather than a plain revert.
+
+### Repeats, as a small option (2026-12-26)
+
+`status: proposed`. On trial on the preview site, with no log entry until the owner settles it.
+
+With a menu on each spell, the owner thought "maybe we should have the ability to just set up
+repetition in there", for "daily walks and not have to re-add it every day", without making it
+"a super prominent part of the interface". People who like choosing each day carry on as they
+were. The owner wants to compare the two ways. That needs usage counts, which don't exist yet.
+
+Judgement calls made while building it:
+
+- It is only in a spell's menu, folded. Setup, hints and the pickers never mention it.
+- All it does is prepare the spell, or ward, on its weekdays. One not done goes away with
+  its day. There are still no missed days, streaks or zeros.
+- It counts from tomorrow, so setting it never changes a day already under way.
+- Tomorrow is filled as today begins, so what is there can be seen while preparing. Each
+  date is filled once, so a spell taken off stays off. Nothing is filled in for missed days.
+- **Skip today** or **Skip tomorrow** takes it off one day and leaves the repeat alone.
+- It only takes free slots, and never the place of something picked. With no room it is left
+  out that day.
+- A repeat still to do counts towards finishing the day, like anything prepared. The slot says
+  Repeats, and skipping it can finish the day. Leaving repeats out of the count would have made
+  them pay more than choosing.
+- It gives no XP for preparing for tomorrow, since the player didn't. Preparing anything else
+  as well still does. That is 2 XP a day at most.
+- Moving up a tier moves the repeat to the harder spell. Otherwise both would turn up.
 
 ## Bringing spells to the next day
 
@@ -1274,4 +1303,6 @@ allowed to do too". How it works is `status: proposed`:
   days between. A day finished before the rest keeps its bonus.
 - **The Progress grid marks it** in a row of its own, so a rest is something you did and not
   a gap. The row only appears once there has been one.
+- **It skips repeats without stopping them.** A spell set to repeat is set aside with
+  the others and carries on at its next day. Repeats still give no XP for preparing.
 - **"Same as yesterday" looks past it**, to the last day that had a plan.

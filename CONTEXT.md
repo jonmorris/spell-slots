@@ -15,6 +15,11 @@ _Avoid_: Point, energy
 **Prepare**:
 To put a spell into a slot for today or tomorrow.
 
+**Repeat**:
+A spell prepared for the player on the weekdays they chose, if a slot is free. A day can
+be **skipped** without stopping it. Cantrips don't use the word: they have a daily limit.
+_Avoid_: Schedule, routine, habit
+
 **Cast**:
 To do a prepared spell and mark it done.
 
@@ -40,7 +45,7 @@ at a time. The player **accepts** it, then does it or **drops** it.
 A spell or a cantrip, when something counts both.
 
 **Ritual**:
-One spell with its own preparation checklist. It does not repeat by itself.
+One spell with its own preparation checklist. Having one doesn't make it repeat.
 _Avoid_: Routine group, combination
 
 **Concentration**:

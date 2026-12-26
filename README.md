@@ -32,7 +32,8 @@ Bug reports go in GitHub issues.
   day. It lists nothing to do, gives the same 2 XP as preparing if you choose it the day
   before, and can be undone, which brings back what you had prepared. You can still cast
   something if you feel like it.
-- **Nothing repeats.** You add what you want to do today or tomorrow, each day.
+- **You choose each day.** You add what you want to do today or tomorrow. On trial: a spell's
+  menu can set it to repeat, which prepares it for you on the weekdays you pick.
   Casting a spell leaves it in the Spellbook to prepare again; archive it when
   you are finished with it. Days you don't do something are never counted or
   shown.

@@ -15,6 +15,7 @@ import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
 import { Emblem } from './Emblem'
 import { dayName, PrepareSheet } from './PrepareSheet'
+import { RepeatPicker } from './RepeatPicker'
 import { RestButton, RestDay } from './RestDay'
 import { SessionSheet } from './SessionSheet'
 import { SideQuest } from './SideQuest'
@@ -33,7 +34,7 @@ const ready = (item: Item) =>
 /** What a prepared spell is up to, in a word. */
 const status = (item: Item, focused: boolean, signature: boolean) => {
   if (item.done) return `${signature ? 'Signature ' : ''}${item.ward ? 'held' : 'cast'}`.replace(/^./, (c) => c.toUpperCase())
-  return focused ? 'Concentrating' : item.ward ? null : 'Prepared'
+  return focused ? 'Concentrating' : item.repeat ? 'Repeats' : item.ward ? null : 'Prepared'
 }
 
 /** The heading: an open book, then a count, then permission to stop. */
@@ -399,7 +400,7 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
             <Orb state="ready" ward={item.ward} />
             <span className="slot-body">
               <span className="slot-name">{item.name}</span>
-              <span className="slot-meta">{['Prepared', item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+              <span className="slot-meta">{[item.repeat ? 'Repeats' : 'Prepared', item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
             </span>
             <MoreDots />
           </button>
@@ -498,6 +499,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
           )}
         </div>
       ) : null}
+      {spell ? <RepeatPicker spell={spell} /> : null}
       <div className="sheet-choices">
         {spell ? <button className="btn small" onClick={onEdit}>{item.ward ? 'Edit ward' : 'Edit spell'}</button> : null}
         <button
@@ -507,7 +509,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
             onClose()
           }}
         >
-          {spell ? 'Put back in Spellbook' : 'Remove'}
+          {!spell ? 'Remove' : spell.repeat.length > 0 ? `Skip ${isToday ? 'today' : 'tomorrow'}` : 'Put back in Spellbook'}
         </button>
       </div>
     </Sheet>
