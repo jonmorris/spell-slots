@@ -1,17 +1,16 @@
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { offeredAbility } from './game/abilities'
 import { CharacterView } from './components/CharacterView'
 import { LevelUpModal } from './components/LevelUpModal'
 import { Onboarding } from './components/Onboarding'
-import { SpellbookView, type Shelf } from './components/SpellbookView'
+import { SpellbookView } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
 import { XpGain } from './components/XpGain'
 import { masteryReviews } from './game/mastery'
+import { START, firstPlace, keepPlace, type Place, type Tab } from './place'
 import { useGame } from './store'
 import { BookIcon, SunIcon, StarIcon } from './ui/icons'
-
-export type Tab = 'today' | 'spellbook' | 'character'
 
 const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
   { id: 'today', label: 'Today', Icon: SunIcon },
@@ -21,16 +20,18 @@ const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
 
 export default function App() {
   const { state } = useGame()
-  const [tab, setTab] = useState<Tab>('today')
-  const [shelf, setShelf] = useState<Shelf>('spells')
+  const [place, setPlace] = useState(firstPlace)
   // Counts each opening of a section, so it always starts on its first page.
   const [visit, setVisit] = useState(0)
 
-  const open = (to: Tab, onShelf: Shelf = 'spells') => {
-    setTab(to)
-    setShelf(onShelf)
+  const { tab } = place
+  const turnTo = (page: Partial<Place>) => setPlace((at) => ({ ...at, ...page }))
+  const open = (to: Tab, page: Partial<Place> = {}) => {
+    setPlace({ ...START, ...page, tab: to })
     setVisit((n) => n + 1)
   }
+
+  useEffect(() => keepPlace(place), [place])
 
   // A section opens at its top, however far down the last one was.
   // Newer browsers return a promise from scrollTo, which React would take for a cleanup.
@@ -42,7 +43,7 @@ export default function App() {
     return (
       <div className="app">
         <main>
-          <Onboarding onFinish={() => setTab('today')} />
+          <Onboarding onFinish={() => open('today')} />
         </main>
       </div>
     )
@@ -53,9 +54,9 @@ export default function App() {
       <TopBar />
 
       <main>
-        {tab === 'today' ? <TodayView key={visit} openCantrips={() => open('spellbook', 'cantrips')} /> : null}
-        {tab === 'spellbook' ? <SpellbookView key={visit} shelf={shelf} onShelf={setShelf} /> : null}
-        {tab === 'character' ? <CharacterView key={visit} /> : null}
+        {tab === 'today' ? <TodayView key={visit} day={place.day} onDay={(day) => turnTo({ day })} openCantrips={() => open('spellbook', { shelf: 'cantrips' })} /> : null}
+        {tab === 'spellbook' ? <SpellbookView key={visit} shelf={place.shelf} onShelf={(shelf) => turnTo({ shelf })} /> : null}
+        {tab === 'character' ? <CharacterView key={visit} page={place.page} onPage={(page) => turnTo({ page })} /> : null}
       </main>
 
       <nav className="tabs" aria-label="Sections">
