@@ -251,7 +251,7 @@ async function screens(level) {
     await scan(page, at('choosing the spell for a challenge'))
     await page.getByRole('dialog').last().locator('.pick-row').first().click()
     check('one started is under way', await button(page, /^Leave Fifty/).isVisible())
-    await button(page, /^Campaign/).click()
+    await button(page, /^Your own campaign/).click()
     await scan(page, at('a new campaign'))
     await page.getByLabel('Name').fill('Learn five songs')
     await button(page, 'Create campaign').click()
