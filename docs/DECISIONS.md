@@ -375,6 +375,20 @@ Judgement calls made while building it:
 - Mastering a whole book is recorded but gives no XP, since it wasn't in the
   numbers the owner chose.
 
+### Preparing for tomorrow
+
+`status: proposed` on 2026-12-25. The owner said "You should get XP for preparing for
+tomorrow". The numbers are a starting point, not the owner's:
+
+- 2 XP, the same as a cantrip, once a day. It comes with the first spell prepared for
+  tomorrow, and more spells don't give more, so it never pays to overfill a day.
+- "Same as today" and "Move to tomorrow" count. Unpreparing everything the same day
+  takes it back. Once the day is over it is kept, whatever happens to the plan.
+- The XP shows on Tomorrow once it is earned. Nothing says it was missed.
+- It is recorded on the day it was earned. Working it out from tomorrow's spells would
+  take XP nobody was given, from a save made before this or a spell moved there days ago.
+- Level totals and saved XP don't change, so `CONFIG_VERSION` stays the same.
+
 ## A warmer opening
 
 `status: proposed` on 2026-12-25. It is on the preview site for the owner to
