@@ -1,0 +1,48 @@
+name: Simulated people
+
+# Goes through the app the way different people would. Weekly and before every release,
+# not on every change: see docs/CHECKS.md. The basics, setup and casting, are in Checks.
+
+on:
+  schedule:
+    # Mondays, 09:00 UTC. A week without changes is skipped.
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  people:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: changed
+        name: Has anything changed since last week?
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # A day extra, because scheduled runs can start late.
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "$EVENT" = schedule ] && [ "$age" -gt $((8 * 86400)) ]; then
+            echo "Nothing changed this week, so this run was skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.run
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.changed.outputs.run
+        run: npm ci
+      - if: steps.changed.outputs.run
+        run: npm run build
+      - if: steps.changed.outputs.run
+        run: npx playwright install --with-deps chromium
+      - if: steps.changed.outputs.run
+        run: npm run verify:flows

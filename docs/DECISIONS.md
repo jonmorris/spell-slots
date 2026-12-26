@@ -1863,3 +1863,18 @@ as long as the rule holds:
   yesterday's ward, dropping a side quest and switching to another page all do what was asked. So may an error.
 
 `npm run verify:still` checks this on every pull request, at two phone widths.
+
+## The simulated people run weekly (2026-12-26)
+
+The owner didn't want to be "overloaded with tests" and named the simulated people as
+something to do "periodically", with "better baseline tests more or less every time, like
+accessibility and copywriting and security". So `verify:flows` left the pull request checks.
+
+The owner was also clear about the rest: a check that "might not have found something in a
+while" is "not really a criteria" for dropping it. If one isn't doing anything, bring it to
+their attention, "but don't just stop doing it". `docs/CHECKS.md` holds that rule.
+
+`status: proposed` for the details: Mondays, skipped after a week without changes, and
+always before a release. Setup and casting are still checked on every change, by
+`verify-pwa.mjs`. Its parts now run side by side, which takes a third of the time and
+checks the same things.
