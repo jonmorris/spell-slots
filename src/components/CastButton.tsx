@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
+import { playCharge } from '../ui/sound'
 import { useHold } from '../ui/useHold'
 import { Emblem } from './Emblem'
 import { Orb } from './Orb'
@@ -43,6 +44,9 @@ export function CastButton({ item, meta, emblem, asksFirst, onPress, onShort }: 
     const id = window.setTimeout(() => setTelling(0), TELL_MS)
     return () => window.clearTimeout(id)
   }, [telling])
+
+  const { sound } = state.settings
+  useEffect(() => (charging && sound ? playCharge() : undefined), [charging, sound])
 
   return (
     <button className={charging ? 'slot-main charging' : 'slot-main'} aria-pressed={item.done} {...handlers}>

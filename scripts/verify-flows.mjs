@@ -794,9 +794,9 @@ async function buzzed(me) {
   check('and everything still works', await page.getByRole('button', { name: /^Make the bed/, pressed: false }).isVisible())
 }
 
-/** Turns sounds on, and counts the notes each thing plays, since nothing here can hear them. */
+/** Turns sounds on, and counts the tones each thing is made of, since nothing here can hear them. */
 async function listener(me) {
-  const { page, check, tap, section, top, shot } = me
+  const { page, button, check, tap, hold, choose, section, top, shot } = me
   await page.addInitScript(() => {
     window.notes = 0
     const { start } = OscillatorNode.prototype
@@ -804,12 +804,27 @@ async function listener(me) {
       window.notes += 1
       return start.apply(this, when)
     }
+    // Listens in on what goes to the speaker, for the one sound that can be cut short.
+    const { connect } = AudioNode.prototype
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (to === this.context.destination) {
+        window.ear ??= new AnalyserNode(this.context)
+        connect.call(this, window.ear)
+      }
+      return connect.call(this, to, ...rest)
+    }
+    window.loudness = () => {
+      if (!window.ear) return 0
+      const heard = new Float32Array(window.ear.fftSize)
+      window.ear.getFloatTimeDomainData(heard)
+      return Math.max(...heard.map(Math.abs))
+    }
   })
   await page.reload({ waitUntil: 'load' })
-  // Each note is two strings. Waking the audio takes a moment, so this gives it one.
+  // Waking the audio takes a moment, so this gives it one.
   const heard = async () => {
     await page.waitForTimeout(400)
-    return page.evaluate(() => { const n = window.notes / 2; window.notes = 0; return n })
+    return page.evaluate(() => { const n = window.notes; window.notes = 0; return n })
   }
   await tap('Get started')
   await tap('Walk 10 minutes')
@@ -828,19 +843,43 @@ async function listener(me) {
   await sounds.scrollIntoViewIfNeeded()
   check('the switch starts off', (await sounds.getAttribute('aria-checked')) === 'false')
   await sounds.tap()
-  check('turning it on plays one', (await heard()) === 2)
+  check('turning it on plays a cast', (await heard()) === 9)
   await shot('switch')
   await section('Today')
   check('moving around is silent', (await heard()) === 0)
   await tap(/^Make the bed/)
-  check('a cantrip is one note', (await heard()) === 1)
+  check('a cantrip has its own', (await heard()) === 8)
   await tap(/^Make the bed/)
   check('undoing is silent', (await heard()) === 0)
   await me.debug('Fill the XP bar')
   check('a level that waits is silent', (await heard()) === 0)
   await tap('Level up')
-  check('claiming it is the big one', (await heard()) === 7)
+  check('claiming it is the big one', (await heard()) === 43)
   await tap('Continue')
+
+  if (!(await button(/^Walk 10 minutes/).count())) {
+    await tap(/^Prepare a spell/)
+    await choose(/^Walk 10 minutes/)
+    await tap('Done')
+  }
+  // Lets the last sound and its echo die away.
+  await page.waitForTimeout(3500)
+  await heard()
+  const loudest = () => page.evaluate(async () => {
+    let most = 0
+    for (const end = performance.now() + 250; performance.now() < end; await new Promise((r) => setTimeout(r, 20))) most = Math.max(most, window.loudness())
+    return most
+  })
+  const early = hold(/^Walk 10 minutes/, 350)
+  await page.waitForTimeout(150)
+  const during = await loudest()
+  await early
+  await page.waitForTimeout(400)
+  const after = await loudest()
+  check('holding a spell draws breath', during > 0.02, String(during))
+  check('letting go early ends it, with no cast', after < during / 10 && (await heard()) === 0, `${during} then ${after}`)
+  await hold(/^Walk 10 minutes/)
+  check('the last spell of the day has its own', (await heard()) === 22)
   await section('Character')
   await top('Settings')
   await sounds.tap()

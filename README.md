@@ -80,8 +80,8 @@ Bug reports go in GitHub issues.
 - **Vibration.** On an Android phone, casting gives a short buzz, the last spell of the
   day a double one and a level up a longer one. The switch is in **Character → Settings**.
 - **Sounds.** Off until you turn them on in **Character → Settings**. Then casting, holding
-  a ward, finishing the day and leveling up each have a soft sound, and cantrips a very
-  quiet one. They play over music rather than stopping it. On an iPhone the silent switch
+  a ward, finishing the day and leveling up each have a soft sound, cantrips a very quiet
+  one, and holding a spell a breath of air. They play over music rather than stopping it. On an iPhone the silent switch
   mutes them. On Android they follow the media volume, even with the ringer off.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
