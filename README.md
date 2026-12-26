@@ -62,6 +62,8 @@ Bug reports go in GitHub issues.
 - **Progress.** A grid under Character: a row for each thing you've done, under
   its branch, and a square for each day you did it. Days with nothing are plain
   background, and nothing counts them.
+- **Vibration.** On an Android phone, casting gives a short buzz, the last spell of the
+  day a double one and a level up a longer one. The switch is in **Character → Settings**.
 
 A day ends at local midnight. A plan made for tomorrow takes over then.
 
