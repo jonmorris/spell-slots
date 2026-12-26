@@ -1075,3 +1075,27 @@ What it is, below, is `status: proposed`.
   spell was done on. It is "days" everywhere now, as on the skill tree.
 - The groups a player makes at level 16 were "Your spellbooks", the same word as the
   Spellbook tab. They are "Collections". Groups already made are kept.
+
+## Checking the balance (2026-12-26)
+
+The owner asked for a check that "the structure of the skill system, the incentives, the
+values, and everything is all being balanced, and we're not leaving things behind like we
+did with cantrips". It is in `src/game/balance/`, and the app never loads it.
+
+- It plays the real game, a day at a time, through the same rules the app uses. A change
+  to XP, levels or bonuses counts here without copying any numbers.
+- `npm test` fails only on clear breaks: a catalog that contradicts itself, level 20 far
+  from the agreed 6 and 9 months, casting more that gives less, a big unfinished plan that
+  beats a small finished one, or a trick that pays better than ordinary days.
+- `npm run balance` prints the rest, worst first. A thin branch or an empty level isn't a
+  failure, because the skills are still a draft.
+- `.github/workflows/balance.yml` runs both on every pull request, with the report on the
+  run's summary page.
+- Tricks that already worked when the check was written are in `WAITING`. The test fails
+  if one there stops working, so the list can't go stale.
+- The table of which rules reach which kinds of thing is what would have shown that
+  cantrips were left behind. A new kind of thing needs a row there, and a new way to earn
+  XP needs a player who uses it and a try at farming it in `tricks`. Nothing can add those
+  by itself.
+- The 160 to 200 and 240 to 300 days it allows, and what counts as thin, are
+  `status: proposed`.

@@ -107,6 +107,7 @@ npm test          # the rules
 npm run build     # typecheck and build to dist/
 npm run verify    # drives the built app in a real browser (see below)
 npm run icons     # regenerate the app icons
+npm run balance   # how long levels take, what pays too well, what a rule left out
 ```
 
 `npm run verify` builds nothing itself — run `npm run build` first. It starts a
