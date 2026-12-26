@@ -12,7 +12,7 @@ import { chromium } from 'playwright'
 
 const PORT = 4183
 const BASE = process.env.BASE_PATH ?? '/'
-const ORIGIN = `http://localhost:${PORT}${BASE}`
+const ORIGIN = `http://localhost:${PORT}${BASE}app/`
 const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
 const SHOTS = process.env.SHOTS
 const ONLY = process.argv.slice(2)

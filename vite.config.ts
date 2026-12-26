@@ -2,6 +2,7 @@ import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { sharedPart } from './src/site/parts.ts'
 
 /**
  * What the built page may load and talk to: only itself. Typed or imported text can't run as
@@ -24,10 +25,15 @@ const POLICY = [
 const contentPolicy: Plugin = {
   name: 'content-policy',
   apply: 'build',
-  transformIndexHtml: () => [
-    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: POLICY }, injectTo: 'head-prepend' },
-  ],
+  transformIndexHtml: (_, { path }) => {
+    // The website has a font for its headings, which the app doesn't.
+    const content = path.startsWith('/app/') ? POLICY : `${POLICY}; font-src 'self'`
+    return [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content }, injectTo: 'head-prepend' }]
+  },
 }
+
+// Set BASE_PATH=/repo-name/ when deploying to a project GitHub Pages site.
+const base = process.env.BASE_PATH ?? '/'
 
 /** The preview on GitHub Pages. Anything not told otherwise is the real site. See src/preview.ts. */
 const PREVIEW = process.env.PREVIEW === '1'
@@ -45,31 +51,70 @@ const forSearch: Plugin = {
         tags: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }],
       }
     if (path === '/404.html') return
-    const address = path === '/index.html' ? '' : path.slice(1).replace('.html', '')
+    const address = path.slice(1).replace('index.html', '').replace('.html', '')
     return [{ tag: 'link', attrs: { rel: 'canonical', href: `https://dailyspellslots.com/${address}` }, injectTo: 'head' }]
   },
 }
 
-// Set BASE_PATH=/repo-name/ when deploying to a project GitHub Pages site.
-const base = process.env.BASE_PATH ?? '/'
+/** The website's pages. The app has a folder of its own, app/. */
+const PAGES = ['index', 'features', 'spell-slots', 'habit-tracker-without-streaks', 'privacy', '404']
+
+/**
+ * Puts the parts every website page shares (src/site/parts.ts) where a page says <!-- head -->,
+ * <!-- header --> or <!-- footer -->.
+ */
+const websiteParts: Plugin = {
+  name: 'website-parts',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html, { path }) => html.replace(/<!-- (head|header|footer) -->/g, (_, part) => sharedPart(part, path, base, PREVIEW)),
+  },
+}
+
+/** Only the app can be installed, so the website's pages don't point at its manifest. */
+const manifestOnlyInApp: Plugin = {
+  name: 'manifest-only-in-app',
+  enforce: 'post',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, { path }) => (path.startsWith('/app/') ? html : html.replace(/\s*<link rel="manifest"[^>]*>/, '')),
+  },
+}
 
 export default defineConfig(({ command }) => ({
   base,
   define: { __PREVIEW__: PREVIEW || command === 'serve' },
-  build: { rollupOptions: { input: ['index.html', 'privacy.html', '404.html'] } },
+  build: { rollupOptions: { input: ['app/index.html', ...PAGES.map((page) => `${page}.html`)] } },
   plugins: [
     react(),
     contentPolicy,
     forSearch,
+    websiteParts,
     VitePWA({
       registerType: 'autoUpdate',
+      // Registered in src/refresh.ts, so that visiting the website keeps nothing on a device.
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       workbox: {
+        // A new version takes over at once. The plugin only sets these when it does the registering.
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // Only for other sites and for wrong addresses, so no phone needs to keep them.
-        globIgnores: ['link-picture.png', '404.html'],
+        // The app and the privacy page. The rest of the website always comes from the network.
+        globIgnores: ['link-picture.png', 'open-app.js', 'assets/site-*', ...PAGES.filter((page) => page !== 'privacy').map((page) => `${page}.html`)],
         // Everything lives on-device, so the shell is all we need to cache.
-        navigateFallback: `${base}index.html`,
+        navigateFallback: `${base}app/index.html`,
+        navigateFallbackAllowlist: [new RegExp(`^${base}app(/|$)`)],
+        runtimeCaching: [
+          {
+            // A copy installed before the app moved opens the site's first page. Online, that page
+            // passes it on to the app. Offline, it gets the app right there.
+            urlPattern: ({ request, sameOrigin, url }) =>
+              sameOrigin && request.mode === 'navigate' && url.href.split(/[?#]/)[0] === (self as any).registration.scope,
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: 'app/index.html' } },
+          },
+        ],
       },
       manifest: {
         name: PREVIEW ? 'Spell Slots preview' : 'Spell Slots',
@@ -79,7 +124,9 @@ export default defineConfig(({ command }) => ({
         theme_color: '#14111f',
         background_color: '#14111f',
         display: 'standalone',
-        start_url: base,
+        // The address it was first installed from, so phones see the same app and not a second one.
+        id: base,
+        start_url: `${base}app/`,
         scope: base,
         categories: ['productivity', 'lifestyle'],
         icons: [
@@ -94,6 +141,7 @@ export default defineConfig(({ command }) => ({
         ],
       },
     }),
+    manifestOnlyInApp,
   ],
   test: {
     globals: true,

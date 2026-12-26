@@ -11,7 +11,8 @@ const PORT = 4179
 // Honour BASE_PATH so a subpath deploy (GitHub Pages serves a project site from
 // /<repo>/) can be verified exactly as it will be served.
 const BASE = process.env.BASE_PATH ?? '/'
-const ORIGIN = `http://localhost:${PORT}${BASE}`
+const SITE = `http://localhost:${PORT}${BASE}`
+const ORIGIN = `${SITE}app/`
 const CHROMIUM = [
   process.env.CHROMIUM_PATH,
   '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
@@ -138,12 +139,12 @@ try {
       const copy = spawn('node_modules/.bin/vite', ['preview', '--port', String(port), '--strictPort', '--bypass-lock', '--outDir', site], { stdio: ['pipe', 'ignore', 'ignore'] })
       const deploy = (name) => {
         const edit = (file, from, to) => writeFileSync(join(site, file), readFileSync(join(site, file), 'utf8').replace(from, to))
-        edit('index.html', /<title>.*<\/title>/, `<title>${name}</title>`)
-        edit('sw.js', /(url:"index\.html",revision:")[^"]*/, `$1${name}`)
+        edit('app/index.html', /<title>.*<\/title>/, `<title>${name}</title>`)
+        edit('sw.js', /(url:"app\/index\.html",revision:")[^"]*/, `$1${name}`)
       }
       const context = await browser.newContext()
       try {
-        const url = `http://localhost:${port}${BASE}`
+        const url = `http://localhost:${port}${BASE}app/`
         await waitForServer(40, url)
         const page = await context.newPage()
         let loads = 0
@@ -469,6 +470,16 @@ try {
         'progress survives an offline reload',
         (await page.locator('.slot.spent .slot-name').first().textContent()) === 'Read five pages',
       )
+      // Copies installed before the app moved to /app/ open the site's first page.
+      await page.goto(SITE, { waitUntil: 'load' })
+      check('a copy installed before the app moved still opens it offline', (await page.locator('.day-line').textContent()) === 'Done. Take a long rest.')
+      await context.setOffline(false)
+      await page.goto(SITE, { waitUntil: 'load' })
+      check('the first page is the website in a browser', await page.getByRole('heading', { name: 'Even wizards run out of spells' }).isVisible())
+      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
+      await page.goto(SITE)
+      await page.waitForURL(ORIGIN)
+      check('and the app in an installed copy, with its save', (await page.locator('.day-line').textContent()) === 'Done. Take a long rest.')
       await context.close()
     }),
   ])

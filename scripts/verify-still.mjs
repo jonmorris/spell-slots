@@ -9,7 +9,7 @@ import { chromium } from 'playwright'
 
 const PORT = 4189
 const BASE = process.env.BASE_PATH ?? '/'
-const ORIGIN = `http://localhost:${PORT}${BASE}`
+const ORIGIN = `http://localhost:${PORT}${BASE}app/`
 const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
 const KEY = 'spell-slots/v2'
 

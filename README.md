@@ -141,6 +141,14 @@ mastery reviews wait there, with a dot on its tab.
 | 19 | Campaigns: milestones with linked spells, and mastery across a book. Finishing gives XP after 5 days of its spells |
 | 20 | Archmage record: when you began, days with a spell cast, different activities and longest run of weeks |
 
+## The website and the app
+
+https://dailyspellslots.com explains the app, and the app itself is at `/app/`. The website is plain
+pages: `index.html`, `features.html`, `spell-slots.html`, `habit-tracker-without-streaks.html`,
+`privacy.html` and `404.html`, with their styles and shared header in `src/site/`. A new page also goes in
+`PAGES` in `vite.config.ts` and in `public/sitemap.xml`. When the app's look changes, run
+`npm run website-pictures` after a build and look through what it made.
+
 ## Running it
 
 ```sh
@@ -152,6 +160,7 @@ npm run build:preview # the same with the preview's label and debug buttons
 npm run verify    # drives the built app in a real browser (see below)
 npm run icons     # regenerate the app icons
 npm run link-picture # redraw the picture people see when the link is shared
+npm run website-pictures # retake the website's pictures of the app
 npm run balance   # how long levels take, what pays too well, what a rule left out
 ```
 

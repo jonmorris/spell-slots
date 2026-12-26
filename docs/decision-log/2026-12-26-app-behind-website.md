@@ -1,0 +1,1 @@
+| 2026-12-26 | Engineering | Proposed: the .com is a website and the app is at /app/ on the same address, so saves stay where they are, and no outside scripts go on either | docs/DECISIONS.md → The website and the app |
