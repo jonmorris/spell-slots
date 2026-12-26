@@ -60,15 +60,15 @@ const PICTURES = [
   ['prepare', 548, fresh(three(true, true, true), 740), async (page) => {
     await button(page, 'Tomorrow')
     await button(page, /^Prepare a spell/)
-    for (const name of [/^Walk 10 minutes/, /^Read 10 pages/]) await page.getByRole('dialog').getByRole('button', { name }).click()
+    for (const name of [/^Walk 10 minutes/, /^Do one load of laundry/, /^Call a friend/]) await page.getByRole('dialog').getByRole('button', { name }).click()
     await page.locator('.sheet-scroll').evaluate((list) => list.scrollTo(0, 18)) // So the last row is whole.
   }],
   ['cast', 548, fresh(three(true, false, false), 752)],
   ['rest', 548, fresh(three(true, true, true), 772)],
-  ['tree', 722, save([]), async (page) => {
+  ['tree', 680, save([]), async (page) => {
     await tab(page, 'Spellbook')
     await button(page, 'Skill tree')
-    await button(page, 'Knowledge')
+    await button(page, 'Vitality')
   }],
   ['progress', 525, save(three(true, false, false)), async (page) => {
     await tab(page, 'Character')

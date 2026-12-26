@@ -15,7 +15,7 @@ const HEAD = `<meta charset="UTF-8" />
     <meta property="og:image" content="https://dailyspellslots.com/link-picture.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Even wizards run out of spells. Two glowing spell slots and an empty one." />
+    <meta property="og:image:alt" content="Even wizards run out of spells. Spell Slots, a daily planner with a limit." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />

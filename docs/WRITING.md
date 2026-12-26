@@ -60,6 +60,7 @@ so look for the same trouble elsewhere. Add to it whenever the owner turns a lin
 | "What matters today?", as the first thing in the app | Cold. It asks for something before saying hello. | A welcome comes first. |
 | "Tree", on a tab | "Not a good enough label". It doesn't say what kind. | "Skill tree" |
 | "Complete one lesson", as a spell to pick | Vague and specific at once: which lesson? | Things people already want to do, such as "Clear out one drawer". |
+| "More than one kind of thing to do", as a heading on the website | "AI slop copy garbage", in the owner's words. It's vague and says nothing about the app: it only announces that a list follows. | "No wizard spends a slot on making the bed" (proposed) |
 
 ## Ten rules
 
@@ -67,7 +68,8 @@ so look for the same trouble elsewhere. Add to it whenever the owner turns a lin
    from "long rest". Everyone else still reads "rest".
 2. **Keep instructions out of the flavor.** If you delete the magical line, the
    screen should still work.
-3. **One magical touch per screen.** The second one starts to feel like a costume.
+3. **One magical touch per screen of the app.** The second one starts to feel like a costume.
+   Website pages are longer: see *Outside the app*.
 4. **Use images, not old-timey grammar.** An open spellbook is good. Thee, huzzah,
    "brave adventurer" and "dare you" are out.
 5. **Buttons say what will happen.** Use a verb from everyday speech. If no label
@@ -76,7 +78,8 @@ so look for the same trouble elsewhere. Add to it whenever the owner turns a lin
 6. **One word for each thing.** `CONTEXT.md` has the list. Introduce one new word
    at a time, where it is first used.
 7. **Say something new or say nothing.** A second line never repeats the first.
-8. **Be specific.** "4 slots a day" beats "more power".
+8. **Be specific.** "4 slots a day" beats "more power". If a line could sit on another
+   product's page unchanged, it says nothing about this one.
 9. **Never scold.** Don't mention what wasn't done. No "only", "still" or "missed"
    about the player, and no jokes about falling behind.
 10. **Write jokes that survive the hundredth reading.** Anything seen every day
@@ -95,8 +98,12 @@ so look for the same trouble elsewhere. Add to it whenever the owner turns a lin
 
 ## Outside the app
 
-A store page, website or announcement can open with one line in the full voice,
-then plainly say what the app does. The README, decision notes and tickets stay
+On a store page, website or announcement, the headings carry the voice, all the way down
+the page and not only the first. Each needs a point of view, a picture or a joke that
+belongs to this app: "Laundry counts as experience", not "Level up". The text under a
+heading says plainly what the app does. Privacy, backups and prices stay plain throughout.
+
+People skim the headings, so a vague one loses them. The README, decision notes and tickets stay
 plain, apart from the app's own words.
 
 ## Before a line goes in

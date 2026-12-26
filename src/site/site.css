@@ -100,6 +100,8 @@ main > section > .link, .words > .link { margin-top: 8px; }
 @media (min-width: 860px) {
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; }
   .side { grid-template-columns: 1fr 340px; }
+  .side.first { align-items: start; margin-top: 72px; }
+  .side.first .words { padding-top: 24px; }
   .side.flip { grid-template-columns: 340px 1fr; }
   .side .phone { margin-inline: auto 0; }
   .side.flip .phone { order: -1; margin-inline: 0 auto; }
@@ -127,10 +129,32 @@ main > section > .link, .words > .link { margin-top: 8px; }
 .terms dt { font-size: 1.25rem; font-weight: 600; }
 .terms dd a { display: flex; align-items: center; width: fit-content; min-height: 44px; }
 .terms dd { margin-top: 6px; max-width: 32rem; color: var(--muted); }
-@media (min-width: 760px) { .terms { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 760px) { .terms { grid-template-columns: 1fr 1fr; } .terms.three { grid-template-columns: repeat(3, 1fr); gap: 36px 48px; } }
 
 .end { display: grid; justify-items: start; gap: 24px; }
 main > section.end > p { margin: 0; }
+
+/* Forty things, and the three that got a slot and got done. */
+main > section > .forty { max-width: none; margin-top: clamp(36px, 5vw, 64px); font-family: Grenze, Georgia, serif; font-size: clamp(1.125rem, 0.8rem + 1.5vw, 1.875rem); line-height: 1.6; color: #857b9f; text-wrap: wrap; }
+@media (max-width: 480px) { main > section > .forty { line-height: 1.45; } }
+.forty span, .forty b { display: inline-block; margin-right: 0.9em; }
+.forty b { color: var(--gold); font-weight: 600; }
+.forty b::before { content: ''; display: inline-block; width: 0.62em; height: 0.62em; margin-right: 0.35em; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 2%, var(--gold) 62%); }
+
+/* What uses a slot and what doesn't, each with the mark it has in the app. */
+.kinds { display: grid; gap: 48px 64px; margin-top: 40px; }
+@media (min-width: 760px) { .kinds { grid-template-columns: 1fr 1fr; } }
+.kinds h3 { padding-bottom: 12px; border-bottom: 1px solid var(--line-strong); color: var(--gold); }
+.kinds ul { list-style: none; }
+.kinds li { display: grid; grid-template-columns: 56px 1fr; gap: 20px; align-items: start; margin-top: 28px; }
+.kinds li > div > b { display: block; font-size: 1.25rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.kinds p { margin-top: 6px; color: var(--muted); }
+.mark { justify-self: center; width: 56px; height: 56px; }
+.mark.orb { border: 4px solid var(--tier-2); border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(167, 139, 250, 0.38), transparent 68%); }
+.mark.orb.small { width: 32px; height: 32px; margin-top: 4px; border: 3px solid var(--cantrip); background: radial-gradient(circle at 32% 28%, rgba(94, 234, 212, 0.38), transparent 68%); }
+.mark.dashed { width: 34px; height: 34px; margin-top: 4px; border: 3px dashed var(--cantrip); border-radius: 8px; }
+.mark path { fill: rgba(167, 139, 250, 0.16); stroke: var(--tier-2); stroke-width: 2.4; }
+.words b, .kinds p b { color: var(--text); font-weight: 600; }
 
 /* ---------- pages that are mostly reading ---------- */
 .read { padding-top: clamp(24px, 5vw, 56px); }
@@ -138,19 +162,20 @@ main > section.end > p { margin: 0; }
 .read .lede { margin-top: 20px; max-width: 38rem; }
 .article { max-width: 720px; }
 .article h2 { margin-top: 64px; font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem); }
-.article p, .article ol, .article .plain { margin-top: 16px; color: var(--muted); }
+.article p, .article ol { margin-top: 16px; color: var(--muted); }
 .article .lede { color: var(--text); }
-.article ol, .article .plain { max-width: 38rem; padding-left: 1.4em; }
+.article ol { max-width: 38rem; padding-left: 1.4em; }
 .article li + li { margin-top: 10px; }
 .article li::marker { color: var(--muted); }
 .article .button { margin-top: 24px; }
 .article .phone { margin: 32px auto 0; }
 @media (min-width: 700px) {
   .beside { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: start; margin-top: 24px; }
-  .beside .phone, .beside .plain { margin-top: 0; }
+  .beside .phone, .beside p:first-child { margin-top: 0; }
 }
 table { width: 100%; max-width: 720px; margin-top: 24px; border-collapse: collapse; }
 th, td { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--line-strong); text-align: left; vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
 thead th { color: var(--gold); font-weight: 600; }
 tbody th { font-weight: 600; }
 td { color: var(--muted); }
@@ -168,3 +193,10 @@ td { color: var(--muted); }
   *, *::before, *::after { transition: none !important; }
   .demo-slot.charging .demo-orb::before { opacity: 0.45; }
 }
+
+.drawing { display: block; width: min(100%, 460px); margin: 32px 0; }
+.drawing path { fill: none; stroke: var(--tier-2); stroke-width: 5; stroke-linecap: round; }
+.drawing .done { fill: var(--gold); stroke: none; }
+.drawing .edge { stroke: var(--gold); }
+.drawing text { fill: var(--text); font: 600 27px Grenze, Georgia, serif; text-anchor: middle; }
+.drawing .on { fill: var(--bg-deep); }

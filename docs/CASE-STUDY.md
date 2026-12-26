@@ -510,3 +510,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 9 | Got the live site ready to share: a privacy page, a link picture, and debug buttons only on the preview |
 | 2026-12-26 | 9 | Gave crashes a calm screen that keeps the save, and people a way to report a problem that shows everything it includes |
 | 2026-12-26 | 9 | Gave the app a website, and moved the app behind it without moving anyone's save |
+| 2026-12-26 | 9 | Rewrote the website after the owner called a heading "ai slop": the review only took bad lines out, so writers now draft several options first |
