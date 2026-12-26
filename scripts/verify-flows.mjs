@@ -652,6 +652,60 @@ async function buzzed(me) {
   check('and everything still works', await page.getByRole('button', { name: /^Make the bed/, pressed: false }).isVisible())
 }
 
+/** Turns sounds on, and counts the notes each thing plays, since nothing here can hear them. */
+async function listener(me) {
+  const { page, check, tap, section, top, shot } = me
+  await page.addInitScript(() => {
+    window.notes = 0
+    const { start } = OscillatorNode.prototype
+    OscillatorNode.prototype.start = function (...when) {
+      window.notes += 1
+      return start.apply(this, when)
+    }
+  })
+  await page.reload({ waitUntil: 'load' })
+  // Each note is two strings. Waking the audio takes a moment, so this gives it one.
+  const heard = async () => {
+    await page.waitForTimeout(400)
+    return page.evaluate(() => { const n = window.notes / 2; window.notes = 0; return n })
+  }
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Make the bed')
+  await tap('Go to Today')
+  await tap(/^Make the bed/)
+  check('silent until turned on', (await heard()) === 0)
+  await tap(/^Make the bed/)
+
+  await section('Character')
+  await top('Settings')
+  const sounds = page.getByRole('switch', { name: 'Sounds' })
+  await sounds.scrollIntoViewIfNeeded()
+  check('the switch starts off', (await sounds.getAttribute('aria-checked')) === 'false')
+  await sounds.tap()
+  check('turning it on plays one', (await heard()) === 2)
+  await shot('switch')
+  await section('Today')
+  check('moving around is silent', (await heard()) === 0)
+  await tap(/^Make the bed/)
+  check('a cantrip is one note', (await heard()) === 1)
+  await tap(/^Make the bed/)
+  check('undoing is silent', (await heard()) === 0)
+  await me.debug('Fill the XP bar')
+  check('a level that waits is silent', (await heard()) === 0)
+  await tap('Level up')
+  check('claiming it is the big one', (await heard()) === 7)
+  await tap('Continue')
+  await section('Character')
+  await top('Settings')
+  await sounds.tap()
+  await section('Today')
+  await tap(/^Make the bed/)
+  check('turned off, it is silent', (await heard()) === 0)
+}
+
 /** On a computer, whose browser has the call but nothing to shake. */
 async function atDesk() {
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
@@ -685,6 +739,7 @@ try {
     person('keeper', keeper),
     person('sipper', sipper),
     person('buzzed', buzzed),
+    person('listener', listener),
     atDesk(),
   ])
 } finally {

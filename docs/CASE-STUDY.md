@@ -424,3 +424,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Added a balance check that plays the game as six kinds of player |
 | 2026-12-26 | 13 | Added a small buzz for casting, finishing the day and leveling up |
 | 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |
+| 2026-12-26 | 13 | Added optional sounds, off to start, on the same moments as the buzz |
