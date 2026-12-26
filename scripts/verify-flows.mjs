@@ -16,8 +16,10 @@ const SHOTS = process.env.SHOTS
 
 const results = []
 
-// Not through npx, which would leave the server running when it is stopped.
-const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+// Not through npx, which would leave the server running when it is stopped. Its input
+// stays open, because the server stops itself when that closes, and the lock is off
+// so these checks can run side by side, each on a port of its own.
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: ['pipe', 'ignore', 'ignore'] })
 
 async function waitForServer(attempts = 40) {
   for (let i = 0; i < attempts; i++) {

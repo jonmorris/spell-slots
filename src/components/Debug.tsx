@@ -43,7 +43,7 @@ export function Debug() {
         <button className="btn small" onClick={() => change({ type: 'debugEarnTier' })}>Earn a harder spell</button>
         {testing ? <button className="btn small" onClick={restore}>Put my save back</button> : null}
       </div>
-      {failed ? <p className="section-note block">That did not work, so nothing was changed.</p> : null}
+      {failed ? <p className="section-note block" role="alert">That did not work, so nothing was changed.</p> : null}
     </section>
   )
 }

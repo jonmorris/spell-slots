@@ -1,3 +1,4 @@
+import { isWhole } from './backup'
 import { cantripById, CANTRIPS, RETIRED_CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
 import { dayKey } from './date'
@@ -352,6 +353,19 @@ export function save(state: GameState): void {
   }
 }
 
+/**
+ * Removes the copies kept in case something went wrong: the first version's save and one that
+ * couldn't be read. A save set aside for testing stays, because Settings shows it and offers it back.
+ */
+export function eraseCopies(): void {
+  try {
+    localStorage.removeItem(OLD_KEY)
+    localStorage.removeItem(UNREADABLE_KEY)
+  } catch {
+    // No storage, so there are no copies.
+  }
+}
+
 export function hasSetAside(): boolean {
   try {
     return localStorage.getItem(DEBUG_KEY) !== null
@@ -397,5 +411,7 @@ export function exportFile(state: GameState): void {
 export async function importFile(file: File): Promise<GameState> {
   const parsed = JSON.parse(await file.text())
   if (!looksLikeSave(parsed)) throw new Error('Not a Spell Slots backup')
-  return hydrate(parsed)
+  const state = hydrate(parsed)
+  if (!isWhole(state)) throw new Error('A damaged Spell Slots backup')
+  return state
 }

@@ -10,6 +10,7 @@ import { XpGain } from './components/XpGain'
 import { masteryReviews } from './game/mastery'
 import { START, firstPlace, keepPlace, type Place, type Tab } from './place'
 import { useGame } from './store'
+import { useKeepFocus } from './ui/useKeepFocus'
 import { BookIcon, SunIcon, StarIcon } from './ui/icons'
 
 const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
@@ -21,6 +22,7 @@ const TABS: { id: Tab; label: string; Icon: typeof SunIcon }[] = [
 export default function App() {
   const { state } = useGame()
   const [place, setPlace] = useState(firstPlace)
+  useKeepFocus()
   // Counts each opening of a section, so it always starts on its first page.
   const [visit, setVisit] = useState(0)
 
