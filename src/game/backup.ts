@@ -36,6 +36,7 @@ const ITEM: Record<keyof Item, Shape> = {
   id: 'text', spellId: 'text', name: 'text', cue: 'text?', target: 'text?', tier: 'number?',
   checklist: { maybe: { list: { text: 'text', done: 'flag' } } },
   xp: 'number?', due: 'date?', amount: 'number?', ward: 'flag?', late: 'flag?', closed: 'flag?', repeat: 'flag?', cheer: 'text?',
+  runId: 'text?', step: 'text?',
   ...done,
 }
 
@@ -90,6 +91,12 @@ const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
     list: {
       id: 'text', name: 'text', startedOn: 'date', aside: 'flag', doneOn: 'date?',
       groups: { list: { id: 'text', name: 'text', tasks: { list: { id: 'text', name: 'text', doneOn: 'date?' } } } },
+    },
+  },
+  runs: {
+    list: {
+      id: 'text', campaignId: 'text', name: 'text', spellId: 'text?', startsOn: 'date', endsOn: 'date?', filledFor: 'date?',
+      skipped: { list: 'text' }, doneOn: 'date?', leftOn: 'date?',
     },
   },
   concentration: { maybe: { itemId: 'text', timer: { maybe: { elapsed: 'number', runningSince: 'number?' } } } },

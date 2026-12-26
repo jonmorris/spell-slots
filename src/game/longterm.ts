@@ -6,6 +6,7 @@ import { interestById } from './interests'
 import { ownedBooks } from './books'
 import { isMastered } from './mastery'
 import { practiceDates } from './practice'
+import { runDates, runOver } from './campaigns'
 import { questDates } from './quests'
 import { isOpen, newId } from './state'
 import { settleTiers, tiersAbove } from './tiers'
@@ -100,7 +101,7 @@ export function starterMastery(state: GameState, bookId: string): BookMastery {
 /* ------------------------------------------------------------- finishing */
 
 /** What only gives XP for finishing once enough days went into it. */
-const NEEDS_DAYS: Accomplishment['kind'][] = ['goal', 'campaign', 'quest']
+const NEEDS_DAYS: Accomplishment['kind'][] = ['goal', 'campaign', 'quest', 'run']
 
 const accomplish = (
   state: GameState,
@@ -118,23 +119,30 @@ const withdraw = (state: GameState, kind: Accomplishment['kind'], sourceId: stri
 })
 
 /**
- * What finishing a multi-day spell, a campaign or a quest gives. It takes a few days of work on it,
+ * What finishing a multi-day spell, a campaign of either kind or a quest gives. It takes a few days of work on it,
  * and each day pays for one finish only, so quick ones can't be finished over and over.
  */
 function finishXp(state: GameState, a: Accomplishment): number {
   const campaign = state.campaigns.find((c) => c.id === a.sourceId)
   const dates = a.kind === 'goal'
     ? practiceDates(state, a.sourceId)
-    : a.kind === 'quest' ? questDates(state, a.sourceId)
+    : a.kind === 'quest' || a.kind === 'run' ? workedOn(state, a)
     : completions(state, (campaign?.milestones ?? []).flatMap((m) => m.spellIds), campaign?.startedOn ?? state.today)
   const paid = state.accomplishments
     .filter((x) => x.id !== a.id && x.kind === a.kind && x.xp !== 0 && (a.kind !== 'goal' || x.sourceId === a.sourceId))
-  // Quests often overlap, so only the days a paid one was worked on are used up, not every day before it.
-  if (a.kind === 'quest') {
-    const used = new Set(paid.flatMap((x) => questDates(state, x.sourceId)))
+  // These often overlap, so only the days a paid one was worked on are used up, not every day before it.
+  if (a.kind === 'quest' || a.kind === 'run') {
+    const used = new Set(paid.flatMap((x) => workedOn(state, x)))
     return dates.filter((d) => !used.has(d)).length >= FINISH_DAYS ? XP.finish : 0
   }
   return new Set(dates.filter((d) => paid.every((x) => d > x.date))).size >= FINISH_DAYS ? XP.finish : 0
+}
+
+/** The days a quest or a ready-made campaign was worked on. */
+function workedOn(state: GameState, a: Accomplishment): string[] {
+  if (a.kind === 'quest') return questDates(state, a.sourceId)
+  const run = state.runs.find((r) => r.id === a.sourceId)
+  return run ? runDates(state, run) : []
 }
 
 /** Works out again what was finished today, since casting or undoing can still change it. */
@@ -192,6 +200,16 @@ export function settle(state: GameState): GameState {
     const noted = state.accomplishments.some((a) => a.kind === 'quest' && a.sourceId === quest.id)
     if (noted === (quest.doneOn !== null)) continue
     next = quest.doneOn ? accomplish(next, 'quest', quest.id, quest.name) : withdraw(next, 'quest', quest.id)
+  }
+
+  for (const run of state.runs) {
+    if (run.leftOn || (run.doneOn && run.doneOn < state.today)) continue
+    const doneOn = finished(state, run.doneOn, runOver(state, run))
+    if (doneOn !== run.doneOn) next = { ...next, runs: next.runs.map((r) => (r.id === run.id ? { ...r, doneOn } : r)) }
+    // A month nothing was done in just ends.
+    const counts = doneOn !== null && runDates(state, run).length > 0
+    const noted = state.accomplishments.some((a) => a.kind === 'run' && a.sourceId === run.id)
+    if (counts !== noted) next = counts ? accomplish(next, 'run', run.id, run.name) : withdraw(next, 'run', run.id)
   }
 
   return settleFinishes(next)

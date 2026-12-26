@@ -6,6 +6,7 @@ import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { NewQuest } from './NewQuest'
 import { QuestEditor } from './QuestEditor'
+import { ReadyCampaigns } from './ReadyCampaigns'
 import { tally, TaskList } from './Quests'
 
 /** Where quests are started, changed and kept. Their tasks are only completed on today. */
@@ -67,6 +68,7 @@ export function QuestShelf() {
           ))}
         </section>
       ) : null}
+      <ReadyCampaigns />
       {starting ? <NewQuest onClose={() => setStarting(false)} /> : null}
       {/* One finished today can still change, in case a task was forgotten. */}
       {opened && changeable(opened) ? <EditQuest quest={opened} onClose={() => setOpenId(null)} /> : null}

@@ -2,6 +2,7 @@ import { FINISH_DAYS, HIGHEST_LIMIT, MAX_LEVEL, levelInfo } from '../config'
 import { CANTRIPS } from '../catalog'
 import { POINT_BOOKS, canOpen, openSpells } from '../books'
 import { addDays } from '../date'
+import { openRuns } from '../campaigns'
 import { fromTemplate, openQuests, tasksOf, TEMPLATES } from '../quests'
 import { suggestedSideQuest } from '../sidequests'
 import { cantripLimit, capacity, castLimit, getDay, initialState, knownCantrips, levelReady, reducer, type Action } from '../state'
@@ -24,6 +25,8 @@ export interface Player {
   sideQuest?: boolean
   /** Keeps a quest going, doing as many of its tasks as pay beside a side quest, and finishing it as soon as that pays. */
   quests?: boolean
+  /** Keeps a ready-made plan going, and starts it again when it is finished. */
+  campaigns?: boolean
   /** Prepares for tomorrow the evening before. */
   ahead?: boolean
   /** Which spells go up a tier as soon as they can. */
@@ -39,8 +42,8 @@ const ALL = 99
 
 export const EVERYTHING: Player = {
   name: 'Does everything',
-  about: 'fills every slot, every cantrip three times, a side quest and two quest tasks, prepares for tomorrow',
-  prepares: ALL, casts: ALL, cantripCasts: 3, sideQuest: true, quests: true, ahead: true, moving: 'half',
+  about: 'fills every slot, every cantrip three times, a side quest and two quest tasks, a ready-made campaign, prepares for tomorrow',
+  prepares: ALL, casts: ALL, cantripCasts: 3, sideQuest: true, quests: true, campaigns: true, ahead: true, moving: 'half',
 }
 export const TWO_THIRDS: Player = { ...EVERYTHING, name: 'Two days out of three', about: 'does everything, then takes a day off', restsEvery: 3 }
 export const LIGHT: Player = {
@@ -79,7 +82,8 @@ function choose(s: GameState, player: Player, count: number): string[] {
 }
 
 function plan(s: GameState, player: Player, date: string): GameState {
-  if (getDay(s, date).items.length > 0) return s
+  // What a campaign put there leaves the other slots to fill.
+  if (getDay(s, date).items.some((i) => !i.runId)) return s
   const ids = choose(s, player, Math.min(player.prepares, capacity(s)))
   return run(s, ...ids.map((catalogId): Action => ({ type: 'addFromBook', catalogId, prepare: date })))
 }
@@ -119,6 +123,7 @@ export function playDay(state: GameState, player: Player, day: number, claims = 
   let s = toDay(state, day)
   if (player.restsEvery && day % player.restsEvery === player.restsEvery - 1) return s
   for (const book of claims ? POINT_BOOKS : []) if (canOpen(s, book)) s = run(s, { type: 'openBook', bookId: book.id })
+  if (player.campaigns && openRuns(s).length === 0) s = run(s, { type: 'startRun', campaignId: 'calmer-house' })
   s = castSpells(plan(knowCantrips(s), player, s.today), player.casts)
   s = castCantrips(s, player.cantripCasts)
   if (player.sideQuest) s = run(s, { type: 'takeSideQuest', name: suggestedSideQuest(s.today) }, { type: 'toggleSideQuest' })

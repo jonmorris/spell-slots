@@ -707,6 +707,20 @@ h1, h2, h3, b { font-weight: 500; }
 .quest-line .btn { flex: none; margin-left: 8px; }
 .sheet > .section-note:not(:empty) { margin-top: 12px; }
 .quest-group { margin-top: 20px; }
+
+/* A ready-made campaign: a line of days for a plan, and a mark for each day done of a month. */
+.plan-days { margin: 8px 0 0; padding: 0; list-style: none; }
+.plan-day { position: relative; display: flex; gap: 12px; padding-bottom: 16px; }
+.plan-day:not(:last-child)::before { content: ''; position: absolute; top: 32px; bottom: 0; left: 15px; width: 2px; background: var(--line); }
+.plan-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 2px solid var(--tier-2); border-radius: 50%; font-size: 0.875rem; }
+.plan-mark.is-done { background: var(--tier-2); color: var(--bg); }
+.plan-mark svg { width: 16px; height: 16px; }
+.plan-day.is-next .plan-mark { border-color: var(--gold); color: var(--gold); }
+.plan-day.is-next .section-note { color: var(--gold); }
+.plan-body { flex: 1; min-width: 0; }
+.plan-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; overflow-wrap: anywhere; }
+.month-marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 12px; margin-top: 12px; }
+
 .quest-group:first-child { margin-top: 0; }
 .quest-group .section-head { align-items: center; margin-bottom: 4px; }
 .quest-group .planned-row { min-height: 48px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }

@@ -29,6 +29,7 @@ function rules(state: GameState): [string, number][] {
     ['Doing everything you prepared for a day', BONUS.day],
     ['Every third day you do that, in a row or not', BONUS.third],
     ...(finish.length > 0 ? [[`Finishing a ${finish.join(' or ')} you cast for on ${FINISH_DAYS} days or more`, XP.finish] as [string, number]] : []),
+    ...(state.runs.length > 0 ? [[`Finishing a ready-made campaign you worked on for ${FINISH_DAYS} days or more`, XP.finish] as [string, number]] : []),
     ...(state.quests.length > 0 ? [[`Finishing a quest you worked on for ${FINISH_DAYS} days or more`, XP.finish] as [string, number]] : []),
     ...(abilityOn(state, 'challenges') || abilityOn(state, 'interest') ? [['Finishing a challenge', XP.finish] as [string, number]] : []),
   ]

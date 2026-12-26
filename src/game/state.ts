@@ -1,4 +1,5 @@
 import { ABILITIES, abilityOn } from './abilities'
+import { applyCampaign, fillRuns, followCast, readyCampaign, type CampaignAction } from './campaigns'
 import { cheerFor } from './cheers'
 import { cantripById, HIGHER, type CatalogEntry } from './catalog'
 import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, PAID_TASKS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
@@ -80,6 +81,7 @@ export function initialState(now = Date.now()): GameState {
     bought: [],
     sideQuest: null,
     quests: [],
+    runs: [],
     settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal' },
   }
 }
@@ -332,7 +334,7 @@ export function rollOver(state: GameState, now: number): GameState {
   const seen = addDays(state.today, 1)
   next = refreshToday({ ...next, today })
   if (today > seen) next = fillRepeats(next, today)
-  return fillRepeats(next, addDays(today, 1))
+  return fillRuns(fillRepeats(next, addDays(today, 1)))
 }
 
 /* ---------------------------------------------------------------- actions */
@@ -343,6 +345,7 @@ export type Action =
   | LongTermAction
   | SideQuestAction
   | QuestAction
+  | CampaignAction
   /** Prepares several in order, as far as the slots go. */
   | { type: 'prepareAll'; date: string; spellIds: string[] }
   /** Prepares spells from the last day that had any, as far as the slots go. */
@@ -589,6 +592,7 @@ function setRest(state: GameState, date: string, on: boolean): GameState {
   const { rest, ...open } = day
   // As many as the level allows, so a limit lowered since takes nothing off.
   const back = rest!.aside.flatMap((item) => {
+    if (item.step) return day.items.some((i) => i.spellId === item.spellId) ? [] : [item]
     const spell = state.spells.find((s) => s.id === item.spellId)
     if (!spell || !isOpen(spell) || day.items.some((i) => i.spellId === spell.id) || isCantripOn(day, spell)) return []
     return [followSpell(item, spell)]
@@ -991,7 +995,7 @@ function apply(state: GameState, action: Action): GameState {
         ...stamp(done, action.now ?? Date.now()),
       }))
       const cheer = done ? cheerFor(cast, item) : undefined
-      const next = cheer ? mapItems(cast, state.today, item.id, (i) => ({ ...i, cheer })) : cast
+      const next = followCast(cheer ? mapItems(cast, state.today, item.id, (i) => ({ ...i, cheer })) : cast, item)
       if (met) return patchSpell(next, item.spellId, { due: null })
       return !done && item.due && !spell?.due ? patchSpell(next, item.spellId, { due: item.due }) : next
     }
@@ -1143,6 +1147,20 @@ function apply(state: GameState, action: Action): GameState {
     case 'setAside':
     case 'deleteQuest':
       return applyQuest(state, action)
+
+    case 'startRun': {
+      const campaign = readyCampaign(action.campaignId)
+      if (campaign?.kind !== 'month' || !campaign.catalogId) return applyCampaign(state, action)
+      const added = apply(state, { type: 'addFromBook', catalogId: campaign.catalogId })
+      const spell = added.spells.find((s) => s.catalogId === campaign.catalogId && isOpen(s))
+      const next = spell ? applyCampaign(added, { ...action, spellId: spell.id }) : added
+      return next === added ? state : next
+    }
+
+    case 'prepareRun':
+    case 'skipStep':
+    case 'endRun':
+      return applyCampaign(state, action)
 
     default:
       return applyLongTerm(state, action)
