@@ -594,8 +594,12 @@ it's not just once", and agreed to this. The defaults are `status: proposed`:
 
 ### A picture for each cast (2026-12-26)
 
-`status: proposed` on 2026-12-26. It is on the preview site for the owner to judge, and
-has no log entry until they settle it.
+`status: proposed` on 2026-12-26. It has no log entry until the owner settles it.
+
+Hidden the same day. The owner said: "Let's hide the cantrip icons in their current state.
+It's close but not quite what I wanted". What was off isn't known yet. Everything below is
+still in the code, behind `PICTURES_SHOWN` in `CantripRow.tsx`. Until it is back, a tap gives
+a small flash and Today says "3 today", as before.
 
 The owner asked for "a fun little animation" on a tap, such as an animated water glass that
 will "animate in and then kind of stay as a counter".
@@ -1320,8 +1324,7 @@ hold versus just tap should probably be a setting". This is a trial, `status: pr
 
 - **Spells and wards are held, everything else is tapped.** The orb or shield fills for just
   under half a second, then casts. Letting go early, sliding away or scrolling cancels it
-  with nothing said. A tap still undoes. A cantrip stays a tap,
-  and leaves a picture: see A picture for each cast.
+  with nothing said. A tap still undoes. A cantrip gives a small flash on a tap.
 - **Under half a second on purpose.** Half a second is when a phone starts its own long
   press, which selects text or opens a menu.
 - **A tap teaches it.** The spell's second line says "Hold to cast" for a moment, in the
