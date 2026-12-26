@@ -95,7 +95,7 @@ const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
   },
   runs: {
     list: {
-      id: 'text', campaignId: 'text', name: 'text', spellId: 'text?', startsOn: 'date', endsOn: 'date?', filledFor: 'date?',
+      id: 'text', campaignId: 'text', name: 'text', spellId: 'text?', earlier: { list: 'text' }, startsOn: 'date', endsOn: 'date?', filledFor: 'date?',
       skipped: { list: 'text' }, doneOn: 'date?', leftOn: 'date?',
     },
   },

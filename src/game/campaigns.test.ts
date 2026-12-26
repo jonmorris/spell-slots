@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isWhole } from './backup'
-import { dayOfStep, monthEnd, nextDay, nextFirst, openRuns, planOf, READY_CAMPAIGNS, runDates, type CampaignPlan } from './campaigns'
+import { dayOfStep, hasSpell, monthEnd, nextDay, nextFirst, openRuns, planOf, READY_CAMPAIGNS, runDates, type CampaignPlan } from './campaigns'
 import { FINISH_DAYS, XP, levelInfo } from './config'
 import { addDays } from './date'
 import { progressGrid } from './grid'
@@ -113,7 +113,7 @@ describe('a plan for each day', () => {
     const s = play(run(player(), HOUSE), 0, 2)
     expect(progressGrid(s, 4).groups.flatMap((g) => g.rows.map((r) => [r.name, r.dates.size]))).toEqual([['A calmer house', 3]])
     expect(activityRecords(s)).toEqual([])
-    expect(lastSpells(toDay(s, 3), addDays(s.today, 1))?.spells).toEqual([])
+    expect(lastSpells(toDay(s, 3), addDays(s.today, 1))?? null).toBeNull()
   })
 })
 
@@ -161,6 +161,77 @@ describe('a month of one ward or spell', () => {
     const s = run(own, begin, begin)
     expect(s.runs.map((r) => r.name)).toEqual(['A month of “Draw”'])
     expect(run(own, { type: 'startRun', campaignId: 'own-month' }).runs).toEqual([])
+  })
+})
+
+describe('what the review found', () => {
+  const mine = (id: string, repeat: number[] = []) => run(player(), { type: 'addSpell', id, spell: { name: id, repeat } })
+  const month = (spellId: string): Action => ({ type: 'startRun', campaignId: 'own-month', spellId })
+  const EVERY = [0, 1, 2, 3, 4, 5, 6]
+
+  it('leaving out tomorrow’s step brings the next one', () => {
+    const s = castAll(run(player(), HOUSE))
+    const without = run(s, { type: 'skipStep', runId: s.runs[0].id, stepId: 'entry' })
+    expect(names(without, 1)).toEqual(stepNames(3))
+  })
+
+  it('a day done early still has the next one ready', () => {
+    const full = run(player(1), { type: 'addSpell', spell: { name: 'Mine' }, prepare: player().today }, HOUSE)
+    const off = run(full, { type: 'unprepare', date: full.today, itemId: items(full)[0].id }, { type: 'unprepare', date: addDays(full.today, 1), itemId: items(full, 1)[0].id })
+    const s = castAll(run(off, { type: 'prepareRun', runId: off.runs[0].id, date: off.today }))
+    expect(names(s, 1)).toEqual(stepNames(2))
+  })
+
+  it('a spell already prepared by the player or a repeat stays off once taken off', () => {
+    const tomorrow = addDays(player().today, 1)
+    const own = run(mine('Draw'), { type: 'prepare', date: tomorrow, spellId: 'Draw' }, month('Draw'))
+    const off = run(own, { type: 'unprepare', date: tomorrow, itemId: items(own, 1)[0].id })
+    expect(names(toDay(off, 1))).toEqual([])
+  })
+
+  it('a month and a repeat of the same spell leave each other alone', () => {
+    const s = run(mine('Draw'), month('Draw'))
+    const cleared = run(s, { type: 'setRepeat', spellId: 'Draw', weekdays: EVERY }, { type: 'setRepeat', spellId: 'Draw', weekdays: [] })
+    expect(names(cleared, 1)).toEqual(['Draw'])
+    const both = run(s, { type: 'setRepeat', spellId: 'Draw', weekdays: EVERY })
+    expect(names(run(both, { type: 'endRun', runId: both.runs[0].id }), 1)).toEqual(['Draw'])
+  })
+
+  it('moving up its spell moves the month and keeps its days', () => {
+    let s = run(player(), { type: 'addFromBook', catalogId: 'walk' })
+    s = run(s, month(s.spells[0].id))
+    s = play(s, 0, 4)
+    s = run(s, { type: 'moveUp', catalogId: 'walk-20' })
+    expect(names(s, 1)).toEqual(['Walk 20 minutes'])
+    s = castAll(toDay(s, 6))
+    expect(names(s)).toEqual(['Walk 20 minutes'])
+    expect(runDates(s, s.runs[0])).toHaveLength(6)
+  })
+
+  it('can’t start again on the day it was finished, while that can be undone', () => {
+    const done = play(run(player(6), HOUSE), 0, plan.days.length - 1)
+    expect(run(done, HOUSE).runs).toHaveLength(1)
+  })
+
+  it('pays one of two overlapping months at once when the other stops paying', () => {
+    let s = run(mine('Draw'), { type: 'addSpell', id: 'Ward', spell: { name: 'Ward', ward: true } }, month('Draw'), { type: 'startRun', campaignId: 'own-month', spellId: 'Ward' })
+    s = toDay(play(s, 0, FINISH_DAYS - 1), 30)
+    expect(s.accomplishments.map((a) => a.xp).sort()).toEqual([0, XP.finish])
+    expect(run(s, { type: 'setSound', value: true }).accomplishments).toEqual(s.accomplishments)
+  })
+
+  it('offers no second one on the same spell, and says when its spell has gone', () => {
+    const s = run(player(), DRY)
+    const ward = s.spells[0].id
+    expect(run(s, month(ward)).runs).toHaveLength(1)
+    const gone = run(s, { type: 'deleteSpell', id: ward })
+    expect(hasSpell(gone, gone.runs[0])).toBe(false)
+    expect(run(gone, DRY).runs).toHaveLength(1)
+  })
+
+  it('starts tomorrow when today is a rest day', () => {
+    const s = run(player(), { type: 'setRest', date: player().today, on: true }, HOUSE)
+    expect(names(s, 1)).toEqual(stepNames(1))
   })
 })
 

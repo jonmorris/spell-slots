@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isMonth, nextDay, nextFirst, openRuns, planOf, prepareDate, readyCampaign, READY_CAMPAIGNS, runDates, type ReadyCampaign } from '../game/campaigns'
+import { hasSpell, isMonth, nextDay, nextFirst, notNow, openRuns, planOf, prepareDate, readyCampaign, READY_CAMPAIGNS, runDates, type ReadyCampaign } from '../game/campaigns'
 import { formatDate, formatDay } from '../game/date'
 import { isOpen } from '../game/state'
 import type { CampaignRun, GameState } from '../game/types'
@@ -60,15 +60,15 @@ function ChooseCampaign({ onClose }: { onClose: () => void }) {
   const { state } = useGame()
   const [picked, setPicked] = useState<ReadyCampaign | null>(null)
   if (picked) return <StartCampaign key={picked.id} campaign={picked} onBack={() => setPicked(null)} onClose={onClose} />
-  const going = (c: ReadyCampaign) => c.id !== 'own-month' && openRuns(state).some((r) => r.campaignId === c.id)
+  const why = (c: ReadyCampaign) => notNow(state, c)?.replace(/^./, (x) => x.toUpperCase())
   return (
     <Sheet key="choose" title="Choose a campaign" subtitle="Each one puts its spells in your slots for you. A day off costs nothing." onClose={onClose}>
       {READY_CAMPAIGNS.map((c) => (
         <div className="book-row" key={c.id}>
-          <button className="book-open with-chevron" disabled={going(c)} onClick={() => setPicked(c)}>
+          <button className="book-open with-chevron" disabled={Boolean(why(c))} onClick={() => setPicked(c)}>
             <span>
               <span className="pick-name">{c.name}</span>
-              <span className="section-note">{going(c) ? 'Under way' : c.kind === 'plan' ? `${count(c.days.length, 'day')}. ${c.about}` : c.about}</span>
+              <span className="section-note">{why(c) ? why(c) : c.kind === 'plan' ? `${count(c.days.length, 'day')}. ${c.about}` : c.about}</span>
             </span>
             <ChevronRightIcon />
           </button>
@@ -90,8 +90,7 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
     dispatch({ type: 'startRun', campaignId: campaign.id, spellId, startsOn })
     onClose()
   }
-  const taken = openRuns(state).map((r) => r.spellId)
-  const spells = pick ? state.spells.filter((s) => isOpen(s) && !taken.includes(s.id)) : []
+  const spells = pick ? state.spells.filter((s) => isOpen(s) && !notNow(state, campaign, s.id)) : []
   return (
     <Sheet
       title={campaign.name}
@@ -110,7 +109,7 @@ function StartCampaign({ campaign, onBack, onClose }: { campaign: ReadyCampaign;
       {campaign.kind === 'plan' ? (
         <PlanDays days={campaign.days.map((steps, i) => ({ day: i + 1, steps: steps.map((s) => ({ ...s, done: false, skipped: false })) }))} />
       ) : (
-        <p className="day-sub">It uses 1 slot a day for a month. Only the days you {campaign.catalogId ? 'hold' : 'do'} it are counted, so there’s nothing to lose by taking one off.</p>
+        <p className="day-sub">It uses 1 slot a day for a month. Only the days you {campaign.catalogId ? 'hold' : 'do'} it are counted.</p>
       )}
       {pick ? (
         <PickList
@@ -134,7 +133,7 @@ function PlanDays({ days, next, onSkip }: PlanDaysProps) {
   return (
     <ol className="plan-days">
       {days.map(({ day, steps }) => {
-        const done = steps.every((s) => s.done || s.skipped)
+        const done = steps.some((s) => s.done) && steps.every((s) => s.done || s.skipped)
         return (
           <li className={day === next ? 'plan-day is-next' : 'plan-day'} aria-current={day === next ? 'step' : undefined} key={day}>
             <span className={done ? 'plan-mark is-done' : 'plan-mark'} aria-hidden="true">{done ? <CheckIcon /> : day}</span>
@@ -172,6 +171,7 @@ function RunSheet({ run, onClose }: { run: CampaignRun; onClose: () => void }) {
       onClose={onClose}
       footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
     >
+      {hasSpell(state, run) ? null : <p className="section-note block">Its spell isn’t in your Spellbook now, so there’s nothing to prepare. Put it back, or end this campaign.</p>}
       {date ? (
         <button className="btn wide" onClick={() => dispatch({ type: 'prepareRun', runId: run.id, date })}>
           Prepare for {formatDay(date, state.today).toLowerCase()}

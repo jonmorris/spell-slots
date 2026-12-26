@@ -1,6 +1,6 @@
-import { addDays, keyToDate } from './date'
+import { addDays, keyToDate, weekday } from './date'
 import { practiceDates } from './practice'
-import { freeSlots, getDay, newId, onPlan, prepare } from './state'
+import { freeSlots, getDay, isOpen, newId, onPlan, prepare } from './state'
 import type { CampaignRun, GameState, Item } from './types'
 
 /* On trial. A ready-made campaign puts its spells in the player's slots, a day at a time. There
@@ -54,7 +54,7 @@ export const READY_CAMPAIGNS: ReadyCampaign[] = [
       [step('sheets', 'Wash the sheets')],
       [step('vacuum', 'Vacuum the living room'), step('drawer', 'Empty and sort a drawer')],
       [step('sink', 'Clean the bathroom sink'), step('mail', 'Sort the mail')],
-      [step('windows', 'Open the windows for ten minutes')],
+      [step('windows', 'Open the windows for 10 minutes')],
       [step('fridge', 'Wipe down the fridge'), step('wash', 'Wash and fold some laundry')],
       [step('mirror', 'Clean the mirrors')],
       [step('shower', 'Scrub the shower or bath'), step('towels', 'Put out clean towels')],
@@ -88,7 +88,10 @@ export const isMonth = (run: CampaignRun): boolean => run.spellId !== null
 
 /** The days something was done for it, oldest first. */
 export function runDates(state: GameState, run: CampaignRun): string[] {
-  if (run.spellId) return practiceDates(state, run.spellId).filter((d) => d >= run.startsOn && (!run.endsOn || d <= run.endsOn))
+  if (run.spellId) {
+    const dates = new Set([run.spellId, ...run.earlier].flatMap((id) => practiceDates(state, id)))
+    return [...dates].filter((d) => d >= run.startsOn && (!run.endsOn || d <= run.endsOn)).sort()
+  }
   return Object.values(state.days).filter((d) => d.items.some((i) => i.done && i.step && i.runId === run.id)).map((d) => d.date).sort()
 }
 
@@ -119,6 +122,17 @@ export const nextDay = (state: GameState, run: CampaignRun): PlanDay | null =>
 /** Which day of its plan a step is on. */
 export const dayOfStep = (run: CampaignRun, stepId: string): number =>
   planDays(run).findIndex((steps) => steps.some((s) => s.id === stepId)) + 1
+
+/** Why a campaign can't be started now: one like it is under way, or was finished today and can still be undone. */
+export function notNow(state: GameState, campaign: ReadyCampaign, spellId?: string): 'under way' | 'finished today' | null {
+  if (campaign.kind === 'plan' && state.runs.some((r) => r.campaignId === campaign.id && r.doneOn === state.today && !r.leftOn)) return 'finished today'
+  const id = campaign.kind === 'month' && campaign.catalogId ? state.spells.find((s) => s.catalogId === campaign.catalogId && isOpen(s))?.id : spellId
+  const same = (r: CampaignRun) => (id && r.spellId === id) || (r.campaignId === campaign.id && !(campaign.kind === 'month' && !campaign.catalogId))
+  return openRuns(state).some(same) ? 'under way' : null
+}
+
+/** Whether a month still has its spell to prepare. It doesn't once that is archived, deleted or a cantrip. */
+export const hasSpell = (state: GameState, run: CampaignRun): boolean => !isMonth(run) || state.spells.some((s) => s.id === run.spellId && isOpen(s))
 
 export const openRuns = (state: GameState): CampaignRun[] => state.runs.filter((r) => !r.doneOn && !r.leftOn)
 
@@ -184,6 +198,9 @@ function fill(state: GameState, runId: string, date: string): GameState {
   if (!run || (run.filledFor && run.filledFor >= date)) return state
   // A plan goes on to its next day once nothing from this one is still waiting.
   if (!run.spellId && waiting(state, run).length > 0) return state
+  // The player or a repeat already prepared it, and taking that off counts here too.
+  const day = getDay(state, date)
+  if (run.spellId && [...day.items, ...(day.rest?.aside ?? [])].some((i) => i.spellId === run.spellId)) return patch(state, runId, { filledFor: date })
   const next = onPlan(state, date, (s) => place(s, run, date))
   const placed = JSON.stringify(next.days[date]) !== JSON.stringify(state.days[date])
   return placed ? patch(next, run.id, { filledFor: date }) : state
@@ -196,13 +213,25 @@ export const fillRuns = (state: GameState, dates = [state.today, addDays(state.t
 /** Takes what a campaign prepared off today and later, if it isn't done. */
 function clear(state: GameState, run: CampaignRun, which: (item: Item) => boolean = () => true): GameState {
   const goes = (i: Item) => i.runId === run.id && !i.done && which(i)
+  const gone = waiting(state, run).filter((w) => which(w.item))
+  if (gone.length === 0) return state
   const days = { ...state.days }
-  for (const { date } of waiting(state, run)) {
+  for (const { date } of gone) {
     const day = days[date]
     days[date] = { ...day, items: day.items.filter((i) => !goes(i)), ...(day.rest ? { rest: { aside: day.rest.aside.filter((i) => !goes(i)) } } : {}) }
   }
   return { ...state, days }
 }
+
+/** Leaves a date to be filled again, along with any after it. */
+const refill = (state: GameState, run: CampaignRun, date: string): GameState =>
+  run.filledFor && run.filledFor >= date ? patch(state, run.id, { filledFor: addDays(date, -1) }) : state
+
+/** Moves a month on to a harder version of its spell. The days done with the easier one still count. */
+export const moveRunUp = (state: GameState, from: string, to: string): GameState => ({
+  ...state,
+  runs: state.runs.map((r) => (r.spellId === from && !r.doneOn && !r.leftOn ? { ...r, spellId: to, earlier: [...r.earlier, from] } : r)),
+})
 
 /** After a cast, a plan's next day is ready for tomorrow. After an undo it isn't any more. */
 export function followCast(state: GameState, item: Item): GameState {
@@ -212,7 +241,7 @@ export function followCast(state: GameState, item: Item): GameState {
   if (item.done) {
     const day = dayOfStep(run, item.step ?? '')
     const cleared = clear(state, run, (i) => dayOfStep(run, i.step ?? '') > day)
-    return waiting(cleared, run).length === waiting(state, run).length ? state : patch(cleared, run.id, { filledFor: state.today })
+    return cleared === state ? state : refill(cleared, run, tomorrow)
   }
   return fillRuns(state, [tomorrow])
 }
@@ -230,28 +259,44 @@ export function runLabel(state: GameState, item: Item): string | null {
   return !run ? null : item.step ? `${run.name}, day ${dayOfStep(run, item.step)}` : run.name
 }
 
+/** What it prepared on a day its spell repeats on anyway stays, as the repeat's. */
+function handToRepeat(state: GameState, run: CampaignRun): GameState {
+  const repeat = state.spells.find((s) => s.id === run.spellId)?.repeat ?? []
+  const hand = (items: Item[]) => items.map((i) => (i.runId === run.id && !i.done ? { ...i, runId: undefined } : i))
+  const days = { ...state.days }
+  for (const { date } of waiting(state, run)) {
+    if (!repeat.includes(weekday(date))) continue
+    const day = days[date]
+    days[date] = { ...day, items: hand(day.items), ...(day.rest ? { rest: { aside: hand(day.rest.aside) } } : {}) }
+  }
+  return { ...state, days }
+}
+
 /* --------------------------------------------------------------- actions */
 
 function start(state: GameState, { campaignId, spellId, startsOn = state.today }: Extract<CampaignAction, { type: 'startRun' }>): GameState {
   const campaign = readyCampaign(campaignId)
   if (!campaign || startsOn < state.today) return state
   const month = campaign.kind === 'month'
-  const spell = month ? state.spells.find((s) => s.id === spellId && !s.archived && !s.learned && !s.goal?.finishedOn) : undefined
+  const spell = month ? state.spells.find((s) => s.id === spellId && isOpen(s)) : undefined
   if (month && !spell) return state
-  if (openRuns(state).some((r) => (month ? r.spellId === spell!.id : r.campaignId === campaignId))) return state
+  if (notNow(state, campaign, spell?.id)) return state
   const run: CampaignRun = {
     id: newId(),
     campaignId,
     name: !month ? campaign.name : campaign.catalogId ? (campaign.known?.[startsOn.slice(5)] ?? campaign.name) : `A month of “${spell!.name}”`,
     spellId: spell?.id ?? null,
     startsOn: month ? startsOn : state.today,
+    earlier: [],
     endsOn: month ? monthEnd(startsOn) : null,
     filledFor: null,
     skipped: [],
     doneOn: null,
     leftOn: null,
   }
-  return fillRuns({ ...state, runs: [...state.runs, run] })
+  // A rest day stays one, so it begins tomorrow.
+  const tomorrow = addDays(state.today, 1)
+  return fillRuns({ ...state, runs: [...state.runs, run] }, getDay(state, state.today).rest ? [tomorrow] : [state.today, tomorrow])
 }
 
 export function applyCampaign(state: GameState, action: CampaignAction): GameState {
@@ -262,16 +307,19 @@ export function applyCampaign(state: GameState, action: CampaignAction): GameSta
     case 'prepareRun': {
       if (action.date < state.today || getDay(state, action.date).rest) return state
       const next = place(state, run, action.date, false)
-      const filledFor = run.filledFor && run.filledFor > action.date ? run.filledFor : action.date
+      // A plan goes on from here. A month leaves the days after as they are.
+      const filledFor = isMonth(run) && run.filledFor && run.filledFor > action.date ? run.filledFor : action.date
       return next === state ? state : patch(next, run.id, { filledFor })
     }
     case 'skipStep': {
       const left = planOf(state, run).flatMap(stepsLeft)
       if (left.length < 2 || !left.some((s) => s.id === action.stepId)) return state
-      const skipped = patch(clear(state, run, (i) => i.step === action.stepId), run.id, { skipped: [...run.skipped, action.stepId] })
-      return fillRuns(skipped, [addDays(state.today, 1)])
+      const tomorrow = addDays(state.today, 1)
+      const cleared = clear(state, run, (i) => i.step === action.stepId)
+      const skipped = patch(cleared, run.id, { skipped: [...run.skipped, action.stepId] })
+      return fill(cleared === state ? skipped : refill(skipped, run, tomorrow), run.id, tomorrow)
     }
     case 'endRun':
-      return patch(clear(state, run), run.id, { leftOn: state.today })
+      return patch(clear(handToRepeat(state, run), run), run.id, { leftOn: state.today })
   }
 }

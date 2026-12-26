@@ -75,6 +75,9 @@ try {
   await page.getByLabel('Name').fill(SECRET)
   await page.getByLabel('Add a task').fill(SECRET)
   await button('Create quest').click()
+  await button('Choose a campaign').click()
+  await page.getByRole('button', { name: /^A calmer house/ }).click()
+  await button('Start today').click()
   for (const name of ['Spellbook', 'Character']) {
     await section(name).click()
     for (const tab of await page.locator('.segments').first().getByRole('button').all()) await tab.click()
@@ -131,7 +134,7 @@ try {
     (await refused.isVisible()) && before === await page.evaluate((k) => localStorage.getItem(k), SAVE))
 
   const code = '<img src=x onerror="window.ran=true"><script>window.ran=true</script>'
-  await bringIn({ ...backup, spells: backup.spells.map((s) => ({ ...s, name: code, notes: code })), quests: backup.quests.map((q) => ({ ...q, name: code })) })
+  await bringIn({ ...backup, spells: backup.spells.map((s) => ({ ...s, name: code, notes: code })), quests: backup.quests.map((q) => ({ ...q, name: code })), runs: backup.runs.map((r) => ({ ...r, name: code })) })
   await section('Spellbook').click()
   await page.getByText(code).first().click()
   await page.waitForTimeout(150)

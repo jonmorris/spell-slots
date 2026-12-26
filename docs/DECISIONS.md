@@ -770,20 +770,22 @@ no log entry until they settle it.
 
 The owner suggested "preset daily spell selections like a big multi day set play", with 75 Hard
 and Clean Mama as examples, leaned towards calling them campaigns, and asked where things like Dry
-January fit. They chose that campaigns share the Quests page. The rest is a starting point:
+January fit. They chose that campaigns share the Quests page. They haven't said which ones to have, so the
+first set is small. The rest is a starting point too:
 
 - **Two kinds.** A plan lays out each day, and the next one waits until this one is done. A month
   holds one ward or spell and counts the days it was done.
 - **They use slots.** Unlike a quest's tasks, these are the day's plan, so they are prepared like
   any spell and give the same XP. That also keeps them honest about how much fits in a day.
 - **They prepare themselves,** as far as the free slots go, for today and tomorrow. Repeats go
-  first. Each date is filled once, so what is taken off stays off. It never counts as the player
-  preparing for tomorrow.
+  first. Each date is filled once, so what is taken off stays off. What it puts there by
+  itself doesn't count as the player preparing for tomorrow.
 - **Nothing starts over, and no gap is shown.** 75 Hard restarts after one bad day, which is the
   opposite of what this app is for. A day off moves a plan along by a day, and a month only
   shows the days that were held.
 - **A month ends by itself,** since holding off has no last task. Its last day can be marked the
   next morning, and one with nothing done just ends.
+- **Moving up a month's spell moves the month,** and the days done with the easier one still count.
 - **Steps of a plan aren't in the Spellbook.** Fourteen one-off jobs would bury the player's own.
   The cost is that washing the sheets in a plan doesn't count towards the skill tree.
 - **A step can be left out,** because no plan suits every home. The last one can't, since only

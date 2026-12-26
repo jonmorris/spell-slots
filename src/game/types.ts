@@ -269,6 +269,8 @@ export interface CampaignRun {
   name: string
   /** What a month is for. Null for a plan, whose steps aren't in the Spellbook. */
   spellId: string | null
+  /** Easier versions of that spell it was for before the player moved up. */
+  earlier: string[]
   startsOn: string
   /** The last day of a month. A plan takes as long as it takes. */
   endsOn: string | null

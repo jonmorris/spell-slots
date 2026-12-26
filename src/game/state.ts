@@ -1,5 +1,5 @@
 import { ABILITIES, abilityOn } from './abilities'
-import { applyCampaign, fillRuns, followCast, readyCampaign, type CampaignAction } from './campaigns'
+import { applyCampaign, fillRuns, followCast, moveRunUp, readyCampaign, type CampaignAction } from './campaigns'
 import { cheerFor } from './cheers'
 import { cantripById, HIGHER, type CatalogEntry } from './catalog'
 import { BONUS, CONFIG_VERSION, HIGHEST_LIMIT, MAX_LEVEL, MAX_TIERS, PAID_CASTS, PAID_TASKS, SUGGEST_AFTER, XP, levelForXp, levelInfo, tierPracticed, tierXp } from './config'
@@ -198,11 +198,12 @@ export const hasCast = (state: GameState): boolean =>
 /**
  * The last day before a date that had spells, and which of them can be prepared again, cast or
  * not. A day with only repeats on it, none of them done, is passed over: the player may not have been there.
+ * One with only steps of a campaign's plan is too, since those are done once.
  * So is a rest day, which is no plan to copy.
  */
 export function lastSpells(state: GameState, date: string): { from: string; spells: Spell[] } | null {
   const from = Object.keys(state.days)
-    .filter((d) => d < date && !state.days[d].rest && state.days[d].items.some((i) => !i.repeat || i.done))
+    .filter((d) => d < date && !state.days[d].rest && state.days[d].items.some((i) => (!i.repeat || i.done) && !i.step))
     .sort()
     .pop()
   if (!from) return null
@@ -789,12 +790,15 @@ function moveUp(state: GameState, catalogId: string): { state: GameState; place:
   // A repeat moves to the harder one, or the easier one would come back the day after.
   const repeats = added.spells.find((s) => s.catalogId === below && !s.archived && s.repeat.length > 0)
   if (repeats) added = patchSpell(patchSpell(added, spell.id, { repeat: repeats.repeat }), repeats.id, { repeat: [] })
+  // So does a month of it.
+  const easy = added.spells.find((s) => s.catalogId === below && !s.archived)
+  if (easy) added = moveRunUp(added, easy.id, spell.id)
   /** Puts it where the easier one was. When to do it comes along, and whether a repeat put it there. */
   const swapIn = (s: GameState): GameState => {
     const easier = getDay(s, date).items.find((i) => s.spells.some((x) => x.id === i.spellId && x.catalogId === below))
     const swapped = easier ? apply(s, { type: 'swap', date, itemId: easier.id, spellId: spell.id }) : s
     if (!easier || swapped === s) return s
-    const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue, repeat: easier.repeat } : i))
+    const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue, repeat: easier.repeat, runId: easier.runId } : i))
     return putDay(swapped, { ...getDay(swapped, date), items })
   }
   // Nothing is put on a rest day, but the swap is there if the rest is undone.

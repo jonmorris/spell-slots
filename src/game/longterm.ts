@@ -126,7 +126,7 @@ function finishXp(state: GameState, a: Accomplishment): number {
   const campaign = state.campaigns.find((c) => c.id === a.sourceId)
   const dates = a.kind === 'goal'
     ? practiceDates(state, a.sourceId)
-    : a.kind === 'quest' || a.kind === 'run' ? workedOn(state, a)
+    : a.kind !== 'campaign' ? workedOn(state, a)
     : completions(state, (campaign?.milestones ?? []).flatMap((m) => m.spellIds), campaign?.startedOn ?? state.today)
   const paid = state.accomplishments
     .filter((x) => x.id !== a.id && x.kind === a.kind && x.xp !== 0 && (a.kind !== 'goal' || x.sourceId === a.sourceId))
@@ -146,7 +146,13 @@ function workedOn(state: GameState, a: Accomplishment): string[] {
 }
 
 /** Works out again what was finished today, since casting or undoing can still change it. */
-const settleFinishes = (state: GameState): GameState =>
+function settleFinishes(state: GameState): GameState {
+  const next = settleOnce(state)
+  // One that no longer pays can free its days for another.
+  return next === state ? state : settleFinishes(next)
+}
+
+const settleOnce = (state: GameState): GameState =>
   state.accomplishments.reduce((s, a) => {
     if (a.date !== s.today || a.xp === undefined) return s
     const xp = finishXp(s, a)
