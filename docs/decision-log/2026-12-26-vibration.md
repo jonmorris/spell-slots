@@ -1,0 +1,1 @@
+| 2026-12-26 | Design | A short buzz marks only what you finish: a cast, the last spell of the day and a level claimed. It has a switch and is never the only sign | DECISIONS.md → A small buzz for what you finish |

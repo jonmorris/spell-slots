@@ -422,4 +422,5 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Made levels wait for a button, with a small celebration |
 | 2026-12-26 | 13 | Checked accessibility, security and privacy on every change |
 | 2026-12-26 | 13 | Gave higher tiers more XP |
+| 2026-12-26 | 13 | Added a small buzz for casting, finishing the day and leveling up |
 | 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |

@@ -8,6 +8,7 @@ import { eraseCopies, exportFile, importFile } from '../game/storage'
 import type { Place } from '../place'
 import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
+import { canVibrate } from '../ui/vibrate'
 import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug } from './Debug'
@@ -139,6 +140,14 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
               on={state.settings.reduceMotion}
               onChange={(value) => dispatch({ type: 'setReduceMotion', value })}
             />
+            {canVibrate() ? (
+              <Switch
+                label="Vibration"
+                note="A short buzz when you cast a spell or level up"
+                on={state.settings.vibrate}
+                onChange={(value) => dispatch({ type: 'setVibrate', value })}
+              />
+            ) : null}
           </section>
 
           <section className="section">
