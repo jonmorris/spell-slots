@@ -26,6 +26,8 @@ export interface Player {
   /** Which spells go up a tier as soon as they can. */
   moving?: 'all' | 'half' | 'none'
   wards?: boolean
+  /** Sets its spells to repeat every day instead of preparing them. */
+  repeats?: boolean
   /** Does nothing at all on every day with this number, so 3 is two days on and one off. */
   restsEvery?: number
 }
@@ -50,7 +52,8 @@ export const CANTRIPS_MOSTLY: Player = {
 export const WARDS_MOSTLY: Player = {
   name: 'Mostly wards', about: 'fills every slot with wards and holds them, every cantrip once', prepares: ALL, casts: ALL, cantripCasts: 1, ahead: true, moving: 'half', wards: true,
 }
-export const PLAYERS = [EVERYTHING, TWO_THIRDS, LIGHT, OVERCOMMITS, CANTRIPS_MOSTLY, WARDS_MOSTLY]
+export const ON_REPEAT: Player = { ...LIGHT, name: 'Light days, on repeat', about: 'the same, with both spells set to repeat instead of prepared', ahead: false, repeats: true }
+export const PLAYERS = [EVERYTHING, TWO_THIRDS, LIGHT, ON_REPEAT, OVERCOMMITS, CANTRIPS_MOSTLY, WARDS_MOSTLY]
 
 /** Noon, so a clock change can't move the date. */
 const noon = (day: number) => new Date(2026, 2, 1 + day, 12).getTime()
@@ -78,6 +81,13 @@ function plan(s: GameState, player: Player, date: string): GameState {
   return run(s, ...ids.map((catalogId): Action => ({ type: 'addFromBook', catalogId, prepare: date })))
 }
 
+/** Sets the spells the player would choose to repeat every day, and stops any others. */
+function repeatAll(state: GameState, player: Player): GameState {
+  const ids = choose(state, player, Math.min(player.prepares, capacity(state)))
+  const s = run(state, ...ids.map((catalogId): Action => ({ type: 'addFromBook', catalogId })))
+  return run(s, ...s.spells.map((x): Action => ({ type: 'setRepeat', spellId: x.id, weekdays: ids.includes(x.catalogId ?? '') ? [0, 1, 2, 3, 4, 5, 6] : [] })))
+}
+
 /** Knows as many cantrips as the level allows, the most repeatable first. */
 export function knowCantrips(s: GameState): GameState {
   const known = new Set(knownCantrips(s).map((e) => e.cantripId))
@@ -102,6 +112,7 @@ export function playDay(state: GameState, player: Player, day: number, claims = 
   s = castCantrips(s, player.cantripCasts)
   if (player.sideQuest) s = run(s, { type: 'takeSideQuest', name: suggestedSideQuest(s.today) }, { type: 'toggleSideQuest' })
   if (player.ahead) s = plan(s, player, addDays(s.today, 1))
+  if (player.repeats) s = repeatAll(s, player)
   while (claims && levelReady(s)) s = run(s, { type: 'claimLevel' })
   return s
 }

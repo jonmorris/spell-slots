@@ -155,6 +155,11 @@ export function tricks(): Trick[] {
       }),
     },
     {
+      id: 'repeats', name: 'Set every slot to repeat instead of preparing for tomorrow', level: MAX_LEVEL,
+      ordinary: monthOfPlans(MAX_LEVEL, slots, slots, { ahead: true }),
+      trick: monthOfPlans(MAX_LEVEL, slots, slots, { repeats: true }),
+    },
+    {
       id: 'side-quests', name: 'Do one side quest after another', level: MAX_LEVEL, ordinary: monthOf(MAX_LEVEL, oneQuest),
       trick: monthOf(MAX_LEVEL, (state) => [1, 2, 3, 4].reduce((s) => {
         const quest = run(s, { type: 'takeSideQuest', name: 'Quick' })
