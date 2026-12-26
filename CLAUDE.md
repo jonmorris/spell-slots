@@ -54,7 +54,7 @@ gets a new `Reversed` row; the old row stays.
   because it hasn't found anything lately: tell the owner, who decides.
 - `src/game/` is pure logic with no React — keep it that way, and test it
   there rather than through the UI.
-- `npm test` is the fast loop. `npm run verify` needs `npm run build` first and
+- `npm test` is the fast loop. `npm run verify` needs `npm run build:preview` first and
   drives the real build in Chromium; run it before anything touching the
   service worker, the manifest, or the day rollover.
 - After changing XP, levels, the catalog, books or abilities, run `npm run balance` and

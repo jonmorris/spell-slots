@@ -41,7 +41,8 @@ jobs:
       - if: steps.changed.outputs.run
         run: npm ci
       - if: steps.changed.outputs.run
-        run: npm run build
+        # The preview, because the people use its debug buttons.
+        run: npm run build:preview
       - if: steps.changed.outputs.run
         run: npx playwright install --with-deps chromium
       - if: steps.changed.outputs.run

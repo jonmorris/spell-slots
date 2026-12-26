@@ -1,0 +1,1 @@
+| 2026-12-26 | Engineering | Debug buttons, a Preview label and a request to search engines to stay away are built only into the preview; the real site is the default build | docs/DECISIONS.md → A preview and a real site |

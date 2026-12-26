@@ -39,7 +39,7 @@ jobs:
       - name: Build
         # A project Pages site is served from /<repo>/, so the base path and the
         # service worker scope have to match.
-        run: BASE_PATH="/${GITHUB_REPOSITORY#*/}/" npm run build
+        run: BASE_PATH="/${GITHUB_REPOSITORY#*/}/" npm run build:preview
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

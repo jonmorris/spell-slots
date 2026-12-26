@@ -147,13 +147,16 @@ mastery reviews wait there, with a dot on its tab.
 npm install
 npm run dev       # development server
 npm test          # the rules
-npm run build     # typecheck and build to dist/
+npm run build     # typecheck and build the real site to dist/
+npm run build:preview # the same with the preview's label and debug buttons
 npm run verify    # drives the built app in a real browser (see below)
 npm run icons     # regenerate the app icons
+npm run link-picture # redraw the picture people see when the link is shared
 npm run balance   # how long levels take, what pays too well, what a rule left out
 ```
 
-`npm run verify` builds nothing itself — run `npm run build` first. It starts a
+`npm run verify` builds nothing itself — run `npm run build:preview` first,
+because some checks use the debug buttons. It starts a
 preview server and uses Playwright to check the things unit tests can't: that
 the service worker takes control, that a refresh brings in a new version, that the app renders with the network
 switched off, that it moves to the next date, that older saves carry over, and
@@ -185,9 +188,9 @@ Going down keeps the spellbooks you opened. **Fill the XP bar** gives enough XP 
 that many days ahead of the real one, even after a restart. **Earn a harder
 spell** fills in enough earlier days for Focus to ask about moving up. The first
 use of any of them sets your real save aside on the device, and **Put my save back** returns
-to it and to the real date, undoing everything done since. They are there while
-the published site is a development preview, and should come out before the app is
-released.
+to it and to the real date, undoing everything done since. They are only
+on the preview and in `npm run dev`. The real site is built without them. It still offers
+**Put my save back** to anyone who was testing when they went away.
 
 ## Deploying
 
@@ -197,6 +200,8 @@ There are two sites, built from the same code.
 | --- | --- | --- |
 | Address | https://jonmorris.github.io/spell-slots/ | https://dailyspellslots.com |
 | Gets | every merge | only what is released |
+| Built with | `npm run build:preview` | `npm run build` |
+| Has | a Preview label, debug buttons, and a request to search engines to skip it | none of these |
 | Served by | GitHub Pages | Cloudflare |
 | Set up in | `.github/workflows/deploy.yml` | `wrangler.jsonc`, `public/_headers` |
 
@@ -222,7 +227,7 @@ served from a subdirectory, so the workflow sets `BASE_PATH` to the repository n
 and the service worker scope has to match. To check that build:
 
 ```sh
-BASE_PATH=/spell-slots/ npm run build
+BASE_PATH=/spell-slots/ npm run build:preview
 BASE_PATH=/spell-slots/ npm run verify
 ```
 
@@ -266,7 +271,8 @@ it reaches wait to be claimed. Any other change to the numbers means raising the
 
 ## Your data
 
-Everything is in `localStorage` on the device. Nothing is uploaded. **Character →
+Everything is in `localStorage` on the device. Nothing is uploaded. What the app keeps and
+what the web host can see is in `privacy.html`, at https://dailyspellslots.com/privacy. **Character →
 Settings** has **Export backup** and **Import backup** — that is the only
 way to move your history to another device, and the only backup that exists, so
 clearing site data really does erase it.

@@ -1,7 +1,7 @@
 // Accessibility checks on the built app: an axe scan of every screen and the
 // pop-ups on them, and how pop-ups behave from the keyboard. A scan can't find
 // everything, so it doesn't replace trying the app with a screen reader.
-// Run: npm run build && npm run verify:a11y
+// Run: npm run build:preview && npm run verify:a11y
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
@@ -322,6 +322,17 @@ async function setup() {
   await page.context().close()
 }
 
+/** The pages beside the app. */
+async function otherPages() {
+  const page = await open()
+  await page.getByRole('link', { name: 'Privacy' }).click()
+  await page.getByRole('heading', { name: 'Privacy' }).waitFor()
+  await scan(page, 'the privacy page')
+  await page.goto(`${ORIGIN}404.html`)
+  await scan(page, 'a wrong address')
+  await page.context().close()
+}
+
 /** A ward from yesterday still to mark, one held today, and making another. */
 async function wards() {
   const save = saveAt(5)
@@ -590,7 +601,7 @@ async function focusKept() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), focusKept(), wards(), intro(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
+  await Promise.all([setup(), otherPages(), popups(), focusKept(), wards(), intro(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

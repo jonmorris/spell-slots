@@ -1,7 +1,7 @@
 // Checks that what someone writes in the built app stays on their device: nothing goes to
 // another address, only the known saves are kept, the page's own policy blocks the rest,
 // a backup can't run code, and erasing leaves nothing behind.
-// Run: npm run build && npm run verify:privacy
+// Run: npm run build:preview && npm run verify:privacy
 import { spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'

@@ -1,6 +1,6 @@
 // End-to-end checks that unit tests cannot cover: that the built app installs as
 // a PWA, runs with the network switched off, and rolls the day over on its own.
-// Run: npm run build && npm run verify
+// Run: npm run build:preview && npm run verify
 import { spawn } from 'node:child_process'
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

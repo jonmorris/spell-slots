@@ -2,7 +2,7 @@
 // must not push what was already there, so each check below taps something, then watches
 // everything that was on the screen for a few seconds and compares where it is laid out.
 // Folding a list open is fine, because that is what was asked for, so it isn't checked.
-// Run: npm run build && npm run verify:still
+// Run: npm run build:preview && npm run verify:still
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright'
