@@ -473,6 +473,8 @@ feels slow", and agreed to the pace below. The exact totals are `status: propose
   bring, with their skill points.
 - `CONFIG_VERSION` stays the same. An older build still open in another tab would take a
   higher version for a save from the first balance and convert its XP wrongly.
+- Casting in such a tab works the level out by the old totals, so it shows lower there.
+  The XP is right, and the new build puts the level back when it next loads.
 
 ### Cantrips that repeat (2026-12-26)
 

@@ -183,8 +183,8 @@ scripts/       icon generation and the browser verification run
 scheduled, so editing a spell or a schedule never rewrites the past.
 
 **XP follows the day's record.** After every action, what today's record is worth
-is compared with what it was worth before, and the difference is paid. Undo and
-repeat casts can't pay twice. Level totals can come down freely: a save
+is compared with what it was worth before, and the difference is paid. Undoing
+something and doing it again can't pay twice. Level totals can come down freely: a save
 keeps its XP and moves up when it loads. Any other change to the numbers means raising
 the version in `config.ts` and carrying saves over in `storage.ts`.
 

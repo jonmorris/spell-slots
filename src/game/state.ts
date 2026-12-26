@@ -574,6 +574,7 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
     eligibleOn: spell.eligibleOn ?? roomy.today,
     askAfter: null,
   })
+  // It starts as once a day, whatever was chosen if it was a cantrip before.
   const next = enroll({ ...learned, repeats: { ...learned.repeats, [spellId]: false } }, spellId, { notToday: castToday })
 
   // It leaves the days it is a cantrip on. Before that, it keeps the slot it has.

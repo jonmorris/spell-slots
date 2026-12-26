@@ -360,8 +360,7 @@ a hurry, someone back after a week. The one in a hurry found the worst problem, 
 spell that vanished on Done. The runs became a script, so later changes get the same check.
 They stand in for clumsy fingers, not for real people's opinions.
 
-At level 10 the owner found the climb slow, although a year to the last level had sounded
-right on paper. The numbers agreed: a level there took about four weeks. The totals came
+At level 10 the owner found the climb slow. The numbers agreed: a level there took about four weeks. The totals came
 down to reach level 20 in about six months, and nobody lost a level. Cantrips such as a
 glass of water became repeatable at the same time, with a count but no target.
 

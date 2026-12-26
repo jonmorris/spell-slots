@@ -3,7 +3,7 @@ import { levelInfo } from './config'
 import { addDays } from './date'
 import { isEligible, masteryProgress, masteryReviews } from './mastery'
 import { practiceDates } from './practice'
-import { emptyDay, getDay, initialState, knownCantrips, ownCantrips, makeSpell, reducer, suggestions, type Action } from './state'
+import { canRepeat, emptyDay, getDay, initialState, knownCantrips, ownCantrips, makeSpell, reducer, suggestions, type Action } from './state'
 import type { GameState, Spell } from './types'
 
 const NOW = new Date(2026, 5, 1, 12).getTime()
@@ -114,6 +114,11 @@ describe('learning a cantrip', () => {
     expect(getDay(s, s.today)).toMatchObject({ cantrips: [] })
     expect(practiceDates(s, ID)).toHaveLength(41)
     expect(masteryReviews(s)).toEqual([])
+  })
+
+  it('starts as once a day, whatever it was set to before', () => {
+    expect(canRepeat(run(ready(), learn), ID)).toBe(false)
+    expect(canRepeat(run(ready(), { type: 'setRepeats', cantripId: ID, on: true }, learn), ID)).toBe(false)
   })
 
   it('stays a cantrip while it is turned off, and comes back on', () => {
