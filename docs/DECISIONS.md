@@ -591,6 +591,27 @@ it's not just once", and agreed to this. The defaults are `status: proposed`:
 - A cantrip that can be cast again has a plus. At its limit it gets the check and line of
   any finished one, and only **Undo** still works. Nothing says how many are left.
 
+### A picture for each cast (2026-12-26)
+
+`status: proposed` on 2026-12-26. It is on the preview site for the owner to judge, and
+has no log entry until they settle it.
+
+The owner asked for "a fun little animation" on a tap, such as an animated water glass that
+will "animate in and then kind of stay as a counter".
+
+- Every starter cantrip has a picture, in `CantripPicture.tsx`. A retired one keeps its own,
+  and one the player wrote or learned from a spell has a spark. A test fails if a new
+  starter cantrip has none.
+- The pictures use the cantrip color, violet and a pale line. Gold stays for progress.
+- Empty places are never drawn, for the same reason Today never says "3 of 8".
+- Each place is set from the daily limit, so earlier pictures and the row stay still as more
+  arrive. They get closer on a small phone. "3 today" stays beside them, because seven
+  glasses are hard to count at a glance.
+- It arrives at almost twice its size for under a second, because at 20px the motion is too
+  small to see. Each one moves on its own, so quick taps don't wait. Undo fades one out.
+- With reduced motion it is simply there. A screen reader hears the count after a pause.
+- One done once a day shows its picture at the end of the row, beside the usual check.
+
 ### Cantrips apart from the skill tree (2026-12-26)
 
 `status: proposed` on 2026-12-26. It is on the preview site for the owner to judge, and

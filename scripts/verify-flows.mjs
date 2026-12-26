@@ -604,6 +604,8 @@ async function sipper(me) {
   // Forced, because it says it can't be tapped any more.
   await water.tap({ force: true })
   check('a cantrip counts each tap, up to its limit', await sees('8 today'))
+  const pictures = () => page.locator('.cantrip', { has: water }).locator('.cantrip-picture.on').count()
+  check('each cast leaves a picture', (await pictures()) === 8)
   check('and pays for the first three', (await stored()).xp === 4306)
   const after = await water.boundingBox()
   check('counting moves nothing', before.y === after.y && before.width === after.width && before.height === after.height)
@@ -611,6 +613,7 @@ async function sipper(me) {
   await shot('counted')
   for (let i = 0; i < 6; i++) await undo.tap()
   check('undo takes back one at a time, with its XP', (await sees('2 today')) && (await stored()).xp === 4306)
+  check('and its picture', (await pictures()) === 2)
   await tap('Make the bed')
   check('one that does not repeat is undone by a second tap', (await stored()).xp === 4304)
   await tap('XP log')
