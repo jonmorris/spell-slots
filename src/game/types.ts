@@ -9,7 +9,7 @@ export interface Goal {
   finishedOn: string | null
 }
 
-/** A thing saved in the Spellbook. Nothing repeats by itself: each date it is prepared for lives in days. */
+/** A thing saved in the Spellbook. Each date it is prepared for lives in days. */
 export interface Spell {
   id: string
   name: string
@@ -39,6 +39,8 @@ export interface Spell {
   goal: Goal | null
   /** Something to hold off from all day, instead of something to do. */
   ward: boolean
+  /** Weekdays it is prepared on by itself, 0 for Sunday. Usually none. On trial: see game/repeats.ts. */
+  repeat: number[]
 }
 
 export interface Done {
@@ -75,6 +77,8 @@ export interface Item extends Done {
   late?: boolean
   /** The player closed the question about whether this ward held. */
   closed?: boolean
+  /** Put here by a repeat, not by the player. */
+  repeat?: boolean
 }
 
 export interface CantripRecord extends Done {
