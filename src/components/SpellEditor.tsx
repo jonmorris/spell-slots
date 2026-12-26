@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_TIERS } from '../game/config'
 import { freeSlots } from '../game/state'
+import { WARD_IDEAS } from '../game/wards'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
+import { KindPicker } from './KindPicker'
 import { TierPicker } from './TierPicker'
 
 /** One entry per line, without blanks or repeats. */
@@ -33,6 +35,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
     unit: spell?.goal?.unit ?? 'pages',
     session: String(spell?.goal?.session ?? ''),
   })
+  const [ward, setWard] = useState(spell?.ward ?? false)
   const [confirming, setConfirming] = useState(false)
 
   const goals = abilityOn(state, 'goals')
@@ -40,7 +43,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
   const goalValid =
     numbers.total > 0 && numbers.session > 0 && numbers.start >= 0 && numbers.start < numbers.total && goal.unit.trim() !== ''
   const blocked = !name.trim() || (goals && adds && !goalValid)
-  const customisable = !adds && abilityOn(state, 'ladders')
+  const customisable = !adds && !ward && abilityOn(state, 'ladders')
   const tiers = customisable ? lines(tierText) : []
 
   const save = (prepare = false) => {
@@ -49,7 +52,9 @@ export function SpellEditor({ spellId, onClose }: Props) {
     // Tiers hidden by a switched-off ability are left as they are.
     const all = customisable ? { ...fields, tiers: tiers.length > 0 ? tiers : null } : fields
     const finishedOn = spell?.goal?.finishedOn ?? null
-    const whole = goals ? { ...all, goal: adds ? { ...numbers, unit: goal.unit.trim(), finishedOn } : null } : all
+    const doing = goals ? { ...all, goal: adds ? { ...numbers, unit: goal.unit.trim(), finishedOn } : null } : all
+    // What only makes sense for something you do is cleared from a ward.
+    const whole = ward ? { name: fields.name, notes, ward, due: null, checklist: [], cue: '', fallback: '' } : { ...doing, ward }
     if (spell) dispatch({ type: 'updateSpell', id: spell.id, patch: whole })
     else dispatch({ type: 'addSpell', spell: whole, prepare: prepare ? state.today : undefined })
     onClose()
@@ -63,7 +68,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
 
   return (
     <Sheet
-      title={spell ? 'Edit spell' : 'New spell'}
+      title={`${spell ? 'Edit' : 'New'} ${ward ? 'ward' : 'spell'}`}
       onClose={onClose}
       footer={
         <div className="sheet-actions">
@@ -81,10 +86,25 @@ export function SpellEditor({ spellId, onClose }: Props) {
         </div>
       }
     >
+      {/* A multi-day spell or a cantrip can't be a ward. */}
+      {spell?.goal || spell?.learned || adds ? null : <KindPicker ward={ward} onChange={setWard} />}
       <div className="field">
         <label htmlFor="spell-name">Name</label>
-        <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Call the dentist" />
+        <input id="spell-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={ward ? 'No alcohol' : 'Call the dentist'} />
       </div>
+      {ward && !spell && name === '' ? (
+        <div className="card-actions" role="group" aria-label="Some to start from">
+          {WARD_IDEAS.filter((idea) => !state.spells.some((s) => !s.archived && s.name === idea)).map((idea) => (
+            <button type="button" className="btn small" key={idea} onClick={() => setName(idea)}>{idea}</button>
+          ))}
+        </div>
+      ) : null}
+      {ward ? (
+        <div className="field">
+          <label htmlFor="ward-notes">Notes (optional)</label>
+          <textarea id="ward-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What counts, and what doesn't" />
+        </div>
+      ) : <>
       <div className="field">
         <label htmlFor="spell-due">Due date (optional)</label>
         <input id="spell-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
@@ -165,6 +185,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
           </div>
         ) : null}
       </details>
+      </>}
 
       {spell ? (
         <div className="danger-zone">
@@ -194,7 +215,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
             </>
           ) : (
             <button className="btn ghost small" onClick={() => setConfirming(true)}>
-              Delete spell
+              Delete {ward ? 'ward' : 'spell'}
             </button>
           )}
         </div>

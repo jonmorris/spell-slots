@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { HIGHER, SPELLS } from './catalog'
 import { MARKET } from './market'
@@ -71,9 +70,4 @@ it('knows the branch of every spell on the tree, and none for a spell of your ow
     for (const s of spells) expect(branchOf(s.entry.id)?.id, s.entry.id).toBe(branch.book.id)
   }
   expect(branchOf(null)).toBeNull()
-})
-
-it('has a color for every branch', () => {
-  const css = readFileSync('src/styles.css', 'utf8')
-  for (const b of skillTree(initialState(NOW))) expect(css).toContain(`[data-branch='${b.book.id}'] { --branch: #`)
 })

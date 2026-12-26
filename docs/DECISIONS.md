@@ -700,14 +700,9 @@ and chose "Build it, stop at tier 3".
   found too close to the mark for a spell you have done.
 - A spell can be unprepared or taken out of the Spellbook from the tree. Taking it out
   archives it, and adding it again brings back the same spell with its history.
-- Each branch has its own color, on the tree and as a dot beside the branch name in the
-  Spellbook list. The owner chose both from pictures. The name always comes with the
-  color. Buttons stay purple, and gold stays for books and progress. Three spare colors
-  are set for the branches we may add.
-- The owner then asked for the colors on the spells prepared for a day. The orb and the
-  outline have the branch color, and casting fills the card with it. The branch name is on
-  the second line. Spells the player wrote stay purple, so Knowledge moved from purple to
-  a blue-green to be told apart from them.
+- Branches are told apart by name, not color. Each had a color for a day, on the tree, in
+  the Spellbook list and on Today. The owner found it "a little busy" and chose purple
+  everywhere for now. The colors are kept as an idea in `docs/ideas.md`.
 - Tier 4 spells at level 13 were drafted and left out for now. Level 13 still has no
   ability.
 
@@ -798,8 +793,10 @@ It has a row for each thing done, a column for each day, and a square where they
   weekly targets, because missed days don't count (see "Nothing repeats"). The gaps can
   still be seen, which a strip of only practiced days would have avoided.
 - Something with nothing in the weeks shown has no row, so one-off spells drop away.
-- Each row is under its branch, in the branch's color and name. Spells with no branch
-  are under "Other spells". Side quests share one row, since each is only done once.
+- Each row is under its branch's name. The squares are all purple: they first had branch
+  colors, and the owner then said "I might take back the multi color skill trees
+  everywhere it's a little busy". Spells with
+  no branch are under "Other spells". Side quests share one row, since each is only done once.
 - It opens on today and scrolls back 12 weeks, with a button for more.
 - The totals for the last 7 and 30 days went with the History list. The lifetime total
   stays, and the XP log lists each day.
@@ -814,3 +811,27 @@ without a word. Setup's "Skip for now" did the same.
 - The same box also searches the list. Text that matches something already listed adds
   nothing, because it may only have been a search.
 - "Back to list", the Close button and a tap outside still leave without adding.
+
+## Wards are spells you hold (2026-12-26)
+
+The owner asked whether to allow "not spells", such as no alcohol and no sugar. A first
+answer had them use no slot, because they take willpower and not time. The owner didn't
+think time is the main currency, and said wards should be in the spell slot system and
+look different, which "helps visually represent that they're nots".
+
+`status: proposed` for the rest, which are judgement calls made while building it:
+
+- A ward is an ordinary spell with a flag, so slots, swapping, carrying over and the
+  Spellbook all treat it the same. It gives 10 XP, like any spell.
+- The shield sets it apart, not a color.
+- It holds all day, so it can also be marked the next day. Today shows yesterday's
+  unmarked wards above the day's spells, for that one day only. The close button puts
+  one away. The XP counts for the day it was held.
+- A ward that wasn't marked leaves nothing behind: no broken mark, no question about it
+  later and no count.
+- It can't be concentrated on and has no due date, checklist or tiers. Those are for
+  something you do. Changing a spell into a ward clears them.
+- Wards don't become cantrips yet. The days held are kept, so they could later.
+- The ones to start from are drafts, in `src/game/wards.ts`. None limits how much
+  someone eats.
+- Setup doesn't mention wards, to keep the first screens about one idea.

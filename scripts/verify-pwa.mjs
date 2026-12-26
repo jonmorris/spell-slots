@@ -262,7 +262,7 @@ try {
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
     await section(page, 'Spellbook').click()
-    await page.getByRole('button', { name: 'New spell', exact: true }).click()
+    await page.getByRole('button', { name: 'New spell or ward', exact: true }).click()
     await page.getByLabel('Name', { exact: true }).fill('Read a novel')
     await page.getByText('More options').click()
     await page.getByLabel('Takes several days').check()

@@ -37,6 +37,8 @@ export interface Spell {
   /** Set while this is a cantrip instead. Its id, history and settings stay here. */
   learned: { minimum: string; on: string } | null
   goal: Goal | null
+  /** Something to hold off from all day, instead of something to do. */
+  ward: boolean
 }
 
 export interface Done {
@@ -65,6 +67,12 @@ export interface Item extends Done {
   due?: string
   /** What a session of a multi-day spell added, in the goal's unit. */
   amount?: number
+  /** Set on a ward. Its `done` means it held. */
+  ward?: boolean
+  /** A ward marked held the day after. */
+  late?: boolean
+  /** The player closed the question about whether this ward held. */
+  closed?: boolean
 }
 
 export interface CantripRecord extends Done {

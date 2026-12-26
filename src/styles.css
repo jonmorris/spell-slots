@@ -348,6 +348,13 @@ h1, h2, h3, b { font-weight: 500; }
   to { transform: none; }
 }
 
+.shield { position: relative; display: grid; place-items: center; width: 34px; height: 34px; flex: none; }
+.shield-shape { position: absolute; inset: 0; overflow: visible; }
+.shield-shape path { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.shield.is-spent { animation: ignite 420ms var(--ease); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.shield.is-spent .shield-shape path { fill: var(--accent); }
+.shield .orb-check { position: relative; }
+
 .orb-check {
   width: 15px;
   height: 15px;
@@ -946,7 +953,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .emblem-choice { display: grid; padding: 4px; border-radius: 50%; border: 2px solid transparent; }
 .emblem-choice[aria-pressed='true'] { border-color: var(--gold); }
 .signature-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.slot.signature, .slot.signature[data-branch] { --accent: var(--gold); }
+.slot.signature { --accent: var(--gold); }
 /* A cast row takes the colour of its orb when that isn't violet. */
 [data-interest] .slot, .slot.signature {
   --cast: color-mix(in srgb, var(--accent) 20%, var(--surface));
@@ -967,7 +974,9 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .slot.empty { border-style: dashed; border-color: var(--edge); background: none; }
 .slot.empty .slot-name { color: var(--muted); }
 .orb.is-empty { border: 2px dashed var(--edge); color: var(--muted); font-size: 1.125rem; line-height: 1; }
-.slot-more { color: var(--faint); font-size: 1.125rem; }
+.slot-more { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #c9c2de; background: rgba(230, 222, 255, 0.08); transition: background 160ms; }
+.slot > .slot-drop:hover { background: none; }
+:is(.slot-drop, button.slot):hover .slot-more { background: rgba(230, 222, 255, 0.16); }
 
 .pips { display: flex; gap: 6px; margin-bottom: 16px; }
 .pip { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-3); transition: background 200ms; }
@@ -1025,20 +1034,8 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 
 .book-head { display: flex; flex-wrap: wrap; column-gap: 12px; align-items: baseline; justify-content: space-between; }
 
-/* One color for each branch. Each is at least 5.5 to 1 on every surface, and never the
-   only sign of a branch: its name is always beside it. Gold stays for progress and books. */
-[data-branch='vitality'] { --branch: #5fd38d; }
-[data-branch='strength'] { --branch: #7eaaff; }
-[data-branch='hearth'] { --branch: #ff8f78; }
-[data-branch='knowledge'] { --branch: #4fcfe0; }
-[data-branch='kinship'] { --branch: #f58ac4; }
-[data-branch='craft'] { --branch: #b8d65c; }
-[data-branch='calm'] { --branch: #b6a0ff; }
-[data-branch='affairs'] { --branch: #b9c2d0; }
-[data-branch='own'] { --branch: var(--tier-2); }
-[data-branch='quests'] { --branch: var(--cantrip); }
-
 /* What was done each day. It reaches the edges of the screen, to fit more days. */
+.grid tbody { --mark: var(--tier-2); }
 .grid-scroll { position: relative; margin: 0 -16px; overflow-x: auto; overscroll-behavior-x: contain; }
 .grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; font-size: 0.8125rem; }
 .grid :is(th, td) { width: 1.6875rem; min-width: 1.6875rem; height: 2.25rem; padding: 0; border: solid var(--line); border-width: 0 0 1px 1px; font-weight: 400; }
@@ -1046,29 +1043,22 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .grid thead :is(th, td) { height: auto; color: var(--faint); }
 .grid thead tr:first-child :is(th, td) { padding: 4px 0; border-bottom: 0; white-space: nowrap; }
 .grid thead span { display: block; padding: 2px 0 4px; font-size: 0.75rem; line-height: 1.3; }
+/* Slides along its week, so the first one in view still says which it is. */
+.grid thead [colspan] { text-align: left; }
+.grid thead [colspan] > span { position: sticky; left: calc(min(9.25rem, 50vw) + 6px); display: inline-block; margin-left: 6px; padding: 0; font-size: 0.8125rem; }
 .grid thead span b { display: block; color: var(--muted); }
 .grid .now span, .grid .now span b { color: var(--gold); }
-.grid td.on { background: var(--branch); border-color: var(--bg); }
+.grid td.on { background: var(--mark); border-color: var(--bg); }
 .grid td.on.week { border-left-color: var(--faint); }
-.grid .grid-name { position: sticky; left: 0; z-index: 1; width: min(9.25rem, 50vw); min-width: min(9.25rem, 50vw); padding: 0 8px 0 12px; border-left: 4px solid var(--branch, transparent); background: var(--bg); text-align: left; line-height: 1.2; }
+.grid .grid-name { position: sticky; left: 0; z-index: 1; width: min(9.25rem, 50vw); min-width: min(9.25rem, 50vw); padding: 0 8px 0 16px; border-left: 0; background: var(--bg); text-align: left; line-height: 1.2; }
 .grid .grid-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .grid .grid-group :is(th, td) { height: 1.75rem; }
-.grid .grid-group .grid-name { color: var(--branch); font-weight: 500; }
+.grid .grid-group .grid-name { color: var(--mark); font-weight: 500; }
 
-/* A spell on Today. The outline and orb have the color, and casting it fills the card too. */
-.slot[data-branch] {
-  --accent: var(--branch);
-  --cast: color-mix(in srgb, var(--accent) 24%, var(--surface));
-  --cast-line: color-mix(in srgb, var(--accent) 60%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
-}
-.slot[data-branch].spent { border-color: var(--cast-line); }
-.slot[data-branch].spent .slot-name { color: var(--text); }
-.slot[data-branch].spent :is(.slot-meta, .slot-drop) { color: #d6d0e4; }
-.branch-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--branch); }
-
-/* Above the name, so eight branches still fit in two rows. */
-.branches .branch-dot { display: block; margin: 0 auto 3px; }
+.ward-mark { width: 14px; height: 14px; margin: 0 4px -2px 0; stroke-width: 2; color: var(--tier-2); }
+.from-yesterday { margin-top: 0; margin-bottom: 24px; }
+.from-yesterday .slot-drop svg { width: 18px; height: 18px; }
+.kind { margin-bottom: 12px; }
 
 /* The skill tree. Each row grows left to right from a trunk down the left side. */
 /* As many to a row as asked for, or fewer when large text needs the room. */
@@ -1085,7 +1075,7 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .tree-row::after { left: -8px; top: calc(var(--orb) / 2); width: calc(100% / 6 + 8px - var(--orb) / 2); height: 2px; }
 .node { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0 3px; text-align: center; }
 .node + .node::before, .tree-fork .node::before { left: calc(-50% + var(--orb) / 2); top: calc(var(--orb) / 2); width: calc(100% - var(--orb)); height: 2px; }
-.node.is-added + .node:is(.is-added, .is-open)::before { background: var(--branch); }
+.node.is-added + .node:is(.is-added, .is-open)::before { background: var(--tier-2); }
 .tree-fork { grid-column: 2; }
 .tree-fork .node { padding-bottom: 24px; }
 .tree-fork .node:last-child { padding-bottom: 0; }
@@ -1096,14 +1086,14 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .node-orb { position: relative; display: grid; place-items: center; width: var(--orb, 48px); height: var(--orb, 48px); border-radius: 50%; border: 3px solid var(--edge); font-size: 0.8125rem; font-weight: 500; }
 .node-orb > svg:not(.node-ring) { width: 20px; height: 20px; stroke-width: 1.8; }
 .node-ring { position: absolute; inset: -3px; transform: rotate(-90deg); }
-.node-ring circle { fill: none; stroke: var(--branch); stroke-width: 3; }
+.node-ring circle { fill: none; stroke: var(--tier-2); stroke-width: 3; }
 /* Large text stops growing where a word would no longer fit its column. */
 .node-name { margin-top: 6px; font-size: min(0.8125rem, 7vw); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
 .node-note { margin-top: 2px; font-size: 0.75rem; line-height: 1.25; color: var(--muted); }
 .node.is-part .node-orb { border-color: var(--surface-3); }
-.node.is-added .node-orb { border-color: var(--branch); background: var(--branch); color: var(--bg-deep); }
-.node.is-open .node-orb { border-color: var(--branch); color: var(--branch); }
-.node.is-open .node-note { color: var(--branch); }
+.node.is-added .node-orb { border-color: var(--tier-2); background: var(--tier-2); color: var(--bg-deep); }
+.node.is-open .node-orb { border-color: var(--tier-2); color: var(--tier-2); }
+.node.is-open .node-note { color: var(--tier-2); }
 .node.is-locked :is(.node-orb, .node-name) { color: var(--muted); }
 .node.is-book .node-orb { border-color: var(--gold); color: var(--gold); }
 .node.is-book .node-note { color: var(--gold); }

@@ -79,3 +79,11 @@ export function CloseIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function ShieldIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M12 2.5 20.5 5.5v6.5c0 4.9-3.5 8-8.5 9.6-5-1.6-8.5-4.7-8.5-9.6V5.5z" />
+    </svg>
+  )
+}

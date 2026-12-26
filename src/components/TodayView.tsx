@@ -4,8 +4,7 @@ import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatLong } from '../game/date'
 import { cantripLimit, concentratingOn, freeSlots, getDay, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
-import { branchOf } from '../game/tree'
-import type { GameState, Item } from '../game/types'
+import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
@@ -20,14 +19,17 @@ import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
 import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
+import { WardsToMark } from './WardsToMark'
 
 /** How much of a ritual's checklist is ready, such as "2/3 ready". */
 const ready = (item: Item) =>
   item.checklist ? `${item.checklist.filter((t) => t.done).length}/${item.checklist.length} ready` : null
 
-/** The branch a prepared spell belongs to, for its color and name. None for one the player wrote. */
-const branchFor = (state: GameState, item: Item) =>
-  branchOf(state.spells.find((s) => s.id === item.spellId)?.catalogId ?? null)
+/** What a prepared spell is up to, in a word. */
+const status = (item: Item, focused: boolean, signature: boolean) => {
+  if (item.done) return `${signature ? 'Signature ' : ''}${item.ward ? 'held' : 'cast'}`.replace(/^./, (c) => c.toUpperCase())
+  return focused ? 'Concentrating' : item.ward ? null : 'Prepared'
+}
 
 export function TodayView({ openCantrips }: { openCantrips: () => void }) {
   const { state, dispatch } = useGame()
@@ -88,24 +90,26 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
           <div className="day-head">
             <div className="day-date">{formatLong(state.today)}</div>
             <h1 className="day-line">
-              {total === 0 ? 'No spells prepared' : `${castCount} of ${total} spell${total === 1 ? '' : 's'} cast`}
+              {total === 0 ? 'No spells prepared' : day.items.some((i) => i.ward) ? `${castCount} of ${total} done` : `${castCount} of ${total} spell${total === 1 ? '' : 's'} cast`}
             </h1>
           </div>
+
+          <WardsToMark />
 
           <section className="section" aria-label="Prepared spells">
             {day.items.map((item) => (
               <div
                 className={`slot filled${item.done ? ' spent' : ''}${signature?.spellId === item.spellId ? ' signature' : ''}`}
-                data-tier="2" data-branch={branchFor(state, item)?.id} key={item.id}>
+                data-tier="2" key={item.id}>
                 <button
                   className="slot-main"
                   aria-pressed={item.done}
                   onClick={() => cast(item)}
                 >
-                  {signature?.spellId === item.spellId ? <Emblem art={signature.art} /> : <Orb state={item.done ? 'spent' : 'ready'} />}
+                  {signature?.spellId === item.spellId ? <Emblem art={signature.art} /> : <Orb state={item.done ? 'spent' : 'ready'} ward={item.ward} />}
                   <span className="slot-body">
                     <span className="slot-name">{item.name}</span>
-                    <span className="slot-meta">{[item.done ? (signature?.spellId === item.spellId ? 'Signature cast' : 'Cast') : item === focus ? 'Concentrating' : 'Prepared', branchFor(state, item)?.name, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+                    <span className="slot-meta">{[status(item, item === focus, signature?.spellId === item.spellId), item.ward ? 'Ward' : null, item.ward && !item.done ? 'Mark it tonight or tomorrow' : null, item.target, item.done ? null : ready(item), item.cue].filter(Boolean).join(' · ')}</span>
                   </span>
                 </button>
                 {item.done && !spellOf(item) ? null : (
@@ -114,7 +118,7 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
                     aria-label={item.done ? `More for ${item.name}` : `Change ${item.name}`}
                     onClick={() => (item.done ? setAgain(item.spellId) : setManaging(item.id))}
                   >
-                    ⋯
+                    <MoreDots />
                   </button>
                 )}
               </div>
@@ -231,6 +235,17 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
   )
 }
 
+/** The dots at the end of a spell, in a round button of their own so they look like one. */
+const MoreDots = () => (
+  <span className="slot-more" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor">
+      <circle cx="4" cy="10" r="1.75" />
+      <circle cx="10" cy="10" r="1.75" />
+      <circle cx="16" cy="10" r="1.75" />
+    </svg>
+  </span>
+)
+
 /** The room left in a day, as a slot you can tap to fill. */
 function EmptySlot({ free, onClick }: { free: number; onClick: () => void }) {
   if (free === 0) return null
@@ -288,13 +303,13 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
       </div>
       <section className="section" aria-label="Prepared for tomorrow">
         {items.map((item) => (
-          <button className="slot" data-tier="2" data-branch={branchFor(state, item)?.id} key={item.id} onClick={() => onManage(item.id)}>
-            <Orb state="ready" />
+          <button className="slot" data-tier="2" key={item.id} onClick={() => onManage(item.id)}>
+            <Orb state="ready" ward={item.ward} />
             <span className="slot-body">
               <span className="slot-name">{item.name}</span>
-              <span className="slot-meta">{['Prepared', branchFor(state, item)?.name, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+              <span className="slot-meta">{['Prepared', item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
             </span>
-            <span className="slot-more" aria-hidden="true">⋯</span>
+            <MoreDots />
           </button>
         ))}
         <EmptySlot free={freeSlots(state, date)} onClick={onPrepare} />
@@ -328,13 +343,13 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
 
   return (
     <Sheet title={item.name} subtitle={spell?.notes || undefined} onClose={onClose}>
-      {isToday ? (
+      {isToday && !item.ward ? (
         <button className="btn primary wide" onClick={onConcentrate}>
           Concentrate on this
         </button>
       ) : null}
       {getDay(state, date).items.length <= planLimit(state) ? (
-        <button className={isToday ? 'btn wide gap-top' : 'btn wide'} onClick={onSwap}>
+        <button className={isToday && !item.ward ? 'btn wide gap-top' : 'btn wide'} onClick={onSwap}>
           Swap for another spell
         </button>
       ) : null}
@@ -348,7 +363,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
           onChange={(tier) => dispatch({ type: 'resize', date, itemId: item.id, tier })}
         />
       ) : null}
-      <div className="field">
+      {item.ward ? null : <div className="field">
         <label htmlFor="item-cue">When</label>
         <input
           id="item-cue"
@@ -357,7 +372,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
           placeholder="After dinner (optional)"
           onChange={(e) => dispatch({ type: 'setCue', date, itemId: item.id, cue: e.target.value })}
         />
-      </div>
+      </div>}
       {isToday ? (
         <div className="field">
           <span className="field-label">Not today?</span>
@@ -377,7 +392,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
         </div>
       ) : null}
       <div className="sheet-choices">
-        {spell ? <button className="btn small" onClick={onEdit}>Edit spell</button> : null}
+        {spell ? <button className="btn small" onClick={onEdit}>{item.ward ? 'Edit ward' : 'Edit spell'}</button> : null}
         <button
           className="btn small"
           onClick={() => {

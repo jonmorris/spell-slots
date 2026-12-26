@@ -52,7 +52,7 @@ export function Mastery() {
 /** How far a spell is from being a cantrip. Empty for one that can't become one. */
 export function masteryNote(state: GameState, spell: Spell): string {
   if (spell.learned) return 'Already a cantrip'
-  if (spell.goal) return ''
+  if (spell.goal || spell.ward) return ''
   if (isEligible(state, spell)) return 'Can be a cantrip'
   const { historyDays, completed } = masteryProgress(state, spell.id)
   return [

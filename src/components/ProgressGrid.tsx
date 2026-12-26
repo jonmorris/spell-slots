@@ -40,7 +40,7 @@ export function ProgressGrid() {
           <thead>
             <tr>
               <td className="grid-name" />
-              {weeks.map((week) => <th key={week} colSpan={7} scope="colgroup" className="week">Week of {short(week)}</th>)}
+              {weeks.map((week) => <th key={week} colSpan={7} scope="colgroup" className="week"><span><span className="sr-only">Week of </span>{short(week)}</span></th>)}
             </tr>
             <tr>
               <td className="grid-name" />
@@ -53,7 +53,7 @@ export function ProgressGrid() {
             </tr>
           </thead>
           {groups.map((group) => (
-            <tbody key={group.id} data-branch={group.id}>
+            <tbody key={group.id}>
               <tr className="grid-group">
                 <th className="grid-name" scope="rowgroup">{group.name}</th>
                 {weeks.map((week) => <td key={week} colSpan={7} className="week" />)}
@@ -63,7 +63,7 @@ export function ProgressGrid() {
                   <th className="grid-name" scope="row"><span>{row.name}</span></th>
                   {days.map((date, i) => (
                     <td key={date} className={`${i % 7 === 0 ? 'week' : ''}${row.dates.has(date) ? ' on' : ''}`}>
-                      {row.dates.has(date) ? <span className="sr-only">Done</span> : null}
+                      {row.dates.has(date) ? <span className="sr-only">{group.id === 'ward' ? 'Held' : 'Done'}</span> : null}
                     </td>
                   ))}
                 </tr>

@@ -360,6 +360,11 @@ a hurry, someone back after a week. The one in a hurry found the worst problem, 
 spell that vanished on Done. The runs became a script, so later changes get the same check.
 They stand in for clumsy fingers, not for real people's opinions.
 
+Things to avoid didn't fit "cast a spell when you've done it", because "No alcohol" isn't
+finished until the day is. The first idea kept them outside the slots, as costing no time.
+The owner's answer, that time isn't really what a slot stands for, made them wards:
+spells that use a slot and are held instead of cast, and can be marked the next morning.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -395,3 +400,4 @@ They stand in for clumsy fingers, not for real people's opinions.
 | 2026-12-26 | 13 | Added the Progress grid and the XP log |
 | 2026-12-26 | 13 | Added simulated user runs |
 | 2026-12-26 | 13 | Made the level frames thinner and quieter |
+| 2026-12-26 | 13 | Added wards, for things to hold off from |

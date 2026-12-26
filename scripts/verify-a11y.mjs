@@ -220,6 +220,33 @@ async function setup() {
   await page.context().close()
 }
 
+/** A ward from yesterday still to mark, one held today, and making another. */
+async function wards() {
+  const save = saveAt(5)
+  const d = new Date()
+  const y = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)
+  const p = (n) => String(n).padStart(2, '0')
+  const yesterday = `${y.getFullYear()}-${p(y.getMonth() + 1)}-${p(y.getDate())}`
+  const item = (id, done) => ({ id, spellId: 'n', name: 'No alcohol', cue: '', target: null, tier: null, ward: true, done, doneAt: null })
+  save.spells.push({ id: 'n', name: 'No alcohol', catalogId: null, notes: '', createdAt: 0, ward: true })
+  save.days[yesterday] = { date: yesterday, extras: [], cantrips: [], items: [item('x', false)] }
+  save.days[save.today].items.push(item('z', true))
+  const page = await open(save)
+  await scan(page, 'Today with wards')
+  await section(page, 'Spellbook').click()
+  await scan(page, 'the Spellbook with a ward')
+  await button(page, 'New spell or ward').click()
+  await button(page, 'Ward', true).click()
+  await scan(page, 'a new ward')
+  await page.keyboard.press('Escape')
+  await section(page, 'Today').click()
+  await button(page, /^Prepare a spell/).click()
+  await button(page, 'New spell').click()
+  await button(page, 'Ward', true).click()
+  await scan(page, 'preparing a new ward')
+  await page.context().close()
+}
+
 const where = (page) => page.evaluate(() => (document.activeElement.closest('dialog') ? 'inside' : document.activeElement.getAttribute('aria-label') ?? document.activeElement.tagName))
 
 async function popups() {
@@ -276,7 +303,7 @@ async function popups() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), screens(5), screens(20)])
+  await Promise.all([setup(), popups(), wards(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()
