@@ -817,6 +817,12 @@ first set is small. The rest is a starting point too:
   before starting, on the campaign and from ⋯ on Focus.
 - **The money one stops at day 14.** What to do with what is left over depends on yes and no
   answers and on payday, and a plan can't ask or repeat yet.
+- **A quest board features three for the time of year.** The owner: "a sort of job board that gets
+  updated based on the time of year. Totally optional". It is at the bottom of Quests, since
+  choosing is management. Nothing on it runs out, no campaign is locked out of season, and
+  nothing announces a change. Seasons are flipped south of the equator, so a button there says
+  "It's summer where I am" instead of the app working out where someone is. That one choice is
+  kept with the settings. The picks are Claude's, in `src/game/board.ts`.
 - **One plan and one month at a time.** The owner: "We should probably limit what you can commit
   to in a week." The numbers are Claude's, in `RUN_LIMITS`. Starting another says which one it
   ends and does it in the same tap, so nobody is stuck with a choice. A plan that was ended can
