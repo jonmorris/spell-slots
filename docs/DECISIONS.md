@@ -792,10 +792,25 @@ first set is small. The rest is a starting point too:
   Focus completes anything.
 - **Finishing gives 20 XP** after work on 5 different days, as for a quest. A day counts towards one
   finished campaign only, so a month for every spell at once pays once. Doing everything
-  reaches level 20 in 167 days, where it was 165, and two days out of three in 250, where it was 247.
-- **The first set is three:** a dry month, a month of any one thing, and two weeks of small house
-  jobs in our own words. They are drafts, in `src/game/campaigns.ts`. A month of anything is
-  there so the app needn't list every challenge people do.
+  reaches level 20 in 164 days with a week-long one always under way. It was 167 with only the
+  two-week one, and 165 with none. Two days out of three takes 244, where it was 250 and 247.
+- **The first set was three:** a dry month, a month of any one thing, and two weeks of small house
+  jobs in our own words. A month of anything is there so the app needn't list every challenge
+  people do.
+- **Twelve week-long ones came next.** The owner liked "containing repeated things into a box
+  like a campaign", and "week long resets". They named spring cleaning, a summer one, stop and
+  smell the roses, gratitude, a budget, resets for each room and more vegetables. The house and
+  sleep ones are Claude's. The text is a draft, in `src/game/campaign-weeks.ts`.
+- **Each day says how to do it.** The owner: "You don't have to do the prep work of learning what
+  to do. We will chunk the task down to manageable bits and give it to you." How to do it is
+  under ⋯ on Focus, on the Concentrate screen, and beside the next day of the plan. So is a
+  smaller version for a hard day, which counts the same, as a spell's own does.
+- **One plan and one month at a time.** The owner: "We should probably limit what you can commit
+  to in a week." The numbers are Claude's, in `RUN_LIMITS`. Starting another says which one it
+  ends and does it in the same tap, so nobody is stuck with a choice. A plan that was ended can
+  go on from the day it had reached. Ones already under way when the limit came in carry on.
+- **One can be retired** by marking it so in its list. It is no longer offered, and anyone in the
+  middle of it can finish.
 
 An ended campaign stays in the save, so the Progress grid can still name its row.
 

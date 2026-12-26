@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Checklist } from './Checklist'
+import { stepOf } from '../game/campaigns'
 import { timerElapsed } from '../game/state'
 import type { Item } from '../game/types'
 import { useGame } from '../store'
@@ -18,6 +19,7 @@ export function ConcentrationView({ item, onBack, onCast }: { item: Item; onBack
   const { state, dispatch } = useGame()
   const timer = state.concentration?.timer ?? null
   const running = timer !== null && timer.runningSince !== null
+  const step = stepOf(state, item)
   useBack(onBack)
   const [now, setNow] = useState(() => Date.now())
 
@@ -35,6 +37,9 @@ export function ConcentrationView({ item, onBack, onCast }: { item: Item; onBack
       </button>
       <h1 className="focus-name">{item.name}</h1>
       <p className="day-sub">{[item.target, item.cue].filter(Boolean).join(' · ')}</p>
+
+      {step?.how ? <p>{step.how}</p> : null}
+      {step?.smaller ? <p className="section-note">Smaller version: {step.smaller}</p> : null}
 
       <Checklist item={item} date={state.today} />
 

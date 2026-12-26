@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { isWhole } from './backup'
-import { dayOfStep, hasSpell, monthEnd, nextDay, nextFirst, openRuns, planOf, READY_CAMPAIGNS, runDates, type CampaignPlan } from './campaigns'
+import { dayOfStep, hasSpell, monthEnd, nextDay, nextFirst, openRuns, planOf, runDates, stepOf } from './campaigns'
+import type { CampaignPlan } from './campaign-kinds'
+import { READY_CAMPAIGNS } from './campaign-list'
 import { FINISH_DAYS, XP, levelInfo } from './config'
 import { addDays } from './date'
 import { progressGrid } from './grid'
@@ -117,6 +119,58 @@ describe('a plan for each day', () => {
   })
 })
 
+describe('how many at once', () => {
+  const WEEK: Action = { type: 'startRun', campaignId: 'house-reset' }
+  const instead = (a: Action) => ({ ...a, instead: true }) as Action
+  const open = (s: GameState) => openRuns(s).map((r) => r.campaignId)
+
+  it('is one plan and one month, and a second waits for a yes', () => {
+    const s = run(player(), HOUSE, DRY)
+    expect(open(s)).toEqual(['calmer-house', 'dry-month'])
+    expect(run(s, WEEK)).toBe(s)
+    const switched = run(s, instead(WEEK))
+    expect(open(switched)).toEqual(['dry-month', 'house-reset'])
+    expect(names(switched).sort()).toEqual(['No alcohol', 'Take out all the trash and recycling'])
+  })
+
+  it('switching keeps what was done, and the first can go on from the same day', () => {
+    const s = toDay(play(run(player(), HOUSE), 0, 3), 4)
+    const away = run(s, instead(WEEK))
+    expect(away.xp).toBe(s.xp)
+    const back = run(toDay(castAll(away), 5), { ...HOUSE, instead: true, resume: true } as Action)
+    expect(open(back)).toEqual(['calmer-house'])
+    expect(back.runs).toHaveLength(2)
+    expect(names(back)).toEqual(stepNames(5))
+    expect(run(player(), { ...HOUSE, resume: true } as Action).runs).toEqual([])
+    const finished = play(back, 5, 14)
+    expect(finished.accomplishments).toMatchObject([{ name: 'A calmer house', xp: XP.finish }])
+  })
+
+  it('lets a month be set for after the one under way', () => {
+    const own = run(player(), { type: 'addSpell', id: 'draw', spell: { name: 'Draw' } }, { type: 'startRun', campaignId: 'own-month', spellId: 'draw' })
+    expect(run(own, DRY).runs).toHaveLength(1)
+    expect(run(own, { ...DRY, startsOn: '2026-05-01' } as Action).runs).toHaveLength(2)
+  })
+})
+
+describe('the week-long plans', () => {
+  const weeks = READY_CAMPAIGNS.filter((c): c is CampaignPlan => c.kind === 'plan' && c.days.length === 7)
+
+  it.each(weeks.map((c) => [c.name, c] as const))('%s has one step a day, finishes in 7 days, and pays once', (_, week) => {
+    const s = play(run(player(1), { type: 'startRun', campaignId: week.id }), 0, 6)
+    expect(week.days.every((d) => d.length === 1)).toBe(true)
+    expect(s.accomplishments).toMatchObject([{ kind: 'run', name: week.name, xp: XP.finish }])
+    expect(openRuns(s)).toEqual([])
+  })
+
+  it('says how to do every step, and gives a smaller version', () => {
+    expect(weeks.flatMap((c) => c.days.flat()).filter((x) => !x.how || !x.smaller)).toEqual([])
+    const s = run(player(), { type: 'startRun', campaignId: 'house-reset' })
+    expect(stepOf(s, items(s)[0])?.smaller).toBe('Empty the fullest one')
+    expect(stepOf(s, { ...items(s)[0], step: undefined })).toBeUndefined()
+  })
+})
+
 describe('a month of one ward or spell', () => {
   it('has its ward in a slot every morning, whatever happened before', () => {
     const s = run(player(), DRY)
@@ -214,7 +268,10 @@ describe('what the review found', () => {
   })
 
   it('pays one of two overlapping months at once when the other stops paying', () => {
-    let s = run(mine('Draw'), { type: 'addSpell', id: 'Ward', spell: { name: 'Ward', ward: true } }, month('Draw'), { type: 'startRun', campaignId: 'own-month', spellId: 'Ward' })
+    let s = run(mine('Draw'), { type: 'addSpell', id: 'Ward', spell: { name: 'Ward', ward: true } }, month('Draw'))
+    // Only a save from before the limit has two at once.
+    s = { ...s, runs: [...s.runs, { ...s.runs[0], id: 'second', spellId: 'Ward' }] }
+    s = run(s, { type: 'tick', now: noon(0) })
     s = toDay(play(s, 0, FINISH_DAYS - 1), 30)
     expect(s.accomplishments.map((a) => a.xp).sort()).toEqual([0, XP.finish])
     expect(run(s, { type: 'setSound', value: true }).accomplishments).toEqual(s.accomplishments)
