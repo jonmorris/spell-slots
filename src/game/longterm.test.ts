@@ -3,7 +3,7 @@ import { ABILITIES } from './abilities'
 import { levelInfo } from './config'
 import { addDays } from './date'
 import { challengeProgress, collectionMastery, goalProgress, milestoneProgress, nextSteps } from './longterm'
-import { emptyDay, freeSlots, getDay, initialState, makeSpell, planLimit, reducer, type Action } from './state'
+import { emptyDay, freeSlots, getDay, initialState, makeSpell, planLimit, reducer, type Action, xpLog } from './state'
 import { hydrate } from './storage'
 import type { AbilityId, Campaign, GameState, Spell } from './types'
 
@@ -43,7 +43,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 describe('levels 11 to 20', () => {
   it('unlocks each ability at its own level and not before', () => {
     const later = ABILITIES.filter((a) => a.level > 10)
-    expect(later.map((a) => a.level)).toEqual([11, 12, 14, 16, 17, 18, 19, 20])
+    expect(later.map((a) => a.level)).toEqual([11, 12, 13, 16, 18, 19, 20])
     for (const a of later) {
       const below = { ...initialState(NOW), level: a.level - 1, xp: levelInfo(a.level - 1).xp }
       expect(run(below, { type: 'setAbility', id: a.id, on: true }).abilities).toEqual(below.abilities)
@@ -102,8 +102,26 @@ describe('multi-day spells', () => {
     expect(done.accomplishments.map((a) => a.name)).toEqual(['book'])
     // Undoing the cast the same day takes it back.
     expect(toggle(done, 'book').accomplishments).toEqual([])
-    expect(done.xp - toggle(done, 'book').xp).toBe(35)
     expect(run(done, tomorrow).accomplishments).toHaveLength(1)
+  })
+
+  it('pays for finishing only what took five days, and never twice for the same days', () => {
+    const finish: Action = { type: 'finishGoal', spellId: 'book' }
+    const finished = (daysBefore: number) => run(cast(castBefore(book(), 'book', range(daysBefore)), 'book', 135), finish)
+    const [quick, real] = [finished(3), finished(4)]
+    expect([quick, real].map((s) => s.xp - toggle(s, 'book').xp)).toEqual([15, 35])
+    expect(xpLog(quick).days[0].entries.map((e) => e.name)).not.toContain('Finished book')
+    // Set up as a new multi-day spell the next day, it starts counting again.
+    const again = run(real, tomorrow, { type: 'updateSpell', id: 'book', patch: { goal } })
+    const second = run(cast(again, 'book', 135), finish)
+    expect(second.xp - toggle(second, 'book').xp).toBe(15)
+  })
+
+  it('keeps what one finished under the old rule gave', () => {
+    const s = run(cast(book(), 'book', 135), { type: 'finishGoal', spellId: 'book' })
+    const [{ xp: _, ...old }] = s.accomplishments
+    const before = { ...s, xp: s.xp + 20, accomplishments: [old] }
+    expect(run(before, { type: 'setLimit', limit: 3 }).xp).toBe(before.xp)
   })
 })
 
@@ -176,6 +194,20 @@ describe('campaigns', () => {
     const undone = toggle(s, 'second')
     expect(undone.accomplishments).toEqual([])
     expect(run(s, tomorrow).accomplishments).toHaveLength(1)
+  })
+
+  it('gives XP for finishing after five days of its spells, not for milestones marked by hand', () => {
+    const byHand = (s: GameState, id = 'c') => run(s, {
+      type: 'saveCampaign',
+      campaign: { ...campaign(), id, startedOn: addDays(TODAY, -10), milestones: campaign().milestones.map((m) => ({ ...m, byHand: true })) },
+    })
+    const s = game(['campaigns'], { id: 'method' })
+    expect(byHand(s).accomplishments).toHaveLength(1)
+    expect(byHand(s).xp).toBe(s.xp)
+    const worked = castBefore(s, 'method', range(5))
+    expect(byHand(worked).xp).toBe(worked.xp + 20)
+    // The same days don't pay for a second one.
+    expect(byHand(byHand(worked), 'd').xp).toBe(worked.xp + 20)
   })
 })
 

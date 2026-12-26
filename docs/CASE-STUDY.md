@@ -439,3 +439,4 @@ gap. It is drawn on the phone, and the name can be taken off before it goes anyw
 | 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |
 | 2026-12-26 | 13 | Tried a small option to repeat a spell, inside its menu |
 | 2026-12-26 | 13 | Gave each cantrip a small picture that arrives on a tap and stays as the count |
+| 2026-12-26 | 13 | Closed three ways to farm XP and rearranged what levels give |
