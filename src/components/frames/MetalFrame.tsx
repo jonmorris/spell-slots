@@ -1,61 +1,7 @@
 import { rankIndex } from '../../game/config'
-import { At, Line, both, outline, type Point } from './parts'
+import { At, CREST, Line, crestTurns, outline, type Point } from './parts'
 
-/** The lit side, the shaded side and the edge of a metal. */
-type Metal = { light: string; shade: string; edge: string }
-
-/** One metal per rank, for the crest at the top of the app: iron, bronze, silver, gold. */
-const METALS: Metal[] = [
-  { light: '#a79fc6', shade: '#746b96', edge: '#453d61' },
-  { light: '#e9b184', shade: '#b9774a', edge: '#74432a' },
-  { light: '#eceafa', shade: '#a9a6c9', edge: '#67638a' },
-  { light: '#ffe4ae', shade: '#eeb552', edge: '#9c6a28' },
-]
-const FACETS = ['#b79bff', '#7c4fe0', '#54309f', '#6b40cc', '#9a75f0', '#d8c9ff']
-
-function Shape({ points, fill }: { points: Point[]; fill: string }) {
-  return <path d={outline(points)} fill={fill} className="frame-shape" />
-}
-
-/** Draws one half and its mirror image, one lit and one in shade. */
-function Mirrored({ half, across, metal }: { half: Point[]; across: 'middle' | 'corner' | 'side'; metal: Metal }) {
-  const other = half.map(([x, y]): Point => (across === 'middle' ? [-x, y] : across === 'corner' ? [y, x] : [x, -y]))
-  const [first, second] = across === 'middle' ? [metal.shade, metal.light] : [metal.light, metal.shade]
-  return (
-    <>
-      <Shape points={half} fill={first} />
-      <Shape points={other} fill={second} />
-    </>
-  )
-}
-
-/** A feather or a thorn, pointing along `angle`. A negative width bends it the other way. */
-function Blade({ x, y, length, angle, width, metal }: { x: number; y: number; length: number; angle: number; width: number; metal: Metal }) {
-  const tip = `${length} ${-width * 0.7}`
-  const side = (bend: number) => `M0 0Q${length / 2} ${bend} ${tip}Q${length / 2} 0 0 0Z`
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
-      <path d={side(width < 0 ? -width : -width * 1.3)} fill={metal.light} className="frame-shape" />
-      <path d={side(width < 0 ? width * 1.3 : width)} fill={metal.shade} className="frame-shape" />
-    </g>
-  )
-}
-
-function Gem({ x = 0, y = 0, width, height, metal }: { x?: number; y?: number; width: number; height: number; metal: Metal }) {
-  const ring = (w: number, h: number): Point[] => [[0, -h], [w, -h * 0.35], [w, h * 0.35], [0, h], [-w, h * 0.35], [-w, -h * 0.35]]
-  const points = ring(width, height)
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path d={outline(ring(width * 1.3, height * 1.25))} fill={metal.edge} />
-      {points.map((point, i) => (
-        <path key={i} d={outline([[0, 0], point, points[(i + 1) % 6]])} fill={FACETS[i]} />
-      ))}
-      <path d={outline([[0, -height * 0.45], [width * 0.45, 0], [0, height * 0.45], [-width * 0.45, 0]])} fill="#a688f5" />
-    </g>
-  )
-}
-
-/** What the card's frame is made of, from the side facing the light to the side facing away. */
+/** One metal per rank: iron, bronze, silver, gold. Each goes from the side facing the light to the side facing away. */
 const TONES = [
   ['#aba5c2', '#867f9f', '#625b7b', '#454060'],
   ['#dba47d', '#b87d56', '#8b593c', '#61392a'],
@@ -229,65 +175,23 @@ export function MetalFrame({ level }: { level: number }) {
   )
 }
 
-/** Each rank's shield, as its right half. */
-const SHIELDS: Point[][] = [
-  [[0, -24], [20, -13], [20, 13], [0, 24]],
-  [[0, -23], [10, -28], [24, -23], [23, 4], [14, 20], [0, 31]],
-  [[0, -33], [6, -25], [17, -28], [24, -19], [21, 3], [14, 17], [0, 31]],
-  [[0, -28], [9, -23], [19, -27], [24, -16], [20, -1], [23, 8], [14, 19], [0, 34]],
-]
-
-const shrink = (points: Point[], by: number) => points.map(([x, y]): Point => [x * by, y * by])
-
-/** A shield around the level: iron, then bronze, then winged silver, then gold with a full spread of wings. */
+/** The crest in metal: every square is a bevelled bar, lit like the frame. */
 export function MetalBadge({ level }: { level: number }) {
   const rank = rankIndex(level)
-  const metal = METALS[rank]
-  const shield = SHIELDS[rank]
-  // Counts up from 0 within the rank.
-  const step = level - [1, 5, 11, 17][rank]
-  const feathers = rank === 3 ? 5 : rank === 2 ? (step >= 4 ? 4 : 3) : 0
-  const wing = Array.from({ length: feathers }, (_, i) => (
-    <Blade
-      key={i}
-      x={rank === 3 ? 14 : 15}
-      y={rank === 3 ? i * 2 - 3 : i * 3 - 5}
-      length={rank === 3 ? [step >= 1 ? 36 : 32, 29, 25, 23, 21][i] : (step >= 1 ? 25 : 22) - i * 2}
-      angle={rank === 3 ? -60 + i * 18 : -44 + i * 17}
-      width={8}
-      metal={metal}
-    />
-  ))
-  const field = shrink(shield, rank ? 0.78 : 0.8)
+  const squares = crestTurns(rank).map((turn) => {
+    const corners = (reach: number) =>
+      [0, 1, 2, 3].map((i): Point => {
+        const angle = ((turn + i * 90) * Math.PI) / 180
+        return [reach * Math.sin(angle), -reach * Math.cos(angle)]
+      })
+    return { outer: corners(CREST), inner: corners(CREST - [4, 3, 2.5, 2.25][rank]) }
+  })
   return (
     <>
-      {both(wing)}
-      {rank === 0 && step >= 3 ? both(<Blade x={16} y={0} length={14} angle={0} width={5} metal={metal} />) : null}
-      {rank === 1 && step >= 4 ? both(<Blade x={18} y={-8} length={18} angle={-32} width={6} metal={metal} />) : null}
-      {rank === 1 && step >= 5 ? both(<Blade x={12} y={12} length={19} angle={22} width={6} metal={metal} />) : null}
-      {rank === 2 && step >= 3 ? both(<Blade x={10} y={14} length={20} angle={32} width={-5} metal={metal} />) : null}
-      {rank === 3 ? both(<Blade x={8} y={18} length={22} angle={38} width={-6} metal={metal} />) : null}
-      <Mirrored half={shield} across="middle" metal={metal} />
-      <path d={outline([...field, ...field.map(([x, y]): Point => [-x, y]).reverse()])} fill="var(--violet-deep)" stroke={metal.edge} strokeWidth={1} />
-      {rank === 0 && step >= 1 ? both([-12, 12].map((y) => <circle key={y} cx={17.6} cy={y} r={1.5} fill={metal.edge} />)) : null}
-      {rank === 0 && step >= 2 ? (
-        <>
-          <Mirrored half={[[0, -31], [5, -22], [0, -17]]} across="middle" metal={metal} />
-          <Mirrored half={[[0, 31], [5, 22], [0, 17]]} across="middle" metal={metal} />
-        </>
-      ) : null}
-      {rank === 1 && step >= 1 ? both(<><circle cx={21} cy={-19} r={1.5} fill={metal.edge} /><circle cx={20} cy={2} r={1.5} fill={metal.edge} /></>) : null}
-      {rank === 1 && step >= 2 ? <Mirrored half={[[0, -35], [6, -26], [11, -25], [0, -16]]} across="middle" metal={metal} /> : null}
-      {rank === 1 && step >= 3 ? <Gem y={-24} width={3.5} height={5} metal={metal} /> : null}
-      {rank === 2 && step >= 2 ? <Gem y={-23} width={3.5} height={5} metal={metal} /> : null}
-      {rank === 2 && step >= 5 ? <Gem y={24} width={3} height={4} metal={metal} /> : null}
-      {rank === 3 ? (
-        <>
-          {step >= 3 ? <Mirrored half={[[0, -40], [4, -31], [10, -36], [12, -25], [5, -20], [0, -17]]} across="middle" metal={metal} /> : <Mirrored half={[[0, -36], [6, -27], [11, -24], [0, -16]]} across="middle" metal={metal} />}
-          <Gem y={-24} width={4} height={5.5} metal={metal} />
-          {step >= 2 ? <Gem y={26} width={3.5} height={4.5} metal={metal} /> : null}
-        </>
-      ) : null}
+      {squares.map(({ outer }, i) => <path key={i} d={outline(outer)} fill="var(--violet-deep)" />)}
+      {squares.map(({ outer, inner }, i) => (
+        <Bevel key={i} faces={outer.map((point, j): Face => [point, outer[(j + 1) % 4], inner[(j + 1) % 4], inner[j]])} tones={TONES[rank]} />
+      ))}
     </>
   )
 }

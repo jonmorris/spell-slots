@@ -115,12 +115,15 @@ for now; selling some of them is only an idea.
   their points, because a mirrored drawing would mirror its light too.
 - **It adds gold and metals.** Those colours belong to the frame and mean the
   level, so they are not used for buttons.
-- **The level at the top is a crest that changes shape with each rank.** A thin
-  border with small details was tried first, and at that size the upgrades were
-  hard to see. Now metal goes from an iron plate to a shield, a winged shield and a
-  gold one; the book from a bookmark to a closed book, an open one and a gold one;
-  and the astrolabe from a moon to a compass, a star and the sun. It reaches into
-  the bar's own padding, so the bar is no taller.
+- **The crest is a star that gains points at each rank.** It starts as one square
+  on its point, and each rank lays another square over it. The owner picked this
+  over an XP ring and rank stripes. Earlier crests were a different object for each
+  rank, such as a shield or an open book. They looked like separate pictures instead
+  of one thing growing, and their wings and rays crowded the XP bar.
+- **Each style draws the same star its own way.** Metal is bevelled bars, the book
+  cover is fine gold lines, and the astrolabe is solid points around a ring.
+- **The crest stays the same between ranks.** At that size, small changes only make
+  it busy. The frame on the level card shows every level.
 - **It never moves the card.** Every frame takes the same space at every level, so
   switching or levelling up shifts nothing below it.
 - **It is drawn in code, not images,** so it fits any width and text size.

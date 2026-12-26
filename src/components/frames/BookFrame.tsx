@@ -1,4 +1,5 @@
-import { AroundNumber, At, Corners, Crown, Diamond, GOLD, SOFT_GOLD, Line, Sides, Star, both, flipped } from './parts'
+import { rankIndex } from '../../game/config'
+import { AroundNumber, At, Corners, Crown, Diamond, SOFT_GOLD, Line, Sides, Star, both, crestTurns } from './parts'
 
 const NOTCH = 11
 
@@ -186,73 +187,17 @@ export function BookFrame({ level }: { level: number }) {
   )
 }
 
-const PAGE = { light: '#f3e6cd', shade: '#d9c39a', line: '#a98d5e' }
-
-/** A page of the open book, on the right. Each one further back reaches a little higher. */
-function Page({ back, fill }: { back: number; fill: string }) {
-  const top = -15 - back * 2.5
-  return <path d={`M0 ${top + 4}C10 ${top - 4} 22 ${top - 4} ${32 - back} ${top}V${20 - back * 2}C22 15 10 16 0 24Z`} fill={fill} stroke={PAGE.line} strokeWidth={0.6} />
-}
-
-/** The level sits here once the book is open. */
-const Plaque = () => (
-  <>
-    <path d="M0 -21L18 -8V10L0 23L-18 10V-8Z" fill={GOLD.dark} />
-    <path d="M0 -19.5L16.8 -7.4V9.4L0 21.5L-16.8 9.4V-7.4Z" fill={GOLD.main} />
-    <path d="M0 -17L14.8 -6.4V8.4L0 19L-14.8 8.4V-6.4Z" fill="var(--violet-deep)" />
-  </>
-)
-
-/** A bookmark, then a closed book, then an open one, then one with gold pages and a laurel. */
+/** The crest pressed into the cover: every square is a soft-cornered line, with a finer one inside it. */
 export function BookBadge({ level }: { level: number }) {
-  if (level < 5)
-    return (
-      <>
-        <path d="M-17 -27H17V29L0 18L-17 29Z" fill="var(--violet-deep)" stroke="#8f78d8" strokeWidth={1.5} strokeLinejoin="round" />
-        {level >= 2 ? <path d="M-13.5 -23.5H13.5V22.5L0 13.8L-13.5 22.5Z" fill="none" stroke="#8f78d8" strokeWidth={0.75} /> : null}
-        {level >= 3 ? <path d="M-20 -31H20V-25H-20Z" fill="#8f78d8" /> : null}
-        {level >= 4 ? <><Diamond y={-17} width={4} height={4} fill={GOLD.main} />{both(<Leaf x={3} y={-17} length={9} angle={0} width={2} fill={GOLD.main} />)}</> : null}
-      </>
-    )
-
-  if (level < 11)
-    return (
-      <g transform="translate(-3 1)">
-        {level >= 10 ? <path d="M6 24H13V37L9.5 33L6 37Z" fill="var(--tier-3)" /> : null}
-        <rect x={-19} y={-26} width={43} height={56} rx={2} fill={PAGE.shade} />
-        <path d="M-17 27.5H22.5M-17 29H22.5" stroke={PAGE.line} strokeWidth={0.6} />
-        <rect x={-23} y={-30} width={46} height={56} rx={3} fill="#4a3390" stroke={GOLD.dark} strokeWidth={1} />
-        <rect x={-23} y={-30} width={7} height={56} rx={2} fill="var(--violet)" />
-        {level >= 9 ? [-22, -12, 8, 18].map((y) => <rect key={y} x={-23.5} y={y - 1.5} width={8} height={3} fill={GOLD.main} />) : null}
-        <rect x={-13} y={-26} width={32} height={48} rx={1} fill="none" stroke={GOLD.main} strokeWidth={1} />
-        {level >= 7 ? <rect x={-10.5} y={-23.5} width={27} height={43} rx={1} fill="none" stroke={GOLD.main} strokeWidth={0.5} /> : null}
-        {level >= 6 ? <path d="M23 -30V-20L13 -30ZM23 26V16L13 26Z" fill={GOLD.light} /> : null}
-        {level >= 7 ? <Star x={3} y={-17} size={4.5} fill={GOLD.light} /> : null}
-        {level >= 8 ? <path d="M20.5 -4.5H26.5V3.5H20.5L18.5 -0.5Z" fill={GOLD.main} stroke={GOLD.dark} strokeWidth={0.75} /> : null}
-      </g>
-    )
-
-  const gold = level >= 17
-  const pages = gold ? 3 : level >= 15 ? 3 : level >= 13 ? 2 : 1
+  const rank = rankIndex(level)
+  const color = ['#8f78d8', SOFT_GOLD.main, SOFT_GOLD.main, SOFT_GOLD.light][rank]
+  const square = (half: number, radius: number) => ({ x: -half, y: -half, width: 2 * half, height: 2 * half, rx: radius })
+  const turns = crestTurns(rank).map((turn) => `rotate(${turn + 45})`)
   return (
     <>
-      {gold
-        ? both([-80, -62, -44, -26].map((angle, i) => <Leaf key={angle} x={4} y={-10} length={(level >= 18 ? 27 : 24) + i * 2} angle={angle} width={5} fill={i % 2 ? GOLD.light : GOLD.main} />))
-        : level >= 14
-          ? both([-72, -48].map((angle) => <Leaf key={angle} x={4} y={-10} length={25} angle={angle} width={4.5} fill={GOLD.main} />))
-          : null}
-      {both(<path d="M0 25C10 19 22 18 35 23V-13H31V18C22 14 10 15 0 21Z" fill={gold ? GOLD.main : 'var(--violet)'} stroke={gold ? GOLD.dark : 'var(--violet-deep)'} strokeWidth={0.75} />)}
-      {Array.from({ length: pages }, (_, i) => pages - 1 - i).map((back) => (
-        <g key={back}>
-          <Page back={back} fill={gold ? (back % 2 ? GOLD.dark : GOLD.light) : back % 2 ? PAGE.shade : PAGE.light} />
-          {flipped(<Page back={back} fill={gold ? (back % 2 ? GOLD.dark : GOLD.main) : PAGE.shade} />)}
-        </g>
-      ))}
-      {level >= 12 ? both(<path d="M20 -10C23 -11 26 -11 28.5 -10M21 -4C24 -5 26 -5 28.5 -4M21 2C24 1 26 1 28.5 2M21 8C24 7 26 7 28.5 8" fill="none" stroke={PAGE.line} strokeWidth={1} />) : null}
-      {level >= 16 ? <path d="M-3.5 20H3.5V35L0 31L-3.5 35Z" fill="var(--tier-3)" /> : null}
-      <Plaque />
-      {level >= 19 ? both(<Star x={29} y={-28} size={4.5} fill={GOLD.light} />) : null}
-      {level >= 20 ? <g transform="translate(0 -23) scale(0.85)"><Crown /></g> : null}
+      {turns.map((turn) => <rect key={turn} {...square(20.5, 4)} transform={turn} fill="var(--violet-deep)" />)}
+      {turns.map((turn) => <rect key={turn} {...square(20.5, 4)} transform={turn} fill="none" stroke={color} strokeWidth={1.5} />)}
+      {rank ? <circle r={16.5} fill="var(--violet-deep)" stroke={color} strokeWidth={0.75} /> : <rect {...square(17.5, 2)} transform={turns[0]} fill="none" stroke={color} strokeWidth={0.75} />}
     </>
   )
 }
