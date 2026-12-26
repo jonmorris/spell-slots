@@ -15,7 +15,7 @@ the other because the second builds the app again.
 | Check | What it catches |
 | --- | --- |
 | `npm test` | Broken rules: XP, levels, days, saves |
-| `verify-pwa.mjs` | Setup and casting not working, a day that doesn't change, older saves not opening, the app not installing or working offline |
+| `verify-pwa.mjs` | Setup and casting not working, a day that doesn't change, older saves not opening, a broken screen that goes blank or harms the save, the app not installing or working offline |
 | `verify:a11y` | Problems a scanner can see on every screen, tap areas under 44px, text cut off at double size, pop-ups that trap or lose the keyboard |
 | `verify:still` | Text that comes or goes after a tap and pushes the rest of the page |
 | `verify:privacy` | Anything sent off the device, new kinds of stored data, cookies, code hidden in a backup, leftovers after erasing |
@@ -99,7 +99,8 @@ These need real devices or a decision, so no pull request can finish them:
 
 - VoiceOver on an iPhone and TalkBack on an Android phone, through setup, a day and
   a level up.
-- A contact address on the privacy page that isn't a personal one.
+- A contact address that isn't a personal one, set in `src/contact.ts`. The privacy page and **Report a
+  problem** both use it, and neither shows until it is there.
 
 The preview on `github.io` has no address or security headers of its own: every site published
 there by the same account can read what the app saved in the same browser. Real characters

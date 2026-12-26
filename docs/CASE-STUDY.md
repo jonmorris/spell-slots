@@ -502,3 +502,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 13 | Made the whole level bar the Level up button |
 | 2026-12-26 | 13 | Moved the simulated people to a weekly run, and kept every other check on every change |
 | 2026-12-26 | 9 | Got the live site ready to share: a privacy page, a link picture, and debug buttons only on the preview |
+| 2026-12-26 | 9 | Gave crashes a calm screen that keeps the save, and people a way to report a problem that shows everything it includes |
