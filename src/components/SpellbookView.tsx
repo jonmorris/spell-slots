@@ -12,6 +12,7 @@ import { Campaigns } from './Campaigns'
 import { CantripShelf } from './CantripShelf'
 import { ThemedSpells } from './Challenges'
 import { Collections } from './Collections'
+import { QuestShelf } from './QuestShelf'
 import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
@@ -22,6 +23,7 @@ type Shelf = Place['shelf']
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],
   ['cantrips', 'Cantrips'],
+  ['quests', 'Quests'],
   ['tree', 'Skill tree'],
 ]
 
@@ -144,6 +146,8 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
       ) : null}
 
       {shelf === 'cantrips' ? <CantripShelf /> : null}
+
+      {shelf === 'quests' ? <QuestShelf /> : null}
 
       {shelf === 'tree' ? (
         <>

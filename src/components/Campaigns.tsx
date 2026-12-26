@@ -4,6 +4,7 @@ import { newId } from '../game/state'
 import { practiceDates } from '../game/practice'
 import type { Campaign, Milestone } from '../game/types'
 import { useGame } from '../store'
+import { InlineAdd } from '../ui/InlineAdd'
 import { Sheet } from '../ui/Sheet'
 import { SpellPicker } from './SpellPicker'
 
@@ -181,25 +182,5 @@ function MilestoneRow({ campaign, milestone: m, onChange, onRemove }: MilestoneR
         <button className="btn ghost small" onClick={onRemove}>Remove</button>
       </div>
     </details>
-  )
-}
-
-function InlineAdd({ label, onAdd }: { label: string; onAdd: (name: string) => void }) {
-  const [text, setText] = useState('')
-  return (
-    <form
-      className="inline-add"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (!text.trim()) return
-        onAdd(text)
-        setText('')
-      }}
-    >
-      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`${label}…`} aria-label={label} enterKeyHint="done" />
-      <button className="btn small" type="submit" disabled={!text.trim()}>
-        Add
-      </button>
-    </form>
   )
 }

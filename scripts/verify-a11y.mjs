@@ -296,6 +296,49 @@ async function wards() {
   await page.context().close()
 }
 
+/** Starting a quest from a template and from scratch, doing some of it, and changing it. */
+async function quests() {
+  const page = await open(saveAt(5))
+  await section(page, 'Spellbook').click()
+  await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
+  await button(page, 'New quest').click()
+  await scan(page, 'choosing a kind of quest')
+  await button(page, 'Start from scratch').click()
+  await button(page, 'Create quest').click()
+  await scan(page, 'a quest with something missing')
+  await button(page, 'Back').click()
+  await button(page, 'Plan a trip').click()
+  await scan(page, 'a question for a quest')
+  await button(page, 'Back').click()
+  await button(page, 'Shop for gifts').click()
+  for (const name of ['Grandma', 'Everyone at the climbing club']) {
+    await page.getByLabel('Add a person').fill(name)
+    await page.keyboard.press('Enter')
+  }
+  await scan(page, 'naming people for a quest')
+  await button(page, 'Next').click()
+  await scan(page, 'choosing tasks for a quest')
+  await button(page, 'Next').click()
+  await scan(page, 'a new quest before it is saved')
+  await button(page, 'Create quest').click()
+  await scan(page, 'the Quests page')
+  await section(page, 'Focus').click()
+  await button(page, 'Grandma: Choose a gift', true).click()
+  await scan(page, 'Focus with a quest')
+  await button(page, /Gift shopping · 1 of 6 done/).click()
+  await scan(page, 'the list of a quest')
+  for (const row of await page.locator('dialog .cantrip-main[aria-pressed=false]').all()) await row.scrollIntoViewIfNeeded()
+  while (await page.locator('dialog .cantrip-main[aria-pressed=false]').count()) await page.locator('dialog .cantrip-main[aria-pressed=false]').first().click()
+  await button(page, 'Done', true).click()
+  await page.getByText('Quest complete').waitFor()
+  await scan(page, 'Focus with a finished quest')
+  await section(page, 'Spellbook').click()
+  await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
+  await button(page, /^Gift shopping/).click()
+  await scan(page, 'a finished quest')
+  await page.context().close()
+}
+
 /** A rest day chosen for tomorrow, and one for today with something cast on it. */
 async function resting() {
   const page = await open(saveAt(5))
@@ -305,7 +348,7 @@ async function resting() {
   await page.locator('.segments').first().getByRole('button', { name: 'Today' }).click()
   await button(page, 'Make today a rest day').click()
   await scan(page, 'a rest day today')
-  await page.getByText('Cantrips and side quests').click()
+  await page.getByText('Cantrips and quests').click()
   await scan(page, 'a rest day with small things open')
   await section(page, 'Character').click()
   await button(page, /^Progress/).click()
@@ -413,7 +456,7 @@ async function focusKept() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), focusKept(), wards(), resting(), sharing(), screens(5), screens(20)])
+  await Promise.all([setup(), popups(), focusKept(), wards(), quests(), resting(), sharing(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

@@ -718,6 +718,48 @@ Starting points to test, none of them chosen by the owner:
 A finished one is stored as an extra, the record "Also done" used. If side quests are
 taken out, the history and XP stay right and no save has to be converted.
 
+## Quests
+
+`status: proposed` on 2026-12-26. The owner said "Let's try it" to the design, so it is on the
+preview site to judge. It has no log entry until they settle it.
+
+The owner wants something in the app that stands for a project, such as Christmas shopping
+with tasks for each person. What they said along the way, which the design follows:
+
+- No dungeon, and nobody's gift locked behind someone else's. A project is made for one
+  occasion, not something to repeat. So nothing in a quest is locked and it is only done once.
+- Building one needs a wizard that asks who you are shopping for, or a way to build it yourself.
+- Open tasks all show on the first tab in some form.
+- No Quests tab other than for managing them, and tasks are only completed on the first tab.
+
+Starting points to test, none of them chosen by the owner beyond trying them:
+
+- **One line for each quest, with its next task.** Twelve gifts would bury the day's spells.
+  The line opens the whole list, where any task can be done, so the order is only a suggestion.
+- **A ticked task stays on its line for a moment**, so a slip can be undone where it was made,
+  and a second tap can't tick the next one.
+- **No slot.** A slot for the whole quest hides what is left to do, and one for each task would
+  take a day's plan for small things. The side quest already worked this way, so it is now the
+  last line of the same list instead of a section of its own.
+- **XP has a limit, because a list can be as long as someone likes.** 2 for a task, for the
+  first three in a day with the side quest among them. Finishing gives 20 after work on 5
+  different days, and a day only counts towards one finish, the same as a campaign. That
+  averages 10 a day at most, as much as one spell. Doing everything now reaches level 20 in 165
+  days instead of 178, and two days out of three in 247 instead of 266.
+- **Editing can't complete a task.** The editor's list has no boxes, and the rules ignore a
+  finish date that comes from it. Removing the last open task does finish the quest, since
+  nothing is left to do.
+- **Set aside, not failed.** It leaves the first tab and waits, with no date on it.
+- **The templates are drafts**, in `src/game/quests.ts`. Each makes a list to change, and the
+  wizard ends in the same editor used later.
+
+The level 19 campaigns, projects split into milestones, are left as they are. Quests may
+replace them. Ready-made plans, such as a month without alcohol, are a separate idea and
+aren't built.
+
+A finished task is stored as an extra, like a side quest, so the history and XP stay right if
+quests are taken out.
+
 ## Choosing, preparing and editing spells (2026-12-25)
 
 The owner found choosing spells unintuitive everywhere. A spell vanished from

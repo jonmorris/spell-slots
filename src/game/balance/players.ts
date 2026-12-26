@@ -1,7 +1,8 @@
-import { HIGHEST_LIMIT, MAX_LEVEL, levelInfo } from '../config'
+import { FINISH_DAYS, HIGHEST_LIMIT, MAX_LEVEL, levelInfo } from '../config'
 import { CANTRIPS } from '../catalog'
 import { POINT_BOOKS, canOpen, openSpells } from '../books'
 import { addDays } from '../date'
+import { fromTemplate, openQuests, tasksOf, TEMPLATES } from '../quests'
 import { suggestedSideQuest } from '../sidequests'
 import { cantripLimit, capacity, castLimit, getDay, initialState, knownCantrips, levelReady, reducer, type Action } from '../state'
 import { isEarned, tiersAbove } from '../tiers'
@@ -21,6 +22,8 @@ export interface Player {
   /** Casts of each cantrip a day, up to its own limit. */
   cantripCasts: number
   sideQuest?: boolean
+  /** Keeps a quest going, doing as many of its tasks as pay beside a side quest, and finishing it as soon as that pays. */
+  quests?: boolean
   /** Prepares for tomorrow the evening before. */
   ahead?: boolean
   /** Which spells go up a tier as soon as they can. */
@@ -36,8 +39,8 @@ const ALL = 99
 
 export const EVERYTHING: Player = {
   name: 'Does everything',
-  about: 'fills every slot, every cantrip three times, a side quest, prepares for tomorrow',
-  prepares: ALL, casts: ALL, cantripCasts: 3, sideQuest: true, ahead: true, moving: 'half',
+  about: 'fills every slot, every cantrip three times, a side quest and two quest tasks, prepares for tomorrow',
+  prepares: ALL, casts: ALL, cantripCasts: 3, sideQuest: true, quests: true, ahead: true, moving: 'half',
 }
 export const TWO_THIRDS: Player = { ...EVERYTHING, name: 'Two days out of three', about: 'does everything, then takes a day off', restsEvery: 3 }
 export const LIGHT: Player = {
@@ -104,6 +107,14 @@ export function castCantrips(s: GameState, times: number): GameState {
 export const castSpells = (s: GameState, count = ALL): GameState =>
   run(s, ...getDay(s, s.today).items.slice(0, count).map((i): Action => ({ type: 'toggleItem', itemId: i.id })))
 
+/** Two tasks of a quest that takes the fewest days that pay for finishing it. */
+function quest(state: GameState): GameState {
+  const tasks = Array.from({ length: FINISH_DAYS * 2 }, (_, i) => `Task ${i}`)
+  const s = openQuests(state).length > 0 ? state : run(state, { type: 'saveQuest', quest: fromTemplate(TEMPLATES[1], ['Somewhere'], tasks) })
+  const [open] = openQuests(s)
+  return run(s, ...tasksOf(open).filter((t) => !t.doneOn).slice(0, 2).map((t): Action => ({ type: 'toggleTask', questId: open.id, taskId: t.id })))
+}
+
 export function playDay(state: GameState, player: Player, day: number, claims = true): GameState {
   let s = toDay(state, day)
   if (player.restsEvery && day % player.restsEvery === player.restsEvery - 1) return s
@@ -111,6 +122,7 @@ export function playDay(state: GameState, player: Player, day: number, claims = 
   s = castSpells(plan(knowCantrips(s), player, s.today), player.casts)
   s = castCantrips(s, player.cantripCasts)
   if (player.sideQuest) s = run(s, { type: 'takeSideQuest', name: suggestedSideQuest(s.today) }, { type: 'toggleSideQuest' })
+  if (player.quests) s = quest(s)
   if (player.ahead) s = plan(s, player, addDays(s.today, 1))
   if (player.repeats) s = repeatAll(s, player)
   while (claims && levelReady(s)) s = run(s, { type: 'claimLevel' })

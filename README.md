@@ -58,10 +58,15 @@ Bug reports go in GitHub issues.
 - **Side quests.** On trial. Focus offers one small optional thing, or you can write
   your own. It uses no slot, and there is one at a time and at most one done a day.
   Yours waits until you do it or drop it. Ignoring the suggestion costs nothing.
-- **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest,
+- **Quests.** On trial. For something you do once that takes a few tasks, such as gifts for
+  the family. Start one in the Spellbook: answer a question or two and get a list to change,
+  or write your own. Focus shows the next task of each, and a tap opens the rest, which you
+  can do in any order. They use no slot. Set one aside and it waits.
+- **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest or a quest's task,
+  for the first three of those in a day,
   2 each for the first three casts of a cantrip in a day,
   2 once a day for preparing at least one spell for tomorrow or making it a rest day,
-  20 for finishing a multi-day spell, challenge or campaign. Doing everything you prepared
+  20 for finishing a multi-day spell, challenge or campaign, or a quest worked on for 5 days or more. Doing everything you prepared
   for a day gives 5 more, however much or little that was, and every third day you do that
   gives 10 more, whether or not they are in a row. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
@@ -202,6 +207,7 @@ src/game/      the rules: pure functions and a reducer, no React
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
   share.ts     what goes on a picture of a win
+  quests.ts    quests, their templates and doing their tasks
   sidequests.ts the day's suggestion and the one taken on
   storage.ts   localStorage, and carrying older saves over
   tree.ts      the skill tree, worked out from the catalog, tiers and books

@@ -4,6 +4,7 @@ import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
 import { canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
+import { questsToday } from '../game/quests'
 import { currentSideQuest } from '../game/sidequests'
 import type { Item } from '../game/types'
 import type { Place } from '../place'
@@ -15,10 +16,10 @@ import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
 import { Orb } from './Orb'
 import { dayName, PrepareSheet } from './PrepareSheet'
+import { Quests } from './Quests'
 import { RepeatPicker } from './RepeatPicker'
 import { RestButton, RestDay } from './RestDay'
 import { SessionSheet } from './SessionSheet'
-import { SideQuest } from './SideQuest'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
 import { SubTabs } from './SubTabs'
@@ -102,6 +103,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   /** What needs no slot. */
   const small = (
     <>
+      <Quests />
       <section className="section" data-tier="0">
         <div className="section-head">
           <h2 className="section-title">Cantrips</h2>
@@ -118,7 +120,6 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
           </button>
         ) : null}
       </section>
-      <SideQuest />
     </>
   )
 
@@ -223,7 +224,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
           </section>
 
           {resting ? (
-            <SmallThings started={cantripsDone > 0 || currentSideQuest(state) !== null}>{small}</SmallThings>
+            <SmallThings started={cantripsDone > 0 || currentSideQuest(state) !== null || questsToday(state).length > 0}>{small}</SmallThings>
           ) : (
             <>
               {small}
@@ -306,7 +307,7 @@ function SmallThings({ started, children }: { started: boolean; children: ReactN
   const [open] = useState(started)
   return (
     <details className="section" open={open}>
-      <summary className="section-title">Cantrips and side quests</summary>
+      <summary className="section-title">Cantrips and quests</summary>
       {children}
     </details>
   )

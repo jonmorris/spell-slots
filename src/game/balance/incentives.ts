@@ -1,7 +1,8 @@
 import { ABILITIES } from '../abilities'
 import { CANTRIPS } from '../catalog'
-import { FINISH_DAYS, HIGHEST_LIMIT, MAX_LEVEL, PAID_CASTS, levelInfo } from '../config'
+import { FINISH_DAYS, HIGHEST_LIMIT, MAX_LEVEL, PAID_CASTS, PAID_TASKS, levelInfo } from '../config'
 import { addDays } from '../date'
+import { fromTemplate, TEMPLATES, tasksOf } from '../quests'
 import { suggestedSideQuest } from '../sidequests'
 import { capacity, getDay, newId, type Action } from '../state'
 import type { AbilityId, Campaign, GameState } from '../types'
@@ -63,6 +64,23 @@ function weekly(state: GameState, every: number): GameState {
     if (!c.doneOn && c.startedOn <= addDays(s.today, -6)) save({ ...c, milestones: c.milestones.map((m) => ({ ...m, byHand: true })) })
   }
   return s
+}
+
+/** Starts a quest with this many tasks and ticks some of them. */
+function tickQuest(state: GameState, tasks: number, ticked = tasks): GameState {
+  const quest = fromTemplate(TEMPLATES[1], [], Array.from({ length: tasks }, (_, i) => `Task ${i}`))
+  const s = run(state, { type: 'saveQuest', quest })
+  return run(s, ...tasksOf(s.quests[s.quests.length - 1]).slice(0, ticked).map((t): Action => ({ type: 'toggleTask', questId: quest.id, taskId: t.id })))
+}
+
+/** Ticks one task in each open quest a day. Each has a task for every day it needs before finishing pays. */
+function tickEach(state: GameState, atOnce: number): GameState {
+  const open = state.quests.filter((q) => !q.doneOn)
+  const s = open.length > 0 ? state : Array.from({ length: atOnce }).reduce<GameState>((x) => tickQuest(x, FINISH_DAYS, 0), state)
+  return run(s, ...s.quests.flatMap((q): Action[] => {
+    const next = tasksOf(q).find((t) => !t.doneOn)
+    return next ? [{ type: 'toggleTask', questId: q.id, taskId: next.id }] : []
+  }))
 }
 
 /** Easy ways someone might farm XP, each against an honest month. */
@@ -186,6 +204,24 @@ export function tricks(): Trick[] {
       id: 'repeats', name: 'Set every slot to repeat instead of preparing for tomorrow', level: MAX_LEVEL,
       ordinary: monthOfPlans(MAX_LEVEL, slots, slots, { ahead: true }),
       trick: monthOfPlans(MAX_LEVEL, slots, slots, { repeats: true }),
+    },
+    {
+      id: 'quest-tasks', name: 'Write a quest with 20 small tasks every day and tick them all', level: MAX_LEVEL,
+      ordinary: monthOf(MAX_LEVEL, (s) => tickQuest(s, PAID_TASKS)),
+      trick: monthOf(MAX_LEVEL, (s) => tickQuest(s, 20)),
+    },
+    {
+      id: 'quick-quests', name: 'Write a quest with one task, tick it and delete it, ten times a day', level: MAX_LEVEL,
+      ordinary: monthOf(MAX_LEVEL, (s) => tickQuest(s, PAID_TASKS)),
+      trick: monthOf(MAX_LEVEL, (state) => Array.from({ length: 10 }).reduce<GameState>((s) => {
+        const ticked = tickQuest(s, 1)
+        return run(ticked, { type: 'deleteQuest', questId: ticked.quests[ticked.quests.length - 1].id })
+      }, state)),
+    },
+    {
+      id: 'stacked-quests', name: 'Keep ten quests going at once and finish them all on the same day', level: MAX_LEVEL,
+      ordinary: monthOf(MAX_LEVEL, (s) => tickEach(s, PAID_TASKS)),
+      trick: monthOf(MAX_LEVEL, (s) => tickEach(s, 10)),
     },
     {
       id: 'side-quests', name: 'Do one side quest after another', level: MAX_LEVEL, ordinary: monthOf(MAX_LEVEL, oneQuest),

@@ -90,11 +90,13 @@ export interface CantripRecord extends Done {
   times?: number
 }
 
-/** Something done without a slot: a side quest, or a thing logged before "Also done" was removed. */
+/** Something done without a slot: a side quest, a quest's task, or a thing logged before "Also done" was removed. */
 export interface Extra {
   id: string
   name: string
   spellId: string | null
+  /** The quest it was a task of. */
+  questId?: string
 }
 
 export interface Day {
@@ -193,7 +195,7 @@ export interface Campaign {
 /** Something finished for good. Kept even when what earned it is deleted. */
 export interface Accomplishment {
   id: string
-  kind: 'goal' | 'challenge' | 'campaign' | 'book'
+  kind: 'goal' | 'challenge' | 'campaign' | 'book' | 'quest'
   sourceId: string
   name: string
   date: string
@@ -229,6 +231,30 @@ export interface Bought {
 export interface SideQuest {
   id: string
   name: string
+  doneOn: string | null
+}
+
+export interface QuestTask {
+  id: string
+  name: string
+  doneOn: string | null
+}
+
+export interface QuestGroup {
+  id: string
+  /** Such as the person a gift is for. Empty when the quest has only one list. */
+  name: string
+  tasks: QuestTask[]
+}
+
+/** Something done once that takes more than one task. On trial: see game/quests.ts. */
+export interface Quest {
+  id: string
+  name: string
+  startedOn: string
+  groups: QuestGroup[]
+  /** Set aside, so it isn't on today until the player brings it back. */
+  aside: boolean
   doneOn: string | null
 }
 
@@ -273,6 +299,7 @@ export interface GameState {
   earned: Earned[]
   bought: Bought[]
   sideQuest: SideQuest | null
+  quests: Quest[]
   settings: { reduceMotion: boolean; vibrate: boolean; sound: boolean; holdToCast: boolean; frame: FrameId }
   /** For testing: how many days ahead of the real date the app is. Never on a real save. */
   debugDays?: number

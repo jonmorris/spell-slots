@@ -8,13 +8,13 @@ export const MAX_LEVEL = 20
 
 /** What completing one of each thing gives. `spell` is for tier 1, and for a spell or ward without tiers. */
 /** `ahead` is once a day, for preparing for tomorrow, however many spells that is. */
-/** `extra` pays for a side quest, and for things logged before "Also done" was removed. */
+/** `extra` pays for a side quest or a quest's task, and for things logged before "Also done" was removed. */
 export const XP = { spell: 10, cantrip: 2, extra: 2, finish: 20, ahead: 2 }
 
 /** What a spell or ward gives at tiers 1, 2 and 3. Above that it stays at the last. */
 export const TIER_XP = [XP.spell, 12, 15]
 
-/** Different days a multi-day spell or a campaign has to be worked on before finishing it gives XP. */
+/** Different days a multi-day spell, a campaign or a quest has to be worked on before finishing it gives XP. */
 export const FINISH_DAYS = 5
 
 export const tierXp = (tier: number): number => TIER_XP[Math.min(Math.max(tier, 1), TIER_XP.length) - 1]
@@ -28,6 +28,9 @@ export const BONUS = { day: 5, third: 10 }
 /** How many casts of one cantrip give XP in a day. Later ones only count, so a cantrip can't out-earn a spell. */
 export const PAID_CASTS = 3
 
+/** How many side quests and quest tasks give XP in a day, all together. The rest only count, so a long list can't out-earn spells. */
+export const PAID_TASKS = 3
+
 /** The highest daily limit a cantrip can be given. Each starter cantrip's own limit is in the catalog. */
 export const HIGHEST_LIMIT = 10
 
@@ -39,8 +42,8 @@ export interface Level {
 }
 
 /* Filling every slot, half of them with spells that move up a tier when they can, casting
-   every cantrip as often as it pays, a side quest, preparing for tomorrow and finishing every
-   day reaches level 20 in about 180 days. cantrips.test.ts holds these totals to that. */
+   every cantrip as often as it pays, as many quest tasks as pay, preparing for tomorrow and
+   finishing every day reaches level 20 in about 165 days. cantrips.test.ts holds these totals to that. */
 // [level, slots, known cantrips, total XP]
 const ROWS: [number, number, number, number][] = [
   [1, 1, 2, 0], [2, 2, 2, 30], [3, 3, 2, 80], [4, 3, 3, 200], [5, 4, 3, 420],

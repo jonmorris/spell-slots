@@ -4,46 +4,48 @@ import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 
-/** One optional thing a day, suggested or the player's own. It uses no slot. */
+/** One optional thing a day, suggested or the player's own. It is the last line under Quests. */
 export function SideQuest() {
   const { state, dispatch } = useGame()
   const [writing, setWriting] = useState(false)
   const quest = currentSideQuest(state)
   const suggestion = suggestedSideQuest(state.today)
 
-  return (
-    <section className="section" data-tier="0" aria-label="Side quest">
-      <div className="section-head">
-        <h2 className="section-title">Side quest</h2>
-        {quest ? null : <span className="section-note">A small detour, no slot needed</span>}
-      </div>
-      {quest ? (
-        <div className={quest.doneOn ? 'cantrip done' : 'cantrip'}>
-          <button className="cantrip-main" aria-pressed={quest.doneOn !== null} onClick={() => dispatch({ type: 'toggleSideQuest' })}>
-            <span className="cantrip-box">{quest.doneOn ? <CheckIcon /> : null}</span>
+  if (quest)
+    return (
+      <div className={quest.doneOn ? 'cantrip quest-line done' : 'cantrip quest-line'}>
+        <button className="cantrip-main" aria-pressed={quest.doneOn !== null} onClick={() => dispatch({ type: 'toggleSideQuest' })}>
+          <span className="cantrip-box">{quest.doneOn ? <CheckIcon /> : null}</span>
+          <span className="quest-body">
             <span className="cantrip-name">{quest.name}</span>
+            <small>Side quest</small>
+          </span>
+        </button>
+        {quest.doneOn ? null : (
+          <button className="btn ghost small" aria-label={`Drop quest: ${quest.name}`} onClick={() => dispatch({ type: 'dropSideQuest' })}>
+            Drop
           </button>
-          {quest.doneOn ? null : (
-            <button className="btn ghost small" aria-label={`Drop quest: ${quest.name}`} onClick={() => dispatch({ type: 'dropSideQuest' })}>
-              Drop quest
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="card side-quest">
-          <p>{suggestion}</p>
-          <div className="card-actions">
-            <button className="btn small" onClick={() => dispatch({ type: 'takeSideQuest', name: suggestion })}>
-              Accept quest
-            </button>
-            <button className="btn ghost small" onClick={() => setWriting(true)}>
-              Write my own
-            </button>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
+    )
+
+  return (
+    <>
+      <div className="cantrip quest-line">
+        <span className="cantrip-box quest-suggested" />
+        <span className="quest-body">
+          <span className="cantrip-name">{suggestion}</span>
+          <small>Side quest, if you want one</small>
+        </span>
+        <button className="btn small" aria-label={`Accept quest: ${suggestion}`} onClick={() => dispatch({ type: 'takeSideQuest', name: suggestion })}>
+          Accept
+        </button>
+      </div>
+      <button className="btn ghost small" onClick={() => setWriting(true)}>
+        Write my own
+      </button>
       {writing ? <WriteSheet onClose={() => setWriting(false)} /> : null}
-    </section>
+    </>
   )
 }
 
