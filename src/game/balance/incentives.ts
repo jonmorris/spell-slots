@@ -63,6 +63,11 @@ export function tricks(): Trick[] {
   const cantrips = monthOf(MAX_LEVEL, (s) => castCantrips(knowCantrips(s), PAID_CASTS))
   const oneQuest = (s: GameState) => run(s, { type: 'takeSideQuest', name: suggestedSideQuest(s.today) }, { type: 'toggleSideQuest' })
 
+  const planning = monthOf(MAX_LEVEL, (s) => {
+    const own = run(s, ...(s.spells.length ? [] : [{ type: 'addSpell', spell: { name: 'Own' } } as Action]))
+    return run(own, { type: 'prepare', date: addDays(own.today, 1), spellId: own.spells[0].id })
+  })
+
   return [
     {
       id: 'campaigns', name: 'Make a campaign with one milestone, mark it done by hand, five times a day', level: campaigns,
@@ -144,10 +149,7 @@ export function tricks(): Trick[] {
     },
     {
       id: 'planning', name: 'Prepare tomorrow and clear it, over and over', level: MAX_LEVEL,
-      ordinary: monthOf(MAX_LEVEL, (s) => {
-        const own = run(s, ...(s.spells.length ? [] : [{ type: 'addSpell', spell: { name: 'Own' } } as Action]))
-        return run(own, { type: 'prepare', date: addDays(own.today, 1), spellId: own.spells[0].id })
-      }),
+      ordinary: planning,
       trick: monthOf(MAX_LEVEL, (state) => {
         const date = addDays(state.today, 1)
         const own = run(state, ...(state.spells.length ? [] : [{ type: 'addSpell', spell: { name: 'Own' } } as Action]))
@@ -155,6 +157,13 @@ export function tricks(): Trick[] {
           const ready = run(s, { type: 'prepare', date, spellId: own.spells[0].id })
           return run(ready, { type: 'unprepare', date, itemId: getDay(ready, date).items[0].id })
         }, own)
+      }),
+    },
+    {
+      id: 'resting', name: 'Choose to rest tomorrow and undo it, over and over', level: MAX_LEVEL, ordinary: planning,
+      trick: monthOf(MAX_LEVEL, (state) => {
+        const date = addDays(state.today, 1)
+        return run(state, ...[true, false, true, false, true].map((on): Action => ({ type: 'setRest', date, on })))
       }),
     },
     {

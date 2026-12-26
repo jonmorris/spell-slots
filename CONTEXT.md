@@ -96,6 +96,12 @@ A day when everything prepared for it was done, wards included. Adding something
 that doesn't undo it, and taking something off can bring it about.
 _Avoid_: Full day (a day with no free slots), perfect day, streak
 
+**Rest day**:
+A day the player chose to do nothing on, today or tomorrow. What was prepared and not
+done is set aside, and undoing the rest brings it back. It isn't a finished day, and
+doesn't get in the way of one.
+_Avoid_: Day off, skip, long rest (only a line on a finished day)
+
 **Mastery**:
 Enough practice that a spell may no longer need a slot.
 
@@ -179,7 +185,8 @@ The date and the large line under it, such as "1 of 3 spells cast".
 
 **Slot**:
 A spell slot as it is drawn: one box, holding a prepared spell. An **empty slot** has a
-dashed edge and says "Prepare a spell".
+dashed edge and says "Prepare a spell". It is only drawn while nothing is prepared. After
+that a plain "Prepare another" button takes its place.
 _Avoid_: Spell card
 
 **Orb**:

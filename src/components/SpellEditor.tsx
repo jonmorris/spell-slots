@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_TIERS } from '../game/config'
-import { freeSlots } from '../game/state'
+import { freeSlots, getDay } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { KindPicker } from './KindPicker'
@@ -63,7 +63,7 @@ export function SpellEditor({ spellId, onClose }: Props) {
   const [extras] = useState(
     () => spell !== null && Boolean(spell.notes || spell.cue || spell.fallback || spell.checklist.length || spell.goal || spell.tiers),
   )
-  const room = !spell && freeSlots(state, state.today) > 0
+  const room = !spell && freeSlots(state, state.today) > 0 && !getDay(state, state.today).rest
 
   return (
     <Sheet

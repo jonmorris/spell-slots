@@ -1106,10 +1106,6 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .slot > .slot-drop:hover { background: none; }
 :is(.slot-drop, button.slot):hover .slot-more { background: rgba(230, 222, 255, 0.16); }
 
-.pips { display: flex; gap: 6px; margin-bottom: 16px; }
-.pip { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-3); transition: background 200ms; }
-.pip.on { background: var(--tier-2); }
-
 .day-head + .pick-list { margin-top: 16px; }
 .sheet-actions.pinned { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
 .pick-search { width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--control); border: 1px solid var(--edge); background: var(--surface-2); }
@@ -1183,6 +1179,12 @@ progress { display: block; width: 100%; height: 4px; margin: 8px 0; accent-color
 .grid .grid-group .grid-name { color: var(--mark); font-weight: 500; }
 
 .ward-mark { width: 14px; height: 14px; margin: 0 4px -2px 0; stroke-width: 2; color: var(--tier-2); }
+/* A rest day: a moon, a line and two quiet buttons, with nothing to tick. */
+.rest-day { padding: 16px 0 8px; text-align: center; }
+.rest-day .moon { width: 72px; height: 72px; margin: 0 auto 16px; color: var(--tier-2); }
+.rest-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+.day-line:focus { outline: none; }
+
 .from-yesterday { margin-top: 0; margin-bottom: 24px; }
 .from-yesterday .slot-drop svg { width: 18px; height: 18px; }
 .kind { margin-bottom: 12px; }

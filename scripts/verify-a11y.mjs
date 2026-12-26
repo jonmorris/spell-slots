@@ -153,7 +153,7 @@ async function screens(level) {
   await button(page, 'Tomorrow').click()
   // At level 1 today's one spell has filled tomorrow.
   if (level > 1) {
-    await button(page, /^Prepare a spell/).click()
+    await button(page, 'Prepare another').click()
     await scan(page, at('preparing'))
     await page.keyboard.press('Escape')
   }
@@ -259,10 +259,27 @@ async function wards() {
   await scan(page, 'a harder ward')
   await page.keyboard.press('Escape')
   await section(page, 'Today').click()
-  await button(page, /^Prepare a spell/).click()
+  await button(page, 'Prepare another').click()
   await button(page, 'New spell').click()
   await button(page, 'Ward', true).click()
   await scan(page, 'preparing a new ward')
+  await page.context().close()
+}
+
+/** A rest day chosen for tomorrow, and one for today with something cast on it. */
+async function resting() {
+  const page = await open(saveAt(5))
+  await button(page, 'Tomorrow').click()
+  await button(page, 'Make tomorrow a rest day').click()
+  await scan(page, 'a rest day tomorrow')
+  await page.locator('.segments').first().getByRole('button', { name: 'Today' }).click()
+  await button(page, 'Make today a rest day').click()
+  await scan(page, 'a rest day today')
+  await page.getByText('Cantrips and side quests').click()
+  await scan(page, 'a rest day with small things open')
+  await section(page, 'Character').click()
+  await button(page, /^Progress/).click()
+  await scan(page, 'Progress with a rest day')
   await page.context().close()
 }
 
@@ -323,7 +340,7 @@ async function popups() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), popups(), wards(), screens(5), screens(20)])
+  await Promise.all([setup(), popups(), wards(), resting(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

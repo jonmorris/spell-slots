@@ -430,3 +430,4 @@ on, so wards got a branch with the same rules.
 | 2026-12-26 | 13 | Added a small buzz for casting, finishing the day and leveling up |
 | 2026-12-26 | 13 | Took cantrips out of the skill tree and let players write their own |
 | 2026-12-26 | 13 | Added a bonus for finishing what you prepared, that a missed day can't break |
+| 2026-12-26 | 13 | Added rest days, and stopped showing empty slots once a day has a spell |

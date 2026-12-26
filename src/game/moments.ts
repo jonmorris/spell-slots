@@ -11,9 +11,9 @@ export function momentOf(before: GameState, action: Action, after: GameState): M
     case 'claimLevel':
       return after.level > before.level ? 'levelUp' : null
     case 'toggleItem': {
-      const { items } = getDay(after, after.today)
+      const { items, rest } = getDay(after, after.today)
       if (!items.find((i) => i.id === action.itemId)?.done) return null
-      return items.every((i) => i.done) ? 'dayDone' : 'cast'
+      return !rest && items.every((i) => i.done) ? 'dayDone' : 'cast'
     }
     case 'holdLate':
       return wardsToMark(after).find((i) => i.id === action.itemId)?.done ? 'cast' : null
