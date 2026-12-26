@@ -46,7 +46,6 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
   const mastery = abilityOn(state, 'mastery')
   const records = abilityOn(state, 'records')
   const reviews = masteryReviews(state).length
-  const pending = today.items.filter((i) => !i.done)
 
   const onImport = async (file: File) => {
     try {
@@ -125,18 +124,8 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 </Select>
               </div>
             ) : null}
-            {today.items.length > planLimit(state) && pending.length > 0 ? (
-              <div>
-                <p className="section-note block">You’ve prepared more than this for today. Remove any you want to drop.</p>
-                {pending.map((i) => (
-                  <div className="planned-row" key={i.id}>
-                    <span>{i.name}</span>
-                    <button className="btn ghost small" onClick={() => dispatch({ type: 'unprepare', date: state.today, itemId: i.id })}>
-                      Remove
-                    </button>
-                  </div>
-                ))}
-              </div>
+            {today.items.length > planLimit(state) && today.items.some((i) => !i.done) ? (
+              <p className="section-note block">You’ve prepared more than this for today. They all stay unless you put one back.</p>
             ) : null}
             <Switch
               label="Reduce motion"

@@ -1461,3 +1461,33 @@ like a pretty short message". It is on trial, and the rest is `status: proposed`
 The lines and rules are in `src/game/cheers.ts`. To take it out, delete that file, its test,
 `cheer` on `Item` and in `backup.ts`, and whatever then fails to build. Lines already in saves
 are ignored.
+
+## Each section has one job (2026-12-26)
+
+The owner set this as a rule: "Tasks only get completed on the today tab". Then: "Spellbook
+is for management", and "Character is for meta and settings". Minutes later the Today tab
+was given a new name, Focus, which is used here.
+
+| Section | What it is for | What stays out |
+| --- | --- | --- |
+| Focus | Planning today and tomorrow, and doing it. The only place anything is marked done | |
+| Spellbook | Managing: writing, editing, choosing, preparing, archiving | Anything that marks something done |
+| Character | Meta and settings: level, progress, abilities, how the app behaves | Anything that marks something done, or changes a day |
+
+It holds for whatever is added later. Quests and campaigns, if they are built, can be
+started and edited in the Spellbook, and their tasks are ticked on Focus.
+
+Something can still finish by itself because of a cast on Focus, as a challenge does.
+
+What changed to fit, all Claude's calls:
+
+- A campaign's milestone has no **Mark done** any more. It finishes when its spells are cast,
+  so a milestone needs at least one spell. Ones already marked done stay done.
+- A multi-day spell is finished on Focus: when its total is reached, or later from the ⋯ of
+  the prepared spell. The Spellbook says so. The cost is that finishing late means preparing
+  it first, and it gives its slot back.
+- Settings no longer takes spells off today when the limit is lowered.
+
+Challenges are started and left on Character, and mastery reviews are answered there. Both
+are managing, but the owner chose to put them there (see *Progress is in one place*), so
+moving them is a question for the owner.

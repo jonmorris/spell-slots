@@ -394,6 +394,11 @@ The owner also wanted a cast to sometimes say "good job", or that you're being c
 On trial, about one cast in five leaves two or three words on its card. The lines that count
 days only count what was done, and wards never get a count.
 
+Planning how projects might work raised the question of where their tasks get ticked off.
+The owner answered it for the whole app: things are completed only on the first tab, Focus,
+the Spellbook is for managing, and Character is for meta and settings. Checking the app
+against that found two buttons in the Spellbook that could finish something, and both went.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -452,3 +457,4 @@ days only count what was done, and wards never get a count.
 | 2026-12-26 | 13 | Closed three ways to farm XP and rearranged what levels give |
 | 2026-12-26 | 13 | Tried an occasional kind word on a spell once it's cast |
 | 2026-12-26 | 13 | Replaced the first sounds with one the owner picked for each moment |
+| 2026-12-26 | 13 | Gave each section one job, with everything completed on Focus |

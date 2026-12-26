@@ -3,7 +3,7 @@ import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
 import { goalReached } from '../game/longterm'
 import { canSwap, freeSlots, getDay, isOpen, preparedLater, spellNote, targetLabel } from '../game/state'
-import type { Spell } from '../game/types'
+import type { GameState, Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
 import { RepeatPicker } from './RepeatPicker'
@@ -15,12 +15,14 @@ interface SpellSheetProps {
   progress?: string
   /** Opened from the skill tree, where an archived spell goes back to being one to add. */
   onTree?: boolean
+  /** Opened from Today, the only place anything is finished. */
+  onToday?: boolean
   onEdit: () => void
   onClose: () => void
 }
 
 /** What you can do with a saved spell. Editing is one of the choices, not what a tap does. */
-export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSheetProps) {
+export function SpellSheet({ spell, progress, onTree, onToday, onEdit, onClose }: SpellSheetProps) {
   const { state, dispatch } = useGame()
   const about = [spell.ward ? 'Ward' : null, progress, targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · ')
   const usable = isOpen(spell)
@@ -43,17 +45,9 @@ export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSh
           {spell.learned ? 'This is a cantrip now, so it needs no slot.' : spell.archived ? 'This is archived. Restore it to use it again.' : 'This is finished.'}
         </p>
       )}
-      {/* Today asks when a session reaches the total. This is for finishing it any time after. */}
-      {usable && abilityOn(state, 'goals') && goalReached(state, spell) ? (
-        <button
-          className="btn wide gap-top"
-          onClick={() => {
-            dispatch({ type: 'finishGoal', spellId: spell.id })
-            onClose()
-          }}
-        >
-          Mark finished
-        </button>
+      {usable && onToday ? <MarkFinished spell={spell} onDone={onClose} /> : null}
+      {usable && !onToday && canFinish(state, spell) ? (
+        <p className="section-note block">It has reached its total. To finish it, prepare it for today, then choose Mark finished from its ⋯ there.</p>
       ) : null}
       <button className="btn ghost wide gap-top" onClick={onEdit}>
         {spell.ward ? 'Edit ward' : 'Edit spell'}
@@ -73,6 +67,25 @@ export function SpellSheet({ spell, progress, onTree, onEdit, onClose }: SpellSh
       )}
       {onTree && !spell.learned ? <p className="section-note block">Its progress is kept if you add it again.</p> : null}
     </Sheet>
+  )
+}
+
+const canFinish = (state: GameState, spell: Spell) => abilityOn(state, 'goals') && !spell.goal?.finishedOn && goalReached(state, spell)
+
+/** Today asks when a session reaches the total. This is for finishing it any time after. */
+export function MarkFinished({ spell, onDone }: { spell: Spell; onDone: () => void }) {
+  const { state, dispatch } = useGame()
+  if (!canFinish(state, spell)) return null
+  return (
+    <button
+      className="btn wide gap-top"
+      onClick={() => {
+        dispatch({ type: 'finishGoal', spellId: spell.id })
+        onDone()
+      }}
+    >
+      Mark finished
+    </button>
   )
 }
 

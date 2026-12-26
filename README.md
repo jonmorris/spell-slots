@@ -37,6 +37,8 @@ Bug reports go in GitHub issues.
   Casting a spell leaves it in the Spellbook to prepare again; archive it when
   you are finished with it. Days you don't do something are never counted or
   shown.
+- **A place for each job.** Things are done, and marked done, only on Focus, the first tab. The Spellbook
+  is for managing what you do, and Character is for you, your progress and your settings.
 - **Unplanned things.** Prepare them for today and cast them like any other
   spell. Nothing is logged without being prepared.
 - **Rituals.** A spell can carry a list of things to get ready. It can be cast
