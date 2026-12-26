@@ -201,8 +201,8 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
                 <button className="btn ghost small" onClick={() => setResetting(true)}>Start over</button>
               )}
             </div>
-            <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
             {importError ? <p className="section-note block" role="alert">That file isn’t a Spell Slots backup, or it’s damaged. Choose another one.</p> : null}
+            <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
           </section>
 
           {PREVIEW ? <Debug /> : <TestEnd />}
