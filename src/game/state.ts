@@ -1,6 +1,6 @@
 import { ABILITIES, abilityOn } from './abilities'
 import { cantripById, HIGHER } from './catalog'
-import { CONFIG_VERSION, MAX_TIERS, MAX_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
+import { CONFIG_VERSION, HIGHEST_LIMIT, MAX_TIERS, PAID_CASTS, SUGGEST_AFTER, XP, levelForXp, levelInfo } from './config'
 import { VARIATIONS } from './interests'
 import { ASK_AGAIN, isEligible } from './mastery'
 import { addDays, dayKey, daysBetween, formatDay } from './date'
@@ -52,7 +52,7 @@ export function initialState(now = Date.now()): GameState {
     spells: [],
     cantrips: [],
     savedCantrips: [],
-    repeats: {},
+    castLimits: {},
     days: { [today]: emptyDay(today) },
     xp: 0,
     balance: CONFIG_VERSION,
@@ -100,9 +100,9 @@ const enrolledOnDate = (e: Enrollment, date: string) =>
 /** Cantrips that are still known, counted against the limit. */
 export const knownCantrips = (state: GameState) => state.cantrips.filter((e) => e.endsOn === null)
 
-/** Whether a cantrip can be cast more than once a day. One learned from a spell can't until the player says so. */
-export const canRepeat = (state: GameState, cantripId: string): boolean =>
-  state.repeats[cantripId] ?? cantripById(cantripId)?.repeats ?? false
+/** How many times a day a cantrip can be cast. One learned from a spell starts at once. */
+export const castLimit = (state: GameState, cantripId: string): number =>
+  state.castLimits[cantripId] ?? cantripById(cantripId)?.limit ?? 1
 
 /** How many times a cantrip was cast on its day. */
 export const timesCast = (c: CantripRecord): number => (c.done ? (c.times ?? 1) : 0)
@@ -336,7 +336,7 @@ export type Action =
   | { type: 'toggleCantrip'; cantripId: string; now?: number }
   /** Takes back one cast of a cantrip. */
   | { type: 'uncastCantrip'; cantripId: string }
-  | { type: 'setRepeats'; cantripId: string; on: boolean }
+  | { type: 'setCastLimit'; cantripId: string; limit: number }
   | { type: 'enroll'; cantripId: string; option?: string | null }
   /** `keep` leaves a learned one as a cantrip that is off, instead of a spell again. */
   | { type: 'unenroll'; cantripId: string; keep?: boolean }
@@ -384,8 +384,7 @@ export function xpEntries(state: GameState, date: string): XpEntry[] {
     ...day.items.filter((i) => i.done).map((i) => ({ id: i.id, name: [i.name, i.target].filter(Boolean).join(' · '), xp: XP.spell })),
     ...day.cantrips.filter((c) => c.done).map((c) => {
       const times = timesCast(c)
-      // A day from before there was a limit can have more, and those were never paid for.
-      return { id: c.cantripId, name: times > 1 ? `${c.name} · ${times} times` : c.name, xp: XP.cantrip * Math.min(times, MAX_CASTS) }
+      return { id: c.cantripId, name: times > 1 ? `${c.name} · ${times} times` : c.name, xp: XP.cantrip * Math.min(times, PAID_CASTS) }
     }),
     ...day.extras.map((x) => ({ id: x.id, name: x.name, xp: XP.extra })),
     ...finished.map((a) => ({ id: a.id, name: `Finished ${a.name}`, xp: XP.finish })),
@@ -590,7 +589,7 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
     askAfter: null,
   })
   // It starts as once a day, whatever was chosen if it was a cantrip before.
-  const next = enroll({ ...learned, repeats: { ...learned.repeats, [spellId]: false } }, spellId, { notToday: castToday })
+  const next = enroll({ ...learned, castLimits: { ...learned.castLimits, [spellId]: 1 } }, spellId, { notToday: castToday })
 
   // It leaves the days it is a cantrip on. Before that, it keeps the slot it has.
   const startsOn = next.cantrips.find((e) => e.cantripId === spellId)!.startsOn
@@ -853,15 +852,17 @@ function apply(state: GameState, action: Action): GameState {
       return mapItems(state, addDays(state.today, -1), action.itemId, (i) => (i.ward ? { ...i, closed: true } : i))
 
     case 'toggleCantrip': {
-      const repeats = canRepeat(state, action.cantripId)
-      return castTimes(state, action.cantripId, (n) => (repeats ? Math.max(n, Math.min(n + 1, MAX_CASTS)) : n === 0 ? 1 : n - 1), action.now ?? Date.now())
+      const limit = castLimit(state, action.cantripId)
+      return castTimes(state, action.cantripId, (n) => (limit > 1 ? Math.max(n, Math.min(n + 1, limit)) : n === 0 ? 1 : n - 1), action.now ?? Date.now())
     }
 
     case 'uncastCantrip':
       return castTimes(state, action.cantripId, (n) => n - 1, Date.now())
 
-    case 'setRepeats':
-      return { ...state, repeats: { ...state.repeats, [action.cantripId]: action.on } }
+    case 'setCastLimit': {
+      const limit = Math.min(HIGHEST_LIMIT, Math.max(1, Math.round(action.limit)))
+      return { ...state, castLimits: { ...state.castLimits, [action.cantripId]: limit } }
+    }
 
     case 'enroll': {
       const entry = cantripById(action.cantripId)

@@ -7,8 +7,8 @@ export interface CatalogEntry {
   finish?: string
   /** Bounded template choices. The first is the default. */
   options?: string[]
-  /** A cantrip that starts out castable more than once a day. The player can change it. */
-  repeats?: boolean
+  /** How many times a day a cantrip can be cast, until the player changes it. Once if left out. */
+  limit?: number
 }
 
 /** A spell that has to be earned. `needs` is the only place that says how. */
@@ -40,10 +40,10 @@ export const BOOKS: Book[] = [
     id: 'vitality',
     name: 'Vitality',
     cantrips: [
-      { id: 'water', name: 'Drink a glass of water', repeats: true },
-      { id: 'stretch', name: 'Stretch for five minutes', repeats: true },
-      { id: 'short-walk', name: 'Walk for five minutes', repeats: true },
-      { id: 'floss', name: 'Floss' },
+      { id: 'water', name: 'Drink a glass of water', limit: 8 },
+      { id: 'stretch', name: 'Stretch for five minutes', limit: 3 },
+      { id: 'short-walk', name: 'Walk for five minutes', limit: 3 },
+      { id: 'floss', name: 'Floss', limit: 2 },
       { id: 'no-phone', name: 'Keep your phone out of bed', finish: 'Phone left out of reach for the night' },
     ],
     spells: [
@@ -82,7 +82,7 @@ export const BOOKS: Book[] = [
     name: 'Hearth',
     cantrips: [
       { id: 'bed', name: 'Make the bed' },
-      { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', repeats: true },
+      { id: 'dishes', name: 'Do the dishes', finish: 'Sink empty', limit: 3 },
     ],
     spells: [
       { id: 'dinner', name: 'Cook dinner at home' },
@@ -103,8 +103,8 @@ export const BOOKS: Book[] = [
     id: 'knowledge',
     name: 'Knowledge',
     cantrips: [
-      { id: 'read-page', name: 'Read one page', repeats: true },
-      { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written' },
+      { id: 'read-page', name: 'Read one page', limit: 5 },
+      { id: 'good-thing', name: 'Write down one good thing', finish: 'One line written', limit: 3 },
     ],
     spells: [
       { id: 'read', name: 'Read 10 pages' },
@@ -126,7 +126,7 @@ export const BOOKS: Book[] = [
   {
     id: 'kinship',
     name: 'Kinship',
-    cantrips: [{ id: 'text-friend', name: 'Text a friend', repeats: true }],
+    cantrips: [{ id: 'text-friend', name: 'Text a friend', limit: 3 }],
     spells: [
       { id: 'call-family', name: 'Call someone in your family' },
       { id: 'friend-plans', name: 'Make plans with a friend', finish: 'A day picked' },
@@ -158,9 +158,9 @@ export const BOOKS: Book[] = [
 
 /** No longer suggested, but still known to anyone who picked them. */
 export const RETIRED_CANTRIPS: CatalogEntry[] = [
-  { id: 'flashcards', name: 'Review flashcards', finish: 'Every card in the set reviewed', options: ['5 cards', '10 cards'] },
-  { id: 'counters', name: 'Wipe the kitchen counters' },
-  { id: 'dishwasher', name: 'Empty the dishwasher', finish: 'Everything put away' },
+  { id: 'flashcards', name: 'Review flashcards', finish: 'Every card in the set reviewed', options: ['5 cards', '10 cards'], limit: 3 },
+  { id: 'counters', name: 'Wipe the kitchen counters', limit: 3 },
+  { id: 'dishwasher', name: 'Empty the dishwasher', finish: 'Everything put away', limit: 2 },
 ]
 
 export const CANTRIPS = BOOKS.flatMap((b) => b.cantrips)
