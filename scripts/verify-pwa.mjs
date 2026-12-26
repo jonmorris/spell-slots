@@ -2,7 +2,9 @@
 // a PWA, runs with the network switched off, and rolls the day over on its own.
 // Run: npm run build && npm run verify
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
 
 const PORT = 4179
@@ -23,10 +25,10 @@ const server = spawn('npx', ['vite', 'preview', '--port', String(PORT)], {
   detached: false,
 })
 
-async function waitForServer(attempts = 40) {
+async function waitForServer(attempts = 40, url = ORIGIN) {
   for (let i = 0; i < attempts; i++) {
     try {
-      const res = await fetch(ORIGIN)
+      const res = await fetch(url)
       if (res.ok) return
     } catch {
       // not up yet
@@ -109,6 +111,51 @@ try {
     check('the cantrip is back, unfinished', after.days[after.today].cantrips.length === 1 && !after.days[after.today].cantrips[0].done)
     check('no page errors', errors.length === 0)
     await context.close()
+  }
+
+  /* ---------- a refresh brings in a new version ---------- */
+  {
+    // A copy of the build that can be changed, as a deploy would.
+    const site = mkdtempSync(join(tmpdir(), 'spell-slots-'))
+    cpSync('dist', site, { recursive: true })
+    const port = PORT + 1
+    // Not through npx, which would leave the server running when it is stopped.
+    const copy = spawn('node_modules/.bin/vite', ['preview', '--port', String(port), '--strictPort', '--outDir', site], { stdio: 'ignore' })
+    const deploy = (name) => {
+      const edit = (file, from, to) => writeFileSync(join(site, file), readFileSync(join(site, file), 'utf8').replace(from, to))
+      edit('index.html', /<title>.*<\/title>/, `<title>${name}</title>`)
+      edit('sw.js', /(url:"index\.html",revision:")[^"]*/, `$1${name}`)
+    }
+    const context = await browser.newContext()
+    try {
+      const url = `http://localhost:${port}${BASE}`
+      await waitForServer(40, url)
+      const page = await context.newPage()
+      let loads = 0
+      page.on('load', () => loads++)
+      await page.goto(url, { waitUntil: 'networkidle' })
+      await page.waitForFunction(() => navigator.serviceWorker.controller)
+      await page.waitForTimeout(500)
+      check('a first visit loads once', loads === 1)
+
+      deploy('second')
+      await page.reload()
+      check('one refresh shows the new version', await page.waitForFunction(() => document.title === 'second', null, { timeout: 8000 }).then(() => true, () => false))
+      await page.waitForTimeout(500)
+      check('and loads it only once', loads === 3)
+
+      deploy('third')
+      await page.reload()
+      await page.keyboard.press('Tab')
+      await page.waitForTimeout(3000)
+      check('a new version never reloads the app while it is in use', loads === 4 && (await page.title()) === 'second')
+      await page.reload()
+      check('and shows on the next refresh', (await page.title()) === 'third')
+    } finally {
+      await context.close()
+      copy.kill()
+      rmSync(site, { recursive: true, force: true })
+    }
   }
 
   /* ---------- setup always ends on Today ---------- */
@@ -232,6 +279,7 @@ try {
     await page.reload({ waitUntil: 'networkidle' })
     const ahead = await read(page)
     check('two debug days stay ahead of the real date', Math.round((Date.parse(ahead.today) - Date.parse(before.today)) / 864e5) === 2)
+    await section(page, 'Today').click()
     check('Today is empty again on the new day', await page.getByText('Your spellbook is open').isVisible())
     await page.getByRole('button', { name: /^Same as/ }).first().click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
@@ -315,6 +363,7 @@ try {
     saved.days[saved.today].items = [item('now', false)]
     await page.evaluate((s) => localStorage.setItem('spell-slots/v2', JSON.stringify(s)), saved)
     await page.reload({ waitUntil: 'networkidle' })
+    await section(page, 'Today').click()
     const offer = page.getByRole('group', { name: 'Ready for Walk 20 minutes?' })
     check('four days are not enough', (await offer.count()) === 0)
     await page.getByRole('button', { name: /^Walk 10 minutes/ }).click()

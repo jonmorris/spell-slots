@@ -115,15 +115,15 @@ for now; selling some of them is only an idea.
   their points, because a mirrored drawing would mirror its light too.
 - **It adds gold and metals.** Those colours belong to the frame and mean the
   level, so they are not used for buttons.
-- **The level at the top is a crest that changes shape with each rank.** A thin
-  border with small details was tried first, and at that size the upgrades were
-  hard to see. Crests that also gained details at every level came next, and the
-  owner asked for them to be simpler. Now there is one plain shape for each rank, with a thin
-  edge, and only the number changes in between: the card's frame shows each level.
-  Metal goes from an iron plate to a shield, a winged shield and a crowned gold one;
-  the book from a bookmark to a closed book, an open one and a gold one; and the
-  astrolabe from a moon to a compass, a star and the sun. It reaches into the bar's
-  own padding, so the bar is no taller.
+- **The crest is a star that gains points at each rank.** It starts as one square
+  on its point, and each rank lays another square over it. The owner picked this
+  over an XP ring and rank stripes. Earlier crests were a different object for each
+  rank, such as a shield or an open book. They looked like separate pictures instead
+  of one thing growing, and their wings and rays crowded the XP bar.
+- **Each style draws the same star its own way.** Metal is bevelled bars, the book
+  cover is fine gold lines, and the astrolabe is solid points around a ring.
+- **The crest stays the same between ranks.** At that size, small changes only make
+  it busy. The frame on the level card shows every level.
 - **It never moves the card.** Every frame takes the same space at every level, so
   switching or levelling up shifts nothing below it.
 - **It is drawn in code, not images,** so it fits any width and text size.
@@ -914,3 +914,22 @@ Simulated users stumbled on these. Asked whether to fix all four or some, the ow
 - The tree says "10 days of tier 2" instead of "After 10 days", which sounded like waiting.
   "Do it on 10 days" was suggested first, but under a locked spell it seems to mean that
   spell, not the one before it.
+
+## A refresh keeps your place (2026-12-26)
+
+The owner said refreshing "doesn't reliably react": it landed partway down, or jumped
+from another section to Today. Two things caused it. The section was only held in memory,
+so every refresh went back to Today, and the browser then put the old section's scroll
+position back on Today.
+
+- A refresh stays on the same section and sub-tab, and starts at the top. The place is in
+  `src/place.ts`, stored for that visit only.
+- Opening the app any other way still starts on Today, and tapping a section still opens
+  its first sub-tab.
+- A refresh also shows the newest version. The saved copy opens at once, so the app works
+  offline, and the new one used to appear only on the refresh after that. Now it loads as
+  soon as it arrives, unless someone has already tapped or typed. Then it waits for the
+  next refresh, because loading it could lose what they were typing.
+- Pulling down refreshes, as in other Android apps. A rule meant to stop it was set where
+  Chrome 140 and later ignore it, so it worked by accident. It stays off while a pop-up is
+  open, for the same reason as above.

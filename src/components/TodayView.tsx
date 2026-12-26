@@ -5,6 +5,7 @@ import { addDays, formatLong } from '../game/date'
 import { cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
 import type { Item } from '../game/types'
+import type { Place } from '../place'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
@@ -42,11 +43,17 @@ const dayLine = (items: Item[]) => {
   return items.some((i) => i.ward) ? `${done} of ${total} done` : `${done} of ${total} spell${total === 1 ? '' : 's'} cast`
 }
 
-export function TodayView({ openCantrips }: { openCantrips: () => void }) {
+interface TodayViewProps {
+  day: Place['day']
+  onDay: (day: Place['day']) => void
+  openCantrips: () => void
+}
+
+export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   const { state, dispatch } = useGame()
   const day = getDay(state, state.today)
   const tomorrow = addDays(state.today, 1)
-  const [ahead, setAhead] = useState(false)
+  const ahead = shown === 'tomorrow'
   const [preparing, setPreparing] = useState(false)
   const [swapping, setSwapping] = useState<Item | null>(null)
   const [casting, setCasting] = useState<string | null>(null)
@@ -89,8 +96,8 @@ export function TodayView({ openCantrips }: { openCantrips: () => void }) {
       <SubTabs
         section="Today"
         pages={[['today', 'Today'], ['tomorrow', 'Tomorrow', planned.items.length]]}
-        value={ahead ? 'tomorrow' : 'today'}
-        onChange={(id) => setAhead(id === 'tomorrow')}
+        value={shown}
+        onChange={onDay}
       />
 
       {ahead ? (

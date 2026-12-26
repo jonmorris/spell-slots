@@ -50,6 +50,8 @@ html, body, #root { height: 100%; }
 
 /* Keeps what has focus out from under the bars at the top and bottom. */
 html { scroll-padding: 6rem 0 7rem; }
+/* Pulling down refreshes the app, but not from a pop-up, where it would lose what was typed. */
+html:has(dialog[open]) { overscroll-behavior-y: none; }
 
 body {
   margin: 0;
@@ -61,7 +63,6 @@ body {
   font-size: 1rem;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
 }
 
 button, input, textarea, select {

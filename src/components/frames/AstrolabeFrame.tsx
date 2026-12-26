@@ -1,5 +1,5 @@
 import { MAX_LEVEL, rankIndex } from '../../game/config'
-import { AroundNumber, Corners, Crown, Diamond, SOFT_GOLD, Line, Star, both, outline, type Point } from './parts'
+import { AroundNumber, Corners, Crown, Diamond, SOFT_GOLD, Line, Star, both, outline, type Point, CREST, crestTurns } from './parts'
 
 /** A point this far from the middle, turned clockwise from the top. */
 const at = (radius: number, angle: number): Point => [radius * Math.sin(angle), -radius * Math.cos(angle)]
@@ -133,37 +133,26 @@ export function AstrolabeFrame({ level }: { level: number }) {
   )
 }
 
-/** A spike from the edge of the crest's middle. */
-function Ray({ angle, length, width, colors }: { angle: number; length: number; width: number; colors: [string, string] }) {
-  return (
-    <>
-      <path d={outline([[0, 0], at(17, angle - width), at(length, angle)])} fill={colors[0]} />
-      <path d={outline([[0, 0], at(17, angle + width), at(length, angle)])} fill={colors[1]} />
-    </>
-  )
-}
-
 const VIOLET: [string, string] = ['#a48be0', '#6a47bd']
 const GOLDEN: [string, string] = [SOFT_GOLD.light, SOFT_GOLD.main]
 
-/** A moon, then a compass, then a star, then the sun. */
+/** The crest as a star in the sky: solid points, lit on one side, around a ring. */
 export function AstrolabeBadge({ level }: { level: number }) {
   const rank = rankIndex(level)
-  if (rank === 0)
-    return (
-      <>
-        <circle r={25} fill="var(--violet-deep)" stroke="var(--violet-line)" strokeWidth={1.5} />
-        <path d="M4 -24.7A25 25 0 1 0 4 24.7A25 25 0 0 1 4 -24.7Z" fill={SOFT_GOLD.main} />
-      </>
-    )
-
-  const rays = [0, 4, 8, 12][rank]
+  const points = 4 * crestTurns(rank).length
+  const half = Math.PI / points
+  // Where the sides of two neighbouring squares cross.
+  const notch = CREST * Math.SQRT1_2 / Math.cos(rank ? half : 0)
+  const [light, dark] = rank === 3 ? GOLDEN : VIOLET
   return (
     <>
-      {around(rays).map((angle) => (
-        <Ray key={angle} angle={angle} length={34} width={rank === 3 ? 0.24 : 0.36} colors={rank === 3 ? GOLDEN : VIOLET} />
+      {around(points).map((angle) => (
+        <g key={angle}>
+          <path d={outline([[0, 0], at(notch, angle - half), at(CREST, angle)])} fill={light} />
+          <path d={outline([[0, 0], at(notch, angle + half), at(CREST, angle)])} fill={dark} />
+        </g>
       ))}
-      <circle r={21} fill="var(--violet-deep)" stroke={rank === 3 ? SOFT_GOLD.main : '#a48be0'} strokeWidth={2} />
+      <circle r={17} fill="var(--violet-deep)" stroke={rank ? SOFT_GOLD.main : 'var(--violet-line)'} strokeWidth={1.5} />
     </>
   )
 }

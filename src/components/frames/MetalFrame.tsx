@@ -1,5 +1,5 @@
 import { rankIndex } from '../../game/config'
-import { At, Line, outline, type Point } from './parts'
+import { At, CREST, Line, crestTurns, outline, type Point } from './parts'
 
 /** One metal per rank: iron, bronze, silver, gold. Each goes from the side facing the light to the side facing away. */
 const TONES = [
@@ -175,49 +175,23 @@ export function MetalFrame({ level }: { level: number }) {
   )
 }
 
-/** Each rank's shield, as its right half from top to bottom. */
-const SHIELDS: Point[][] = [
-  [[0, -25], [21, -12.5], [21, 12.5], [0, 25]],
-  [[0, -25], [21, -20], [21, 4], [13, 18], [0, 28]],
-  [[0, -25], [19, -20], [19, 4], [12, 18], [0, 28]],
-  [[0, -33], [8, -22], [19, -24], [19, 4], [12, 19], [0, 31]],
-]
-
-/** The same shape, this far in from its edge. */
-function inset(points: Point[], by: number) {
-  const edges = points.map(([ax, ay], i) => {
-    const [bx, by] = points[(i + 1) % points.length]
-    const length = Math.hypot(bx - ax, by - ay)
-    return { along: [(bx - ax) / length, (by - ay) / length], from: [ax, ay] }
-  })
-  return points.map(([x, y], i): Point => {
-    const [ax, ay] = edges[(i + points.length - 1) % points.length].along
-    const [bx, by2] = edges[i].along
-    // Where the two edges meet once each has moved in.
-    const reach = by / (1 + ax * bx + ay * by2)
-    return [x + reach * (-ay - by2), y + reach * (ax + bx)]
-  })
-}
-
-/** A plain shield around the level. Each rank has its own shape: a plate, a shield, then one with wings, then a crowned one with fuller wings. */
+/** The crest in metal: every square is a bevelled bar, lit like the frame. */
 export function MetalBadge({ level }: { level: number }) {
   const rank = rankIndex(level)
-  const tones = TONES[rank]
-  const half = SHIELDS[rank]
-  const outer = [...half, ...half.slice(1, -1).map(([x, y]): Point => [-x, y]).reverse()]
-  const inner = inset(outer, 3.5)
-  const rim = outer.map((point, i): Face => [point, outer[(i + 1) % outer.length], inner[(i + 1) % outer.length], inner[i]])
-  const wing = [
-    rank === 3 ? feather(23, -58, 7, [16, -14]) : [],
-    rank >= 2 ? feather(20, -36, 7, [17, -9]) : [],
-    rank >= 2 ? feather(17, -14, 7, [17, -2]) : [],
-  ].flat()
+  const squares = crestTurns(rank).map((turn) => {
+    const corners = (reach: number) =>
+      [0, 1, 2, 3].map((i): Point => {
+        const angle = ((turn + i * 90) * Math.PI) / 180
+        return [reach * Math.sin(angle), -reach * Math.cos(angle)]
+      })
+    return { outer: corners(CREST), inner: corners(CREST - [4, 3, 2.5, 2.25][rank]) }
+  })
   return (
     <>
-      <Bevel faces={wing} tones={tones} />
-      <Bevel faces={wing} tones={tones} flipX />
-      <path d={outline(outer)} fill="var(--violet-deep)" />
-      <Bevel faces={rim} tones={tones} />
+      {squares.map(({ outer }, i) => <path key={i} d={outline(outer)} fill="var(--violet-deep)" />)}
+      {squares.map(({ outer, inner }, i) => (
+        <Bevel key={i} faces={outer.map((point, j): Face => [point, outer[(j + 1) % 4], inner[(j + 1) % 4], inner[j]])} tones={TONES[rank]} />
+      ))}
     </>
   )
 }

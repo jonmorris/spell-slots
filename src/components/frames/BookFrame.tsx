@@ -1,5 +1,5 @@
 import { rankIndex } from '../../game/config'
-import { AroundNumber, At, Corners, Crown, Diamond, SOFT_GOLD, Line, Sides, Star, both } from './parts'
+import { AroundNumber, At, Corners, Crown, Diamond, SOFT_GOLD, Line, Sides, Star, both, crestTurns } from './parts'
 
 const NOTCH = 11
 
@@ -187,34 +187,17 @@ export function BookFrame({ level }: { level: number }) {
   )
 }
 
-/** An open book, its pages lifting towards the edges. */
-const OPEN_BOOK = 'M0 -17C10 -24 23 -24 34 -20V19C23 15 10 15 0 22C-10 15 -23 15 -34 19V-20C-23 -24 -10 -24 0 -17Z'
-
-/** A bookmark, then a closed book, then an open one, then one in gold with a flourish. */
+/** The crest pressed into the cover: every square is a soft-cornered line, with a finer one inside it. */
 export function BookBadge({ level }: { level: number }) {
   const rank = rankIndex(level)
-  const edge = { fill: 'var(--violet-deep)', strokeWidth: 2, strokeLinejoin: 'round' } as const
-  if (rank === 0) return <path {...edge} d="M-17 -26H17V28L0 18L-17 28Z" stroke="#8f78d8" />
-  if (rank === 1)
-    return (
-      <>
-        <rect {...edge} x={-23} y={-27} width={46} height={54} rx={4} stroke={SOFT_GOLD.main} />
-        <path d="M-16 -27V27" stroke={SOFT_GOLD.main} strokeWidth={2} />
-      </>
-    )
-
-  const gold = rank === 3
+  const color = ['#8f78d8', SOFT_GOLD.main, SOFT_GOLD.main, SOFT_GOLD.light][rank]
+  const square = (half: number, radius: number) => ({ x: -half, y: -half, width: 2 * half, height: 2 * half, rx: radius })
+  const turns = crestTurns(rank).map((turn) => `rotate(${turn + 45})`)
   return (
-    <g transform={gold ? 'scale(0.9)' : undefined}>
-      {gold ? (
-        <>
-          {both(<Leaf x={3} y={-18} length={18} angle={-52} width={4} fill={SOFT_GOLD.main} />)}
-          <Leaf x={0} y={-17} length={21} angle={-90} width={4.5} fill={SOFT_GOLD.light} />
-          <path d="M-38 -15V25C-25 21 -11 21 0 28C11 21 25 21 38 25V-15" fill="none" stroke={SOFT_GOLD.main} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-        </>
-      ) : null}
-      <path {...edge} d={OPEN_BOOK} stroke={gold ? SOFT_GOLD.light : '#d5cbe8'} />
-      <path d="M0 -17V-11M0 13V22" stroke={gold ? SOFT_GOLD.light : '#d5cbe8'} strokeWidth={2} strokeLinecap="round" />
-    </g>
+    <>
+      {turns.map((turn) => <rect key={turn} {...square(20.5, 4)} transform={turn} fill="var(--violet-deep)" />)}
+      {turns.map((turn) => <rect key={turn} {...square(20.5, 4)} transform={turn} fill="none" stroke={color} strokeWidth={1.5} />)}
+      {rank ? <circle r={16.5} fill="var(--violet-deep)" stroke={color} strokeWidth={0.75} /> : <rect {...square(17.5, 2)} transform={turns[0]} fill="none" stroke={color} strokeWidth={0.75} />}
+    </>
   )
 }
