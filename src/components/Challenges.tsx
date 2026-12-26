@@ -40,6 +40,36 @@ export function ThemedSpells() {
   return interest ? <AddBook title={`${interest.name} specialization`} entries={interest.variations} /> : null
 }
 
+/** How far each challenge has come. They are started and left in the Spellbook. */
+export function ChallengeProgress() {
+  const { state } = useGame()
+  const running = state.challenges.filter((r) => !r.doneOn)
+  if (running.length === 0) return null
+
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2 className="section-title">Challenges</h2>
+      </div>
+      {running.map((run) => {
+        const milestones = challengeById(run.challengeId)?.milestones ?? []
+        const progress = challengeProgress(state, run)
+        const name = challengeName(state, run)
+        return (
+          <div className="known" key={run.id}>
+            <b>{name}</b>
+            <progress max={milestones[milestones.length - 1]} value={progress} aria-label={name} />
+            <p className="section-note">
+              {progress} so far. Milestones: {milestones.map((m) => (progress >= m ? `${m} ✓` : m)).join(', ')}
+            </p>
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
+/** Starting and leaving challenges. How far they have come is on Character. */
 export function Challenges() {
   const { state, dispatch } = useGame()
   const running = state.challenges.filter((r) => !r.doneOn)
@@ -56,21 +86,13 @@ export function Challenges() {
         <h2 className="section-title">Challenges</h2>
       </div>
       {running.map((run) => {
-        const milestones = challengeById(run.challengeId)?.milestones ?? []
-        const progress = challengeProgress(state, run)
         const name = challengeName(state, run)
         return (
-          <div className="known" key={run.id}>
-            <div className="planned-row">
-              <b>{name}</b>
-              <button className="btn ghost small" aria-label={`Leave ${name}`} onClick={() => dispatch({ type: 'leaveChallenge', id: run.id })}>
-                Leave
-              </button>
-            </div>
-            <progress max={milestones[milestones.length - 1]} value={progress} aria-label={name} />
-            <p className="section-note">
-              {progress} so far. Milestones: {milestones.map((m) => (progress >= m ? `${m} ✓` : m)).join(', ')}
-            </p>
+          <div className="planned-row" key={run.id}>
+            <b>{name}</b>
+            <button className="btn ghost small" aria-label={`Leave ${name}`} onClick={() => dispatch({ type: 'leaveChallenge', id: run.id })}>
+              Leave
+            </button>
           </div>
         )
       })}

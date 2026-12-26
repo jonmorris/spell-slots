@@ -37,6 +37,8 @@ Bug reports go in GitHub issues.
   Casting a spell leaves it in the Spellbook to prepare again; archive it when
   you are finished with it. Days you don't do something are never counted or
   shown.
+- **A place for each job.** Things are done, and marked done, only on Focus, the first tab. The Spellbook
+  is for managing what you do, and Character is for you, your progress and your settings.
 - **Unplanned things.** Prepare them for today and cast them like any other
   spell. Nothing is logged without being prepared.
 - **Rituals.** A spell can carry a list of things to get ready. It can be cast
@@ -101,9 +103,10 @@ The frame around your level grows more ornate at every level, most of all at a
 new rank. Pick metal, a book cover or an astrolabe under the card on Character.
 
 Some levels offer an optional ability on the Character screen. Nothing changes
-until you turn it on, and turning one off keeps its data. Records, mastery
-reviews and challenges are under **Character → Progress**, and a dot on the
-Character tab says when an ability or a review is waiting.
+until you turn it on, and turning one off keeps its data. A dot on the Character
+tab says when an ability is waiting. Records and how far a challenge has come are under
+**Character → Progress**. Challenges are started and left in the **Spellbook**, and
+mastery reviews wait there, with a dot on its tab.
 
 | Level | Ability |
 | ----- | ------- |

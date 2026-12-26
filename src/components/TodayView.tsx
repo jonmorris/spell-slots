@@ -20,7 +20,7 @@ import { RestButton, RestDay } from './RestDay'
 import { SessionSheet } from './SessionSheet'
 import { SideQuest } from './SideQuest'
 import { SpellEditor } from './SpellEditor'
-import { SpellSheet } from './SpellSheet'
+import { MarkFinished, SpellSheet } from './SpellSheet'
 import { SubTabs } from './SubTabs'
 import { SwapChoice } from './SwapChoice'
 import { TierOffer } from './TierOffer'
@@ -248,6 +248,7 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
       {castSpell ? (
         <SpellSheet
           spell={castSpell}
+          onFocus
           onEdit={() => {
             setAgain(null)
             setEditing(castSpell.id)
@@ -435,6 +436,16 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
         <button className={isToday && !item.ward ? 'btn wide gap-top' : 'btn wide'} onClick={onSwap}>
           Swap for another spell
         </button>
+      ) : null}
+      {spell && isToday ? (
+        <MarkFinished
+          spell={spell}
+          onDone={() => {
+            // Nothing is left to do, so its slot is free again.
+            dispatch({ type: 'unprepare', date, itemId: item.id })
+            onClose()
+          }}
+        />
       ) : null}
       <Checklist item={item} date={date} />
       {spell?.fallback ? <p className="section-note block">Smaller version: {spell.fallback}</p> : null}
