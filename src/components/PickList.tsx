@@ -27,7 +27,16 @@ interface PickListProps {
    * Lets the player use what they typed as something new. The box stays away until
    * they ask for it, so a phone's keyboard never covers the choices by itself.
    */
-  create?: { open: boolean; label: (name: string) => string; onCreate: (name: string) => void }
+  create?: { open: boolean; text: string; onText: (text: string) => void; label: (name: string) => string; onCreate: (name: string) => void }
+}
+
+/**
+ * What the player typed but hasn't added, for a button that moves on without losing it.
+ * Text that matches a choice may only be a search, so it doesn't count.
+ */
+export function unsaved(text: string, groups: PickGroup[]) {
+  const name = text.trim()
+  return name && !groups.some((g) => g.rows.some((r) => r.name.toLowerCase().includes(name.toLowerCase()))) ? name : null
 }
 
 /** Past this many rows, a list with nothing to add gets a search box. */
@@ -38,8 +47,10 @@ const MANY = 10
  * it is picked and shows a tick. The box for something new also finds what is there.
  */
 export function PickList({ groups, label, create }: PickListProps) {
-  const [text, setText] = useState('')
+  const [search, setSearch] = useState('')
   const [unfolded, setUnfolded] = useState<string[]>([])
+  const text = create ? create.text : search
+  const setText = create ? create.onText : setSearch
   const boxed = create ? create.open : groups.reduce((n, g) => n + g.rows.length, 0) > MANY
   const query = boxed ? text.trim().toLowerCase() : ''
   const shown = groups

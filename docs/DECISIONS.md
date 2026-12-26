@@ -795,3 +795,14 @@ It has a row for each thing done, a column for each day, and a square where they
 - It opens on today and scrolls back 12 weeks, with a button for more.
 - The totals for the last 7 and 30 days went with the History list. The lifetime total
   stays, and the XP log lists each day.
+
+## Typed text is never dropped by the main button (2026-12-26)
+
+`status: proposed`. Found by going through the app as someone in a hurry: they typed a new
+spell, tapped the big Done button instead of the small "Add" row, and the spell was gone
+without a word. Setup's "Skip for now" did the same.
+
+- Done, and Next in setup, now add what was typed, as the "Add" row would.
+- The same box also searches the list. Text that matches something already listed adds
+  nothing, because it may only have been a search.
+- "Back to list", the Close button and a tap outside still leave without adding.

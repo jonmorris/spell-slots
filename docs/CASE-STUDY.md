@@ -355,6 +355,11 @@ The next question was how to show consistency without showing failure. The answe
 is a grid with a colored square for each day something was done, where an empty day is
 only background. An XP log came with it, so a level can be traced to what earned it.
 
+Simulated users then went through the app on a phone-size screen: someone new, someone in
+a hurry, someone back after a week. The one in a hurry found the worst problem, a typed
+spell that vanished on Done. The runs became a script, so later changes get the same check.
+They stand in for clumsy fingers, not for real people's opinions.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -388,3 +393,4 @@ only background. An XP log came with it, so a level can be traced to what earned
 | 2026-12-25 | 13 | Moved all progress to Character |
 | 2026-12-25 | 13 | Added a level frame that grows more ornate |
 | 2026-12-26 | 13 | Added the Progress grid and the XP log |
+| 2026-12-26 | 13 | Added simulated user runs |

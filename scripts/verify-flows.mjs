@@ -1,0 +1,239 @@
+// Goes through the built app the way a few different people would, on a phone-size
+// screen, tapping only what they can see. Each run starts with empty storage of its own.
+// It finds things that break or get lost, not whether anyone enjoys the app.
+// Run: npm run build && npm run verify:flows
+// SHOTS=some/folder also saves a picture of each step, to look through by eye.
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { chromium } from 'playwright'
+
+const PORT = 4183
+const BASE = process.env.BASE_PATH ?? '/'
+const ORIGIN = `http://localhost:${PORT}${BASE}`
+const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
+const SHOTS = process.env.SHOTS
+
+const results = []
+
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+
+async function waitForServer(attempts = 40) {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      if ((await fetch(ORIGIN)).ok) return
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error('preview server never came up')
+}
+
+let browser
+
+/** One person's run. A step that can't be done fails that run and leaves the others going. */
+async function person(name, run) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
+  page.setDefaultTimeout(8000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  let shots = 0
+  const button = (label, exact = typeof label === 'string') => page.getByRole('button', { name: label, exact })
+  const me = {
+    page,
+    button,
+    check: (what, ok, detail = '') => results.push([`${name}: ${what}`, Boolean(ok), detail]),
+    tap: (label) => button(label).tap(),
+    choose: (label) => page.getByRole('dialog').getByRole('button', { name: label }).tap(),
+    section: (label) => page.getByRole('navigation').getByRole('button', { name: label }).tap(),
+    top: (label) => page.locator('.segments').first().getByRole('button', { name: label }).tap(),
+    line: () => page.locator('.day-line').textContent(),
+    sees: (text) => page.getByText(text).first().isVisible(),
+    toBottom: () => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)),
+    scrolled: () => page.evaluate(() => window.scrollY),
+    shot: async (step) => {
+      if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}-${String(++shots).padStart(2, '0')}-${step}.png`) })
+    },
+    debug: async (label, times = 1) => {
+      await me.section('Character')
+      await me.top('Settings')
+      for (let i = 0; i < times; i++) {
+        await me.tap(label)
+        if (label === 'Level up') await me.tap('Continue')
+      }
+      await me.section('Today')
+    },
+  }
+  try {
+    await page.goto(ORIGIN, { waitUntil: 'load' })
+    await run(me)
+  } catch (e) {
+    me.check('gets to the end', false, e.message.split('\n')[0])
+    await me.shot('stuck')
+  }
+  me.check('no page errors', errors.length === 0, errors.join('; '))
+  await context.close()
+}
+
+/** Reads each screen and follows it, then plans the next day. */
+async function newcomer(me) {
+  const { page, check, tap, choose, section, top, line, sees, shot } = me
+  await shot('opening')
+  await tap('Get started')
+  for (const name of ['Walk 10 minutes', 'Do one load of laundry', 'Call someone in your family']) await tap(name)
+  await tap('Next')
+  await tap(/^Prepare a spell/)
+  await choose(/^Do one load of laundry/)
+  await tap('Done')
+  await shot('first-spell')
+  await tap('Next')
+  for (const name of ['Floss', 'Make the bed', 'Read one page']) await tap(name)
+  await tap('Next')
+  await tap('Floss')
+  await tap('Make the bed')
+  await tap('Go to Today')
+  await shot('today')
+  check('setup ends with one spell and two cantrips', (await line()) === '0 of 1 spell cast' && (await sees('0/2 cantrips')))
+  await tap(/^Do one load of laundry/)
+  check('tapping the spell casts it', (await line()) === '1 of 1 spell cast')
+  await top('Tomorrow')
+  await tap('Same as today')
+  await tap('Done')
+  check('tomorrow can be the same as today', (await line()) === '1 spell ready')
+  await shot('tomorrow')
+  await section('Spellbook')
+  check('what was not picked is still in the Spellbook', await sees('Call someone in your family'))
+  await shot('spellbook')
+}
+
+/** Skips setup, types something and taps the big button instead of the small one. */
+async function hurried(me) {
+  const { page, button, check, tap, section, line, sees, toBottom, scrolled, shot } = me
+  await tap('Get started')
+  await toBottom()
+  await tap('Skip for now')
+  check('the next setup step starts at its top', (await scrolled()) === 0)
+  await shot('cantrips')
+  await tap('Skip for now')
+  await tap(/^Prepare a spell/)
+  await tap('New spell')
+  await page.getByLabel('Name your new spell').fill('Clean the garage')
+  await shot('typed')
+  await tap('Done')
+  check('a typed spell is kept by Done', (await line()) === '0 of 1 spell cast' && (await sees('Clean the garage')))
+  await shot('after-done')
+
+  // The box also searches, so what matches a choice is not taken for a new spell.
+  await tap('Change Clean the garage')
+  await tap('Unprepare')
+  await tap(/^Prepare a spell/)
+  await tap('New spell')
+  await page.getByLabel('Name your new spell').fill('garage')
+  await tap('Done')
+  check('a search that found something adds nothing', (await line()) === 'No spells prepared')
+  await section('Spellbook')
+  check('and no second spell is made', (await page.locator('.book-row').count()) === 1)
+
+  await button('Tree').tap()
+  await toBottom()
+  await section('Today')
+  check('a section opens at its top', (await scrolled()) === 0)
+}
+
+/** Adds something of their own during setup. */
+async function ownThing(me) {
+  const { page, check, tap, choose, line, sees } = me
+  await tap('Get started')
+  await tap('Add your own')
+  await page.getByLabel('Name something you’d like to do').fill('Clean the garage')
+  await tap('Next')
+  await tap(/^Prepare a spell/)
+  await choose(/^Clean the garage/)
+  await tap('Done')
+  await tap('Next')
+  await tap('Skip for now')
+  check('what they typed can be their first spell', (await line()) === '0 of 1 spell cast' && (await sees('Clean the garage')))
+}
+
+/** Plans something, moves it, and comes back a week later. */
+async function returning(me) {
+  const { page, check, tap, choose, line, sees, debug, shot } = me
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Read 10 pages')
+  await tap('Next')
+  await tap(/^Prepare a spell/)
+  await choose(/^Walk 10 minutes/)
+  await tap('Done')
+  await tap('Next')
+  await tap('Floss')
+  await tap('Go to Today')
+  await debug('Next day', 7)
+  await shot('back')
+  check('a new day is open', (await line()) === 'No spells prepared')
+  check('nothing on it mentions the days away', !/missed|streak|days? ago|yesterday/i.test(await page.locator('main').innerText()))
+  await tap('Same as last time')
+  await tap('Done')
+  check('one tap brings the old plan back', await sees('Walk 10 minutes'))
+
+  await tap('Change Walk 10 minutes')
+  const later = await page.getByLabel('Move to another day').getAttribute('min')
+  const day = new Date(`${later}T12:00:00`)
+  day.setDate(day.getDate() + 3)
+  const p = (n) => String(n).padStart(2, '0')
+  await page.getByLabel('Move to another day').fill(`${day.getFullYear()}-${p(day.getMonth() + 1)}-${p(day.getDate())}`)
+  await tap('Move')
+  check('a moved spell leaves today', (await line()) === 'No spells prepared')
+  await debug('Next day', 4)
+  check('and is there on its day', (await line()) === '0 of 1 spell cast' && (await sees('Walk 10 minutes')))
+}
+
+/** Someone who has used it for a while: more slots, a book to open, a harder spell. */
+async function regular(me) {
+  const { page, button, check, tap, section, sees, debug, shot } = me
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  await tap('Next')
+  await tap('Skip for now')
+  await tap('Skip for now')
+  await debug('Level up', 4)
+  check('a higher level has more slots', await sees(/^[3-5] slots free$/))
+  await debug('Earn a harder spell')
+  await shot('move-up')
+  await tap('Yes, tomorrow')
+  check('the harder spell is waiting for tomorrow', await button('Tomorrow (1)').isVisible())
+  await section('Spellbook')
+  await tap('Tree')
+  await tap(/^Endurance/)
+  await tap(/^Open for/)
+  check('a skill point opens a book', await button(/^Run for 20 minutes.*open to add/).isVisible())
+  await shot('tree')
+  await section('Character')
+  check('the Character screen shows the level', await page.locator('.hero').isVisible())
+  await shot('character')
+}
+
+try {
+  if (SHOTS) mkdirSync(SHOTS, { recursive: true })
+  await waitForServer()
+  browser = await chromium.launch({ executablePath: CHROMIUM })
+  await Promise.all([
+    person('newcomer', newcomer),
+    person('hurried', hurried),
+    person('own-thing', ownThing),
+    person('returning', returning),
+    person('regular', regular),
+  ])
+} finally {
+  await browser?.close()
+  server.kill()
+}
+
+for (const [name, ok, detail] of results) console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : `\n        ${detail}`}`)
+const failed = results.filter(([, ok]) => !ok).length
+console.log(`\n${results.length - failed}/${results.length} passed`)
+process.exit(failed ? 1 : 0)
