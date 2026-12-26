@@ -126,6 +126,10 @@ async function screens(level) {
   const page = await open(saveAt(level))
   const at = (name) => `${name} at level ${level}`
   await scan(page, at('Today'))
+  // Too short to cast it, so after the second Today offers a tap instead.
+  for (let i = 0; i < 2; i++) await button(page, /^Read five pages/).click()
+  await button(page, 'Use a tap instead').waitFor()
+  await scan(page, at('Today offering a tap'))
   await button(page, 'XP log').click()
   await scan(page, at('the XP log'))
   await page.keyboard.press('Escape')

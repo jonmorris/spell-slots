@@ -92,4 +92,11 @@ describe('moments', () => {
     const on = reducer(initialState(NOW), { type: 'setSound', value: true })
     expect(hydrate(on, NOW).settings.sound).toBe(true)
   })
+
+  it('has spells held until that is turned off, for older saves too', () => {
+    const { holdToCast: _, ...settings } = initialState(NOW).settings
+    expect(hydrate({ ...initialState(NOW), settings } as GameState, NOW).settings.holdToCast).toBe(true)
+    const off = reducer(initialState(NOW), { type: 'setHoldToCast', value: false })
+    expect(hydrate(off, NOW).settings.holdToCast).toBe(false)
+  })
 })

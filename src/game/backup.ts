@@ -35,7 +35,7 @@ const SAVE: Record<Exclude<keyof GameState, 'version' | MaybeField>, Shape> = {
   writtenCantrips: { list: { id: 'text', name: 'text' } },
   castLimits: { byKey: 'number' },
   abilities: { byKey: 'text' },
-  settings: { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', frame: 'text?' },
+  settings: { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', holdToCast: 'flag', frame: 'text?' },
   cantrips: { list: { cantripId: 'text', option: 'text?', startsOn: 'date', endsOn: 'date?' } },
   spells: {
     list: {

@@ -433,8 +433,8 @@ h1, h2, h3, b { font-weight: 500; }
 .slot-meta .covered { visibility: hidden; }
 .slot-meta b { position: absolute; inset: 0 auto auto 0; color: var(--accent); }
 
-.hold-offer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
-.hold-offer .btn { flex: none; }
+.hold-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.hold-offer .section-note { flex: 1 1 12em; min-width: 0; }
 
 /* A ring of light as something is cast. A cantrip's is smaller. */
 .flash {
