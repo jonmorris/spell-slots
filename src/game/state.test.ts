@@ -502,7 +502,8 @@ describe('bringing spells to the next day', () => {
     expect(names(s, tomorrow(s))).toEqual(['Read', 'Walk'])
     expect(items(s, tomorrow(s))[0]).toMatchObject({ done: false, cue: 'After dinner', checklist: [{ done: false }] })
     expect(items(s)).toHaveLength(2)
-    expect(s.xp).toBe(xp)
+    // Only what preparing for tomorrow gives.
+    expect(s.xp).toBe(xp + 2)
   })
 
   it('never brings anything by itself, and offers the last day with spells', () => {
@@ -562,4 +563,57 @@ it('drops the planning time from a save that has one, and keeps the rest', () =>
   const s = add(fresh(), 'Read')
   expect(hydrate({ ...s, planWhen: 'morning' }, NOW)).toEqual(hydrate(s, NOW))
   expect(hydrate({ ...s, planWhen: 'morning' }, NOW)).not.toHaveProperty('planWhen')
+})
+
+describe('XP for preparing for tomorrow', () => {
+  const tomorrow = (s: GameState) => addDays(s.today, 1)
+
+  it('gives 2 XP once, and takes it back when nothing is left there', () => {
+    let s = add(add(atLevel(10), 'A', false), 'B', false)
+    const start = s.xp
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id })
+    expect(s.xp).toBe(start + 2)
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[1].id })
+    expect(s.xp).toBe(start + 2)
+    s = run(s, { type: 'unprepare', date: tomorrow(s), itemId: items(s, tomorrow(s))[0].id })
+    expect(s.xp).toBe(start + 2)
+    s = run(s, { type: 'unprepare', date: tomorrow(s), itemId: items(s, tomorrow(s))[0].id })
+    expect(s.xp).toBe(start)
+  })
+
+  it('counts carrying over and moving a spell to tomorrow', () => {
+    const s = add(atLevel(10), 'A')
+    expect(run(s, { type: 'carryOver', date: tomorrow(s), spellIds: [s.spells[0].id] }).xp).toBe(s.xp + 2)
+    expect(run(s, { type: 'reschedule', itemId: items(s)[0].id, to: tomorrow(s) }).xp).toBe(s.xp + 2)
+  })
+
+  it('is kept once the day is over, and can be earned again the next day', () => {
+    let s = add(atLevel(10), 'A', false)
+    const start = s.xp
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id }, { type: 'tick', now: at(1) })
+    expect(s.xp).toBe(start + 2)
+    s = run(s, { type: 'unprepare', date: s.today, itemId: items(s)[0].id })
+    expect(s.xp).toBe(start + 2)
+    expect(run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id }).xp).toBe(start + 4)
+  })
+
+  it('never takes XP that was not given', () => {
+    // Moved two days ahead, so it is already there when that day is tomorrow.
+    let s = add(atLevel(10), 'A')
+    s = run(s, { type: 'reschedule', itemId: items(s)[0].id, to: addDays(s.today, 2) }, { type: 'tick', now: at(1) })
+    expect(s.xp).toBe(levelInfo(10).xp)
+    s = run(s, { type: 'unprepare', date: tomorrow(s), itemId: items(s, tomorrow(s))[0].id })
+    expect(s).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
+  })
+
+  it('leaves a save from before it alone, even with tomorrow prepared', () => {
+    let s = add(atLevel(10), 'A', false)
+    s = run(s, { type: 'prepare', date: tomorrow(s), spellId: s.spells[0].id })
+    const { ahead: _, ...day } = getDay(s, s.today)
+    const old = { ...s, xp: levelInfo(10).xp, days: { ...s.days, [s.today]: day } }
+    const loaded = hydrate(JSON.parse(JSON.stringify(old)), NOW)
+    expect(loaded).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
+    const cleared = run(loaded, { type: 'unprepare', date: tomorrow(loaded), itemId: items(loaded, tomorrow(loaded))[0].id })
+    expect(cleared).toMatchObject({ xp: levelInfo(10).xp, level: 10 })
+  })
 })

@@ -327,7 +327,8 @@ export function xpEarned(state: GameState, date: string): number {
     day.items.filter((i) => i.done).length * XP.spell +
     day.cantrips.filter((c) => c.done).length * XP.cantrip +
     day.extras.length * XP.extra +
-    finished.length * XP.finish
+    finished.length * XP.finish +
+    (day.ahead ? XP.ahead : 0)
   )
 }
 
@@ -337,6 +338,21 @@ export function reachXp(state: GameState, xp: number): GameState {
   const levelLog = state.levelLog.filter((l) => l.level <= level)
   for (let l = state.level + 1; l <= level; l++) levelLog.push({ level: l, date: state.today })
   return { ...state, xp, level, levelLog, seenLevel: Math.min(state.seenLevel, level) }
+}
+
+/**
+ * Notes that today was used to prepare for tomorrow, and takes the note off once nothing
+ * is left there. It is kept on the day, not worked out from tomorrow's spells, so ones
+ * moved there earlier were never paid for and can't cost XP when they are removed.
+ */
+function noteAhead(before: GameState, after: GameState): GameState {
+  if (before.today !== after.today) return after
+  const tomorrow = addDays(after.today, 1)
+  const had = getDay(before, tomorrow).items.length
+  const has = getDay(after, tomorrow).items.length
+  const day = getDay(after, after.today)
+  const ahead = has > had || (has > 0 && Boolean(day.ahead))
+  return ahead === Boolean(day.ahead) ? after : putDay(after, { ...day, ahead })
 }
 
 /** Pays the difference an action made to today, so undoing takes back exactly what was given. */
@@ -467,7 +483,7 @@ function learn(state: GameState, spellId: string, minimum: string, replace?: str
 
 export function reducer(state: GameState, action: Action): GameState {
   const settled = settle(apply(state, action))
-  const next = action.type === 'replaceState' ? settled : pay(state, settled)
+  const next = action.type === 'replaceState' ? settled : pay(state, noteAhead(state, settled))
   // Casting, removing, moving or a new day all end concentration.
   return next.concentration && !concentratingOn(next) ? { ...next, concentration: null } : next
 }

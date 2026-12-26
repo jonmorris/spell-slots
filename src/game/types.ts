@@ -84,6 +84,8 @@ export interface Day {
   items: Item[]
   cantrips: CantripRecord[]
   extras: Extra[]
+  /** Set once something was prepared on this day for the next one, which gave XP. */
+  ahead?: boolean
 }
 
 export interface Enrollment {
