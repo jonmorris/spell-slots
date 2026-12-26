@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNo
 import { abilityOn } from './game/abilities'
 import { msUntilNextDay } from './game/date'
 import { momentOf, type Moment } from './game/moments'
-import { getDay, reducer, xpChange, type Action } from './game/state'
+import { getDay, levelReady, reducer, xpChange, type Action } from './game/state'
 import { changedElsewhere, load, save } from './game/storage'
 import type { GameState } from './game/types'
 import { playFor, readySound } from './ui/sound'
@@ -19,12 +19,15 @@ export interface XpGained {
 interface GameContextValue {
   state: GameState
   gained: XpGained
+  /** Counts the times the XP bar has filled up since the app was opened. */
+  filled: number
   dispatch: (action: Action) => void
 }
 
 interface Played {
   state: GameState
   gained: XpGained
+  filled: number
   /** The last moment worth a buzz or a sound. A new object each time, so two of the same kind both count. */
   moment: { kind: Moment } | null
 }
@@ -39,6 +42,7 @@ function play(before: Played, action: Action): Played {
   return {
     state,
     gained: xp === 0 ? before.gained : { n: before.gained.n + 1, xp, cheer },
+    filled: before.filled + (action.type !== 'replaceState' && levelReady(state) && !levelReady(before.state) ? 1 : 0),
     moment: kind ? { kind } : before.moment,
   }
 }
@@ -46,7 +50,7 @@ function play(before: Played, action: Action): Played {
 const GameContext = createContext<GameContextValue | null>(null)
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [{ state, gained, moment }, dispatch] = useReducer(play, undefined, () => ({ state: load(), gained: { n: 0, xp: 0 }, moment: null }))
+  const [{ state, gained, filled, moment }, dispatch] = useReducer(play, undefined, () => ({ state: load(), gained: { n: 0, xp: 0 }, filled: 0, moment: null }))
 
   useEffect(() => {
     save(state)
@@ -105,7 +109,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     else delete document.documentElement.dataset.interest
   }, [interest])
 
-  const value = useMemo(() => ({ state, gained, dispatch }), [state, gained])
+  const value = useMemo(() => ({ state, gained, filled, dispatch }), [state, gained, filled])
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>
 }

@@ -215,6 +215,18 @@ const RUNS = [
     await page.locator('summary', { hasText: 'Mind' }).tap()
     await still('adding a cantrip', /^Add Read one page/)
   }],
+  ['a level reached', save({ xp: 690 }), async ({ page, still }) => {
+    const bar = () => page.locator('.xp-meter').boundingBox()
+    const before = await bar()
+    await still('filling the XP bar', /^Call the dentist/, { hold: true, wait: 2200 })
+    const after = await bar()
+    results.push(['filling the XP bar leaves it where it was', ['x', 'y', 'width'].every((k) => Math.abs(before[k] - after[k]) < 1), JSON.stringify([before, after])])
+    await still('the Level up button', 'Level up')
+    await page.getByRole('button', { name: 'Continue' }).tap()
+    await page.waitForTimeout(400)
+    const next = await bar()
+    results.push(['and so does claiming the level', next.y === before.y && next.width === before.width, JSON.stringify([before, next])])
+  }],
   ['the Spellbook with today cast', save({ level: 5, preferredLimit: 2, today: { items: [item('s0', NAMES[0], { done: true }), item('s1', NAMES[1], { done: true })] } }), async ({ still, section }) => {
     await section('Spellbook')
     await still('preparing one for tomorrow', 'Prepare Fix the bike for tomorrow')

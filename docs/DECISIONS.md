@@ -425,8 +425,16 @@ And it's not obnoxious", and so nobody misses it by looking away after a tap.
 Before this, a pop-up opened over whatever was being ticked off. Now:
 
 - **Waiting is quiet.** The XP bar stays full, its text says the level is ready, and a
-  **Level up** button sits beside it. Nothing pulses, counts or opens, and the bar keeps
-  its height, so nothing on the page moves.
+  **Level up** button is there. Nothing keeps pulsing, counts or opens.
+- **The button is around the bar, not beside it.** Beside it, the bar got shorter just as it
+  filled, and the owner didn't love that. Now the bar and its text stay exactly where they
+  were and a purple button grows behind them, with its label on the rank's line. While a
+  level waits, the crest opens the XP log.
+- **Filling the bar gets a moment of its own,** under two seconds. Light runs along the bar,
+  a spark leaves each step, the crest gives a small hop and the button opens out of the bar.
+  The owner asked for "a little animation or recognition that it's full now". It plays once,
+  never when the app opens, and waits if a pop-up is covering it. With reduced motion the
+  button is simply there.
 - **It never runs out.** XP keeps adding up while a level waits, and the extra counts
   towards the next one.
 - **The level starts when it is claimed.** Slots, cantrips, skill points and abilities all
