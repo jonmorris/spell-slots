@@ -14,8 +14,11 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/
 const done = { done: 'flag', doneAt: 'number?', timeZone: 'text?' } as const
 const collections: Shape = { list: { id: 'text', name: 'text', members: { list: { kind: 'text', id: 'text' } } } }
 
-/** Tied to the state's own fields, so renaming one there fails the build here. */
-const SAVE: Partial<Record<keyof GameState, Shape>> = {
+/** Fields that are either nothing at all or a whole record. */
+type MaybeField = 'signature' | 'sideQuest' | 'concentration'
+
+/** Lists every field of the state, so adding or renaming one there fails the build until it is here. */
+const SAVE: Record<Exclude<keyof GameState, 'version' | MaybeField>, Shape> = {
   onboarded: 'flag',
   today: 'date',
   enrolledOn: 'date',
@@ -29,6 +32,7 @@ const SAVE: Partial<Record<keyof GameState, Shape>> = {
   interest: 'text?',
   levelLog: { list: { level: 'number', date: 'date' } },
   savedCantrips: { list: 'text' },
+  writtenCantrips: { list: { id: 'text', name: 'text' } },
   castLimits: { byKey: 'number' },
   abilities: { byKey: 'text' },
   settings: { reduceMotion: 'flag', frame: 'text?' },
@@ -62,8 +66,7 @@ const SAVE: Partial<Record<keyof GameState, Shape>> = {
   bought: { list: { bookId: 'text', price: 'number', points: 'number?', on: 'date' } },
 }
 
-/** Fields that are either nothing at all or a whole record. */
-const MAYBE: Partial<Record<keyof GameState, Shape>> = {
+const MAYBE: Record<MaybeField, Shape> = {
   signature: { spellId: 'text', art: 'number' },
   sideQuest: { id: 'text', name: 'text', doneOn: 'date?' },
   concentration: { itemId: 'text' },
