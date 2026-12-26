@@ -348,7 +348,7 @@ async function focusKept() {
   await press(button(page, 'Start over'))
   await kept('Start over')
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
-  check('a backup that can’t be read is announced', await page.getByRole('alert').isVisible())
+  check('a backup that can’t be read is announced', await page.getByRole('alert').waitFor().then(() => true, () => false))
   await page.context().close()
 }
 

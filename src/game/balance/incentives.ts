@@ -1,0 +1,171 @@
+import { ABILITIES } from '../abilities'
+import { CANTRIPS } from '../catalog'
+import { HIGHEST_LIMIT, MAX_LEVEL, PAID_CASTS, levelInfo } from '../config'
+import { addDays } from '../date'
+import { suggestedSideQuest } from '../sidequests'
+import { capacity, getDay, newId, type Action } from '../state'
+import type { AbilityId, GameState } from '../types'
+import { castCantrips, castSpells, knowCantrips, monthOf, monthOfPlans, run } from './players'
+
+/** Ways the XP rules reward the wrong thing. Every plan at the top level is tried. */
+export function planProblems(): string[] {
+  const slots = levelInfo(MAX_LEVEL).slots
+  const month = (prepares: number, casts: number) => monthOfPlans(MAX_LEVEL, prepares, casts)
+  const table = Array.from({ length: slots + 1 }, (_, p) => Array.from({ length: p + 1 }, (_, c) => month(p, c)))
+  const problems: string[] = []
+  for (let p = 1; p <= slots; p++) {
+    for (let c = 1; c <= p; c++) {
+      if (table[p][c] <= table[p][c - 1]) problems.push(`Casting ${c} of ${p} gives no more than casting ${c - 1}`)
+      if (table[p][c] <= table[c - 1][c - 1]) problems.push(`Casting ${c} of ${p} gives no more than finishing a plan of ${c - 1}`)
+      if (table[c][c] < table[p][c]) problems.push(`Finishing a plan of ${c} gives less than casting ${c} of ${p}`)
+    }
+  }
+  return problems
+}
+
+/**
+ * Tricks the check already found, waiting for the owner to choose a fix. The test fails on
+ * any other, and on one here that no longer works, so take it off once it is fixed.
+ */
+export const WAITING = ['campaigns', 'goals', 'custom-tiers']
+
+/** What finishing a plan of two adds in a month, over casting two from a full plan. */
+export const finishingPays = (): number => monthOfPlans(MAX_LEVEL, 2, 2) - monthOfPlans(MAX_LEVEL, levelInfo(MAX_LEVEL).slots, 2)
+
+export interface Trick {
+  id: string
+  name: string
+  level: number
+  /** XP from a month of the trick, then of the ordinary way to do the same amount. */
+  trick: number
+  ordinary: number
+}
+
+const abilityLevel = (id: AbilityId) => ABILITIES.find((a) => a.id === id)!.level
+const withAbility = (s: GameState, id: AbilityId) => run(s, { type: 'setAbility', id, on: true })
+const itemToday = (s: GameState, spellId: string) => getDay(s, s.today).items.find((i) => i.spellId === spellId)!
+
+/** Fills today with spells the player wrote, once, and prepares the same ones after that. */
+function ownSpells(s: GameState, count: number, extra = {}): GameState {
+  const missing = Array.from({ length: Math.max(0, count - s.spells.length) }, (_, i): Action => ({
+    type: 'addSpell', spell: { name: `Own ${s.spells.length + i}`, ...extra },
+  }))
+  const added = run(s, ...missing)
+  return run(added, { type: 'prepareAll', date: added.today, spellIds: added.spells.slice(0, count).map((x) => x.id) })
+}
+
+/** Easy ways someone might farm XP, each against an honest month. */
+export function tricks(): Trick[] {
+  const full = (level: number) => monthOf(level, (s) => castSpells(ownSpells(s, capacity(s))))
+  const [tiers, goals, campaigns] = [abilityLevel('ladders'), abilityLevel('goals'), abilityLevel('campaigns')]
+  const slots = levelInfo(MAX_LEVEL).slots
+  const oneSpell = monthOf(MAX_LEVEL, (s) => castSpells(ownSpells(s, 1)))
+  const cantrips = monthOf(MAX_LEVEL, (s) => castCantrips(knowCantrips(s), PAID_CASTS))
+  const oneQuest = (s: GameState) => run(s, { type: 'takeSideQuest', name: suggestedSideQuest(s.today) }, { type: 'toggleSideQuest' })
+
+  return [
+    {
+      id: 'campaigns', name: 'Make a campaign with one milestone, mark it done by hand, five times a day', level: campaigns,
+      ordinary: full(campaigns),
+      trick: monthOf(campaigns, (s) => Array.from({ length: 5 }).reduce<GameState>((state) => run(state, {
+        type: 'saveCampaign',
+        campaign: { id: newId(), name: 'Quick', startedOn: state.today, doneOn: null, milestones: [{ id: newId(), name: 'Quick', needed: 1, spellIds: [], doneOn: null, byHand: true }] },
+      }), withAbility(s, 'campaigns'))),
+    },
+    {
+      id: 'goals', name: 'Fill every slot with multi-day spells that take one session', level: goals,
+      ordinary: full(goals),
+      trick: monthOf(goals, (state) => {
+        let s = withAbility(state, 'goals')
+        for (let i = 0; i < capacity(state); i++) {
+          const id = newId()
+          s = run(s, { type: 'addSpell', id, prepare: s.today, spell: { name: 'Quick', goal: { total: 1, start: 0, unit: 'page', session: 1, finishedOn: null } } })
+          s = run(s, { type: 'toggleItem', itemId: itemToday(s, id).id }, { type: 'finishGoal', spellId: id })
+        }
+        return s
+      }),
+    },
+    {
+      id: 'custom-tiers', name: 'Give your own spells three tiers and only ever cast the third', level: tiers,
+      ordinary: monthOfPlans(tiers, slots, slots, { moving: 'all' }),
+      trick: monthOf(tiers, (state) => {
+        const s = ownSpells(withAbility(state, 'ladders'), capacity(state), { tiers: ['1', '2', '3'], target: 3 })
+        return castSpells(s)
+      }),
+    },
+    {
+      id: 'tapping', name: 'Raise every cantrip’s daily limit and keep tapping', level: MAX_LEVEL, ordinary: cantrips,
+      trick: monthOf(MAX_LEVEL, (state) => {
+        const s = knowCantrips(state)
+        const raised = run(s, ...s.cantrips.map((e): Action => ({ type: 'setCastLimit', cantripId: e.cantripId, limit: HIGHEST_LIMIT })))
+        return castCantrips(raised, HIGHEST_LIMIT)
+      }),
+    },
+    {
+      id: 'swapping', name: 'Cast cantrips, then turn them off and others on, all day', level: MAX_LEVEL, ordinary: cantrips,
+      trick: monthOf(MAX_LEVEL, (state) =>
+        CANTRIPS.reduce((s, c) => {
+          const on = run(s, { type: 'enroll', cantripId: c.id })
+          const done = getDay(on, on.today).cantrips.some((x) => x.cantripId === c.id)
+            ? run(on, ...Array.from({ length: Math.min(PAID_CASTS, c.limit ?? 1) }, (): Action => ({ type: 'toggleCantrip', cantripId: c.id })))
+            : on
+          return run(done, { type: 'unenroll', cantripId: c.id })
+        }, state)),
+    },
+    {
+      id: 'writing', name: 'Write a cantrip, cast it, delete it and write another', level: MAX_LEVEL, ordinary: cantrips,
+      trick: monthOf(MAX_LEVEL, (state) => Array.from({ length: 12 }).reduce<GameState>((s) => {
+        const cantripId = newId()
+        const on = run(s, { type: 'writeCantrip', cantripId, name: 'Quick', limit: PAID_CASTS }, { type: 'enroll', cantripId })
+        return run(on, ...Array.from({ length: PAID_CASTS }, (): Action => ({ type: 'toggleCantrip', cantripId })), { type: 'saveCantrip', cantripId, on: false })
+      }, state)),
+    },
+    {
+      id: 'undoing', name: 'Cast a spell and undo it, over and over', level: MAX_LEVEL, ordinary: oneSpell,
+      trick: monthOf(MAX_LEVEL, (state) => [1, 2, 3, 4, 5].reduce((s) => castSpells(s), ownSpells(state, 1))),
+    },
+    {
+      id: 'deleting', name: 'Cast a spell, delete it, and do it again', level: MAX_LEVEL, ordinary: full(MAX_LEVEL),
+      trick: monthOf(MAX_LEVEL, (state) => Array.from({ length: 10 }).reduce<GameState>((s) => {
+        const id = newId()
+        const added = run(s, { type: 'addSpell', id, prepare: s.today, spell: { name: 'Quick' } })
+        const item = itemToday(added, id)
+        return run(item ? run(added, { type: 'toggleItem', itemId: item.id }) : added, { type: 'deleteSpell', id })
+      }, state)),
+    },
+    {
+      id: 'one-at-a-time', name: 'Prepare one spell, cast it, prepare the next, so the plan is finished again and again', level: MAX_LEVEL,
+      ordinary: full(MAX_LEVEL),
+      trick: monthOf(MAX_LEVEL, (state) => Array.from({ length: slots }).reduce<GameState>((s, _, i) => {
+        const more = ownSpells(s, i + 1)
+        const item = getDay(more, more.today).items.find((x) => !x.done)
+        return item ? run(more, { type: 'toggleItem', itemId: item.id }) : more
+      }, state)),
+    },
+    {
+      id: 'planning', name: 'Prepare tomorrow and clear it, over and over', level: MAX_LEVEL,
+      ordinary: monthOf(MAX_LEVEL, (s) => {
+        const own = run(s, ...(s.spells.length ? [] : [{ type: 'addSpell', spell: { name: 'Own' } } as Action]))
+        return run(own, { type: 'prepare', date: addDays(own.today, 1), spellId: own.spells[0].id })
+      }),
+      trick: monthOf(MAX_LEVEL, (state) => {
+        const date = addDays(state.today, 1)
+        const own = run(state, ...(state.spells.length ? [] : [{ type: 'addSpell', spell: { name: 'Own' } } as Action]))
+        return [1, 2, 3, 4, 5].reduce((s) => {
+          const ready = run(s, { type: 'prepare', date, spellId: own.spells[0].id })
+          return run(ready, { type: 'unprepare', date, itemId: getDay(ready, date).items[0].id })
+        }, own)
+      }),
+    },
+    {
+      id: 'side-quests', name: 'Do one side quest after another', level: MAX_LEVEL, ordinary: monthOf(MAX_LEVEL, oneQuest),
+      trick: monthOf(MAX_LEVEL, (state) => [1, 2, 3, 4].reduce((s) => {
+        const quest = run(s, { type: 'takeSideQuest', name: 'Quick' })
+        return run(quest, ...(quest.sideQuest?.doneOn === quest.today ? [] : [{ type: 'toggleSideQuest' } as Action]), { type: 'dropSideQuest' })
+      }, state)),
+    },
+  ]
+}
+
+/** XP a day at the top level from casting every known cantrip as often as it pays. */
+export const cantripsADay = (): number => monthOf(MAX_LEVEL, (s) => castCantrips(knowCantrips(s), PAID_CASTS)) / 30

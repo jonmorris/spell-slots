@@ -47,6 +47,7 @@ const SAVE: Record<Exclude<keyof GameState, 'version' | MaybeField>, Shape> = {
   days: {
     byKey: {
       date: 'date',
+      ahead: 'flag?',
       items: { list: { id: 'text', spellId: 'text', name: 'text', cue: 'text?', target: 'text?', tier: 'number?', xp: 'number?', due: 'date?', amount: 'number?', ...done } },
       cantrips: { list: { cantripId: 'text', name: 'text', times: 'number?', ...done } },
       extras: { list: { id: 'text', name: 'text', spellId: 'text?' } },
@@ -77,6 +78,8 @@ const MAYBE_ON_SPELL: Record<string, Shape> = {
   learned: { minimum: 'text', on: 'date' },
   goal: { total: 'number', start: 'number', unit: 'text', session: 'number', finishedOn: 'date?' },
 }
+
+const MAYBE_ON_DAY: Record<string, Shape> = { finishedWith: { list: 'text' } }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -109,4 +112,5 @@ export function hasProgress(raw: unknown): boolean {
 export function isWhole(state: unknown): boolean {
   if (!isRecord(state) || !fits(state, SAVE as Shape) || !fitsMaybe(state, MAYBE as Record<string, Shape>)) return false
   return (state.spells as Record<string, unknown>[]).every((s) => fitsMaybe(s, MAYBE_ON_SPELL))
+    && Object.values(state.days as Record<string, Record<string, unknown>>).every((d) => fitsMaybe(d, MAYBE_ON_DAY))
 }

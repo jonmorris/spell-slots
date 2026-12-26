@@ -50,6 +50,9 @@ gets a new `Reversed` row; the old row stays.
 - `npm test` is the fast loop. `npm run verify` needs `npm run build` first and
   drives the real build in Chromium; run it before anything touching the
   service worker, the manifest, or the day rollover.
+- After changing XP, levels, the catalog, books or abilities, run `npm run balance` and
+  tell the owner what moved. A new way to earn XP, or a new kind of thing to do, has to
+  be added to `src/game/balance/`: see `docs/DECISIONS.md → Checking the balance`.
 - Don't hand-edit `public/icons/` — regenerate with `npm run icons`.
 
 ## Agent skills

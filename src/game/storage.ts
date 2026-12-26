@@ -1,8 +1,8 @@
 import { hasProgress, isWhole } from './backup'
 import { cantripById, CANTRIPS, RETIRED_CANTRIPS } from './catalog'
 import { CONFIG_VERSION, levelInfo } from './config'
-import { dayKey } from './date'
-import { emptyDay, findCantrip, initialState, knownCantrips, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
+import { addDays, dayKey } from './date'
+import { emptyDay, findCantrip, initialState, knownCantrips, lateXp, makeSpell, newId, reachXp, rollOver, xpEarned } from './state'
 import { matchTier } from './tiers'
 import { matchWards } from './tree'
 import type { Day, Enrollment, GameState, Spell } from './types'
@@ -54,11 +54,11 @@ function rebalance(state: GameState): GameState {
 
 /**
  * Tops the XP up to the level a save already has, for when the totals have gone up. What
- * today gave is added on top, so undoing it can't cost the level.
+ * today gave, and yesterday's wards marked today, is added on top, so undoing it can't cost the level.
  */
 function keepLevel(state: GameState): GameState {
   const least = levelInfo(state.level).xp
-  return state.xp >= least ? state : { ...state, xp: least + xpEarned(state, state.today) }
+  return state.xp >= least ? state : { ...state, xp: least + xpEarned(state, state.today) + lateXp(state, addDays(state.today, -1)) }
 }
 
 const oldLevel = (xp: number) => {

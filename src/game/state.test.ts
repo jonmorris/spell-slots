@@ -30,7 +30,7 @@ describe('levels', () => {
       expect(levelForXp(row.xp)).toBe(row.level)
       expect(levelForXp(row.xp - 1)).toBe(row.level - 1)
     }
-    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([30, 80, 200, 420, 2650, 7650, 15650])
+    expect([2, 3, 4, 5, 10, 15, 20].map((l) => levelInfo(l).xp)).toEqual([30, 80, 200, 420, 2650, 8100, 17100])
   })
 })
 
@@ -50,7 +50,7 @@ describe('first session and XP', () => {
       (s = cast(s, 1)),
       (s = run(s, { type: 'toggleCantrip', cantripId: 'bed' })),
     ].map((x) => x.xp - start)
-    expect(seen).toEqual([10, 20, 22])
+    expect(seen).toEqual([10, 25, 27])
     s = run(s, { type: 'toggleCantrip', cantripId: 'bed' })
     expect(cast(cast(s), 1).xp).toBe(start)
   })
@@ -60,19 +60,19 @@ describe('first session and XP', () => {
     const extras = [{ id: 'x', name: 'Fixed the gate', spellId: null }]
     s = { ...s, xp: 2, days: { ...s.days, [s.today]: { ...getDay(s, s.today), extras } } }
     s = cast(s)
-    expect([s.xp, totals(s).extras, getDay(s, s.today).extras]).toEqual([12, 1, extras])
+    expect([s.xp, totals(s).extras, getDay(s, s.today).extras]).toEqual([17, 1, extras])
     expect(cast(s).xp).toBe(2)
   })
 
   it('does not reach level 2 in one day of everything', () => {
     let s = run(cast(add(fresh(), 'A')), { type: 'enroll', cantripId: 'bed' }, { type: 'enroll', cantripId: 'counters' })
     s = run(s, { type: 'toggleCantrip', cantripId: 'bed' }, { type: 'toggleCantrip', cantripId: 'counters' })
-    expect([s.xp, s.level]).toEqual([14, 1])
+    expect([s.xp, s.level]).toEqual([19, 1])
   })
 
   it('keeps a level waiting until it is claimed', () => {
     const ready = cast(add({ ...fresh(), xp: 20 }, 'A'))
-    expect([ready.xp, ready.level, capacity(ready), levelReady(ready), ready.levelLog.length]).toEqual([30, 1, 1, true, 1])
+    expect([ready.xp, ready.level, capacity(ready), levelReady(ready), ready.levelLog.length]).toEqual([35, 1, 1, true, 1])
     const later = run(ready, { type: 'tick', now: NOW + 5 * 864e5 })
     expect([later.level, levelReady(later)]).toEqual([1, true])
     const up = run(later, { type: 'claimLevel' })
@@ -103,7 +103,7 @@ describe('first session and XP', () => {
   it('keeps XP from earlier days when the date changes or a spell is deleted', () => {
     let s = cast(add(fresh(), 'A'))
     s = run(s, { type: 'deleteSpell', id: s.spells[0].id }, { type: 'tick', now: at(1) }, { type: 'tick', now: at(2) })
-    expect(s.xp).toBe(10)
+    expect(s.xp).toBe(15)
   })
 })
 
@@ -377,7 +377,7 @@ describe('the debug level up', () => {
 
   it('leaves today\'s XP still to earn', () => {
     const s = cast(add(run(fresh(), { type: 'debugLevelUp' }), 'A'))
-    expect(s.xp).toBe(40)
+    expect(s.xp).toBe(45)
   })
 })
 
@@ -437,7 +437,7 @@ describe('a save from when XP came once a day', () => {
 
   it('keeps the level and the progress into it, and pays today once', () => {
     const s = hydrate(earlier(8, 750), NOW)
-    expect([s.level, s.xp]).toEqual([8, 1500 + 275 + 10])
+    expect([s.level, s.xp]).toEqual([8, 1500 + 275 + 15])
     expect(hydrate(JSON.parse(JSON.stringify(s)), NOW)).toEqual(s)
     expect(cast(s).level).toBe(8)
   })

@@ -506,16 +506,57 @@ accomplishing higher tier things". The numbers are `status: proposed`:
   move up doesn't mention XP, and the XP log lists 10 first, with more for higher tiers.
 - Each cast keeps what it gave, in `xp` on the day's record. A cast from before this has
   none and gave 10, so past days, the log and undo stay right.
-- The totals from level 13 on went up a little, or moving everything up would reach level
+- *Changed the same day: see Bonuses for finishing a day.* The totals from level 13 on went up a little, or moving everything up would reach level
   20 in under 5 months. It now takes 160 days if every spell moves up as soon as it can,
   180 if half do and 206 if none do. At two thirds, with half moving up, it takes 269.
 - A save already at a level keeps it, topped up to that level's new total if it is short.
+
+### Bonuses for finishing a day (2026-12-26)
+
+The owner said "we should give you a bonus for completing everything in a day and completing
+everything across multiple days", and why: "if you're going to have a busy day, you need to
+minimize what you're trying to do", "don't overcommit, but also we want you to do the
+things". The amounts and the rules below are `status: proposed`:
+
+- Doing everything prepared for a day gives 5 XP, wards included, however much it was. That
+  is less than any spell, so it is never worth more than doing one more.
+- What's prepared when the last of it is done is what counts. Taking a spell off
+  a busy day can finish it, at any hour, and adding one after it is finished
+  costs nothing, done or not. Undoing part of it takes the bonus back until it is done again.
+- A ward marked held the next morning can finish yesterday.
+- Every third finished day gives 10 XP more. The days needn't be in a row: a day that wasn't
+  finished, or had nothing prepared, changes nothing. A streak would make one bad day cost
+  the most, and nothing here should cost anything (see Nothing repeats, below). If a day
+  isn't finished the 10 is not lost, it comes with the next one that is.
+- The app never shows a bonus that wasn't earned, or how many days until the next.
+- Days from before this don't count. A save short of its level's new total is topped up, as
+  before. A level from 13 up that was reached but not yet claimed can need a little more.
+- The totals from level 13 on went up to match. Doing everything reaches level 20 in 178
+  days if half the spells move up a tier, 160 if all do and 201 if none do. Two thirds
+  takes 267.
+
+What all the XP together rewards, checked at the same time:
+
+- Three of three done gives 35 XP and three of four gives 30, so an honest plan beats a
+  hopeful one. Four of four gives 45, so doing more beats planning less.
+- One easy spell a day earns the bonus but only 15 XP. Five earn 55.
+- An easier version that lets you finish the day gives as much as tier 3 on a day you don't.
+- Five cantrips cast three times give 30 XP with no spell done. Left alone, because
+  small things done are still done, but it is the first number to lower if levels come
+  from cantrips more than spells.
+- Someone can write their own tiers and always cast the top one, for 15 instead of 10.
+  Left alone, because the only person it fools is the one doing it.
+- Finishing a multi-day spell gives 20 XP however small its total is, so one that takes a
+  single day pays 30 where a spell pays 10. Not fixed here. It is the largest gap, and
+  asking for a few separate days before the 20 would close it.
+- One big spell split into two small ones pays twice. It costs two slots, and smaller
+  spells are what the app would suggest anyway.
 
 ### Faster levels (2026-12-26)
 
 The owner said "I feel like a year might be too long. Progression even at level 10 I'm at
 feels slow", and agreed to the pace below. The exact totals are `status: proposed`.
-*Changed the same day: see XP by tier for the totals from level 13 on.*
+*Changed the same day: see Bonuses for finishing a day for the totals from level 13 on.*
 
 - Level 20 takes 180 days of filling every slot, casting every cantrip three times, a side
   quest and preparing for tomorrow. Two thirds of that takes 269. It was 335 and 503.
@@ -1122,6 +1163,31 @@ each pull request, and `docs/CHECKS.md` lists what a person has to look at.
 - Packages with serious known problems fail the check. Milder ones in the build tools
   don't, because they never reach the app and often have no fix yet.
 - The checks don't block merging. That is a setting on GitHub for the owner to turn on.
+
+## Checking the balance (2026-12-26)
+
+The owner asked for a check that "the structure of the skill system, the incentives, the
+values, and everything is all being balanced, and we're not leaving things behind like we
+did with cantrips". It is in `src/game/balance/`, and the app never loads it.
+
+- It plays the real game, a day at a time, through the same rules the app uses. A change
+  to XP, levels or bonuses counts here without copying any numbers.
+- `npm test` fails only on clear breaks: a catalog that contradicts itself, level 20 far
+  from the agreed 6 and 9 months, an ability or specialization that does nothing or points
+  to something removed, casting more that gives less, a big unfinished plan that
+  beats a small finished one, or a trick that pays better than ordinary days.
+- `npm run balance` prints the rest, worst first. A thin branch or an empty level isn't a
+  failure, because the skills are still a draft.
+- `.github/workflows/balance.yml` runs both on every pull request, with the report on the
+  run's summary page.
+- Tricks that already worked when the check was written are in `WAITING`. The test fails
+  if one there stops working, so the list can't go stale.
+- The table of which rules reach which kinds of thing is what would have shown that
+  cantrips were left behind. A new kind of thing needs a row there, and a new way to earn
+  XP needs a player who uses it and a try at farming it in `tricks`. Nothing can add those
+  by itself.
+- The 160 to 200 and 240 to 300 days it allows, and what counts as thin, are
+  `status: proposed`.
 
 ## A small buzz for what you finish (2026-12-26)
 

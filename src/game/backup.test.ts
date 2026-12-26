@@ -51,6 +51,7 @@ describe('bringing in a backup', () => {
       { ...s, spells: [{ ...s.spells[0], tiers: 'one' }] },
       { ...s, days: null },
       { ...s, days: { [s.today]: { ...day, items: 'none' } } },
+      { ...s, days: { [s.today]: { ...day, finishedWith: 3 } } },
       { ...s, days: { [s.today]: { ...day, cantrips: [{ cantripId: 1 }] } } },
       { ...s, sideQuest: { id: 'q', name: ['a'] } },
     ]

@@ -1,0 +1,1 @@
+| 2026-12-26 | Product | Proposed: doing everything prepared for a day gives 5 XP, and every third such day 10 more, in a row or not, and nothing shows when they aren't earned | docs/DECISIONS.md → Bonuses for finishing a day |
