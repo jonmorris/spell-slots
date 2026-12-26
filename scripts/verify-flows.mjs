@@ -420,6 +420,8 @@ async function curious(me) {
   await drag(0, -60)
   check('ordinary scrolling only scrolls', (await me.scrolled()) > 0 && (await lifted()) === 0)
   await letGo()
+  // Settings grows, and its length depends on the machine's fonts, so start a set way from the end.
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight - innerHeight - 200))
   await drag(0, -450)
   check('one long drag scrolls to the end and carries on past it', (await lifted()) > 20)
   await drag(0, 200, 200)
