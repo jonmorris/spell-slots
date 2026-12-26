@@ -5,6 +5,7 @@ import { formatDay } from '../game/date'
 import { masteryReviews } from '../game/mastery'
 import { capacity, getDay, initialState, planLimit, totals } from '../game/state'
 import { exportFile, importFile } from '../game/storage'
+import type { Place } from '../place'
 import { useGame } from '../store'
 import { Switch } from '../ui/Switch'
 import { AbilityOffer, AbilitySettings } from './Abilities'
@@ -18,7 +19,7 @@ import { Records } from './Records'
 import { SignatureSpell } from './SignatureSpell'
 import { SubTabs } from './SubTabs'
 
-type Page = 'profile' | 'progress' | 'settings'
+type Page = Place['page']
 
 /** Only what was done. Nothing here counts what wasn't. */
 const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
@@ -28,10 +29,9 @@ const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
     extras > 0 ? `${extras} other` : '',
   ].filter(Boolean).join(' · ')
 
-export function CharacterView() {
+export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Page) => void }) {
   const { state, dispatch } = useGame()
   const fileInput = useRef<HTMLInputElement>(null)
-  const [page, setPage] = useState<Page>('profile')
   const [resetting, setResetting] = useState(false)
   const [importError, setImportError] = useState(false)
 
@@ -59,7 +59,7 @@ export function CharacterView() {
         section="Character"
         pages={[['profile', 'Profile'], ['progress', 'Progress', reviews], ['settings', 'Settings']]}
         value={page}
-        onChange={setPage}
+        onChange={onPage}
       />
 
       {page === 'progress' ? (

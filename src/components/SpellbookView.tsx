@@ -5,6 +5,7 @@ import { booksLeft, skillPoints } from '../game/books'
 import { goalProgress } from '../game/longterm'
 import { canSwap, freeSlots, getDay, isOpen, isRitual, preparedLater, spellNote } from '../game/state'
 import type { Item, Spell } from '../game/types'
+import type { Place } from '../place'
 import { useGame } from '../store'
 import { CheckIcon, ShieldIcon } from '../ui/icons'
 import { Campaigns } from './Campaigns'
@@ -16,7 +17,7 @@ import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
 import { SubTabs } from './SubTabs'
 
-export type Shelf = 'spells' | 'cantrips' | 'tree'
+type Shelf = Place['shelf']
 
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],

@@ -258,6 +258,46 @@ async function regular(me) {
   await shot('character')
 }
 
+/** Refreshes on every page, scrolled down, then opens the app fresh. */
+async function refresher(me) {
+  const { page, check, tap, section, top, toBottom, scrolled } = me
+  await tap('Get started')
+  await tap('Walk 10 minutes')
+  for (const label of ['Next', 'Skip for now', 'Skip for now']) await tap(label)
+  // Short enough that every page scrolls.
+  await page.setViewportSize({ width: 390, height: 320 })
+  const at = async () => [
+    await page.getByRole('navigation').locator('[aria-current=page]').textContent(),
+    await page.locator('.subtabs [aria-pressed=true]').textContent(),
+  ].join(' > ')
+  for (const [name, pages] of [
+    ['Today', ['Today', 'Tomorrow']],
+    ['Spellbook', ['Spells', 'Cantrips', 'Tree']],
+    ['Character', ['Profile', 'Progress', 'Settings']],
+  ]) {
+    await section(name)
+    for (const label of pages) {
+      await top(label)
+      await toBottom()
+      const down = await scrolled()
+      await page.reload()
+      await page.locator('.subtabs').waitFor()
+      // The browser puts an old scroll position back a moment after the page loads.
+      await page.waitForTimeout(300)
+      check(`a refresh stays on ${name} > ${label}, at the top`, down > 0 && (await at()) === `${name} > ${label}` && (await scrolled()) === 0, `${await at()}, from ${down} to ${await scrolled()}`)
+    }
+  }
+  const pull = () => page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)
+  check('pulling down can refresh', (await pull()) === 'auto')
+  await section('Today')
+  await tap(/^Prepare a spell/)
+  check('but not from a pop-up', (await pull()) === 'none')
+  await tap('Done')
+  await section('Character')
+  await page.goto(ORIGIN)
+  check('opening the app starts on Today', (await at()) === 'Today > Today')
+}
+
 /** Holds off from something all day, and says so the next morning. */
 async function holdingOff(me) {
   const { page, check, tap, line, sees, debug, section, top, shot } = me
@@ -311,6 +351,7 @@ try {
     person('returning', returning),
     person('regular', regular),
     person('holding-off', holdingOff),
+    person('refresher', refresher),
   ])
 } finally {
   await browser?.close()
