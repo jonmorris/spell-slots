@@ -23,7 +23,6 @@ export const POINT_BOOKS: PointBook[] = [
     points: 1,
     level: 1,
     tier: 2,
-    cantrips: [],
     spells: [
       { id: 'run', name: 'Run for 20 minutes' },
       { id: 'class', name: 'Take a fitness class' },
@@ -38,7 +37,6 @@ export const POINT_BOOKS: PointBook[] = [
     points: 1,
     level: 1,
     tier: 2,
-    cantrips: [],
     spells: [
       { id: 'deadlift', name: 'Practice deadlifts with a light weight' },
       { id: 'overhead-press', name: 'Practice overhead presses with a light weight' },
@@ -53,7 +51,6 @@ export const POINT_BOOKS: PointBook[] = [
     points: 1,
     level: 1,
     tier: 2,
-    cantrips: [],
     spells: [
       { id: 'bake', name: 'Bake something from scratch' },
       { id: 'cook-ahead', name: 'Cook ahead for the week', finish: 'Meals in the fridge' },
@@ -68,7 +65,6 @@ export const POINT_BOOKS: PointBook[] = [
     points: 1,
     level: 5,
     tier: 2,
-    cantrips: [],
     spells: [
       { id: 'sketch', name: 'Sketch for 15 minutes' },
       { id: 'story-page', name: 'Write one page of a story' },
@@ -83,7 +79,6 @@ export const POINT_BOOKS: PointBook[] = [
     points: 1,
     level: 5,
     tier: 2,
-    cantrips: [],
     spells: [
       { id: 'visit', name: 'Visit someone you miss' },
       { id: 'letter', name: 'Write a letter by hand' },
@@ -98,7 +93,6 @@ export const POINT_BOOKS: PointBook[] = [
     points: 1,
     level: 1,
     tier: 2,
-    cantrips: [],
     spells: [
       { id: 'no-phone-early', name: 'No phone before breakfast' },
       { id: 'no-work-late', name: 'No work after dinner' },

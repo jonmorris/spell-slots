@@ -1,20 +1,21 @@
 import { useState } from 'react'
-import { BOOKS } from '../game/catalog'
+import { CANTRIPS } from '../game/catalog'
 import { HIGHEST_LIMIT, PAID_CASTS } from '../game/config'
-import { castLimit, cantripLimit, knownCantrips, ownCantrips, type OwnCantrip } from '../game/state'
+import { castLimit, cantripLimit, knownCantrips, newId, ownCantrips, type OwnCantrip } from '../game/state'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
-import { ShelfBook } from './ShelfBook'
 import { TierPicker } from './TierPicker'
 
 const TIMES = Array.from({ length: HIGHEST_LIMIT }, (_, i) => (i === 0 ? 'Once' : `${i + 1} times`))
 
-/** The player's cantrips, each with a switch, and the books to add more from. */
+/** The player's cantrips, each with a switch, the starter ones left to add, and a way to write more. */
 export function CantripShelf() {
   const { state, dispatch } = useGame()
   const [openId, setOpenId] = useState<string | null>(null)
   const [choosingFor, setChoosingFor] = useState<string | null>(null)
+  const [writing, setWriting] = useState(false)
   const mine = ownCantrips(state)
+  const left = CANTRIPS.filter((c) => !state.savedCantrips.includes(c.id))
   const limit = cantripLimit(state)
   const on = knownCantrips(state).length
   const opened = mine.find((c) => c.id === openId)
@@ -24,6 +25,10 @@ export function CantripShelf() {
   const turnOn = (id: string) => {
     if (on < limit) dispatch({ type: 'enroll', cantripId: id })
     else setChoosingFor(id)
+  }
+  const add = (id: string) => {
+    dispatch({ type: 'saveCantrip', cantripId: id, on: true })
+    turnOn(id)
   }
 
   return (
@@ -59,34 +64,56 @@ export function CantripShelf() {
         <div className="section-head">
           <h2 className="section-title">Add a cantrip</h2>
         </div>
-        {BOOKS.map((book) => {
-          const left = book.cantrips.filter((c) => !state.savedCantrips.includes(c.id))
-          return left.length === 0 ? null : (
-            <ShelfBook key={book.id} shelf="cantrips" title={book.name} note={`${left.length} cantrip${left.length === 1 ? '' : 's'}`}>
-              {left.map((c) => (
-                <div className="entry" key={c.id}>
-                  <span className="book-body">
-                    <span className="book-name">{c.name}</span>
-                    {c.finish ? <span className="section-note">{c.finish}</span> : null}
-                  </span>
-                  <button
-                    className="btn small"
-                    aria-label={`Add ${c.name}`}
-                    onClick={() => {
-                      dispatch({ type: 'saveCantrip', cantripId: c.id, on: true })
-                      turnOn(c.id)
-                    }}
-                  >
-                    Add
-                  </button>
-                </div>
-              ))}
-            </ShelfBook>
-          )
-        })}
+        <button className="btn wide" onClick={() => setWriting(true)}>
+          Add your own
+        </button>
+        {left.map((c) => (
+          <div className="entry" key={c.id}>
+            <span className="book-body">
+              <span className="book-name">{c.name}</span>
+              {c.finish ? <span className="section-note">{c.finish}</span> : null}
+            </span>
+            <button className="btn small" aria-label={`Add ${c.name}`} onClick={() => add(c.id)}>
+              Add
+            </button>
+          </div>
+        ))}
       </section>
 
-      {opened ? (
+      {writing ? (
+        <CantripEditor
+          title="New cantrip"
+          name=""
+          limit={1}
+          onClose={() => setWriting(false)}
+          onSave={(name, limit) => {
+            // One that is on the list already is added from there, so there are never two.
+            const listed = left.find((c) => same(c.name, name))
+            const id = listed?.id ?? newId()
+            dispatch(listed ? { type: 'setCastLimit', cantripId: id, limit } : { type: 'writeCantrip', cantripId: id, name, limit })
+            add(id)
+            setWriting(false)
+          }}
+        />
+      ) : null}
+
+      {opened?.written ? (
+        <CantripEditor
+          title="Edit cantrip"
+          id={opened.id}
+          name={opened.name}
+          limit={castLimit(state, opened.id)}
+          onClose={() => setOpenId(null)}
+          onSave={(name, limit) => {
+            dispatch({ type: 'writeCantrip', cantripId: opened.id, name, limit })
+            setOpenId(null)
+          }}
+          onDelete={() => {
+            dispatch({ type: 'saveCantrip', cantripId: opened.id, on: false })
+            setOpenId(null)
+          }}
+        />
+      ) : opened ? (
         <Sheet title={opened.name} subtitle={noteFor(opened) || undefined} onClose={() => setOpenId(null)}>
           <CantripActions cantrip={opened} onClose={() => setOpenId(null)} />
         </Sheet>
@@ -117,6 +144,69 @@ export function CantripShelf() {
         </Sheet>
       ) : null}
     </>
+  )
+}
+
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+interface CantripEditorProps {
+  title: string
+  /** Left out for a new one. */
+  id?: string
+  name: string
+  limit: number
+  onClose: () => void
+  onSave: (name: string, limit: number) => void
+  onDelete?: () => void
+}
+
+/** Writes a cantrip or changes one the player wrote. */
+function CantripEditor({ title, id, onClose, onSave, onDelete, ...before }: CantripEditorProps) {
+  const { state } = useGame()
+  const [name, setName] = useState(before.name)
+  const [limit, setLimit] = useState(before.limit)
+  const taken = ownCantrips(state).some((c) => c.id !== id && same(c.name, name))
+  const blocked = !name.trim() || taken
+
+  return (
+    <Sheet
+      title={title}
+      onClose={onClose}
+      footer={
+        <div className="sheet-actions">
+          <button className="btn ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn primary grow" type="submit" form="cantrip-form" disabled={blocked}>
+            Save
+          </button>
+        </div>
+      }
+    >
+      <form
+        id="cantrip-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!blocked) onSave(name.trim(), limit)
+        }}
+      >
+        <div className="field">
+          <label htmlFor="cantrip-name">Name</label>
+          <input id="cantrip-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Practice one song" enterKeyHint="done" />
+        </div>
+        <p className="section-note block" role="status">{taken ? 'You already have a cantrip with that name.' : ''}</p>
+        <TierPicker label="Most you can cast it in a day" tiers={TIMES} value={limit} onChange={setLimit} />
+        <p className="section-note block">The first {PAID_CASTS} each day give XP.</p>
+      </form>
+      {onDelete ? (
+        <div className="danger-zone">
+          <button className="btn ghost small" onClick={onDelete}>
+            Delete cantrip
+          </button>
+          <p className="section-note block">What you’ve done stays in your history.</p>
+        </div>
+      ) : null}
+    </Sheet>
   )
 }
 

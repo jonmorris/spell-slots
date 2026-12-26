@@ -514,6 +514,50 @@ describe("the player's list of cantrips", () => {
   })
 })
 
+describe('cantrips the player writes', () => {
+  const write = (name: string, limit = 1, cantripId = 'mine'): Action => ({ type: 'writeCantrip', cantripId, name, limit })
+  const on: Action = { type: 'enroll', cantripId: 'mine' }
+  const tap: Action = { type: 'toggleCantrip', cantripId: 'mine' }
+  const remove: Action = { type: 'saveCantrip', cantripId: 'mine', on: false }
+  const reload = (s: GameState) => hydrate(JSON.parse(JSON.stringify(s)), NOW)
+
+  it('joins the list, up to its own limit, and pays like any other', () => {
+    let s = run(fresh(), write('  Practice one song ', 5), on)
+    expect(ownCantrips(s)).toMatchObject([{ id: 'mine', name: 'Practice one song', on: true, written: true }])
+    for (let i = 0; i < 7; i++) s = run(s, tap)
+    expect([cantrips(s)[0].times, s.xp]).toEqual([5, 6])
+    expect(reload(s)).toEqual(s)
+  })
+
+  it('needs a name, and never takes the place of a starter one', () => {
+    expect(run(fresh(), write('  ')).writtenCantrips).toEqual([])
+    expect(run(fresh(), write('Mine', 1, 'bed')).writtenCantrips).toEqual([])
+  })
+
+  it('takes a new name at once, but not where it is already done', () => {
+    const s = run(fresh(), write('Sing'), on)
+    expect(cantrips(run(s, write('Hum')))[0].name).toBe('Hum')
+    expect(cantrips(run(s, tap, write('Hum')))[0].name).toBe('Sing')
+    expect(ownCantrips(run(s, write('Hum')))).toHaveLength(1)
+  })
+
+  it('is gone once deleted, but not from the history, and frees its place tomorrow', () => {
+    const members = [{ kind: 'cantrip' as const, id: 'mine' }, { kind: 'cantrip' as const, id: 'bed' }]
+    const listed = { ...run(fresh(), write('Sing'), on, { type: 'enroll', cantripId: 'bed' }), books: [{ id: 'c', name: 'C', members }] }
+    const s = run(listed, tap, remove)
+    expect([s.writtenCantrips, ownCantrips(s).map((c) => c.id), s.books[0].members.map((m) => m.id)]).toEqual([[], ['bed'], ['bed']])
+    expect([cantrips(s).find((c) => c.done)?.name, s.xp]).toEqual(['Sing', 2])
+    const next = run(s, write('Hum', 1, 'other'), { type: 'enroll', cantripId: 'other' })
+    expect(ownCantrips(next).find((c) => c.id === 'other')?.tomorrow).toBe('starts')
+    expect(cantrips(hydrate(reload(next), at(1))).map((c) => c.name)).toEqual(['Make the bed', 'Hum'])
+  })
+
+  it('reads a save from before there were any', () => {
+    const { writtenCantrips: _, ...older } = run(fresh(), { type: 'enroll', cantripId: 'bed' })
+    expect(reload(older as GameState).writtenCantrips).toEqual([])
+  })
+})
+
 describe('starter suggestions', () => {
   it('keeps a cantrip that is no longer suggested for a player who has it', () => {
     const known = run(fresh(), { type: 'enroll', cantripId: 'flashcards' })

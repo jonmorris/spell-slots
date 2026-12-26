@@ -230,8 +230,10 @@ export interface GameState {
   enrolledOn: string
   spells: Spell[]
   cantrips: Enrollment[]
-  /** Catalog ids of the player's cantrips, on or off. Ones learned from a spell are kept on the spell. */
+  /** Ids of the player's cantrips, on or off. Ones learned from a spell are kept on the spell. */
   savedCantrips: string[]
+  /** Cantrips the player wrote. How often each can be cast is in `castLimits`. */
+  writtenCantrips: { id: string; name: string }[]
   /** How many times a day each cantrip can be cast, where the player has said. The rest follow the catalog. */
   castLimits: Record<string, number>
   days: Record<string, Day>
