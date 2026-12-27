@@ -6,7 +6,19 @@
   "name": "daily-spell-slots",
   "compatibility_date": "2026-12-01",
   "build": { "command": "npm run build" },
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "main": "worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    // Only these run code, to count visits. Everything else is a plain file with no usage limit.
+    // The pages have to match PAGES in worker/visits.ts.
+    "run_worker_first": ["/", "/features", "/spell-slots", "/habit-tracker-without-streaks", "/privacy", "/app/", "/numbers"]
+  },
+  "durable_objects": { "bindings": [{ "name": "TOTALS", "class_name": "Totals" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Totals"] }],
+  // Cloudflare's request logs can hold visitors' addresses, so they stay off.
+  "observability": { "enabled": false },
   "routes": [{ "pattern": "dailyspellslots.com", "custom_domain": true }],
   // Saves belong to one address, so the app is served at one address only.
   "workers_dev": false,

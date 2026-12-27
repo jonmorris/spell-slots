@@ -229,6 +229,14 @@ branch and publishes it a minute or two later. Nothing else should push to `rele
 back to the one before. An older version may not understand everything in a newer save,
 so check that first. The next release replaces the rollback.
 
+The release that first added `worker/` can't be undone that way, because it created a
+database. Revert its change and release again instead.
+
+**To see how many people visit**, open https://dailyspellslots.com/numbers. The browser asks for a
+name, which can be anything, and a password. That is the secret `NUMBERS_PASSWORD`, set on Cloudflare in
+the Worker under **Settings → Variables and Secrets**. Until it is set, the page is off, but
+visits are still counted. What is counted and why: `docs/DECISIONS.md → Counting visits`.
+
 `npm run verify:hosting` builds the app and checks it the way Cloudflare serves it,
 headers included.
 
@@ -244,7 +252,8 @@ BASE_PATH=/spell-slots/ npm run verify
 
 ## How it's built
 
-No backend, no state library, no UI framework beyond React itself.
+No state library, no UI framework beyond React itself. The only code on a server is `worker/`,
+which counts visits to the website.
 
 ```
 src/game/      the rules: pure functions and a reducer, no React

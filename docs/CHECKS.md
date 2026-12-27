@@ -19,7 +19,7 @@ the other because the second builds the app again.
 | `verify:a11y` | Problems a scanner can see on every screen, tap areas under 44px, text cut off at double size, pop-ups that trap or lose the keyboard |
 | `verify:still` | Text that comes or goes after a tap and pushes the rest of the page |
 | `verify:privacy` | Anything sent off the device, new kinds of stored data, cookies, code hidden in a backup, leftovers after erasing |
-| `verify:hosting` | The real site's security headers, that the app works with them, and that the preview's label and debug buttons aren't on it |
+| `verify:hosting` | The real site's security headers, that the app works with them, that visits are counted without keeping anything about a person, and that the preview's label and debug buttons aren't on it |
 | `npm audit` | Packages with known serious security problems |
 | `balance` | XP that pays too well or too little, and rules that left something out |
 

@@ -2,8 +2,10 @@
 // headers in public/_headers. Builds first, because wrangler.jsonc says to.
 // Run: npm run verify:hosting
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
 
 const PORT = 4187
@@ -14,11 +16,14 @@ const CHROMIUM = [
   '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
 ].find((p) => p && existsSync(p))
 
+// Visit totals start empty each time.
+const STORE = mkdtempSync(join(tmpdir(), 'spell-slots-'))
+
 const results = []
 const check = (name, ok) => results.push([name, Boolean(ok)])
 
 // Its own process group, because wrangler starts others that have to stop with it.
-const server = spawn('node_modules/.bin/wrangler', ['dev', '--port', String(PORT)], {
+const server = spawn('node_modules/.bin/wrangler', ['dev', '--port', String(PORT), '--persist-to', STORE, '--var', 'NUMBERS_PASSWORD:made-up'], {
   stdio: 'ignore',
   detached: true,
   env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
@@ -95,6 +100,38 @@ try {
   check('and opens again offline', await app.getByRole('button', { name: 'Get started' }).isVisible())
   await context.setOffline(false)
 
+  /* ---------- counting visits, worker/ ---------- */
+  const numbers = (password) => fetch(`${ORIGIN}numbers`, password ? { headers: { authorization: `Basic ${btoa(`owner:${password}`)}` } } : {})
+  const totals = async () => {
+    const text = (await (await numbers('made-up')).text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    return ['Visits', 'Pages opened', 'Went on to the app for the first time'].map((name) => Number(text.match(new RegExp(`${name} (\\d+)`))?.[1])).join()
+  }
+  check('the numbers need the password', (await numbers()).status === 401 && (await numbers('wrong')).status === 401)
+  // Everything above came from a script or a browser that says it is headless.
+  check('robots and tests aren’t counted', (await totals()) === '0,0,0')
+  // Named without "Headless", so it counts as a person would.
+  const person = await browser.newContext({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36' })
+  const visitor = await person.newPage()
+  await visitor.goto(ORIGIN, { referer: 'https://www.example.com/search?q=private' })
+  await visitor.getByRole('link', { name: 'Features' }).first().click()
+  await visitor.waitForURL(`${ORIGIN}features`)
+  await visitor.getByRole('link', { name: 'Open the app' }).first().click()
+  await visitor.waitForFunction(() => navigator.serviceWorker.controller)
+  await visitor.waitForTimeout(500)
+  check('a visit, its pages and the step to the app are counted once each', (await totals()) === '1,2,1')
+  const shown = await (await numbers('made-up')).text()
+  check('with the site it came from, and nothing else about the link', shown.includes('>example.com<') && !/private|search/.test(shown))
+  await visitor.reload()
+  await visitor.goto(APP)
+  check('using the app isn’t counted', (await totals()) === '1,2,1')
+  check('a visitor gets no cookies', (await person.cookies()).length === 0)
+  const owner = await numbers('made-up')
+  check('the numbers aren’t kept, listed or framed', owner.headers.get('cache-control') === 'no-store' && owner.headers.get('x-robots-tag') === 'noindex' && /frame-ancestors 'none'/.test(owner.headers.get('content-security-policy')))
+  await visitor.setExtraHTTPHeaders({ cookie: owner.headers.get('set-cookie').split(';')[0] })
+  await visitor.goto(`${ORIGIN}spell-slots`)
+  check('a device that has opened the numbers isn’t counted', (await totals()) === '1,2,1')
+  await person.close()
+
   /* ---------- the privacy page, and no debug buttons ---------- */
   await app.getByRole('link', { name: 'Privacy' }).click()
   check('the privacy page opens from the first screen', await app.getByRole('heading', { name: 'Privacy' }).isVisible())
@@ -137,6 +174,7 @@ try {
   } catch {
     // already stopped
   }
+  rmSync(STORE, { recursive: true, force: true })
 }
 
 for (const [name, ok] of results) console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`)

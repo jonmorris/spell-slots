@@ -1882,8 +1882,9 @@ The owner registered dailyspellslots.com and dailyspellslots.app. How they are u
   .app and the www addresses redirect, and Cloudflare's own workers.dev address is off.
 - The preview's address stays as it is. It isn't redirected, because that would strand
   any character still saved there.
-- The site is plain files with no code running on the server, so there is no usage
-  limit to hit. That is also why the redirects are Cloudflare rules, not code.
+- The site is plain files, so there is no usage limit to hit. That is also why the redirects
+  are Cloudflare rules, not code. *Changed 2026-12-27: opening a page now runs a little
+  code. See Counting visits.*
 - Headers do what the page can't do for itself: they stop other sites from showing the
   app inside their own page, and keep browsers on https. The rest of the content policy
   stays in `vite.config.ts`, so both sites get it.
@@ -1936,6 +1937,34 @@ rank. They say only what the app does today: no stores, prices, reviews or numbe
 The look is the app's own: violet for what you can do, gold for what is done. The headings use Grenze, a typeface partway
 between a book face and blackletter, and the three circles on the app's icon are the first thing you
 can try. The pictures are taken from the real app by `npm run website-pictures`.
+
+## Counting visits (2026-12-27)
+
+The owner asked: "We need to add analytics to the website and possibly the app as well, so
+we can see if people find this thing and if they're using it." This is the website's part.
+They had already agreed to a small counter of our own on Cloudflare that keeps only totals.
+The details here are `status: proposed`.
+
+- **Cloudflare's free numbers don't answer it.** They show requests, unique visitors and
+  countries, robots included, but not the pages or the sites that sent people.
+- **The server counts, not the page.** A script could read what someone wrote in the app,
+  because the website and the app share an address. `worker/` uses only what a browser sends with
+  any request for a page, so nothing is added to the pages and nothing is stored on a device.
+- **Only totals are kept:** a day, a page, the site whose link was followed, and how many.
+  No time, address, browser or country, and never the rest of the link. That is why it doesn't ask first,
+  while anything counted inside the app is still opt-in.
+- **A visit is an arrival, not a person.** Knowing that someone came back would mean
+  recognizing them.
+- **The app is counted once, when the website leads to it.** After that it opens from the device.
+  Its checks for a new version do reach the server, and could show how often it is used, but counting them
+  would go around the opt-in.
+- **Robots, our own tests and the owner are left out.** Opening `/numbers` puts a cookie on that
+  device so it isn't counted. Nobody without the password ever gets a cookie.
+- **The totals live in a Durable Object,** Cloudflare's small database that a release creates by itself.
+  D1 would have needed the owner to set it up first.
+- **The price is a usage limit.** The free plan runs code 100,000 times a day. Past that, the
+  website's pages, and opening the app for the first time on a device, show an error until midnight UTC. An app already
+  on a device keeps working. If that ever gets close, the $5 plan removes it.
 
 ## Nothing moves by itself (2026-12-26)
 
