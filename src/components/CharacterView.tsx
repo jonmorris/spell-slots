@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { abilityOn } from '../game/abilities'
 import { MAX_LEVEL, levelInfo, rankFor } from '../game/config'
 import { formatDay } from '../game/date'
+import { unreadNews } from '../game/messages'
 import { capacity, initialState, totals } from '../game/state'
 import { eraseCopies, exportFile, importFile } from '../game/storage'
 import { savesKept } from '../keepSaves'
@@ -20,6 +21,7 @@ import { Debug, TestEnd } from './Debug'
 import { ChallengeProgress, Specialization } from './Challenges'
 import { FramePicker, LevelFrame, knownFrame } from './LevelFrame'
 import { Mastery } from './Mastery'
+import { Messages, type Open } from './Messages'
 import { ProgressGrid } from './ProgressGrid'
 import { Records } from './Records'
 import { ReportSheet } from './ReportSheet'
@@ -41,7 +43,7 @@ const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
     extras > 0 ? `${extras} from quests` : '',
   ].filter(Boolean).join(' · ')
 
-export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Page) => void }) {
+export function CharacterView({ page, onPage, open }: { page: Page; onPage: (page: Page) => void; open: Open }) {
   const { state, dispatch } = useGame()
   const fileInput = useRef<HTMLInputElement>(null)
   const [resetting, setResetting] = useState(false)
@@ -76,7 +78,7 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
     <div className="view">
       <SubTabs
         section="Character"
-        pages={[['profile', 'Profile'], ['progress', 'Progress'], ['settings', 'Settings']]}
+        pages={[['profile', 'Profile'], ['progress', 'Progress'], ['messages', 'Messages', unreadNews(state).length > 0 ? 'New message' : undefined], ['settings', 'Settings']]}
         value={page}
         onChange={onPage}
       />
@@ -112,6 +114,8 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
           </section>
         </>
       ) : null}
+
+      {page === 'messages' ? <Messages open={open} /> : null}
 
       {page === 'settings' ? (
         <>

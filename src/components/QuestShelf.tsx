@@ -16,14 +16,14 @@ import { NewQuest } from './NewQuest'
 import { QuestBoard } from './QuestBoard'
 import { QuestEditor } from './QuestEditor'
 import { ChooseCampaign, RunSheet, standing } from './ReadyCampaigns'
-import { DeleteQuest, tally, TaskList } from './Quests'
+import { DeleteQuest, introNote, tally, TaskList } from './Quests'
 
-type Kind = 'quest' | 'ready' | 'campaign' | 'challenge'
+export type Kind = 'quest' | 'ready' | 'campaign' | 'challenge'
 
 /** Where anything longer than a day is started, changed and kept. It is only ever done on Focus. */
-export function QuestShelf() {
+export function QuestShelf({ start = null }: { start?: Kind | null }) {
   const { state, dispatch } = useGame()
-  const [starting, setStarting] = useState<Kind | null>(null)
+  const [starting, setStarting] = useState<Kind | null>(start)
   const [openId, setOpenId] = useState<string | null>(null)
   const quests = openQuests(state)
   // Turning an ability off hides what it made, and keeps it.
@@ -154,7 +154,7 @@ function ManageIntro({ quest, onClose }: { quest: Quest; onClose: () => void }) 
   return (
     <Sheet
       title={quest.name}
-      subtitle={`${tally(tasksOf(quest))}. Each one checks itself off when you do it.`}
+      subtitle={`${tally(tasksOf(quest))}. ${introNote(quest)}`}
       onClose={onClose}
       footer={
         <button className="btn wide gap-top" onClick={() => { dispatch({ type: 'setAside', questId: quest.id, aside: !quest.aside }); onClose() }}>

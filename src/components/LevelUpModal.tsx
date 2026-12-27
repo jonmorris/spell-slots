@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import { ABILITIES } from '../game/abilities'
 import { booksLeft } from '../game/books'
-import { levelInfo, rankFor, rankIndex } from '../game/config'
+import { rankFor, rankIndex } from '../game/config'
+import { levelGains } from '../game/messages'
 import { totals } from '../game/state'
 import { useGame } from '../store'
 import { Modal } from '../ui/Modal'
@@ -45,16 +46,13 @@ function Moment({ from, to, newRank }: { from: number; to: number; newRank: bool
 export function LevelUpModal({ from, onClose }: { from: number; onClose: () => void }) {
   const { state } = useGame()
   const { level } = state
-  const before = levelInfo(from)
-  const now = levelInfo(level)
   const rank = rankFor(level)
   const newRank = rankIndex(level) > rankIndex(from)
   const since = state.levelLog.find((l) => l.level === from)?.date ?? state.enrolledOn
   const { spells, cantrips } = totals(state, since)
   const recap = [spells ? count(spells, 'spell') : '', cantrips ? count(cantrips, 'cantrip') : ''].filter(Boolean).join(', ')
   const gains = [
-    now.slots > before.slots ? `Your magic runs deeper: ${now.slots} slots a day` : null,
-    now.cantrips > before.cantrips ? `Room for ${now.cantrips} cantrips` : null,
+    ...levelGains(from, level),
     booksLeft(state) ? `${count(level - from, 'skill point')} to open ${level - from === 1 ? 'a new book' : 'new books'}` : null,
     ...ABILITIES.filter((a) => a.level > from && a.level <= level).map((a) => `New ability: ${a.name}. Turn it on in Character`),
   ].filter(Boolean)

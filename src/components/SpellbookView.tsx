@@ -15,7 +15,7 @@ import { CollectionEditor, MasteredCount } from './Collections'
 import { CombinationRow } from './CombinationOffer'
 import { MasteryReviews } from './Mastery'
 import { NewSomething, type Something } from './NewSomething'
-import { QuestShelf } from './QuestShelf'
+import { QuestShelf, type Kind } from './QuestShelf'
 import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
@@ -30,8 +30,16 @@ const SHELVES: [Shelf, string][] = [
   ['tree', 'Skill tree'],
 ]
 
-export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shelf: Shelf) => void }) {
+interface SpellbookViewProps {
+  shelf: Shelf
+  onShelf: (shelf: Shelf) => void
+  /** Something to start straight away on Quests, when a tip or message led here. */
+  start?: Kind | null
+}
+
+export function SpellbookView({ shelf, onShelf, start = null }: SpellbookViewProps) {
   const { state, dispatch } = useGame()
+  const [starting, setStarting] = useState(start)
   const [editing, setEditing] = useState<string | null>(null)
   const [adding, setAdding] = useState<Something | 'choose' | null>(null)
   const [grouping, setGrouping] = useState<{ list: List; collection: Collection } | null>(null)
@@ -113,6 +121,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
 
   const show = (to: Shelf, filter: string | null = null) => {
     setOnly(filter)
+    setStarting(null)
     if (to !== shelf) onShelf(to)
   }
   const filter = (label: string, on: boolean, press: () => void, key = label) => (
@@ -226,7 +235,7 @@ export function SpellbookView({ shelf, onShelf }: { shelf: Shelf; onShelf: (shel
         </>
       ) : null}
 
-      {shelf === 'quests' ? <QuestShelf /> : null}
+      {shelf === 'quests' ? <QuestShelf start={starting} /> : null}
 
       {shelf === 'tree' ? (
         <>

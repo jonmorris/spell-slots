@@ -1,4 +1,4 @@
-import { INTRO_ID } from './intro'
+import { BOX_STEP, INTRO_ID } from './intro'
 import { emptyDay, newId } from './state'
 import type { GameState, Quest, QuestGroup, QuestTask } from './types'
 
@@ -90,6 +90,9 @@ export const isQuestDone = (quest: Quest): boolean => tasksOf(quest).length > 0 
 /** Whether its steps complete by themselves. See game/intro.ts. */
 export const isIntro = (quest: Quest): boolean => quest.id === INTRO_ID
 
+/** Whether a task is finished by ticking its box. The intro's others complete when the player does them. */
+export const byHand = (quest: Quest, taskId: string): boolean => !isIntro(quest) || taskId === BOX_STEP
+
 /** What a task is called away from its list, such as "Dad: Buy the book". The intro's groups only sort its list. */
 export const taskLabel = (group: QuestGroup, task: QuestTask): string => (group.name && !group.id.startsWith(INTRO_ID) ? `${group.name}: ${task.name}` : task.name)
 
@@ -155,8 +158,8 @@ export function applyQuest(state: GameState, action: QuestAction): GameState {
   // One finished on an earlier day stays as it was.
   if (quest?.doneOn && quest.doneOn !== state.today) return state
 
-  // The intro has nothing to edit, and no step to tick.
-  if (quest && isIntro(quest) && action.type !== 'setAside') return state
+  // The intro has nothing to edit, and one step to tick.
+  if (quest && isIntro(quest) && action.type !== 'setAside' && !(action.type === 'toggleTask' && byHand(quest, action.taskId))) return state
 
   if (action.type === 'saveQuest') {
     const saved = tidy(action.quest, quest)

@@ -3,10 +3,12 @@ import { offeredAbility } from './game/abilities'
 import { Beneath } from './components/Beneath'
 import { CharacterView } from './components/CharacterView'
 import { Onboarding } from './components/Onboarding'
+import type { Kind } from './components/QuestShelf'
 import { SpellbookView } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
 import { XpGain } from './components/XpGain'
+import { unreadNews } from './game/messages'
 import { masteryReviews } from './game/mastery'
 import { START, firstPlace, keepPlace, type Place, type Tab } from './place'
 import { PREVIEW } from './preview'
@@ -33,11 +35,15 @@ export default function App() {
   // Counts each opening of a section, so it always starts on its first page.
   const [visit, setVisit] = useState(0)
 
+  /** What a tip or message asked to start, until the next move. */
+  const [starting, setStarting] = useState<Kind | null>(null)
+
   const [logOpen, setLogOpen] = useState(false)
 
   const { tab } = place
   const turnTo = (page: Partial<Place>) => setPlace((at) => ({ ...at, ...page }))
-  const open = (to: Tab, page: Partial<Place> = {}) => {
+  const open = (to: Tab, page: Partial<Place> = {}, start: Kind | null = null) => {
+    setStarting(start)
     setPlace({ ...START, ...page, tab: to })
     setVisit((n) => n + 1)
   }
@@ -57,7 +63,7 @@ export default function App() {
   /** What waits in a section, marked by a dot on its tab. */
   const news: Partial<Record<Tab, string>> = {
     spellbook: masteryReviews(state).length > 0 ? 'Spell to review' : undefined,
-    character: offeredAbility(state) ? 'New ability' : undefined,
+    character: offeredAbility(state) ? 'New ability' : unreadNews(state).length > 0 ? 'New message' : undefined,
   }
 
   if (!state.onboarded) {
@@ -78,8 +84,8 @@ export default function App() {
 
       <main>
         {tab === 'today' ? <TodayView key={visit} day={place.day} onDay={(day) => turnTo({ day })} openCantrips={() => open('spellbook', { shelf: 'cantrips' })} open={open} openLog={() => setLogOpen(true)} /> : null}
-        {tab === 'spellbook' ? <SpellbookView key={visit} shelf={place.shelf} onShelf={(shelf) => turnTo({ shelf })} /> : null}
-        {tab === 'character' ? <CharacterView key={visit} page={place.page} onPage={(page) => turnTo({ page })} /> : null}
+        {tab === 'spellbook' ? <SpellbookView key={visit} start={starting} shelf={place.shelf} onShelf={(shelf) => turnTo({ shelf })} /> : null}
+        {tab === 'character' ? <CharacterView key={visit} page={place.page} onPage={(page) => turnTo({ page })} open={open} /> : null}
       </main>
 
       <nav className="tabs" aria-label="Sections">

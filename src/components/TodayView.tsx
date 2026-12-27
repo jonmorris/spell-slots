@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
@@ -7,18 +7,21 @@ import { XP } from '../game/config'
 import { questsToday } from '../game/quests'
 import { planFor, runLabel, stepOf } from '../game/campaigns'
 import { currentSideQuest } from '../game/sidequests'
+import { tipToday } from '../game/messages'
 import { milestoneReached } from '../game/milestones'
 import { offeredTier } from '../game/tiers'
 import type { Item } from '../game/types'
-import type { Place, Tab } from '../place'
+import type { Place } from '../place'
 import { useGame } from '../store'
 import { count } from '../ui/count'
 import { Sheet } from '../ui/Sheet'
+import { ChevronDownIcon } from '../ui/icons'
 import { Keep, Room } from '../ui/Still'
 import { CantripRow } from './CantripRow'
 import { CastButton, HoldOffer, offersTap } from './CastButton'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
+import type { Open } from './Messages'
 import { MilestoneNote } from './MilestoneNote'
 import { Orb } from './Orb'
 import { dayName, PrepareSheet } from './PrepareSheet'
@@ -31,6 +34,7 @@ import { SpellEditor } from './SpellEditor'
 import { MarkFinished, SpellSheet } from './SpellSheet'
 import { SubTabs } from './SubTabs'
 import { SwapChoice } from './SwapChoice'
+import { Tip } from './Tip'
 import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
 import { WardsToMark } from './WardsToMark'
@@ -62,7 +66,7 @@ interface TodayViewProps {
   onDay: (day: Place['day']) => void
   openCantrips: () => void
   /** Goes to a page of any section. */
-  open: (tab: Tab, page?: Partial<Place>) => void
+  open: Open
   openLog: () => void
 }
 
@@ -142,26 +146,40 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
     item.cheer ? `Cast · ${item.cheer}` : null,
   ]
 
+  /** On a rest day they are already folded away with the quests. */
+  const foldable = day.cantrips.length > 0 && !resting
+  const folded = foldable && state.settings.foldCantrips
+
+  // As the page opens, before it is drawn, so a tip is there from the start and never arrives after a tap.
+  useLayoutEffect(() => { dispatch({ type: 'noteTip' }) }, [state.today])
+
   /** What needs no slot. */
   const small = (
     <>
-      <Quests open={open} openLog={openLog} />
       <section className="section" data-tier="0">
-        <div className="section-head">
-          <h2 className="section-title">Cantrips</h2>
-          {day.cantrips.length > 0 && !resting ? (
-            <span className="section-note">{cantripsDone} of {day.cantrips.length} done</span>
-          ) : null}
-        </div>
-        {day.cantrips.map((c) => (
+        {foldable ? (
+          <h2>
+            <button className="section-head section-fold" aria-expanded={!folded} onClick={() => dispatch({ type: 'setFoldCantrips', value: !folded })}>
+              <span className="section-title">Cantrips</span>
+              <span className="section-note">{cantripsDone} of {day.cantrips.length} done</span>
+              <ChevronDownIcon />
+            </button>
+          </h2>
+        ) : (
+          <div className="section-head">
+            <h2 className="section-title">Cantrips</h2>
+          </div>
+        )}
+        {folded ? null : day.cantrips.map((c) => (
           <CantripRow cantrip={c} key={c.cantripId} />
         ))}
-        {knownCantrips(state).length < cantripLimit(state) ? (
+        {!folded && knownCantrips(state).length < cantripLimit(state) ? (
           <button className="btn ghost small" onClick={openCantrips}>
             Choose cantrips
           </button>
         ) : null}
       </section>
+      <Quests open={open} openLog={openLog} />
     </>
   )
 
@@ -238,6 +256,7 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
             ) : null}
 
             {resting ? null : <EmptySlot free={free} started={total > 0} onClick={() => setPreparing(true)} />}
+            {tipToday(state) === 'campaigns' && !resting ? <Tip id="campaigns" onGo={() => open('spellbook', { shelf: 'quests' }, 'ready')} /> : null}
             {total === 0 && !resting ? <CarryOver date={state.today} onOpen={() => setPreparing(true)} /> : null}
           </section>
 

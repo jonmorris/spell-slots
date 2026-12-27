@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { isWhole } from './backup'
 import { PAID_TASKS, XP } from './config'
 import { addDays } from './date'
-import { hintFor, INTRO, INTRO_ID } from './intro'
+import { BOX_STEP, hintFor, INTRO, INTRO_ID } from './intro'
+import { offersIntro } from './messages'
 import { nextTask, questsToday, tasksOf } from './quests'
 import { getDay, initialState, reducer, xpEntries, type Action } from './state'
 import type { GameState } from './types'
@@ -17,12 +18,12 @@ const prepare = (s: GameState, spellId: string, ahead = 0): Action => ({ type: '
 /** Someone who picked and prepared a spell and a cantrip in setup. */
 const newcomer = () => {
   const s = initialState(noon(0))
-  return run(s, spell('walk'), prepare(s, 'walk'), { type: 'enroll', cantripId: 'bed' }, { type: 'finishSetup' })
+  return run(s, { type: 'addSpell', id: 'walk', spell: { name: 'Walk', catalogId: 'walk' } }, prepare(s, 'walk'), { type: 'enroll', cantripId: 'bed' }, { type: 'finishSetup' }, { type: 'acceptIntro' })
 }
 const cast = (s: GameState): Action => ({ type: 'toggleItem', itemId: getDay(s, s.today).items[0].id })
 
 describe('the intro quest', () => {
-  it('starts after setup, with nothing done', () => {
+  it('starts once it is accepted, with nothing done', () => {
     const s = newcomer()
     expect(questsToday(s)).toEqual([intro(s)])
     expect([done(s), s.xp, isWhole(s)]).toEqual([[], 0, true])
@@ -36,6 +37,7 @@ describe('the intro quest', () => {
       s = run(s, ...actions)
       expect(done(s)).toContain(step)
     }
+    after(BOX_STEP, { type: 'toggleTask', questId: INTRO_ID, taskId: BOX_STEP })
     after('intro-xp', { type: 'look', at: 'xp' })
     after('intro-tree', { type: 'look', at: 'tree' })
     after('intro-cast', cast(s))
@@ -64,7 +66,7 @@ describe('the intro quest', () => {
     expect(run(undone, cast(s)).xp).toBe(run(s, cast(s)).xp)
   })
 
-  it('can’t be ticked or edited by hand', () => {
+  it('can’t be edited, or ticked by hand past the first step', () => {
     const s = newcomer()
     expect(run(s, { type: 'toggleTask', questId: INTRO_ID, taskId: 'intro-cast' })).toEqual(s)
     expect(run(s, { type: 'saveQuest', quest: { ...intro(s), name: 'Mine' } })).toEqual(s)
@@ -85,8 +87,19 @@ describe('the intro quest', () => {
     expect(done(s)).toEqual(before)
   })
 
-  it('can be started again for testing', () => {
+  it('is only offered at first, and leaves out what was already tried', () => {
+    const offered = run(initialState(noon(0)), spell('walk'), { type: 'prepare', date: initialState(noon(0)).today, spellId: 'walk' }, { type: 'finishSetup' })
+    expect([offered.quests, offersIntro(offered)]).toEqual([[], true])
+    const s = run(offered, cast(offered), { type: 'acceptIntro' })
+    expect(tasksOf(intro(s)).map((t) => t.id)).not.toContain('intro-cast')
+    expect(nextTask(intro(s))?.task.id).toBe(BOX_STEP)
+    expect(offersIntro(s)).toBe(false)
+    expect(run(s, { type: 'acceptIntro' })).toEqual(s)
+  })
+
+  it('can be offered again for testing', () => {
     const s = run(newcomer(), { type: 'look', at: 'tree' }, { type: 'debugIntro' })
-    expect([s.quests.length, done(s)]).toEqual([1, []])
+    expect([s.quests.length, offersIntro(s)]).toEqual([0, true])
+    expect(done(run(s, { type: 'acceptIntro' }))).toEqual([])
   })
 })

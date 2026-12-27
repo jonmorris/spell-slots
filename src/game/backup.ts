@@ -50,7 +50,7 @@ const DAY: Record<keyof Day, Shape> = {
   rest: { maybe: { aside: { list: ITEM } } },
 }
 
-const SETTINGS: Record<keyof GameState['settings'], Shape> = { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', holdToCast: 'flag', frame: 'text?', southern: 'flag' }
+const SETTINGS: Record<keyof GameState['settings'], Shape> = { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', holdToCast: 'flag', frame: 'text?', southern: 'flag', foldCantrips: 'flag' }
 
 const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
   onboarded: 'flag',
@@ -100,6 +100,7 @@ const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
     },
   },
   milestones: { spells: 'number', days: 'number' },
+  messages: { list: { id: 'text', on: 'date', closed: 'flag' } },
   concentration: { maybe: { itemId: 'text', timer: { maybe: { elapsed: 'number', runningSince: 'number?' } } } },
 }
 
