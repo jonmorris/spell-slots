@@ -121,9 +121,11 @@ The character card has a frame that gets more ornate at every level, with the
 biggest change at a new rank. The owner wanted it to advance the way frames do
 in games such as World of Warcraft. The designs are our own.
 
-There are three, picked under the card on Character: metal, a tooled book cover
-and an astrolabe. Metal is the one a new player starts with. All three are free
-for now; selling some of them is only an idea.
+Everyone has the metal frame. There were three to pick from under the card on
+Character, and on 2026-12-27 the owner chose one style for now. The other two, a
+tooled book cover and an astrolabe, stay in `src/components/frames/`, and `OFFERED`
+in `LevelFrame.tsx` turns them back on. Someone who had picked one sees metal, and
+their save keeps the choice in case it returns. Selling styles is only an idea.
 
 - **It is decoration.** The card still says the level and rank in words, and
   screen readers skip the frame.

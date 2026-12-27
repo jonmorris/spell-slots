@@ -142,11 +142,11 @@ function Side({ level, tones }: { level: number; tones: string[] }) {
 /** The moulding round the card: a ridge, so each side has a lit face and one in shade. */
 function Moulding({ width, radius, tones }: { width: number; radius: number; tones: string[] }) {
   const [light, mid, shade, dark] = tones
+  // One inside the other, so they still touch when a screen rounds the width of a border.
   return (
-    <>
-      <div style={{ border: `${width}px solid`, borderColor: `${light} ${shade} ${dark} ${mid}`, borderRadius: radius }} />
-      <div style={{ inset: width, border: `${width}px solid`, borderColor: `${dark} ${mid} ${light} ${shade}`, borderRadius: radius - width }} />
-    </>
+    <div style={{ border: `${width}px solid`, borderColor: `${light} ${shade} ${dark} ${mid}`, borderRadius: radius }}>
+      <div style={{ position: 'absolute', inset: 0, border: `${width}px solid`, borderColor: `${dark} ${mid} ${light} ${shade}`, borderRadius: radius - width }} />
+    </div>
   )
 }
 
