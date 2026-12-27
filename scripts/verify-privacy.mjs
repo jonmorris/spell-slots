@@ -9,7 +9,8 @@ import { chromium } from 'playwright'
 
 const PORT = 4185
 const BASE = process.env.BASE_PATH ?? '/'
-const ORIGIN = `http://localhost:${PORT}${BASE}`
+const SITE = `http://localhost:${PORT}${BASE}`
+const ORIGIN = `${SITE}app/`
 const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
 const SAVE = 'spell-slots/v2'
 /** Everything the app may keep. A new key belongs here only once erasing deals with it too. */
@@ -85,7 +86,7 @@ try {
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.reload({ waitUntil: 'load' })
 
-  const outside = requests.filter((r) => !r.url.startsWith(ORIGIN) && !r.url.startsWith('blob:') && !r.url.startsWith('data:'))
+  const outside = requests.filter((r) => !r.url.startsWith(SITE) && !r.url.startsWith('blob:') && !r.url.startsWith('data:'))
   check('nothing is asked of another address', outside.length === 0, outside.map((r) => r.url).join(', '))
   const sent = requests.filter((r) => r.method !== 'GET' || r.body || decodeURIComponent(r.url.replaceAll('+', ' ')).includes(SECRET))
   check('nothing is sent anywhere', sent.length === 0, sent.map((r) => `${r.method} ${r.url}`).join(', '))
