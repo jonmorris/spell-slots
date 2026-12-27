@@ -6,6 +6,13 @@
  * reloading then could lose something half typed, so it waits for the next refresh.
  */
 export function setUpRefresh() {
+  if (import.meta.env.PROD) {
+    // It covers the whole site, not only /app/, because copies installed before the app moved
+    // there still open the site's first page. See DECISIONS.md, "The website and the app".
+    const { BASE_URL } = import.meta.env
+    window.addEventListener('load', () => navigator.serviceWorker?.register(`${BASE_URL}sw.js`, { scope: BASE_URL }).catch(() => {}))
+  }
+
   // The browser would put the old scroll position back, on a page that may have changed.
   history.scrollRestoration = 'manual'
 

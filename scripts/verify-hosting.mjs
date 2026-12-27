@@ -8,6 +8,7 @@ import { chromium } from 'playwright'
 
 const PORT = 4187
 const ORIGIN = `http://localhost:${PORT}/`
+const APP = `${ORIGIN}app/`
 const CHROMIUM = [
   process.env.CHROMIUM_PATH,
   '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
@@ -50,19 +51,31 @@ try {
   check('so is the service worker', /must-revalidate/.test((await fetch(`${ORIGIN}sw.js`)).headers.get('cache-control')))
   check('Cloudflare can’t add its own scripts to the page', /no-transform/.test(header('cache-control')))
   const html = await page.text()
-  const script = html.match(/src="\/(assets\/[^"]+\.js)"/)?.[1]
+  const appPage = await fetch(APP)
+  const appHtml = await appPage.text()
+  check('the app has the same headers', appPage.ok && ['content-security-policy', 'x-frame-options', 'cache-control'].every((h) => appPage.headers.get(h) === header(h)))
+  check('and an address without its last slash still finds it', (await fetch(`${ORIGIN}app`)).url === APP)
+  const script = appHtml.match(/src="\/(assets\/[^"]+\.js)"/)?.[1]
   check('files with a version in their name are kept', (await fetch(ORIGIN + script)).headers.get('cache-control') === 'public, max-age=31536000, immutable')
   const privacy = await fetch(`${ORIGIN}privacy`)
   check('the privacy page has an address of its own, with nothing added by Cloudflare',
-    privacy.ok && (await privacy.text()).includes('<h1 class="day-line">Privacy</h1>') && /no-transform/.test(privacy.headers.get('cache-control')))
+    privacy.ok && (await privacy.text()).includes('<h1>Privacy</h1>') && /no-transform/.test(privacy.headers.get('cache-control')))
   const missing = await fetch(`${ORIGIN}no/such/page`)
-  check('a wrong address says so', missing.status === 404 && (await missing.text()).includes('Open Spell Slots'))
+  check('a wrong address says so', missing.status === 404 && (await missing.text()).includes('There’s no page here'))
   const picture = await fetch(`${ORIGIN}link-picture.png`)
   check('the picture for shared links is there', picture.ok && picture.headers.get('content-type') === 'image/png')
   check('search engines may list it', !/noindex/.test(html) && html.includes('<link rel="canonical" href="https://dailyspellslots.com/">'))
+  check('search results lead to the website, not into the app', /noindex/.test(appHtml))
+  const sitemap = await (await fetch(`${ORIGIN}sitemap.xml`)).text()
+  const listed = [...sitemap.matchAll(/<loc>https:\/\/dailyspellslots\.com\/(.*?)<\/loc>/g)].map((m) => m[1])
+  const found = await Promise.all(listed.map(async (path) => {
+    const r = await fetch(ORIGIN + path, { redirect: 'manual' })
+    return r.ok && (await r.text()).includes(`<link rel="canonical" href="https://dailyspellslots.com/${path}">`)
+  }))
+  check('every page in the sitemap is there, at that address', listed.length === 5 && found.every(Boolean))
   check('the headers file isn’t published', (await fetch(`${ORIGIN}_headers`)).status === 404)
   const manifest = await (await fetch(`${ORIGIN}manifest.webmanifest`)).json()
-  check('it installs from the root', manifest.start_url === '/' && manifest.scope === '/')
+  check('it installs as the app, with the identity it has always had', manifest.id === '/' && manifest.start_url === '/app/' && manifest.scope === '/')
 
   browser = await chromium.launch({ executablePath: CHROMIUM })
   const context = await browser.newContext()
@@ -71,6 +84,8 @@ try {
   app.on('pageerror', (e) => problems.push(e.message))
   app.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
   await app.goto(ORIGIN, { waitUntil: 'networkidle' })
+  check('the website keeps nothing on the device', await app.evaluate(async () => !localStorage.length && !(await navigator.serviceWorker.getRegistrations()).length))
+  await app.getByRole('link', { name: 'Open the app' }).first().click()
   await app.waitForFunction(() => navigator.serviceWorker.controller)
   check('nothing says preview', !/preview/i.test(await app.locator('body').innerText()))
   check('the app opens', await app.getByRole('button', { name: 'Get started' }).isVisible())
@@ -83,7 +98,7 @@ try {
   /* ---------- the privacy page, and no debug buttons ---------- */
   await app.getByRole('link', { name: 'Privacy' }).click()
   check('the privacy page opens from the first screen', await app.getByRole('heading', { name: 'Privacy' }).isVisible())
-  await app.getByRole('link', { name: 'Back to Spell Slots' }).click()
+  await app.getByRole('link', { name: 'Open the app' }).click()
   await app.getByRole('button', { name: 'Get started' }).waitFor()
   // Someone who was testing when the debug buttons went away.
   await app.evaluate(() => {
@@ -108,7 +123,7 @@ try {
   check('a save set aside by them can still be put back', back.xp === 7 && !back.debugDays)
 
   // Another site, trying to show the app inside its own page.
-  other = createServer((_, res) => res.setHeader('content-type', 'text/html').end(`<iframe src="${ORIGIN}"></iframe>`))
+  other = createServer((_, res) => res.setHeader('content-type', 'text/html').end(`<iframe src="${APP}"></iframe>`))
   await new Promise((r) => other.listen(PORT + 1, r))
   const outside = await (await browser.newContext()).newPage()
   await outside.goto(`http://127.0.0.1:${PORT + 1}/`, { waitUntil: 'networkidle' })
