@@ -518,4 +518,3 @@ kept on a Messages page, so closing something is never a mistake.
 | 2026-12-26 | 9 | Gave the app a website, and moved the app behind it without moving anyone's save |
 | 2026-12-26 | 9 | Rewrote the website after the owner called a heading "ai slop": the review only took bad lines out, so writers now draft several options first |
 | 2026-12-27 | 13 | Tried introducing quests with an offer instead of starting one, and a page that keeps what people close, with a limit on how often the app speaks up |
-| 2026-12-27 | 9 | Started counting visits to the website as totals, without a script on the page or anything kept about a person |
