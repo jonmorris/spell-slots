@@ -60,3 +60,4 @@ You are done when every *after* picture was checked against every test.
 | Text and buttons that come and go, and push the page | "I don't think we should be doing that at all" | `DECISIONS.md → Nothing moves by itself` |
 | A color for each skill tree branch, everywhere | "It's a little busy" | Purple and gold, each with one meaning |
 | Website: the three practice circles at 176px on a desktop | "too big" | 96px, in a narrower row. Phones keep 80px |
+| Website: pictures of the app in six different heights | "make the screenshot previews on the site the same dimensions" | One size for all, set in `scripts/website-pictures.mjs` |

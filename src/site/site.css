@@ -110,10 +110,10 @@ main > section > .link, .words > .link { margin-top: 8px; }
 /* A day, in order, so it is numbered by where it falls and not by decoration. */
 .day { display: grid; gap: 48px 40px; margin-top: 40px; list-style: none; }
 .day p { margin-top: 8px; color: var(--muted); }
-.day .phone { width: 100%; max-width: 320px; margin: 0 auto 24px; border-radius: 24px; }
+.day .phone { margin-bottom: 24px; }
 @media (min-width: 760px) {
-  .day .phone { max-width: none; margin-inline: 0; }
-  .day { grid-template-columns: repeat(3, 1fr); }
+  .day .phone { margin-inline: 0; }
+  .day { grid-template-columns: repeat(3, minmax(0, 320px)); justify-content: space-between; }
 }
 
 /* How the slots add up as levels go by. */
@@ -170,7 +170,7 @@ main > section > .forty { max-width: none; margin-top: clamp(36px, 5vw, 64px); f
 .article .button { margin-top: 24px; }
 .article .phone { margin: 32px auto 0; }
 @media (min-width: 700px) {
-  .beside { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: start; margin-top: 24px; }
+  .beside { display: grid; grid-template-columns: 320px 1fr; gap: 40px; align-items: center; margin-top: 24px; }
   .beside .phone, .beside p:first-child { margin-top: 0; }
 }
 table { width: 100%; max-width: 720px; margin-top: 24px; border-collapse: collapse; }
