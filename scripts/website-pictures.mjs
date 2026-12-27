@@ -75,7 +75,7 @@ const PICTURES = [
     await button(page, 'Progress')
   }],
   ['focus', 806, fresh([prepare(TODAY, 'walk', true), prepare(TODAY, 'read', false), prepare(TODAY, 'alcohol', false)])],
-  ['character', 618, save(three(true, false, false)), async (page) => tab(page, 'Character')],
+  ['character', 500, save(three(true, false, false)), async (page) => tab(page, 'Character')],
   ['campaign', 640, save([], { runs: [RUN], days: { ...earlier, ...STEPS } }), async (page) => {
     await tab(page, 'Spellbook')
     await button(page, 'Quests')
