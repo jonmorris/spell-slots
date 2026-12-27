@@ -1851,8 +1851,9 @@ The owner registered dailyspellslots.com and dailyspellslots.app. How they are u
 ## The website and the app (2026-12-26)
 
 The owner asked for a website at the .com that explains the app and can be found in search,
-with the app behind it, and left open whether the app should be on a subdomain. The pages, their
-words and their look are `status: proposed`. So is the address:
+with the app behind it, and left open whether the app should be on a subdomain. They approved
+the launch on 2026-12-27: "your last website take looks good let's launch it". The address was put to
+them as a question first and they didn't pick, so it can still be raised:
 
 - **The app is at dailyspellslots.com/app/, not app.dailyspellslots.com.** Browsers keep saves
   per address, and a path is the same address. Every character stays where it is, and there
@@ -1861,8 +1862,8 @@ words and their look are `status: proposed`. So is the address:
   policy (plus a font), and no outside scripts, embeds or analytics may go on them. If the website ever
   needs those, one of the two has to move to another address first.
 - **Copies installed earlier open the first page.** `public/open-app.js` sends them on to
-  the app before anything is drawn. Offline, the service worker gives them the app right
-  there. That is why the worker still covers the whole site, and why the app's identity
+  the app before anything is drawn. Offline, on a connection that takes over 3 seconds, or when
+  the site answers with an error, the service worker gives them the app right there. That is why the worker still covers the whole site, and why the app's identity
   (`id` in the manifest) is still the first page: phones see one app, not two.
 - **The worker never keeps the website's pages,** except privacy, so they are always up to date, and
   visiting the website stores nothing. It only answers for `/app/` and the first page, which leaves
@@ -1940,6 +1941,12 @@ phone-size pictures from before and after, for two rounds at most.
 Tried on that button, it flagged the level left outside, though it had seen the same background, and two
 things nobody had mentioned: the button ends 6px from the screen's edge where everything
 else ends at 16px, and its padding is uneven.
+
+**What it missed (2026-12-26), `status: proposed`.** The website heading "More than one kind of thing to do"
+passed, and the owner called it "ai slop copy garbage". The review tested lines for faults and had
+no test for saying nothing, and the writing guide asked for plain text after a page's
+first line. So the review now reads headings on their own, writers draft at least five options for
+one, and website headings can carry the voice all the way down the page.
 
 ## The simulated people run weekly (2026-12-26)
 

@@ -32,8 +32,10 @@ for (const slot of slots) {
   }
 
   slot.addEventListener('pointerdown', (e) => {
+    // A second finger is a pinch, not a hold.
+    if (!e.isPrimary) return stop()
     counted = false
-    if (isCast(slot) || e.button !== 0) return
+    if (isCast(slot) || e.button !== 0 || e.ctrlKey) return
     from = e
     slot.classList.add('charging')
     timer = window.setTimeout(() => {

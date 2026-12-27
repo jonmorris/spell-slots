@@ -85,7 +85,7 @@ const websiteParts: Plugin = {
   name: 'website-parts',
   transformIndexHtml: {
     order: 'pre',
-    handler: (html, { path }) => html.replace(/<!-- (head|header|footer) -->/g, (_, part) => sharedPart(part, path, base, PREVIEW)),
+    handler: (html, { path }) => html.replace(/<!-- (head|header|footer) -->/g, (_, part: 'head' | 'header' | 'footer') => sharedPart(part, path, base, PREVIEW)),
   },
 }
 
@@ -130,8 +130,21 @@ export default defineConfig(({ command }) => ({
             // passes it on to the app. Offline, it gets the app right there.
             urlPattern: ({ request, sameOrigin, url }) =>
               sameOrigin && request.mode === 'navigate' && url.href.split(/[?#]/)[0] === (self as any).registration.scope,
-            handler: 'NetworkOnly',
-            options: { precacheFallback: { fallbackURL: 'app/index.html' } },
+            handler: 'NetworkFirst',
+            options: {
+              // On a weak connection, or one that answers with an error, the saved app is better than a wait.
+              networkTimeoutSeconds: 3,
+              plugins: [{
+                // Nothing is kept: what counts as the saved copy is the app, which already is.
+                cacheWillUpdate: async () => null,
+                cachedResponseWillBeUsed: async () =>
+                  caches.match(`${(self as any).registration.scope}app/index.html`, { ignoreSearch: true }),
+                fetchDidSucceed: async ({ response }) => {
+                  if (!response.ok) throw new Error('No page')
+                  return response
+                },
+              }],
+            },
           },
         ],
       },

@@ -22,7 +22,7 @@ const HEAD = `<meta charset="UTF-8" />
     <link rel="stylesheet" href="/src/site/site.css" />`
 
 /** The parts every website page shares. vite.config.ts puts them in when it builds. */
-export function sharedPart(part: string, path: string, base: string, preview: boolean): string {
+export function sharedPart(part: 'head' | 'header' | 'footer', path: string, base: string, preview: boolean): string {
   const here = path.slice(1).replace('.html', '')
   const link = ([page, name]: readonly [string, string]) =>
     `<a href="${base}${page}"${page === here ? ' aria-current="page"' : ''}>${name}</a>`

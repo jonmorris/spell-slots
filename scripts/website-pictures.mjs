@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright'
 
-const PORT = 4189
+const PORT = 4191
 const APP = `http://localhost:${PORT}/app/`
 const OUT = 'src/site/img'
 const executablePath = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
