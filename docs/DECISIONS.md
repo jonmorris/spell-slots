@@ -748,6 +748,10 @@ Both are the same thing once taken on, so there is one place for them on Today.
 
 Starting points to test, none of them chosen by the owner:
 
+- **The suggestion looks like an offer**, since 2026-12-27. The owner said it "almost looks like an
+  item you've already added". So it has a dashed edge, as an empty slot does, and two buttons. Only
+  one taken on has a box. There is none on the first day, while the first quest is on offer or beside
+  a tip about quests, when one offer is enough.
 - One at a time, and at most one done a day. A list of them would be a second plan
   beside the slots.
 - No slot, and 2 XP, the same as a cantrip, which uses no slot either. Paying more
@@ -781,6 +785,8 @@ Starting points to test, none of them chosen by the owner beyond trying them:
   The line opens the whole list, where any task can be done, so the order is only a suggestion.
 - **A ticked task stays on its line for a moment**, so a slip can be undone where it was made,
   and a second tap can't tick the next one.
+- **Under the cantrips**, since 2026-12-27. They were above, and the owner wondered about switching
+  the order. The cantrips are part of the day's plan and quests are extra.
 - **No slot.** A slot for the whole quest hides what is left to do, and one for each task would
   take a day's plan for small things. The side quest already worked this way, so it is now the
   last line of the same list instead of a section of its own.
@@ -810,26 +816,73 @@ quests are taken out.
 further on boarding with things to try and checkout in the app". It is on the preview site as
 a trial for them to judge, and has no log entry until they settle it.
 
-"Learn the ropes" starts when setup ends, as a line in the quest list. Starting points to
-test, none of them chosen by the owner:
+"Learn the ropes" is offered on Focus when setup ends, on a card that says what a quest is, with
+**Accept quest** and **No thanks**. It used to start by itself, and the owner found quests
+"a little un introduced". They want this one kept on the first day, as "integral to your first
+experience", and no forced tutorial. They agreed to try the card. Starting points to test, none
+of them chosen by the owner:
 
-- **Steps complete when the player does the thing**, wherever that is. Ticking a box to say
+- **The first step is "Check this box"**, the only one ticked by hand. The owner suggested a quest
+  that says "Hey, these are quests. Check the boxes." It counts as a task like any other.
+- **What was already done is left out** when it is accepted later, except looking at the skill tree or
+  the XP log, which nothing records. A step still to do has a dot, because an empty box asks for a tap.
+- **The other steps complete when the player does the thing**, wherever that is. Ticking a box to say
   you cast a spell would teach nothing. Tasks are otherwise only completed on Focus (*Each section has one job*), and
-  that still holds for anything ticked by hand: this quest's steps can't be.
+  that still holds for anything ticked by hand: these steps can't be.
 - **A step stays done if what did it is undone.** It was tried, which is the point.
 - **Show me goes to the screen** a step is done on. Steps done on Focus itself have none.
-- **It never asks.** No dot, reminder or message, and it can be set aside or deleted.
+- **It is offered once.** No dot or reminder. The offer stays on Focus until it is answered, and
+  waits in Messages after a no. Once accepted, it can be set aside or deleted.
 - **The usual quest XP**, 2 a step for the first three a day, so there is no rule of its own
   to explain. Three steps on the first day add 6 of the 30 XP level 2 needs.
-- **The name, the eight steps and their order are drafts**, in `src/game/intro.ts`.
+- **The name, the nine steps and their order are drafts**, in `src/game/intro.ts`.
 
-Only people finishing setup get it. Everyone else can start it from Debug.
+Only people finishing setup are offered it. Everyone else can bring up the offer from Debug.
 
 Setup is unchanged for now. If this works, its last two screens, the skill tree and what earns
 XP, could go, because two steps cover them.
 
 To take it out, remove `src/game/intro.ts` and what imports it. Finished steps are stored as
 extras, so XP stays right.
+
+## Tips and messages
+
+`status: proposed` on 2026-12-27. The owner asked for "a notification thread somewhere so if
+someone closes something in haste they can still find what it was", with news "like if we add new
+features". They also set the limit: use good practice for teaching, "but not bother people and ping
+them constantly". They picked the **Messages** page from two choices, to start with. The rest is
+Claude's and on trial, with no log entry until they settle it.
+
+**Tips** teach a feature where it applies:
+
+- **After something the player did, not on a schedule.** Quests of their own come up once the first
+  quest is finished. Campaigns come up beside a free slot once there are two, because with one slot a
+  campaign takes the whole day. A week of daily messages was the other idea, and it would talk about
+  things people have no use for yet.
+- **Once each, at most one a day, and never for something already used.** One left alone is gone the
+  next day, or once the thing is used. A rest day has none. No sound, buzz, dot or pop-up.
+- **None while the first quest is on offer**, so there is one thing to answer.
+- A tip appears when Focus is opened, not while it is being used, so nothing moves.
+
+**Messages** is a page in Character, since that is where things about the app go:
+
+- It keeps tips, milestones, level ups and news, newest day first. A tip there can still be acted on.
+- **Only news gets a dot**, and opening the page clears it. A dot for a tip that was just closed
+  would be a second ping. New players aren't told about what was there when they came.
+- **The other choice was an envelope at the top of every screen.** It is easier to find, but it
+  is always asking, and it needs the room the level bar uses.
+- Level ups are worked out from the level log, so old ones are there too. Milestones closed before
+  this page existed aren't.
+
+To add news, put it first in `NEWS` in `src/game/messages.ts`. Keep it for a new feature someone
+would want to know about, not for every change.
+
+**Cantrips fold**, from their heading, and stay that way until opened. The owner asked about
+shortening the list. It is two to six long, so a way to put it away does more than a shorter one.
+
+To take tips and messages out, delete `src/game/messages.ts`, its test, `Tip.tsx` and
+`Messages.tsx`, then `messages` on `GameState`, and whatever then fails to build. The offer of the
+intro quest lives there too, so setup would start that quest itself again.
 
 ## Ready-made campaigns
 

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { hintFor } from '../game/intro'
-import { isIntro, nextTask, questsToday, taskLabel, tasksOf } from '../game/quests'
-import { knownCantrips } from '../game/state'
+import { OFFER, offersIntro, ROPES, tippedToday, tipToday } from '../game/messages'
+import { BOX_STEP, hintFor } from '../game/intro'
+import { byHand, isIntro, nextTask, questsToday, taskLabel, tasksOf } from '../game/quests'
+import { currentSideQuest } from '../game/sidequests'
+import { knownCantrips, type Action } from '../game/state'
 import type { Quest, QuestTask } from '../game/types'
-import type { Place, Tab } from '../place'
 import { useGame } from '../store'
 import { count } from '../ui/count'
 import { CheckIcon, ChevronRightIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { Room } from '../ui/Still'
+import type { Open } from './Messages'
 import { SideQuest } from './SideQuest'
+import { Tip } from './Tip'
 
 /** How long a task stays ticked on its line before the next one takes its place, so a slip can be undone right there. */
 const STAYS = 1600
@@ -22,29 +25,54 @@ export function tally(tasks: QuestTask[]): string {
   return done === 0 ? `${count(tasks.length, 'task')} to do` : `${done} of ${tasks.length} done`
 }
 
+/** What the intro's list says about its boxes. */
+export const introNote = (quest: Quest) =>
+  tasksOf(quest).some((t) => t.id === BOX_STEP) ? 'Check off the first one yourself. The rest check themselves off as you do them.' : 'Each one checks itself off when you do it.'
+
 interface ShowProps {
-  open: (tab: Tab, page?: Partial<Place>) => void
+  open: Open
   openLog: () => void
 }
 
 /** Everything on today that needs no slot and is only done once: a line for each open quest, then the side quest. */
 export function Quests({ open, openLog }: ShowProps) {
-  const { state } = useGame()
+  const { state, dispatch } = useGame()
   const [openId, setOpenId] = useState<string | null>(null)
+  const section = useRef<HTMLElement>(null)
+  /** Accepting an offer swaps its card for a line, which is shorter. The section keeps its height, so nothing below moves. */
+  const [height, setHeight] = useState<number>()
+  const accept = (action: Action) => {
+    setHeight(section.current?.offsetHeight)
+    dispatch(action)
+  }
+  const offered = offersIntro(state)
+  /** One offer at a time, and none beside the first quest's. Answering that one doesn't bring up the next until the page is opened again. */
+  const [first] = useState(offered || state.enrolledOn === state.today)
   const quests = questsToday(state)
   const opened = quests.find((q) => q.id === openId)
+  /** Not beside a tip either, and closing the tip doesn't bring one up. */
+  const side = currentSideQuest(state) !== null || !(first || tippedToday(state, 'own-quest'))
+  const tip = tipToday(state) === 'own-quest'
+  if (quests.length === 0 && !offered && !side && !tip) return null
   return (
-    <section className="section" data-tier="0" aria-label="Quests">
+    <section className="section" data-tier="0" aria-label="Quests" ref={section} style={{ minHeight: height }}>
       <div className="section-head">
         <h2 className="section-title">Quests</h2>
         <span className="section-note">No slot needed</span>
       </div>
-      {quests.map((q) => (
-        isIntro(q) && !q.doneOn
-          ? <IntroLine quest={q} onOpen={() => setOpenId(q.id)} key={q.id} />
-          : <QuestLine quest={q} onOpen={() => setOpenId(q.id)} key={q.id} />
-      ))}
-      <SideQuest />
+      {quests.map((q) => <QuestLine quest={q} onOpen={() => setOpenId(q.id)} key={q.id} />)}
+      {tip ? <Tip id="own-quest" onGo={() => open('spellbook', { shelf: 'quests' }, 'quest')} /> : null}
+      {offered ? (
+        <div className="quest-offer" role="group" aria-label={OFFER.title}>
+          <h3>{OFFER.title}</h3>
+          <p>{OFFER.text}</p>
+          <div className="card-actions">
+            <button className="btn primary small" onClick={() => accept({ type: 'acceptIntro' })}>{OFFER.button}</button>
+            <button className="btn ghost small" onClick={() => dispatch({ type: 'closeMessage', id: ROPES })}>No thanks</button>
+          </div>
+        </div>
+      ) : null}
+      {side ? <SideQuest onAccept={(name) => accept({ type: 'takeSideQuest', name })} /> : null}
       {opened && isIntro(opened) ? <IntroSheet quest={opened} open={open} openLog={openLog} onClose={() => setOpenId(null)} /> : null}
       {opened && !isIntro(opened) ? <QuestSheet quest={opened} onClose={() => setOpenId(null)} /> : null}
     </section>
@@ -63,7 +91,7 @@ function LineText({ quest, name, note }: { quest: Quest; name: string; note: str
   )
 }
 
-/** A quest's next task. The box completes it, and the rest of the line opens the whole list. */
+/** A quest's next task. The box completes it, unless it is a step that does so by itself. The rest of the line opens the whole list. */
 function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
   const { dispatch } = useGame()
   /** Read out when the line moves on by itself. */
@@ -85,18 +113,27 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
   const just = group ? { group, task: group.tasks.find((t) => t.id === ticked)! } : null
   const shown = just ?? nextTask(quest)
 
+  // A step that completes by itself moves the line on with no tap to say so.
+  const at = useRef(shown?.task.id)
+  useEffect(() => {
+    if (!isIntro(quest) || ticked || !shown || at.current === shown.task.id) return
+    at.current = shown.task.id
+    setSaid(`Next: ${shown.task.name}`)
+  })
+
   const body = (name: string, note: string) => <LineText quest={quest} name={name} note={note} />
 
+  // The two buttons have keys, because a step that completes by itself has only the second.
   const announced = <span className="sr-only" aria-live="polite">{said}</span>
 
   if (!shown && !quest.doneOn)
     return (
       <div className="cantrip quest-line">
         {announced}
-        <button className="quest-tick" aria-label={`Finish ${quest.name}`} onClick={() => dispatch({ type: 'finishQuest', questId: quest.id })}>
+        <button key="tick" className="quest-tick" aria-label={`Finish ${quest.name}`} onClick={() => dispatch({ type: 'finishQuest', questId: quest.id })}>
           <span className="cantrip-box" />
         </button>
-        <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
+        <button key="open" className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
           {body(quest.name, FINISH)}
           <ChevronRightIcon />
         </button>
@@ -107,7 +144,7 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
     return (
       <div className="cantrip quest-line done">
         {announced}
-        <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
+        <button key="open" className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
           <span className="cantrip-box"><CheckIcon /></span>
           {body(quest.name, 'Quest complete')}
           <ChevronRightIcon />
@@ -117,10 +154,22 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
 
   const label = taskLabel(shown.group, shown.task)
   const done = shown.task.doneOn !== null
+  if (!byHand(quest, shown.task.id))
+    return (
+      <div className="cantrip quest-line">
+        {announced}
+        <button key="open" className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
+          <span className="cantrip-box waits" />
+          {body(label, `${quest.name} · ${tally(tasksOf(quest))}`)}
+          <ChevronRightIcon />
+        </button>
+      </div>
+    )
   return (
     <div className={done ? 'cantrip quest-line done' : 'cantrip quest-line'}>
       {announced}
       <button
+        key="tick"
         className="quest-tick"
         aria-pressed={done}
         aria-label={label}
@@ -132,25 +181,8 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
       >
         <span className="cantrip-box">{done ? <CheckIcon /> : null}</span>
       </button>
-      <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
+      <button key="open" className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
         {body(label, `${quest.name} · ${tally(tasksOf(quest))}`)}
-        <ChevronRightIcon />
-      </button>
-    </div>
-  )
-}
-
-/** The intro's next step. Its box isn't a button, because the step completes when it is done in the app. */
-function IntroLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
-  const next = nextTask(quest)
-  const first = useRef(next?.task.id)
-  if (!next) return null
-  return (
-    <div className="cantrip quest-line">
-      <span className="sr-only" aria-live="polite">{next.task.id === first.current ? '' : `Next: ${next.task.name}`}</span>
-      <button className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
-        <span className="cantrip-box" />
-        <LineText quest={quest} name={next.task.name} note={`${quest.name} · ${tally(tasksOf(quest))}`} />
         <ChevronRightIcon />
       </button>
     </div>
@@ -159,7 +191,7 @@ function IntroLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
 
 /** Every step of the intro, with a way to the screen each is done on. */
 function IntroSheet({ quest, open, openLog, onClose }: ShowProps & { quest: Quest; onClose: () => void }) {
-  const { state } = useGame()
+  const { state, dispatch } = useGame()
   /** Steps done right here, or by carrying on, have nowhere to go. */
   const ways: Record<string, (() => void) | undefined> = {
     'intro-cantrip': knownCantrips(state).length === 0 ? () => open('spellbook', { shelf: 'cantrips' }) : undefined,
@@ -172,7 +204,7 @@ function IntroSheet({ quest, open, openLog, onClose }: ShowProps & { quest: Ques
   return (
     <Sheet
       title={quest.name}
-      subtitle={quest.doneOn ? 'Quest complete' : `${tally(tasksOf(quest))}. Each one checks itself off when you do it.`}
+      subtitle={quest.doneOn ? 'Quest complete' : `${tally(tasksOf(quest))}. ${introNote(quest)}`}
       onClose={onClose}
       footer={<button className="btn primary wide gap-top" onClick={onClose}>Done</button>}
     >
@@ -184,15 +216,27 @@ function IntroSheet({ quest, open, openLog, onClose }: ShowProps & { quest: Ques
           </div>
           {g.tasks.map((t) => {
             const show = t.doneOn ? undefined : ways[t.id]
+            const byTap = byHand(quest, t.id)
+            // Only today can be undone, as in any quest.
+            const fixed = t.doneOn !== null && t.doneOn !== state.today
+            const row = (
+              <>
+                <span className={byTap || t.doneOn ? 'cantrip-box' : 'cantrip-box waits'}>{t.doneOn ? <CheckIcon /> : null}</span>
+                <span className="quest-body">
+                  <span className="cantrip-name">{t.name}</span>
+                  {byTap ? <small>{hintFor(t.id)}</small> : t.doneOn ? <span className="sr-only"> Done</span> : <small>{hintFor(t.id)}</small>}
+                </span>
+              </>
+            )
             return (
               <div className={t.doneOn ? 'cantrip done' : 'cantrip'} key={t.id}>
-                <div className="cantrip-main">
-                  <span className="cantrip-box">{t.doneOn ? <CheckIcon /> : null}</span>
-                  <span className="quest-body">
-                    <span className="cantrip-name">{t.name}</span>
-                    {t.doneOn ? <span className="sr-only"> Done</span> : <small>{hintFor(t.id)}</small>}
-                  </span>
-                </div>
+                {byTap ? (
+                  <button className="cantrip-main" aria-pressed={t.doneOn !== null} aria-disabled={fixed} onClick={fixed ? undefined : () => dispatch({ type: 'toggleTask', questId: quest.id, taskId: t.id })}>
+                    {row}
+                  </button>
+                ) : (
+                  <div className="cantrip-main">{row}</div>
+                )}
                 {show ? (
                   <button className="btn small quest-show" aria-label={`Show me: ${t.name}`} onClick={() => { onClose(); show() }}>
                     Show me

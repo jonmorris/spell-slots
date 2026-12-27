@@ -50,7 +50,9 @@ function saveAt(level) {
     return [date, { date, extras: [], cantrips: [], items: [item(date, 'b', 'Call the dentist about the appointment', true)] }]
   }))
   return {
-    version: 2, onboarded: true, today, enrolledOn: today,
+    version: 2, onboarded: true, today,
+    // Not their first day, which has no side quest.
+    enrolledOn: '2026-01-01',
     spells: [spell('a', 'Read five pages'), spell('b', 'Call the dentist about the appointment'), spell('c', 'Walk 10 minutes', 'walk')],
     cantrips: ['bed', 'water'].map((cantripId) => ({ cantripId, option: null, startsOn: today, endsOn: null })),
     days: { ...earlier, [today]: {
@@ -413,6 +415,8 @@ async function intro() {
   for (let i = 0; i < 3; i++) await button(page, 'Skip for now').click()
   await button(page, 'Next').click()
   await button(page, 'Go to Focus').click()
+  await scan(page, 'Focus with the first quest on offer')
+  await button(page, 'Accept quest').click()
   await scan(page, 'Focus with the intro quest')
   await button(page, /Learn the ropes/).click()
   await scan(page, 'the list of the intro quest')
@@ -425,6 +429,12 @@ async function intro() {
   await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
   await button(page, 'Open Learn the ropes').click()
   await scan(page, 'managing the intro quest')
+  await page.keyboard.press('Escape')
+  await section(page, 'Character').click()
+  await button(page, 'Messages', true).click()
+  await scan(page, 'the Messages page')
+  await button(page, /^Learn the ropes/).click()
+  await scan(page, 'a message')
   await page.context().close()
 }
 
@@ -607,6 +617,29 @@ async function popups() {
   await page.context().close()
 }
 
+/** Each tip where it comes up: beside a free second slot, and under a finished first quest. */
+async function tips() {
+  const about = async (name, change) => {
+    const save = saveAt(5)
+    const day = save.days[save.today]
+    change(save, day)
+    const page = await open(save)
+    await scan(page, name)
+    await button(page, 'Close tip').press('Enter')
+    await page.waitForTimeout(100)
+    check(`closing ${name} keeps the keyboard’s place`, !['BODY', 'HTML'].includes(await where(page)))
+    await button(page, /^Cantrips/).click()
+    await scan(page, `${name}, closed, with cantrips folded`)
+    await page.context().close()
+  }
+  await Promise.all([
+    about('the campaigns tip', (save, day) => { day.items = day.items.slice(0, 1) }),
+    about('the tip about quests of their own', (save) => {
+      save.quests = [{ id: 'intro', name: 'Learn the ropes', startedOn: save.enrolledOn, aside: false, doneOn: save.today, groups: [{ id: 'intro-day', name: 'First steps', tasks: [{ id: 'intro-box', name: 'Check this box', doneOn: save.today }] }] }]
+    }),
+  ])
+}
+
 /** A button that goes away once pressed must not take a screen reader's place with it. */
 async function focusKept() {
   const page = await open(saveAt(5))
@@ -617,7 +650,7 @@ async function focusKept() {
   }
   const kept = async (name) => check(`focus stays near after ${name}`, !['BODY', 'HTML'].includes(await where(page)), await where(page))
 
-  await press(button(page, 'Accept side quest'))
+  await press(button(page, /^Accept quest: /))
   await kept('taking a side quest')
   await press(button(page, 'Choose cantrips'))
   check('Choose cantrips opens on cantrips', (await button(page, 'Cantrips', true).getAttribute('aria-pressed')) === 'true')
@@ -638,7 +671,7 @@ async function focusKept() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), otherPages(), trouble(), popups(), focusKept(), wards(), intro(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
+  await Promise.all([setup(), otherPages(), trouble(), popups(), focusKept(), tips(), wards(), intro(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

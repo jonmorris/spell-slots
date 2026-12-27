@@ -44,7 +44,7 @@ export function Debug() {
         <button className="btn small" disabled={levelForXp(state.xp) >= MAX_LEVEL} onClick={() => change({ type: 'debugLevelUp' })}>Fill the XP bar</button>
         <button className="btn small" onClick={() => change({ type: 'debugNextDay', now: Date.now() })}>Next day</button>
         <button className="btn small" onClick={() => change({ type: 'debugEarnTier' })}>Earn a harder spell</button>
-        <button className="btn small" onClick={() => change({ type: 'debugIntro' })}>Start the intro quest</button>
+        <button className="btn small" onClick={() => change({ type: 'debugIntro' })}>Offer the first quest</button>
         <button className="btn small" disabled={!testing} onClick={restore}>Put my save back</button>
       </div>
       <p className="section-note block">

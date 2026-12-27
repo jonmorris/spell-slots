@@ -89,7 +89,7 @@ function save({ past = 0, level = 5, today = {}, spells = [], ...more } = {}) {
     date(i + 1), { date: date(i + 1), items: [item('s0', NAMES[0], { id: `p${i}`, done: true })], cantrips: [], extras: [] },
   ]))
   return {
-    version: 2, onboarded: true, today: TODAY, enrolledOn: date(past), xp: 1200, level, seenLevel: level,
+    version: 2, onboarded: true, today: TODAY, enrolledOn: date(Math.max(1, past)), xp: 1200, level, seenLevel: level,
     spells: [...NAMES.map((n, i) => spell(`s${i}`, n)), ...spells],
     days: {
       ...days,
@@ -169,7 +169,7 @@ const RUNS = [
     await still('a cast that reaches one', /^Call the dentist/, { hold: true })
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     await still('closing it from the end of the page', 'Close milestone')
-    await still('tapping what it lay over', /^Accept side quest/)
+    await still('tapping what it lay over', /^Accept quest: /)
     results.push([`${page.viewportSize().width}px, a milestone: its empty place lets a tap through`, await page.getByRole('button', { name: /^Drop side quest/ }).count() === 1, 'the tap was lost'])
   }],
   ['a harder spell', { ...save(), spells: [...save().spells, spell('walk', 'Walk 10 minutes', { catalogId: 'walk' })], days: {
@@ -194,7 +194,7 @@ const RUNS = [
   ['quests and cantrips', save({ quests: [quest], cantrips: ['floss', 'make-bed'].map((id) => ({ cantripId: id, option: null, startsOn: date(1), endsOn: null })), savedCantrips: ['floss', 'make-bed'] }), async ({ page, still }) => {
     await still('ticking a task', 'Find the passports', { wait: WATCH })
     await still('ticking a longer one', /^Ask the neighbors/, { wait: WATCH })
-    await still('accepting the side quest', /^Accept side quest/)
+    await still('accepting the side quest', /^Accept quest: /)
     await still('finishing the side quest', /Side quest$/)
     const rows = page.locator('.cantrip-main').last()
     if (await rows.count()) await still('casting a cantrip', new RegExp(await rows.locator('.cantrip-name').textContent()))
@@ -202,9 +202,10 @@ const RUNS = [
   ['the intro quest', save(), async ({ page, still, section, tap }) => {
     await section('Character')
     await tap('Settings')
-    await tap('Start the intro quest')
+    await tap('Offer the first quest')
     await section('Focus')
-    await page.getByRole('button', { name: /First steps|Apprentice|to do/ }).first().waitFor()
+    await still('accepting it', 'Accept quest', { wait: WATCH })
+    await still('checking its first box', 'Check this box', { wait: WATCH })
     await still('a cast that moves it on', /^Call the dentist/, { hold: true, wait: WATCH })
   }],
   ['the Spellbook', save({ today: { items: [item('s0', NAMES[0])] }, level: 5 }), async ({ page, still, section, tap }) => {

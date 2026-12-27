@@ -433,6 +433,12 @@ level 20 the first page was more than three screens long. Three layouts were dra
 and at level 20, since a layout that suits one can fail the other. The owner picked the one
 that sorts by a single question: does it fit in a day, or take longer?
 
+Teaching all of this without nagging took a limit first. The first day showed two quests before
+saying what a quest was, and the owner wanted that fixed without a forced tutorial or constant
+pings. On trial, the first quest is an offer that explains itself and can be turned down. A tip
+comes up once, where it's useful, and only for something not used yet. Whatever gets closed is
+kept on a Messages page, so closing something is never a mistake.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -511,3 +517,4 @@ that sorts by a single question: does it fit in a day, or take longer?
 | 2026-12-26 | 9 | Gave crashes a calm screen that keeps the save, and people a way to report a problem that shows everything it includes |
 | 2026-12-26 | 9 | Gave the app a website, and moved the app behind it without moving anyone's save |
 | 2026-12-26 | 9 | Rewrote the website after the owner called a heading "ai slop": the review only took bad lines out, so writers now draft several options first |
+| 2026-12-27 | 13 | Tried introducing quests with an offer instead of starting one, and a page that keeps what people close, with a limit on how often the app speaks up |

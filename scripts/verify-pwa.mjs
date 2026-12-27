@@ -76,6 +76,8 @@ async function setUp(page) {
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Go to Focus' }).click()
+  await page.getByRole('button', { name: 'Accept quest' }).click()
+  await page.getByRole('button', { name: 'Check this box', exact: true }).click()
 }
 
 let browser

@@ -54,8 +54,8 @@ One thing to do in a quest. Ticking one off is not casting.
 Some of a quest's tasks that belong together, such as those for one person.
 
 **Intro quest** (on trial):
-"Learn the ropes", the quest a new player gets after setup. Its tasks are **steps**, which complete by
-themselves when the player does them.
+"Learn the ropes", the quest a new player is offered after setup. Its tasks are **steps**. The first is a
+box to check, and the rest complete by themselves when the player does them.
 _Avoid_: Tutorial, tour
 
 **Quest template** (on trial):
@@ -161,6 +161,11 @@ The one mastered spell featured on Profile, with an **emblem**.
 **Accomplishment**:
 The permanent record of something finished.
 
+**Message** (on trial):
+Something the app told the player, kept on the **Messages** page of Character: a tip, a milestone, a level
+up, or **news** about a new feature.
+_Avoid_: Notification, inbox
+
 **Milestone** (on trial):
 A round number of spells or days the player has passed in all, announced once on Focus. A
 campaign and a challenge have milestones of their own, so say which when it isn't clear.
@@ -216,7 +221,11 @@ A line of small text that says what to do on a screen.
 
 **Offer**:
 A card that asks something the player can turn down, such as a stronger spell on Focus
-or a new ability on Character.
+or a new ability on Character. One with a dashed edge is a quest the player can **accept**.
+
+**Tip** (on trial):
+A card on Focus that tells the player about a feature when it could be useful. Each comes up once.
+_Avoid_: Notification, pop-up
 
 **Sheet**:
 A panel that slides up from the bottom, with a close button at its top right.
@@ -243,11 +252,11 @@ What a ward has in place of an orb.
 The three dots at the end of a slot, which open its sheet.
 
 **Quest list** (on trial):
-The quests between the slots and the cantrips. Each **quest line** has the quest's next task and
+The quests under the cantrips. Each **quest line** has the quest's next task and
 opens its whole list. The side quest is the last line.
 
 **Cantrip list**:
-The cantrips under the slots. Each has a checkbox or, if its daily limit is more than one, a plus and a count, then a check at the limit.
+The cantrips under the slots, which fold away from their heading. Each has a checkbox or, if its daily limit is more than one, a plus and a count, then a check at the limit.
 
 #### Spellbook
 

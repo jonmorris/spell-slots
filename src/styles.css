@@ -737,13 +737,38 @@ h1, h2, h3, b { font-weight: 500; }
 /* The box completes the task and the rest of the line opens the list. */
 .quest-line { padding: 0 0 0 12px; min-height: 60px; gap: 0; }
 .quest-tick { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: 0 calc(12px - (var(--tap) - 21px) / 2) 0 calc((var(--tap) - 21px) / -2); background: none; }
-.quest-line > .quest-suggested { margin-right: 12px; border-style: dashed; }
+/* Something to take or leave. The dashed edge means not yours yet, as on an empty slot, so it never has a box. */
+.quest-offer { margin-top: 12px; padding: 16px; border: 1px dashed var(--edge); border-radius: var(--radius); }
+.quest-offer h3, .tip h3 { font-size: 1rem; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.quest-offer small { font-size: 0.8125rem; color: var(--muted); }
+.quest-offer p, .tip p { margin-top: 6px; font-size: 0.875rem; color: var(--muted); }
+.tip { position: relative; margin-top: 12px; padding: 14px 16px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.tip h3 { padding-right: 36px; }
+.tip-close { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--muted); }
+.tip-close svg { width: 20px; height: 20px; }
+
+/* A section's heading that opens and closes it. It is taller than the others, so it can be tapped, without taking more room. */
+.section-fold { align-items: center; width: 100%; padding: 0; min-height: var(--tap); margin: -14px 0 -2px; }
+.section-fold .section-note { margin-left: auto; }
+.section-fold svg { flex: none; width: 20px; height: 20px; margin: 0 0 0 -6px; color: var(--muted); }
+.section-fold[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+/* A message kept on Character. */
+.message { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-top: 8px; padding: 10px 14px 10px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-align: left; }
+.message:hover { border-color: var(--line-strong); }
+.message > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.message small { display: block; font-size: 0.8125rem; color: var(--muted); }
+.message svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.message-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 .quest-open { flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 0; text-align: left; background: none; }
 .quest-open > svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .quest-body { flex: 1; min-width: 0; padding: 6px 0; line-height: 1.3; }
 .quest-body small { display: block; font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
 .quest-line .btn { flex: none; min-width: 4.75rem; margin-left: 8px; }
-.quest-show { flex: none; margin: 0 8px 0 0; }
+.quest-show { flex: none; margin: 0 -13px 0 8px; }
+/* A step that completes by itself. A dot, because an empty box asks to be tapped. */
+.cantrip-box.waits { border-color: transparent; background: radial-gradient(circle, var(--muted) 4px, transparent 4.5px); }
+.cantrip:not(.quest-line):has(> div.cantrip-main):hover { background: none; }
 .sheet > .section-note:not(:empty) { margin-top: 12px; }
 /* A line for what is missing, with its room kept, so the button under a finger stays there. */
 .sheet > .section-note[role='status'] { min-height: 1.25rem; margin-top: 12px; }
@@ -906,6 +931,7 @@ a.btn { text-decoration: none; }
 }
 
 .sheet-grip {
+  flex: none;
   width: 38px;
   height: 4px;
   margin: 0 auto 12px;
@@ -1405,6 +1431,10 @@ progress::-moz-progress-bar { background: var(--gold); }
 .segments button[aria-pressed='true'] { background: var(--violet-deep); color: var(--gold); }
 /* The same room under the sub-tabs on every page. The level card keeps its own, for its frame. */
 .subtabs { margin-bottom: 20px; }
+.subtabs button { position: relative; }
+/* Four names share the room by their length, so the longest isn't tight. */
+.subtabs:has(button:nth-child(4)) button { flex: 1 1 auto; padding: 1px 4px 0; font-size: 0.875rem; }
+.subtabs .tab-dot { top: 6px; left: auto; right: 6px; }
 .subtabs + :not(.hero) { margin-top: 0; padding-top: 0; }
 
 .book-tools { display: flex; gap: 8px; }

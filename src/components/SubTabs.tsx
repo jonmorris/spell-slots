@@ -1,8 +1,8 @@
 interface SubTabsProps<Id extends string> {
   /** The section's name, already on the bottom bar, so only read aloud here. */
   section: string
-  /** Each page's id, its name, and how many things wait there. */
-  pages: [id: Id, label: string, waiting?: number][]
+  /** Each page's id, its name, and how many things wait there. A word instead of a number is a dot, and what it means. */
+  pages: [id: Id, label: string, waiting?: number | string][]
   value: Id
   onChange: (id: Id) => void
 }
@@ -15,7 +15,7 @@ export function SubTabs<Id extends string>({ section, pages, value, onChange }: 
       <div className="segments subtabs" role="group" aria-label={section}>
         {pages.map(([id, label, waiting]) => (
           <button key={id} aria-pressed={value === id} onClick={() => onChange(id)}>
-            {label}{waiting ? ` (${waiting})` : ''}
+            {label}{typeof waiting === 'string' ? <span className="tab-dot" role="img" aria-label={waiting} /> : waiting ? ` (${waiting})` : ''}
           </button>
         ))}
       </div>

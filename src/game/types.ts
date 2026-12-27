@@ -285,6 +285,13 @@ export interface CampaignRun {
   leftOn: string | null
 }
 
+/** Something the app told the player, kept so it can be found again. On trial: see game/messages.ts. */
+export interface Message {
+  id: string
+  on: string
+  closed: boolean
+}
+
 /** What the character card is framed with. It only changes how the card looks. */
 export type FrameId = 'metal' | 'book' | 'astrolabe'
 
@@ -330,7 +337,8 @@ export interface GameState {
   runs: CampaignRun[]
   /** The highest milestone of each kind the player has seen and closed. On trial: see game/milestones.ts. */
   milestones: { spells: number; days: number }
-  settings: { reduceMotion: boolean; vibrate: boolean; sound: boolean; holdToCast: boolean; frame: FrameId; southern: boolean }
+  messages: Message[]
+  settings: { reduceMotion: boolean; vibrate: boolean; sound: boolean; holdToCast: boolean; frame: FrameId; southern: boolean; foldCantrips: boolean }
   /** For testing: how many days ahead of the real date the app is. Never on a real save. */
   debugDays?: number
 }

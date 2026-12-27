@@ -10,7 +10,8 @@ import { applyLongTerm, nextSteps, recogniseBooks, settle, type LongTermAction }
 import { openBook, openSpells } from './books'
 import { closeMilestone, type ReachedMilestone } from './milestones'
 import { practiceDates } from './practice'
-import { noteIntro, startIntro, type IntroAction } from './intro'
+import { applyMessage, keepMilestone, offerIntro, ROPES, TIPS, type MessageAction } from './messages'
+import { INTRO_ID, noteIntro, startIntro, type IntroAction } from './intro'
 import { applyQuest, type QuestAction } from './quests'
 import { fillRepeats, setRepeat } from './repeats'
 import { applySideQuest, type SideQuestAction } from './sidequests'
@@ -85,7 +86,8 @@ export function initialState(now = Date.now()): GameState {
     quests: [],
     runs: [],
     milestones: { spells: 0, days: 0 },
-    settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal', southern: false },
+    messages: [],
+    settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal', southern: false, foldCantrips: false },
   }
 }
 
@@ -350,6 +352,7 @@ export type Action =
   | SideQuestAction
   | QuestAction
   | IntroAction
+  | MessageAction
   | CampaignAction
   /** Prepares several in order, as far as the slots go. */
   | { type: 'prepareAll'; date: string; spellIds: string[] }
@@ -416,6 +419,7 @@ export type Action =
   /** Whether the player's seasons are the southern ones, for the quest board. */
   | { type: 'setSouthern'; value: boolean }
   | { type: 'setHoldToCast'; value: boolean }
+  | { type: 'setFoldCantrips'; value: boolean }
   | { type: 'setFrame'; frame: FrameId }
   /** Takes the next level the XP has reached. Two waiting are claimed one at a time. */
   | { type: 'claimLevel' }
@@ -849,7 +853,7 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'finishSetup':
-      return startIntro({ ...state, onboarded: true })
+      return offerIntro({ ...state, onboarded: true })
 
     // Only noted by the intro, if it is waiting for it.
     case 'look':
@@ -1160,6 +1164,8 @@ function apply(state: GameState, action: Action): GameState {
       return { ...state, settings: { ...state.settings, southern: action.value } }
     case 'setHoldToCast':
       return { ...state, settings: { ...state.settings, holdToCast: action.value } }
+    case 'setFoldCantrips':
+      return { ...state, settings: { ...state.settings, foldCantrips: action.value } }
     case 'setFrame':
       return { ...state, settings: { ...state.settings, frame: action.frame } }
 
@@ -1172,8 +1178,11 @@ function apply(state: GameState, action: Action): GameState {
     case 'debugSetLevel':
       return jumpToLevel(state, action.level)
 
+    case 'acceptIntro':
+      return state.quests.some((q) => q.id === INTRO_ID) ? state : applyMessage(startIntro(state), { type: 'closeMessage', id: ROPES })
+
     case 'debugIntro':
-      return startIntro(state)
+      return offerIntro({ ...state, quests: state.quests.filter((q) => q.id !== INTRO_ID), messages: state.messages.filter((m) => !(m.id in TIPS)) })
 
     case 'debugEarnTier':
       return earnNextTier(state)
@@ -1184,7 +1193,12 @@ function apply(state: GameState, action: Action): GameState {
     }
 
     case 'closeMilestone':
-      return closeMilestone(state, action.milestone)
+      return keepMilestone(closeMilestone(state, action.milestone), action.milestone)
+
+    case 'noteTip':
+    case 'closeMessage':
+    case 'readNews':
+      return applyMessage(state, action)
 
     case 'replaceState':
       return action.state

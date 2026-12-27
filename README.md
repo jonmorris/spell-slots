@@ -61,15 +61,17 @@ Bug reports go in GitHub issues.
   several times a day, each up to a limit that suits it: 8 for water, 2 for flossing. Focus
   shows how many. Tap a cantrip in the Spellbook to change its limit. Save as many as interest you and swap them in
   when you like.
-- **Side quests.** On trial. Focus offers one small optional thing, or you can write
+- **Side quests.** On trial. From your second day, Focus offers one small optional thing, or you can write
   your own. It uses no slot, and there is one at a time and at most one done a day.
   Yours waits until you do it or drop it. Ignoring the suggestion costs nothing.
 - **Quests.** On trial. For something you do once that takes a few tasks, such as gifts for
   the family. Start one in the Spellbook: answer a question or two and get a list to change,
   or write your own. Focus shows the next task of each, and a tap opens the rest, which you
   can do in any order. They use no slot. Set one aside and it waits.
-- **Intro quest.** On trial. After setup, “Learn the ropes” waits on Focus with eight things to try.
-  Each step completes when you do it. You can set it aside or delete it.
+- **Intro quest.** On trial. After setup, Focus offers “Learn the ropes”, with nine things to try.
+  You check off the first, and the rest complete when you do them. You can say no, set it aside or delete it.
+- **Tips and Messages.** On trial. Now and then Focus has a tip about something you haven't used,
+  each only once. **Character → Messages** keeps tips, milestones, level ups and news about the app.
 - **Ready-made campaigns.** On trial. A plan with a small job or two for each day, or a month of
   one ward or spell. Thirteen take a week, such as a kitchen reset or a budget week, and others go from
   walking to 5K or from ordering in to cooking. They say how to do each day. One plan and one month can be under way at a time.
@@ -260,6 +262,7 @@ src/game/      the rules: pure functions and a reducer, no React
   tiers.ts     harder versions of the starter spells, and what earns them
   share.ts     what goes on a picture of a win
   intro.ts     the quest new players get, and what completes each step
+  messages.ts  the first quest's offer, the tips, and what the Messages page keeps
   campaigns.ts ready-made campaigns and what they prepare each day (the text is in campaign-*.ts)
   quests.ts    quests, their templates and doing their tasks
   sidequests.ts the day's suggestion and the one taken on

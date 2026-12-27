@@ -3,29 +3,23 @@ import { currentSideQuest, suggestedSideQuest } from '../game/sidequests'
 import { useGame } from '../store'
 import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
-import { Keep, Room } from '../ui/Still'
 
-const OFFERED = 'Side quest, if you want one'
-const TAKEN = 'Side quest'
-
-/** One optional thing a day, suggested or the player's own. It is the last line under Quests. */
-export function SideQuest() {
+/** One optional thing a day, suggested or the player's own. It is the last thing under Quests. Only one taken on has a box. */
+export function SideQuest({ onAccept }: { onAccept: (name: string) => void }) {
   const { state, dispatch } = useGame()
   const [writing, setWriting] = useState(false)
   const quest = currentSideQuest(state)
   const suggestion = suggestedSideQuest(state.today)
 
-  const small = <small><Room of={[OFFERED, TAKEN]}>{quest ? TAKEN : OFFERED}</Room></small>
-
   return (
     <>
       {quest ? (
-        <div className={quest.doneOn ? 'cantrip quest-line done' : 'cantrip quest-line'}>
+        <div key="taken" className={quest.doneOn ? 'cantrip quest-line done' : 'cantrip quest-line'}>
           <button className="cantrip-main" aria-pressed={quest.doneOn !== null} onClick={() => dispatch({ type: 'toggleSideQuest' })}>
             <span className="cantrip-box">{quest.doneOn ? <CheckIcon /> : null}</span>
             <span className="quest-body">
               <span className="cantrip-name">{quest.name}</span>
-              {small}
+              <small>Side quest</small>
             </span>
           </button>
           <button
@@ -37,36 +31,26 @@ export function SideQuest() {
           </button>
         </div>
       ) : (
-        <div className="cantrip quest-line">
-          <span className="cantrip-box quest-suggested" />
-          <span className="quest-body">
-            <span className="cantrip-name">{suggestion}</span>
-            {small}
-          </span>
-          <button className="btn small" aria-label={`Accept side quest: ${suggestion}`} onClick={() => dispatch({ type: 'takeSideQuest', name: suggestion })}>
-            Accept
-          </button>
+        <div key="offer" className="quest-offer" role="group" aria-label={suggestion}>
+          <small>Side quest, if you want one</small>
+          <h3>{suggestion}</h3>
+          <div className="card-actions">
+            <button className="btn small" aria-label={`Accept quest: ${suggestion}`} onClick={() => onAccept(suggestion)}>Accept quest</button>
+            <button className="btn ghost small" onClick={() => setWriting(true)}>Write your own</button>
+          </div>
         </div>
       )}
-      <Keep>
-        {quest ? null : (
-          <button className="btn ghost small" onClick={() => setWriting(true)}>
-            Write your own side quest
-          </button>
-        )}
-      </Keep>
-      {writing ? <WriteSheet onClose={() => setWriting(false)} /> : null}
+      {writing ? <WriteSheet onAccept={onAccept} onClose={() => setWriting(false)} /> : null}
     </>
   )
 }
 
-function WriteSheet({ onClose }: { onClose: () => void }) {
-  const { dispatch } = useGame()
+function WriteSheet({ onAccept, onClose }: { onAccept: (name: string) => void; onClose: () => void }) {
   const [name, setName] = useState('')
   const add = (e: FormEvent) => {
     e.preventDefault()
     if (!name.trim()) return
-    dispatch({ type: 'takeSideQuest', name })
+    onAccept(name)
     onClose()
   }
   return (

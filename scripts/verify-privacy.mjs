@@ -66,6 +66,10 @@ try {
   await button('Next').click()
   await button('Next').click()
   await button('Go to Focus').click()
+  await button('No thanks').click()
+  // The first day has no side quest, so they started a day earlier.
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), enrolledOn: '2026-01-01' })), SAVE)
+  await page.reload({ waitUntil: 'load' })
   await button('Write your own').click()
   await page.getByLabel('What is it?').fill(SECRET)
   await page.keyboard.press('Enter')

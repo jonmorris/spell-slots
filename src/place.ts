@@ -4,7 +4,7 @@ const PAGES = {
   day: ['today', 'tomorrow'],
   // 'cantrips' is the Spells page showing only those, so Focus can open it and a refresh keeps it.
   shelf: ['spells', 'cantrips', 'quests', 'tree'],
-  page: ['profile', 'progress', 'settings'],
+  page: ['profile', 'progress', 'messages', 'settings'],
 } as const
 
 export type Place = { [Part in keyof typeof PAGES]: (typeof PAGES)[Part][number] }

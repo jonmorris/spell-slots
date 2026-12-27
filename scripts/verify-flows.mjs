@@ -54,13 +54,10 @@ async function person(name, run, reducedMotion = 'reduce') {
     button,
     check: (what, ok, detail = '') => results.push([`${name}: ${what}`, Boolean(ok), detail]),
     tap: (label) => button(label).tap(),
-    /** Ends setup without the intro quest, whose XP and place on Focus would be in every other check. The explorer keeps it. */
+    /** Ends setup and turns down the intro quest, whose XP and place on Focus would be in every other check. The explorer accepts it. */
     begin: async () => {
       await button('Go to Focus').tap()
-      await button(/Learn the ropes/).tap()
-      await button('Delete quest').tap()
-      await button('Delete it, but keep the XP').tap()
-      await page.getByRole('dialog').waitFor({ state: 'detached' })
+      await button('No thanks').tap()
     },
     /** Puts a finger on something and leaves it there for this long. */
     hold: async (label, ms = 600) => {
@@ -549,11 +546,13 @@ async function keeper(me) {
   const [walk] = (await stored()).spells
   check('unticking a spell that was archived archives it again', walk?.id === id && walk.archived)
 
+  // The first day has no side quest, so they started earlier.
+  await reopen(JSON.stringify({ ...await stored(), enrolledOn: '2026-01-01' }))
   const other = await page.context().newPage()
   await other.goto(ORIGIN, { waitUntil: 'load' })
-  await other.getByRole('button', { name: 'Accept side quest' }).tap()
+  await other.getByRole('button', { name: /^Accept quest: / }).tap()
   await other.close()
-  await page.getByRole('button', { name: 'Drop side quest' }).waitFor()
+  await page.getByRole('button', { name: /^Drop side quest/ }).waitFor()
   check('what was done in another tab shows up here', (await stored()).sideQuest !== null)
 
   await tap(/^Prepare a spell/)
@@ -1146,22 +1145,27 @@ async function explorer(me) {
   check('setup’s look at the skill tree doesn’t count', !(await sees('Learn the ropes')))
   await tap('Go to Focus')
   await shot('start')
-  check('it waits on Focus with nothing done', (await sees(/8 tasks to do/)) && (await done()) === '')
+  check('it is only offered, with nothing else in the way', (await done()) === 'gone' && (await button('Accept quest').isVisible()) && !(await sees('Side quest, if you want one')))
+  await tap('Accept quest')
+  check('taking it puts it on Focus with nothing done', (await sees(/9 tasks to do/)) && (await done()) === '')
+  await tap('Check this box')
+  await button(/^Cast a spell/).waitFor()
+  check('its first box is checked by hand', (await done()) === 'box')
   await hold(/^Walk 10 minutes/)
   await button(/^Prepare a spell for tomorrow|^Cast a cantrip/).waitFor()
-  check('casting completes its step', (await done()) === 'cast')
+  check('casting completes its step', (await done()) === 'box,cast')
   await list()
   await shot('list')
-  check('no step can be ticked by hand', (await page.locator('dialog [aria-pressed]').count()) === 0)
+  check('no other step can be checked by hand', (await page.locator('dialog [aria-pressed]').count()) === 1)
   await choose('Show me: Visit the skill tree')
   await page.getByRole('dialog').waitFor({ state: 'detached' })
-  check('it shows the skill tree', (await done()) === 'cast,tree' && (await button('Skill tree').getAttribute('aria-pressed')) === 'true')
+  check('it shows the skill tree', (await done()) === 'box,cast,tree' && (await button('Skill tree').getAttribute('aria-pressed')) === 'true')
   check('and keeps the keyboard’s place', await page.evaluate(() => document.activeElement !== document.body))
   await section('Focus')
   await list()
   await choose('Show me: See what earned you XP')
   await page.getByRole('dialog', { name: 'XP log' }).waitFor()
-  check('it opens the XP log', (await done()) === 'cast,tree,xp')
+  check('it opens the XP log', (await done()) === 'box,cast,tree,xp')
   await page.keyboard.press('Escape')
   await list()
   await choose('Show me: Prepare a spell for tomorrow')
@@ -1174,6 +1178,11 @@ async function explorer(me) {
   check('deleting it takes it off Focus', !(await sees(/Learn the ropes/)) && (await done()) === 'gone')
   await page.reload()
   check('and it stays gone', !(await sees(/Learn the ropes/)))
+  await section('Character')
+  await tap('Messages')
+  await tap(/^Learn the ropes/)
+  await choose('Accept quest')
+  check('it can be taken again from Messages', (await sees(/Learn the ropes · /)) && !(await done()).includes('cast'))
 }
 
 /** Has gifts to buy: makes a quest, does it out of order over a few days, sets it aside, and finishes it. */
