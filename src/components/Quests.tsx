@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { OFFER, offersIntro, ROPES, tipToday } from '../game/messages'
+import { OFFER, offersIntro, ROPES, tippedToday, tipToday } from '../game/messages'
 import { BOX_STEP, hintFor } from '../game/intro'
 import { byHand, isIntro, nextTask, questsToday, taskLabel, tasksOf } from '../game/quests'
 import { currentSideQuest } from '../game/sidequests'
@@ -27,7 +27,7 @@ export function tally(tasks: QuestTask[]): string {
 
 /** What the intro's list says about its boxes. */
 export const introNote = (quest: Quest) =>
-  tasksOf(quest).some((t) => t.id === BOX_STEP) ? 'After the first, each one checks itself off when you do it.' : 'Each one checks itself off when you do it.'
+  tasksOf(quest).some((t) => t.id === BOX_STEP) ? 'Check off the first one yourself. The rest check themselves off as you do them.' : 'Each one checks itself off when you do it.'
 
 interface ShowProps {
   open: Open
@@ -50,7 +50,8 @@ export function Quests({ open, openLog }: ShowProps) {
   const [first] = useState(offered || state.enrolledOn === state.today)
   const quests = questsToday(state)
   const opened = quests.find((q) => q.id === openId)
-  const side = currentSideQuest(state) !== null || !first
+  /** Not beside a tip either, and closing the tip doesn't bring one up. */
+  const side = currentSideQuest(state) !== null || !(first || tippedToday(state, 'own-quest'))
   const tip = tipToday(state) === 'own-quest'
   if (quests.length === 0 && !offered && !side && !tip) return null
   return (
@@ -158,7 +159,7 @@ function QuestLine({ quest, onOpen }: { quest: Quest; onOpen: () => void }) {
       <div className="cantrip quest-line">
         {announced}
         <button key="open" className="quest-open" aria-haspopup="dialog" onClick={onOpen}>
-          <span className="cantrip-box" />
+          <span className="cantrip-box waits" />
           {body(label, `${quest.name} · ${tally(tasksOf(quest))}`)}
           <ChevronRightIcon />
         </button>
@@ -220,7 +221,7 @@ function IntroSheet({ quest, open, openLog, onClose }: ShowProps & { quest: Ques
             const fixed = t.doneOn !== null && t.doneOn !== state.today
             const row = (
               <>
-                <span className="cantrip-box">{t.doneOn ? <CheckIcon /> : null}</span>
+                <span className={byTap || t.doneOn ? 'cantrip-box' : 'cantrip-box waits'}>{t.doneOn ? <CheckIcon /> : null}</span>
                 <span className="quest-body">
                   <span className="cantrip-name">{t.name}</span>
                   {byTap ? <small>{hintFor(t.id)}</small> : t.doneOn ? <span className="sr-only"> Done</span> : <small>{hintFor(t.id)}</small>}

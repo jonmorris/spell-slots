@@ -1145,7 +1145,7 @@ async function explorer(me) {
   check('setup’s look at the skill tree doesn’t count', !(await sees('Learn the ropes')))
   await tap('Go to Focus')
   await shot('start')
-  check('it is only offered, with nothing else in the way', (await done()) === 'gone' && (await button('Accept quest').isVisible()) && !(await sees('Side quest on offer')))
+  check('it is only offered, with nothing else in the way', (await done()) === 'gone' && (await button('Accept quest').isVisible()) && !(await sees('Side quest, if you want one')))
   await tap('Accept quest')
   check('taking it puts it on Focus with nothing done', (await sees(/9 tasks to do/)) && (await done()) === '')
   await tap('Check this box')

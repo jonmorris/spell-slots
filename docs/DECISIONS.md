@@ -750,7 +750,8 @@ Starting points to test, none of them chosen by the owner:
 
 - **The suggestion looks like an offer**, since 2026-12-27. The owner said it "almost looks like an
   item you've already added". So it has a dashed edge, as an empty slot does, and two buttons. Only
-  one taken on has a box. There is none on the first day, when one offer is enough.
+  one taken on has a box. There is none on the first day, while the first quest is on offer or beside
+  a tip about quests, when one offer is enough.
 - One at a time, and at most one done a day. A list of them would be a second plan
   beside the slots.
 - No slot, and 2 XP, the same as a cantrip, which uses no slot either. Paying more
@@ -823,7 +824,8 @@ of them chosen by the owner:
 
 - **The first step is "Check this box"**, the only one ticked by hand. The owner suggested a quest
   that says "Hey, these are quests. Check the boxes." It counts as a task like any other.
-- **What was already done is left out** when it is accepted later.
+- **What was already done is left out** when it is accepted later, except looking at the skill tree or
+  the XP log, which nothing records. A step still to do has a dot, because an empty box asks for a tap.
 - **The other steps complete when the player does the thing**, wherever that is. Ticking a box to say
   you cast a spell would teach nothing. Tasks are otherwise only completed on Focus (*Each section has one job*), and
   that still holds for anything ticked by hand: these steps can't be.
@@ -858,13 +860,13 @@ Claude's and on trial, with no log entry until they settle it.
   campaign takes the whole day. A week of daily messages was the other idea, and it would talk about
   things people have no use for yet.
 - **Once each, at most one a day, and never for something already used.** One left alone is gone the
-  next day. No sound, buzz, dot or pop-up.
+  next day, or once the thing is used. A rest day has none. No sound, buzz, dot or pop-up.
 - **None while the first quest is on offer**, so there is one thing to answer.
 - A tip appears when Focus is opened, not while it is being used, so nothing moves.
 
 **Messages** is a page in Character, since that is where things about the app go:
 
-- It keeps tips, milestones, level ups and news, newest first. A tip there can still be acted on.
+- It keeps tips, milestones, level ups and news, newest day first. A tip there can still be acted on.
 - **Only news gets a dot**, and opening the page clears it. A dot for a tip that was just closed
   would be a second ping. New players aren't told about what was there when they came.
 - **The other choice was an envelope at the top of every screen.** It is easier to find, but it

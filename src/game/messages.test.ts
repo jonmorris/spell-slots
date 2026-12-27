@@ -66,6 +66,15 @@ describe('tips', () => {
     expect(has(s, 'campaigns')?.does?.id).toBe('campaigns')
   })
 
+  it('go once what they are about is used, and wait out a rest day', () => {
+    const s = run(finishIntro(declined()), focus)
+    const quest: Action = { type: 'saveQuest', quest: { id: 'q', name: 'Trip', groups: [{ id: 'g', name: '', tasks: [{ id: 't', name: 'Pack' }] }] } }
+    expect(tipToday(run(s, quest))).toBeNull()
+    const resting = finishIntro(declined())
+    const day = resting.days[resting.today]
+    expect(has(run({ ...resting, days: { ...resting.days, [resting.today]: { ...day, rest: { items: [] } } } } as unknown as GameState, focus), 'own-quest')).toBeUndefined()
+  })
+
   it('never show as a page is open, only once Focus is opened', () => {
     expect(tipToday(roomy())).toBeNull()
   })

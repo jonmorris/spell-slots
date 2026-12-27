@@ -150,8 +150,8 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
   const foldable = day.cantrips.length > 0 && !resting
   const folded = foldable && state.settings.foldCantrips
 
-  // As the page opens, before it is drawn, so a tip is there from the start and never arrives after a tap.
-  useLayoutEffect(() => { dispatch({ type: 'noteTip' }) }, [state.today])
+  // As Today opens, before it is drawn, so a tip is there from the start and never arrives while the page is in use.
+  useLayoutEffect(() => { if (!ahead) dispatch({ type: 'noteTip' }) }, [ahead])
 
   /** What needs no slot. */
   const small = (

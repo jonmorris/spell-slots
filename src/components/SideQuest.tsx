@@ -31,8 +31,8 @@ export function SideQuest({ onAccept }: { onAccept: (name: string) => void }) {
           </button>
         </div>
       ) : (
-        <div key="offer" className="quest-offer" role="group" aria-label="Side quest on offer">
-          <small>Side quest on offer</small>
+        <div key="offer" className="quest-offer" role="group" aria-label={suggestion}>
+          <small>Side quest, if you want one</small>
           <h3>{suggestion}</h3>
           <div className="card-actions">
             <button className="btn small" aria-label={`Accept quest: ${suggestion}`} onClick={() => onAccept(suggestion)}>Accept quest</button>

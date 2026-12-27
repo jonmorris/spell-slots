@@ -1,4 +1,5 @@
 import { ABILITIES } from './abilities'
+import { booksLeft } from './books'
 import { levelInfo, rankFor, rankIndex } from './config'
 import { INTRO_ID } from './intro'
 import { milestoneText, type MilestoneKind, type ReachedMilestone } from './milestones'
@@ -28,25 +29,27 @@ interface Text {
 
 export const OFFER: Text = {
   title: 'Learn the ropes',
-  text: 'A quest is a list of things to do that needs no slot. This one shows you around the app, a step at a time.',
+  text: 'A quest is a list you check off as you go. This one shows you around the app.',
   button: 'Accept quest',
 }
 
-export const TIPS: Record<TipId, Text & { about: string; due: (state: GameState) => boolean }> = {
+export const TIPS: Record<TipId, Text & { about: string; due: (state: GameState) => boolean; used: (state: GameState) => boolean }> = {
   'own-quest': {
-    title: 'Got something bigger coming up?',
-    text: 'A trip or a closet to clear out can be a quest of your own.',
+    title: 'Got something too big for one spell?',
+    text: 'Planning a trip or clearing out a closet can be a quest, with a list to check off as you go.',
     button: 'Make a quest',
     about: 'Your own quests',
-    due: (s) => s.quests.some((q) => q.id === INTRO_ID && q.doneOn) && !hasOwnQuest(s),
+    due: (s) => s.quests.some((q) => q.id === INTRO_ID && q.doneOn),
+    used: (s) => hasOwnQuest(s),
   },
   campaigns: {
-    title: 'Rather not choose?',
-    text: 'A campaign picks one spell a day for you, like a week of small kitchen jobs.',
+    title: 'Want your spells picked for you?',
+    text: 'Pick a campaign, such as a week of small kitchen jobs, and each day’s spells go into your slots for you.',
     button: 'See campaigns',
     about: 'Campaigns',
     // With one slot a campaign would take the whole day, so it waits for a second.
-    due: (s) => s.runs.length === 0 && planLimit(s) > 1 && !getDay(s, s.today).rest && getDay(s, s.today).items.length > 0 && freeSlots(s, s.today) > 0,
+    due: (s) => planLimit(s) > 1 && getDay(s, s.today).items.length > 0 && freeSlots(s, s.today) > 0,
+    used: (s) => s.runs.length > 0,
   },
 }
 
@@ -56,12 +59,12 @@ const TIP_IDS = Object.keys(TIPS) as TipId[]
 export const NEWS: { id: string; on: string; title: string; text: string }[] = [
   {
     id: 'news-messages', on: '2026-12-27',
-    title: 'Closed something too soon?',
-    text: 'Tips, milestones and level ups are kept on this page now, along with anything new in the app.',
+    title: 'Closed a tip too soon? It’s here',
+    text: 'From now on, tips and milestones stay on this page after you close them. Your level ups and anything new in the app are here too.',
   },
 ]
 
-/** Whether the player ever had a quest besides the intro, even one they deleted. */
+/** Whether the player ever had a quest besides the intro, even one they deleted after doing some of it. */
 const hasOwnQuest = (state: GameState) =>
   state.quests.some((q) => q.id !== INTRO_ID) || Object.values(state.days).some((d) => d.extras.some((x) => x.questId && x.questId !== INTRO_ID))
 
@@ -71,14 +74,17 @@ const put = (state: GameState, message: Message): GameState => ({ ...state, mess
 /** Whether the first quest is waiting for a yes or no. */
 export const offersIntro = (state: GameState): boolean => find(state, ROPES)?.closed === false
 
-/** The tip on Focus today. One that wasn't closed goes by itself the next day. */
+/** The tip on Focus today. One that wasn't closed goes by itself the next day, or once they use what it is about. */
 export const tipToday = (state: GameState): TipId | null =>
-  TIP_IDS.find((id) => state.messages.some((m) => m.id === id && !m.closed && m.on === state.today)) ?? null
+  TIP_IDS.find((id) => state.messages.some((m) => m.id === id && !m.closed && m.on === state.today) && !TIPS[id].used(state)) ?? null
 
-/** One tip a day at most, each only once, and none while the first quest is still on offer. */
+/** Whether a tip came up today, even one closed since. */
+export const tippedToday = (state: GameState, id: TipId): boolean => find(state, id)?.on === state.today
+
+/** One tip a day at most, each only once. None while the first quest is still on offer, or on a rest day, when it would be folded away unseen. */
 function dueTip(state: GameState): TipId | null {
-  if (offersIntro(state) || TIP_IDS.some((id) => find(state, id)?.on === state.today)) return null
-  return TIP_IDS.find((id) => !find(state, id) && TIPS[id].due(state)) ?? null
+  if (offersIntro(state) || getDay(state, state.today).rest || TIP_IDS.some((id) => tippedToday(state, id))) return null
+  return TIP_IDS.find((id) => !find(state, id) && TIPS[id].due(state) && !TIPS[id].used(state)) ?? null
 }
 
 const newsFor = (state: GameState) => NEWS.filter((n) => n.on > state.enrolledOn && n.on <= state.today)
@@ -144,7 +150,7 @@ export function messageList(state: GameState): Kept[] {
     const gains = levelGains(level - 1, level)
     const rank = rankIndex(level) > rankIndex(level - 1) ? [`Your new rank is ${rankFor(level)}.`] : []
     const abilities = ABILITIES.filter((a) => a.level === level).map((a) => `New ability: ${a.name}.`)
-    const lines = [...rank, ...gains.map((g) => `${g}.`), '1 skill point, which goes toward a new book.', ...abilities]
+    const lines = [...rank, ...gains.map((g) => `${g}.`), ...(booksLeft(state) ? ['1 skill point to open a new book.'] : []), ...abilities]
     return { id: `level-${level}`, on: date, about: 'Level up', title: `Level ${level}`, lines }
   })
   // Later ones are added at the end, so among those of one day the last goes first.

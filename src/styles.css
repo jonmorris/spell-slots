@@ -748,9 +748,9 @@ h1, h2, h3, b { font-weight: 500; }
 .tip-close svg { width: 20px; height: 20px; }
 
 /* A section's heading that opens and closes it. It is taller than the others, so it can be tapped, without taking more room. */
-.section-fold { align-items: center; width: 100%; min-height: var(--tap); margin: -14px 0 -2px; }
+.section-fold { align-items: center; width: 100%; padding: 0; min-height: var(--tap); margin: -14px 0 -2px; }
 .section-fold .section-note { margin-left: auto; }
-.section-fold svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.section-fold svg { flex: none; width: 20px; height: 20px; margin: 0 0 0 -6px; color: var(--muted); }
 .section-fold[aria-expanded='true'] svg { transform: rotate(180deg); }
 
 /* A message kept on Character. */
@@ -765,7 +765,10 @@ h1, h2, h3, b { font-weight: 500; }
 .quest-body { flex: 1; min-width: 0; padding: 6px 0; line-height: 1.3; }
 .quest-body small { display: block; font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
 .quest-line .btn { flex: none; min-width: 4.75rem; margin-left: 8px; }
-.quest-show { flex: none; margin: 0 8px 0 0; }
+.quest-show { flex: none; margin: 0 -13px 0 8px; }
+/* A step that completes by itself. A dot, because an empty box asks to be tapped. */
+.cantrip-box.waits { border-color: transparent; background: radial-gradient(circle, var(--muted) 4px, transparent 4.5px); }
+.cantrip:not(.quest-line):has(> div.cantrip-main):hover { background: none; }
 .sheet > .section-note:not(:empty) { margin-top: 12px; }
 /* A line for what is missing, with its room kept, so the button under a finger stays there. */
 .sheet > .section-note[role='status'] { min-height: 1.25rem; margin-top: 12px; }
@@ -928,6 +931,7 @@ a.btn { text-decoration: none; }
 }
 
 .sheet-grip {
+  flex: none;
   width: 38px;
   height: 4px;
   margin: 0 auto 12px;
@@ -1428,6 +1432,8 @@ progress::-moz-progress-bar { background: var(--gold); }
 /* The same room under the sub-tabs on every page. The level card keeps its own, for its frame. */
 .subtabs { margin-bottom: 20px; }
 .subtabs button { position: relative; }
+/* Four names share the room by their length, so the longest isn't tight. */
+.subtabs:has(button:nth-child(4)) button { flex: 1 1 auto; padding: 0 4px; font-size: 0.875rem; }
 .subtabs .tab-dot { top: 6px; left: auto; right: 6px; }
 .subtabs + :not(.hero) { margin-top: 0; padding-top: 0; }
 

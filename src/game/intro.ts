@@ -42,7 +42,7 @@ const looked = (at: Look): Step['done'] => (_, __, action) => action.type === 'l
 export const INTRO: { id: string; name: string; steps: Step[] }[] = [
   {
     id: 'intro-day', name: 'First steps', steps: [
-      { id: BOX_STEP, name: 'Check this box', hint: 'That’s how you finish a task in a quest', done: () => false },
+      { id: BOX_STEP, name: 'Check this box', hint: 'You’ll do this in quests you make yourself', done: () => false },
       { id: 'intro-cast', name: 'Cast a spell', hint: 'Do what’s in a slot, then cast it on Focus', done: (a, b) => spellsCast(b) > spellsCast(a), tried: (s) => Object.values(s.days).some((d) => d.items.some((i) => i.done && !i.ward)) },
       { id: 'intro-cantrip', name: 'Cast a cantrip', hint: 'Tap one each time you do it', done: (a, b) => cantripsCast(b) > cantripsCast(a), tried: (s) => Object.values(s.days).some((d) => d.cantrips.some((c) => c.done)) },
       { id: 'intro-ahead', name: 'Prepare a spell for tomorrow', hint: 'On the Tomorrow page of Focus', done: (a, b) => tomorrow(b).length > tomorrow(a).length, tried: (s) => tomorrow(s).length > 0 },
