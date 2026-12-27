@@ -250,9 +250,13 @@ async function screens(level) {
   // At level 1 nothing has been done yet.
   if (level > 1) {
     const grid = await page.evaluate(() => {
-      const box = document.querySelector('.grid-scroll').getBoundingClientRect()
+      const scroller = document.querySelector('.grid-scroll')
+      const box = scroller.getBoundingClientRect()
       const now = document.querySelector('.grid .now').getBoundingClientRect()
-      return { today: Math.abs(now.right - box.right) <= 1, page: document.documentElement.scrollWidth <= innerWidth }
+      // In a first week there is nothing earlier to scroll past, so today is in view further left, except on Saturdays.
+      const names = document.querySelector('.grid .grid-name').getBoundingClientRect()
+      const allInView = scroller.scrollLeft === 0 && now.left >= names.right - 1 && now.right <= box.right + 1
+      return { today: Math.abs(now.right - box.right) <= 1 || allInView, page: document.documentElement.scrollWidth <= innerWidth }
     })
     check(`${at('the Progress grid')} opens on today`, grid.today)
     check(`${at('the Progress grid')} scrolls without moving the page`, grid.page)
