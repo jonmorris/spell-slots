@@ -232,8 +232,11 @@ async function screens(level) {
   await page.keyboard.press('Escape')
 
   await section(page, 'Character').click()
+  // The picker only shows when there is more than one frame to pick. See OFFERED in LevelFrame.tsx.
+  const frames = await page.getByRole('group', { name: 'Frame' }).getByRole('button').allTextContents()
+  if (!frames.length) await scan(page, at('Character'))
   const places = new Set()
-  for (const frame of ['Metal', 'Book cover', 'Astrolabe']) {
+  for (const frame of frames) {
     await button(page, frame).click()
     places.add(await page.evaluate(() => ['.hero', '.topbar'].map((s) => {
       const el = document.querySelector(s)
@@ -241,7 +244,7 @@ async function screens(level) {
     }).join(', ')))
     await scan(page, at(`Character, ${frame},`))
   }
-  check(at('changing the frame moves nothing'), places.size === 1, [...places].join(' | '))
+  if (frames.length) check(at('changing the frame moves nothing'), places.size === 1, [...places].join(' | '))
   await button(page, /^Progress/).click()
   await scan(page, at('Progress'))
   // At level 1 nothing has been done yet.

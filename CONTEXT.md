@@ -284,7 +284,7 @@ The large card on Profile with the level, rank and XP.
 _Avoid_: Level box, hero
 
 **Frame**:
-The decorated border of the level card. The **frame picker** under it chooses the style.
+The decorated border of the level card. Everyone has the metal one for now.
 _Avoid_: Border
 
 **Progress grid**:

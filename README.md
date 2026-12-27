@@ -119,7 +119,7 @@ The sixth slot comes at level 14. Level 20 takes about 6 months of doing everyth
 From level 10, a level takes about 2 to 4 weeks at that pace.
 
 The frame around your level grows more ornate at every level, most of all at a
-new rank. Pick metal, a book cover or an astrolabe under the card on Character.
+new rank.
 
 Some levels offer an optional ability on the Character screen. Nothing changes
 until you turn it on, and turning one off keeps its data. A dot on the Character
