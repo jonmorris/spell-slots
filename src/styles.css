@@ -1433,7 +1433,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .subtabs { margin-bottom: 20px; }
 .subtabs button { position: relative; }
 /* Four names share the room by their length, so the longest isn't tight. */
-.subtabs:has(button:nth-child(4)) button { flex: 1 1 auto; padding: 0 4px; font-size: 0.875rem; }
+.subtabs:has(button:nth-child(4)) button { flex: 1 1 auto; padding: 1px 4px 0; font-size: 0.875rem; }
 .subtabs .tab-dot { top: 6px; left: auto; right: 6px; }
 .subtabs + :not(.hero) { margin-top: 0; padding-top: 0; }
 
