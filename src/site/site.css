@@ -82,7 +82,9 @@ strong { font-weight: 600; color: var(--text); }
   box-shadow: 0 16px 55px #0a071933;
   min-width: 0;
 }
-.demo:not(.works) { display: none; }
+/* Its place is kept until the script has loaded, so nothing below it moves. */
+.demo:not(.works) { visibility: hidden; }
+@media (scripting: none) { .demo { display: none; } }
 .demo .kicker { color: var(--gold); }
 .demo-panels, .demo-foot { display: grid; align-items: center; }
 .demo-panels > *, .demo-foot > * { grid-area: 1 / 1; min-width: 0; }

@@ -60,6 +60,9 @@ so look for the same trouble elsewhere. Add to it whenever the owner turns a lin
 | "Tree", on a tab | "Not a good enough label". It doesn't say what kind. | "Skill tree" |
 | "Complete one lesson", as a spell to pick | Vague and specific at once: which lesson? | Things people already want to do, such as "Clear out one drawer". |
 | "More than one kind of thing to do", as a heading on the website | "AI slop copy garbage", in the owner's words. It's vague and says nothing about the app: it only announces that a list follows. | "No wizard spends a slot on making the bed" (proposed) |
+| "When the last slot turns gold, you’re done", as a heading on the website | "Too literal", in the owner's words. It describes the screen instead of how the day feels. | "Even an Archmage can have a one-spell day" |
+| "A week in bed won’t cost you a level", and a website that kept coming back to streaks | "You took like a statement you wrote from something we did and are pretending it matters". It answers a worry nobody has, taken from our own notes. | Start from something in the visitor's day: "Your calendar knows you’re free at 6. It has no idea how work went." |
+| "Find the other sock" and "Write a will", in a list of things to do on the website | The owner had both removed without saying why. | Ordinary chores and plans |
 
 ## Ten rules
 
