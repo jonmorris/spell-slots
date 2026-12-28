@@ -96,7 +96,7 @@ h1, h2, h3, b { font-weight: 500; }
 .setup-bar::before { content: ''; position: absolute; inset: -24px 0 auto; height: 24px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
 html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
 /* With large text or a short screen it would cover too much, so it only sits at the end. */
-@media (max-height: 30rem) { .setup-bar { position: static; } }
+@media (max-height: 30rem) { .setup-bar { position: static; } .setup-bar::before { display: none; } }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
