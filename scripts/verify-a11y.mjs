@@ -326,15 +326,27 @@ async function otherPages() {
   for (const [path, name] of [['404.html', 'a wrong address'], ['', 'the website’s first page'], ['features', 'the features page'], ['spell-slots', 'the page about spell slots'], ['habit-tracker-without-streaks', 'the page about streaks']]) {
     await page.goto(SITE + path)
     await scan(page, name)
+    if (path === 'features') {
+      for (const question of await page.locator('main details > summary').all()) await question.press('Enter')
+      await scan(page, 'the features page with its answers open')
+    }
   }
-  // The three spells on the first page, from the keyboard.
+  // Choose 1 task, cast it and return to the same choice, all from the keyboard.
   await page.goto(SITE)
-  for (const name of ['Walk 10 minutes', 'Do one load of laundry', 'Call a friend to catch up']) {
-    await button(page, name).focus()
+  const demo = page.getByRole('region', { name: 'Try a sample day' })
+  const focused = (name) => button(demo, name, true).evaluate((el) => el === document.activeElement)
+  for (const name of ['Do one load of laundry', 'Cook dinner at home', 'Read 10 pages']) {
+    await button(demo, name, true).press('Enter')
+    check(`choosing ${name} moves focus to its spell`, await focused(`Cast ${name}`))
+    if (name === 'Do one load of laundry') await scan(page, 'a spell ready to cast on the website')
+    await page.keyboard.press(name === 'Read 10 pages' ? 'Space' : 'Enter')
+    const status = await demo.getByRole('status').innerText()
+    check(`casting ${name} finishes the sample day`, status.includes('Done. Take a long rest.') && status.includes('1 spell cast'))
+    check('finishing puts focus on Try another day', await focused('Try another day'))
+    if (name === 'Do one load of laundry') await scan(page, 'a finished sample day on the website')
     await page.keyboard.press('Enter')
+    check(`trying again puts focus back on ${name}`, await focused(name))
   }
-  check('the website’s spells can be cast from the keyboard', (await page.getByRole('status').textContent()) === 'Done. Take a long rest.')
-  await scan(page, 'the website’s first page with its spells cast')
   await page.context().close()
 }
 

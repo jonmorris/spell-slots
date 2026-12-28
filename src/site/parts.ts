@@ -3,8 +3,8 @@ const NAME = 'Daily Spell Slots'
 
 const LINKS = [
   ['features', 'Features'],
-  ['spell-slots', 'What are spell slots?'],
-  ['habit-tracker-without-streaks', 'Why no streaks'],
+  ['spell-slots', 'Planning with spell slots'],
+  ['habit-tracker-without-streaks', 'Habit tracking without streaks'],
 ] as const
 
 const HEAD = `<meta charset="UTF-8" />
@@ -15,7 +15,7 @@ const HEAD = `<meta charset="UTF-8" />
     <meta property="og:image" content="https://dailyspellslots.com/link-picture.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Even wizards run out of spells. Spell Slots, a daily planner with a limit." />
+    <meta property="og:image:alt" content="Daily Spell Slots. Plan for the energy you actually have." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -33,7 +33,7 @@ export function sharedPart(part: 'head' | 'header' | 'footer', path: string, bas
     ${preview ? '<aside class="preview-note" aria-label="Preview"><b>Preview</b> The real site is at dailyspellslots.com.</aside>' : ''}
     <header class="top">
       <a class="brand" href="${base}"${here === 'index' ? ' aria-current="page"' : ''}><img src="${base}favicon.svg" alt="" width="36" height="36" />${NAME}</a>
-      <nav aria-label="Website">${LINKS.slice(0, 2).map(link).join('')}</nav>
+      <nav aria-label="Website">${link(LINKS[0])}${link(['spell-slots', 'What are spell slots?'])}</nav>
       <a class="button small${here === 'index' ? ' second' : ''}" href="${base}app/">Open the app</a>
     </header>`
   return `<footer class="foot">
