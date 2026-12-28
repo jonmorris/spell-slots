@@ -2059,7 +2059,8 @@ it natively, then adopted the proposed path as the roadmap "for now". The steps 
 on the web first with stores later.
 
 - **Friends first.** Wrapping and store accounts cost time and money, and nobody knows yet
-  whether anyone but the owner comes back to the app.
+  whether anyone but the owner comes back to the app. The owner wants it to test "the core
+  experience and flow and stickiness", so quests and campaigns come out first.
 - **Wrapped, not rebuilt.** A wrapped app reuses everything already built and tested, and
   widgets and a watch app can still be added to it. A rebuild has to be earned by complaints
   the wrapper can't fix.

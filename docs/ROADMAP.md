@@ -10,8 +10,10 @@ free or paid.
 
 No step after the first has started. Each one waits for the one before it.
 
-1. **Test with friends.** About ten people use the web app for two weeks. New features
-   pause meanwhile; fixes carry on.
+1. **Test with friends.** About ten people use the web app for two weeks, to test the core
+   daily flow and whether they come back to it. Quests and campaigns come out first. New
+   features pause meanwhile; fixes carry on. Friends message the owner directly, so a
+   public contact address can wait.
    *Move on when* about four still use it in week two without a reminder. If fewer do,
    fix why they stopped first.
 2. **Wrap it for iPhone and Android.** The same app inside a small native one, with saves
@@ -48,6 +50,7 @@ Behind the stores, not dropped:
   subscription, so read them again before building from them.
 - Reminders. The plan in `docs/DECISIONS.md → Reminders come before accounts` assumes a
   server. A wrapped app can schedule them on the phone, so revisit it after step 2.
+- Quests and campaigns, if the friends test shows people want them.
 - Taking payments on the web.
 - The opt-in counter of what people use.
 
@@ -69,6 +72,7 @@ points, and there are no streaks
 - **Repository visibility.** This repository is public and has no license file, so anyone
   can read the code and this plan.
 - **Name.** It needs a trademark search.
+- **Contact.** Strangers need a way to report a problem. `src/contact.ts` is still empty.
 - **Game vocabulary.** "Spell slot" and "cantrip" come from tabletop RPGs. The 5e System
   Reference Document is released under CC BY 4.0; check what that covers and avoid
   Dungeons & Dragons branding.
