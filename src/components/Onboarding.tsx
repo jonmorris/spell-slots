@@ -23,7 +23,7 @@ type Step = 'welcome' | 'kinds' | 'pick' | 'prepare' | 'cantrips' | 'choose' | '
 /** Android's Back and Escape do the same. They work once for each `useBack`, so every step needs a new one. */
 function StepBack({ onBack }: { onBack: () => void }) {
   useBack(onBack)
-  return <button className="btn" onClick={onBack}>Back</button>
+  return <button className="btn ghost" onClick={onBack}>Back</button>
 }
 
 export function Onboarding({ onFinish }: { onFinish: () => void }) {
@@ -214,7 +214,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               </p>
             </div>
             <button
-              className="btn wide"
+              className="btn ghost wide"
               onClick={() => {
                 setAdding(!adding)
                 setText('')
@@ -370,7 +370,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
       </div>
       <div className="setup-bar" key={`${step} bar`}>
         {path.length > 1 ? <StepBack onBack={() => setPath(path.slice(0, -1))} /> : null}
-        <button className={`btn grow ${ready ? 'primary' : 'ghost'}`} onClick={go}>
+        <button className={`btn grow${ready ? ' primary' : ''}`} onClick={go}>
           {ready ? label : 'Skip for now'}
         </button>
       </div>

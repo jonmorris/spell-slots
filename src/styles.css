@@ -86,9 +86,14 @@ h1, h2, h3, b { font-weight: 500; }
 /* Setup fills the screen, so the buttons that move it along are in one place at the bottom. */
 .app:has(.setup) main { display: flex; flex: 1; }
 .setup { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.setup > .view { flex: 1 0 auto; padding-bottom: 16px; }
+.setup > .view { flex: 1 0 auto; padding-bottom: 24px; }
+/* The Skill tree takes whatever room is left. */
+.setup > .view:has(> .peek) { display: flex; flex-direction: column; }
+.setup .peek { flex: 1 1 0; min-height: 14rem; max-height: none; }
 .setup h1:focus { outline: none; }
 .setup-bar { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+/* A list goes on under the bar, so it fades there instead of being cut. */
+.setup-bar::before { content: ''; position: absolute; inset: -24px 0 auto; height: 24px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
 html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
 /* With large text or a short screen it would cover too much, so it only sits at the end. */
 @media (max-height: 30rem) { .setup-bar { position: static; } }
