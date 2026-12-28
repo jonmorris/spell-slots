@@ -78,6 +78,22 @@ try {
   check('it installs as the app, with the identity it has always had', manifest.id === '/' && manifest.start_url === '/app/' && manifest.scope === '/')
 
   browser = await chromium.launch({ executablePath: CHROMIUM })
+  // The public pages should still explain the app and link to it without the demo script.
+  const plain = await browser.newPage({ javaScriptEnabled: false })
+  const titles = new Set()
+  const descriptions = new Set()
+  for (const path of ['', 'features', 'spell-slots', 'habit-tracker-without-streaks']) {
+    await plain.goto(ORIGIN + path)
+    const title = await plain.title()
+    const description = await plain.locator('meta[name="description"]').getAttribute('content')
+    check(`/${path} has its own title and description`, title.trim() && description?.trim() && !titles.has(title) && !descriptions.has(description))
+    titles.add(title)
+    descriptions.add(description)
+    check(`/${path} has one main heading and an app link without JavaScript`,
+      (await plain.getByRole('heading', { level: 1 }).count()) === 1 && await plain.locator('main a[href="/app/"]').first().isVisible())
+  }
+  await plain.close()
+
   const context = await browser.newContext()
   const app = await context.newPage()
   const problems = []
@@ -85,7 +101,11 @@ try {
   app.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
   await app.goto(ORIGIN, { waitUntil: 'networkidle' })
   check('the website keeps nothing on the device', await app.evaluate(async () => !localStorage.length && !(await navigator.serviceWorker.getRegistrations()).length))
+  await app.getByRole('button', { name: 'Read 10 pages' }).click()
+  await app.getByRole('button', { name: 'Cast spell' }).click()
+  check('finishing the sample day stores no progress', await app.evaluate(() => !localStorage.length && !sessionStorage.length))
   await app.getByRole('link', { name: 'Open the app' }).first().click()
+  check('the sample task stays out of the app link', app.url() === APP)
   await app.waitForFunction(() => navigator.serviceWorker.controller)
   check('nothing says preview', !/preview/i.test(await app.locator('body').innerText()))
   check('the app opens', await app.getByRole('button', { name: 'Get started' }).isVisible())

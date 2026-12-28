@@ -266,6 +266,11 @@ first try had a mistake no unit test could see: anyone who already had the app w
 stayed on the old version for good. Opening the live version and then swapping in the new one
 showed it.
 
+The first demo gave visitors 3 tasks and asked them to finish all 3. That taught
+them the gesture, but left out the choice. The rewrite gave them 1 slot and asked
+whether to spend it on dinner, laundry or a book. Doing the one thing they chose
+finishes the day, just as it would in the app.
+
 ## 10. Working with an AI collaborator
 
 *Optional [process, AI-curious audiences]. **Evidence:** `[ ]` a representative commit message; `[ ]` this file and the decision log as artefacts of the practice.*
@@ -533,3 +538,4 @@ quests in case they return.
 | 2026-12-27 | 13 | Tried introducing quests with an offer instead of starting one, and a page that keeps what people close, with a limit on how often the app speaks up |
 | 2026-12-28 | 13 | Took quests and campaigns out before the friends test, so it tests the core |
 | 2026-12-28 | 7 | The subscription is dropped for a step-by-step path to the app stores |
+| 2026-12-28 | 9 | Changed the website demo so choosing 1 task and finishing it completes the day |
