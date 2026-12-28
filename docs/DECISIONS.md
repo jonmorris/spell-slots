@@ -1980,8 +1980,8 @@ them as a question first and they didn't pick, so it can still be raised:
   about D&D rules. The app's own name is unchanged and still open.
 
 What the pages aim at, from looking at what comes up in search: a gamified or RPG to-do list,
-planners that limit you to a few tasks, habit trackers without streaks, and spell slots
-with spoon theory. Each page answers one of those for someone who asked, and works
+planners that limit you to a few tasks, habit trackers without streaks, and what
+spell slots are. The website doesn't mention spoon theory (the owner, 2026-12-28). Each page answers one of those for someone who asked, and works
 without the app: the spell slots page explains how to do it on paper. There are no pages made only to
 rank. They describe what the app does today. “Free in your browser” is about the current web app.
 Check that line before a pricing change or store launch.
