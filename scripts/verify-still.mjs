@@ -283,14 +283,18 @@ const RUNS = [
     await tap(/^Self-care/)
     await still('picking a cantrip', 'Floss')
   }],
-  ['the website', null, async ({ still, tap, page }) => {
+  ['the website', null, async ({ still, page }) => {
     await page.goto(SITE, { waitUntil: 'load' })
-    await still('a tap that should be held', 'Walk 10 minutes')
-    await still('the first cast', 'Walk 10 minutes', { hold: true })
-    await still('taking it back', 'Walk 10 minutes')
-    for (const name of ['Walk 10 minutes', 'Do one load of laundry']) await still(`casting ${name}`, name, { hold: true })
-    await still('the last cast', 'Call a friend to catch up', { hold: true })
-    await still('starting again', 'Start a new day')
+    await page.evaluate(() => document.fonts.ready.then(() => true))
+    await still('choosing a spell', 'Do one load of laundry')
+    await still('a tap that should be held', 'Cast Do one load of laundry')
+    await still('changing the plan', 'Choose another')
+    await still('choosing another spell', 'Read 10 pages')
+    await still('holding to finish the day', 'Cast Read 10 pages', { hold: true })
+    await still('starting again', 'Try again')
+    await still('choosing the third spell', 'Cook dinner at home')
+    await still('finishing with a tap', 'Cast spell')
+    await still('starting again after a tap', 'Try again')
   }],
 ]
 

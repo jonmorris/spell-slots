@@ -2,10 +2,10 @@
 <html lang="en">
   <head>
     <!-- head -->
-    <title>Daily Spell Slots: a daily planner that plays like an RPG</title>
-    <meta name="description" content="You get a few spell slots a day. Put one thing that matters in each, earn XP for doing it, and level up. Do what you planned and you’re done for the day." />
-    <meta property="og:title" content="Daily Spell Slots: a daily planner with a limit" />
-    <meta property="og:description" content="You get a few slots a day. Put one thing that matters in each, and leave the rest for another day." />
+    <title>Daily Spell Slots | Gamified Daily Planner &amp; Habit Tracker</title>
+    <meta name="description" content="Plan for the energy you have. Turn tasks into spells, earn XP for finishing your day and track habits without streaks. Free in your browser." />
+    <meta property="og:title" content="Plan for the energy you actually have | Daily Spell Slots" />
+    <meta property="og:description" content="Your calendar knows you’re free at 6. It has no idea how work went. Turn your to-do list into a spellbook and pick what fits tonight." />
     <meta property="og:url" content="https://dailyspellslots.com/" />
     <script src="%BASE_URL%open-app.js"></script>
     <script type="application/ld+json">
@@ -17,7 +17,7 @@
             "@type": "WebApplication",
             "name": "Daily Spell Slots",
             "url": "https://dailyspellslots.com/app/",
-            "description": "A daily planner that gives you a few spell slots a day, one for each thing that matters. You level up by doing what you planned.",
+            "description": "A daily planner and habit tracker that turns tasks into spells. Choose what fits today, earn XP and build habits without a daily streak.",
             "applicationCategory": "LifestyleApplication",
             "operatingSystem": "Any",
             "browserRequirements": "Requires JavaScript"
@@ -28,109 +28,85 @@
   </head>
   <body>
     <!-- header -->
-    <main id="main">
+    <main id="main" class="landing">
       <div class="hero">
-        <h1>Even wizards run out of spells</h1>
         <div>
-          <p class="lede">Daily Spell Slots is a daily planner with a limit. You get a few slots a day. Put one thing that matters in each, and leave the rest for another day.</p>
+          <p class="kicker">Daily planner &amp; habit tracker</p>
+          <h1>Plan for the energy you <em>actually have</em></h1>
+          <p class="lede">Your calendar knows you’re free at 6. It has no idea how work went.</p>
+          <p>Daily Spell Slots turns your to-do list into a spellbook. Save as many tasks and habits as you like. Each spell you choose for today takes a slot. You start with one.</p>
           <div class="start">
             <a class="button" href="%BASE_URL%app/">Open the app</a>
-            <p class="quiet">Works in your browser, with no account.</p>
+            <p class="quiet">Free in your browser. No account needed.</p>
           </div>
         </div>
+
+        <section class="demo" aria-labelledby="demo-name">
+          <p class="kicker" id="demo-name">Try a sample day</p>
+          <div class="demo-panels">
+            <div class="demo-choices">
+              <h2>What would you spend tonight’s slot on?</h2>
+              <div class="pick">
+                <button class="choose" type="button">Cook dinner at home</button>
+                <button class="choose" type="button">Do one load of laundry</button>
+                <button class="choose" type="button">Read 10 pages</button>
+              </div>
+            </div>
+            <div class="demo-play" inert>
+              <h2 id="chosen"></h2>
+              <button class="demo-slot" type="button" aria-pressed="false" aria-describedby="cast-help">
+                <span class="demo-orb">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                </span>
+              </button>
+              <div role="status" aria-atomic="true">
+                <p id="cast-help">Press and hold to cast the spell.</p>
+                <p class="quiet" id="progress"></p>
+              </div>
+              <div class="demo-foot">
+                <div class="demo-actions">
+                  <button class="button small" type="button" id="cast">Cast spell</button>
+                  <button class="demo-change" type="button">Choose another</button>
+                </div>
+                <button class="button small demo-again" type="button" hidden>Try again</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <noscript>
+          <aside class="sample">
+            <h2>What would you spend tonight’s slot on?</h2>
+            <p>You could cook dinner, do a load of laundry or read 10 pages. Pick 1 and leave the others in your spellbook.</p>
+          </aside>
+        </noscript>
       </div>
 
-      <div class="demo" role="group" aria-label="Try casting a spell">
-        <p class="demo-say" role="status">Pretend you’ve done one of these. Press and hold its circle.</p>
-        <ul>
-          <li><button class="demo-slot" type="button" aria-pressed="false"><span class="demo-orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>Walk 10 minutes</button></li>
-          <li><button class="demo-slot" type="button" aria-pressed="false"><span class="demo-orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>Do one load of laundry</button></li>
-          <li><button class="demo-slot" type="button" aria-pressed="false"><span class="demo-orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>Call a friend to catch up</button></li>
-        </ul>
-        <div class="demo-foot">
-          <button class="demo-again" type="button" hidden>Start a new day</button>
-        </div>
+      <div class="story">
+        <section class="words">
+          <h2>Even an Archmage can have a one-spell day</h2>
+          <div class="dots" role="img" aria-label="One of six slots used. The day’s plan is complete.">
+            <i>✓</i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <p>When you finish a task, press and hold to cast the spell and earn experience points (XP). As you level up, you’ll unlock up to 6 slots a day.</p>
+          <p>If laundry is all you planned, you earn the full end-of-day bonus when you finish it. The other 5 slots can stay empty.</p>
+          <a class="link" href="%BASE_URL%spell-slots">How spell slots work</a>
+        </section>
+        <section class="words">
+          <h2>Plans change on the way home</h2>
+          <p>You planned to buy groceries, cook dinner and go for a walk. By the time you get to the store, that rotisserie chicken looks pretty good.</p>
+          <p>Put cooking back in your spellbook. Move the walk to tomorrow. Cast “Shop for the week’s groceries” and you’re done for the day.</p>
+          <a class="link" href="%BASE_URL%features">See how to plan and change your day</a>
+        </section>
       </div>
-
-      <section>
-        <div class="split">
-        <h2>Nobody does 40 things on a Tuesday</h2>
-        <div class="words">
-          <p>An ordinary to-do list will let you plan them anyway. This one gives you a few slots, and you decide what goes in them. You don’t have to fill them all. Once you’ve picked, the day is planned and you can get on with it.</p>
-          <p>In the app, each thing you do is a spell. Wizards in fantasy games know plenty of them, but can only cast so many before they need to sleep.</p>
-          <a class="link" href="%BASE_URL%spell-slots">What are spell slots?</a>
-        </div>
-        </div>
-        <p class="forty" role="img" aria-label="A list of 40 things to do, with the three that got done in gold."><span>Reply to the landlord</span> <span>Clean the oven</span> <span>Learn Spanish</span> <b>Walk 10 minutes</b> <span>Book the dentist</span> <span>Fix the squeaky door</span> <span>Start running</span> <span>Read more</span> <span>Back up the photos</span> <span>Cancel that free trial</span> <span>Return the package</span> <span>Descale the kettle</span> <b>Do one load of laundry</b> <span>Sort the garage</span> <span>Plan a vacation</span> <span>Eat more vegetables</span> <span>Find the other sock</span> <span>Renew the passport</span> <span>Practice guitar</span> <span>Clear the inbox</span> <span>Wash the car</span> <span>Meditate</span> <span>Update the resume</span> <span>Finish that book</span> <span>Buy a birthday card</span> <span>Mail the birthday card</span> <span>Water the plants</span> <b>Call a friend to catch up</b> <span>Defrost the freezer</span> <span>Change that light bulb</span> <span>Do the taxes</span> <span>Go to bed earlier</span> <span>Hang the picture</span> <span>Try that recipe</span> <span>Vacuum the stairs</span> <span>Unsubscribe from everything</span> <span>Stretch</span> <span>Make a budget</span> <span>Clean the windows</span> <span>Write a will</span></p>
-      </section>
-
-      <section>
-        <h2>When the last slot turns gold, you’re done</h2>
-        <ol class="day">
-          <li>
-            <img class="phone" src="/src/site/img/site-prepare.png" alt="Choosing spells for tomorrow from a list, with three already picked." width="390" height="668" loading="lazy" />
-            <h3>Prepare</h3>
-            <p>In the morning or the night before, pick a few spells from your spellbook. That’s where you keep everything you’d like to do.</p>
-          </li>
-          <li>
-            <img class="phone" src="/src/site/img/site-cast.png" alt="A day with one spell cast, shown in gold, and two still to do." width="390" height="668" loading="lazy" />
-            <h3>Cast</h3>
-            <p>Finished one? Press and hold to cast it. The slot turns gold and you earn experience points (XP).</p>
-          </li>
-          <li>
-            <img class="phone" src="/src/site/img/site-rest.png" alt="Every spell cast, under the words: Done. Take a long rest." width="390" height="668" loading="lazy" />
-            <h3>Rest</h3>
-            <p>When everything you prepared is cast, you’re done for the day. You can have a rest day too, with nothing in it.</p>
-          </li>
-        </ol>
-      </section>
-
-      <section>
-        <h2>Every archmage started with one slot</h2>
-        <p>On your first day you choose one thing. Doing what you planned earns XP, and higher levels give you more slots, up to 6 a day.</p>
-        <ul class="levels">
-          <li><i></i><span><b>1 slot</b> Level 1</span></li>
-          <li><i></i><i></i><span><b>2 slots</b> Level 2</span></li>
-          <li><i></i><i></i><i></i><span><b>3 slots</b> Level 3</span></li>
-          <li><i></i><i></i><i></i><i></i><span><b>4 slots</b> Level 5</span></li>
-          <li><i></i><i></i><i></i><i></i><i></i><span><b>5 slots</b> Level 10</span></li>
-          <li><i></i><i></i><i></i><i></i><i></i><i></i><span><b>6 slots</b> Level 14</span></li>
-        </ul>
-      </section>
 
       <section class="side">
         <div class="words">
-          <h2>Five 10-minute walks earn you a 20-minute one</h2>
-          <p>Many spells work like that: do one on 5 different days and you’re offered a harder one. The skill tree has things to try for your body, your home, your friends and your money, and each new level lets you open more of it.</p>
-          <p>You can also write your own spells, such as “Water the tomatoes”.</p>
-          <a class="link" href="%BASE_URL%features">See all the features</a>
+          <h2>Your fifth walk counts, even if it’s next month</h2>
+          <p>Walk for 10 minutes on 5 different days and you’ll unlock a 20-minute walk on the skill tree. You can still pick 10 on a busy day.</p>
+          <p>There’s no daily streak to maintain. Take a week off and you’ll come back with your XP and level intact.</p>
+          <a class="link" href="%BASE_URL%habit-tracker-without-streaks">How habit tracking works without streaks</a>
         </div>
-        <img class="phone" src="/src/site/img/site-tree.png" alt="Part of the skill tree, where walking 10 minutes leads to 20 and then 40." width="390" height="668" loading="lazy" />
-      </section>
-
-      <section class="side flip">
-        <div class="words">
-          <h2>A week in bed won’t cost you a level</h2>
-          <p>There’s no streak to lose. Take a day off, or a month. The app never takes away your level, your XP or anything you’ve done. Your progress page shows the days you did something and leaves the others blank.</p>
-          <a class="link" href="%BASE_URL%habit-tracker-without-streaks">Why there are no streaks</a>
-        </div>
-        <img class="phone" src="/src/site/img/site-progress.png" alt="The progress page, with a gold square for each day something was done." width="390" height="668" loading="lazy" />
-      </section>
-
-      <section class="split">
-        <h2>Never played D&amp;D? You’ll be fine</h2>
-        <div class="words">
-          <p>The app explains its words as you meet them. If you have played, you already know the joy of a long rest.</p>
-        </div>
-      </section>
-
-      <section>
-        <h2>Your spellbook stays on your device</h2>
-        <dl class="terms three">
-          <div><dt>Where is my data saved?</dt><dd>On your device, and nowhere else. To move to another device, export a backup and import it there. Some browsers clear a site’s data if you don’t visit for a while, so export a backup now and then. <a href="%BASE_URL%privacy">More about privacy</a></dd></div>
-          <div><dt>Does it work on my phone?</dt><dd>Yes, and on a computer. It opens in your browser. To put it on your home screen, open the app and look in the browser’s menu. On an iPhone it’s under Share, and it’s best to do it before you start, because what you do in the browser doesn’t carry over.</dd></div>
-          <div><dt>Does it work offline?</dt><dd>Yes, once you’ve opened it on that device.</dd></div>
-        </dl>
+        <img class="phone" src="/src/site/img/site-tree.png" alt="Walk 10 minutes is in the spellbook. Walk 20 minutes is ready to add. Walk 40 minutes is locked." width="390" height="668" loading="lazy" />
       </section>
 
       <section class="end">

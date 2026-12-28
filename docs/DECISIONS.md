@@ -1983,11 +1983,22 @@ What the pages aim at, from looking at what comes up in search: a gamified or RP
 planners that limit you to a few tasks, habit trackers without streaks, and spell slots
 with spoon theory. Each page answers one of those for someone who asked, and works
 without the app: the spell slots page explains how to do it on paper. There are no pages made only to
-rank. They say only what the app does today: no stores, prices, reviews or numbers of players.
+rank. They describe what the app does today. “Free in your browser” is about the current web app.
+Check that line before a pricing change or store launch.
 
 The look is the app's own: violet for what you can do, gold for what is done. The headings use Grenze, a typeface partway
-between a book face and blackletter, and the three circles on the app's icon are the first thing you
-can try. The pictures are taken from the real app by `npm run website-pictures`.
+between a book face and blackletter. The pictures are taken from the real app by `npm run website-pictures`.
+
+### Planning around energy (2026-12-28)
+
+The owner chose “I plan for more energy than I actually have. I want a day that fits.”
+as the reason to lead with. The website shows a 1-spell day. If you prepare 1 spell and
+cast it, you earn the same finish bonus as someone who prepared and cast 6. The XP
+for the spells themselves differs. A slot is a choice the player makes. The app
+doesn't measure anyone's energy.
+
+The old example asked visitors to finish 3 tasks. Now they choose 1 of 3 and cast it.
+That's the whole sample day. Nothing about that choice goes into a save or onboarding.
 
 ## Nothing moves by itself (2026-12-26)
 
