@@ -177,6 +177,13 @@ Deferred is not forever. On 2026-12-24 the first of these was reversed: the
 project is becoming a freemium product, which needs accounts and a backend.
 The written reason made it clear what was being traded away.
 
+Four days later the plan changed again. The subscription went, and accounts moved behind
+the app stores: test with friends, wrap the web app for phones, launch, and rebuild natively
+only if the wrapper turns out to be the problem. Each step has a condition for moving on, so
+"is it time yet?" has an answer agreed before anyone is tempted by the next thing.
+
+[[Owner: what made you drop the subscription?]]
+
 [[Why go commercial, and why now?]]
 
 ## 12. Character creation as onboarding
@@ -518,3 +525,4 @@ kept on a Messages page, so closing something is never a mistake.
 | 2026-12-26 | 9 | Gave the app a website, and moved the app behind it without moving anyone's save |
 | 2026-12-26 | 9 | Rewrote the website after the owner called a heading "ai slop": the review only took bad lines out, so writers now draft several options first |
 | 2026-12-27 | 13 | Tried introducing quests with an offer instead of starting one, and a page that keeps what people close, with a limit on how often the app speaks up |
+| 2026-12-28 | 7 | The subscription is dropped for a step-by-step path to the app stores |
