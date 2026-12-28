@@ -740,6 +740,23 @@ Setup is now seven screens, or eight for someone who picks more cantrips than th
 places for, so its length is the thing to watch. The opening
 also said slots stop at five, and they stop at six.
 
+### Back and Next in one place
+
+On 2026-12-28 the owner asked for a way back in setup, "in case you want to go back and change
+your mind or you misclick", and for Next to stay in one place. How it is done is a proposal:
+
+- **One bar at the bottom of every step**, with Back on the left and the button that moves on
+  beside it. That button keeps its right edge and height on every step, whatever it says. The bar
+  stays in view while a long list scrolls. With large text or a very short screen it sits at the
+  end of the page instead, where it can't cover anything.
+- **Back goes to the step they came from**, which isn't always the one before in the list, because
+  some steps are skipped. Android's Back and Escape do the same.
+- **Going back undoes nothing.** Picks, the prepared spell and the cantrips stay as they were, and
+  are changed by tapping them again.
+- **"Add your own" moved to the top of the list**, beside the box it opens, so the bar holds only
+  Back and Next. While the box is open it says Cancel, since "Back to list" next to Back would be
+  two kinds of back.
+
 ## Side quests
 
 *Out of the app since 2026-12-28: see Quests and campaigns are out for now.*
