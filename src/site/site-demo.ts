@@ -40,7 +40,7 @@ function finish() {
   slot.setAttribute('aria-pressed', 'true')
   slot.disabled = true
   help.textContent = 'Done. Take a long rest.'
-  progress.textContent = '1 of 1 spells cast'
+  progress.textContent = '1 spell cast'
   actions.inert = true
   again.hidden = false
   again.focus({ preventScroll: true })

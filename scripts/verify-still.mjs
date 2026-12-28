@@ -291,10 +291,10 @@ const RUNS = [
     await still('changing the plan', 'Choose another')
     await still('choosing another spell', 'Read 10 pages')
     await still('holding to finish the day', 'Cast Read 10 pages', { hold: true })
-    await still('starting again', 'Try again')
+    await still('starting again', 'Try another day')
     await still('choosing the third spell', 'Cook dinner at home')
     await still('finishing with a tap', 'Cast spell')
-    await still('starting again after a tap', 'Try again')
+    await still('starting again after a tap', 'Try another day')
   }],
 ]
 
