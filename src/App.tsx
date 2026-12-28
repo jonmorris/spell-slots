@@ -3,7 +3,6 @@ import { offeredAbility } from './game/abilities'
 import { Beneath } from './components/Beneath'
 import { CharacterView } from './components/CharacterView'
 import { Onboarding } from './components/Onboarding'
-import type { Kind } from './components/QuestShelf'
 import { SpellbookView } from './components/SpellbookView'
 import { TodayView } from './components/TodayView'
 import { TopBar } from './components/TopBar'
@@ -29,32 +28,23 @@ function PreviewNote() {
 }
 
 export default function App() {
-  const { state, dispatch } = useGame()
+  const { state } = useGame()
   const [place, setPlace] = useState(firstPlace)
   useKeepFocus()
   // Counts each opening of a section, so it always starts on its first page.
   const [visit, setVisit] = useState(0)
 
-  /** What a tip or message asked to start, until the next move. */
-  const [starting, setStarting] = useState<Kind | null>(null)
-
   const [logOpen, setLogOpen] = useState(false)
 
   const { tab } = place
   const turnTo = (page: Partial<Place>) => setPlace((at) => ({ ...at, ...page }))
-  const open = (to: Tab, page: Partial<Place> = {}, start: Kind | null = null) => {
-    setStarting(start)
+  const open = (to: Tab, page: Partial<Place> = {}) => {
     setPlace({ ...START, ...page, tab: to })
     setVisit((n) => n + 1)
   }
 
   useEffect(() => keepPlace(place), [place])
   useEffect(() => { if (state.onboarded) keepSaves() }, [state.onboarded])
-
-  // The intro quest has steps for looking at these.
-  const seesTree = state.onboarded && tab === 'spellbook' && place.shelf === 'tree'
-  useEffect(() => { if (seesTree) dispatch({ type: 'look', at: 'tree' }) }, [seesTree])
-  useEffect(() => { if (logOpen) dispatch({ type: 'look', at: 'xp' }) }, [logOpen])
 
   // A section opens at its top, however far down the last one was.
   // Newer browsers return a promise from scrollTo, which React would take for a cleanup.
@@ -83,9 +73,9 @@ export default function App() {
       {PREVIEW ? <PreviewNote /> : null}
 
       <main>
-        {tab === 'today' ? <TodayView key={visit} day={place.day} onDay={(day) => turnTo({ day })} openCantrips={() => open('spellbook', { shelf: 'cantrips' })} open={open} openLog={() => setLogOpen(true)} /> : null}
-        {tab === 'spellbook' ? <SpellbookView key={visit} start={starting} shelf={place.shelf} onShelf={(shelf) => turnTo({ shelf })} /> : null}
-        {tab === 'character' ? <CharacterView key={visit} page={place.page} onPage={(page) => turnTo({ page })} open={open} /> : null}
+        {tab === 'today' ? <TodayView key={visit} day={place.day} onDay={(day) => turnTo({ day })} openCantrips={() => open('spellbook', { shelf: 'cantrips' })} /> : null}
+        {tab === 'spellbook' ? <SpellbookView key={visit} shelf={place.shelf} onShelf={(shelf) => turnTo({ shelf })} /> : null}
+        {tab === 'character' ? <CharacterView key={visit} page={place.page} onPage={(page) => turnTo({ page })} /> : null}
       </main>
 
       <nav className="tabs" aria-label="Sections">

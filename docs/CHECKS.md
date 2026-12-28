@@ -31,7 +31,7 @@ looks (`docs/agents/design-review.md`).
 
 | Check | When | What it catches |
 | --- | --- | --- |
-| `verify:flows`, the simulated people | Mondays, unless nothing changed that week, and before every release (`.github/workflows/people.yml`) | A path through the app that breaks or loses something, such as quests, campaigns, sharing or a week away |
+| `verify:flows`, the simulated people | Mondays, unless nothing changed that week, and before every release (`.github/workflows/people.yml`) | A path through the app that breaks or loses something, such as preparing, sharing or a week away |
 
 It finds buttons by their names, so it can fall behind when one is renamed. When you change
 a path it covers, update it in the same pull request and run only that person, such as

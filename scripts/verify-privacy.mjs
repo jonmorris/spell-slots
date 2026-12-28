@@ -66,23 +66,6 @@ try {
   await button('Next').click()
   await button('Next').click()
   await button('Go to Focus').click()
-  await button('No thanks').click()
-  // The first day has no side quest, so they started a day earlier.
-  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), enrolledOn: '2026-01-01' })), SAVE)
-  await page.reload({ waitUntil: 'load' })
-  await button('Write your own').click()
-  await page.getByLabel('What is it?').fill(SECRET)
-  await page.keyboard.press('Enter')
-  await section('Spellbook').click()
-  await button('Quests').click()
-  await page.getByRole('button', { name: /^Quest / }).click()
-  await button('Start from scratch').click()
-  await page.getByLabel('Name').fill(SECRET)
-  await page.getByLabel('Add a task').fill(SECRET)
-  await button('Create quest').click()
-  await page.getByRole('button', { name: /^Campaign/ }).click()
-  await page.getByRole('button', { name: /^A calmer house/ }).click()
-  await button('Start today').click()
   for (const name of ['Spellbook', 'Character']) {
     await section(name).click()
     for (const tab of await page.locator('.segments').first().getByRole('button').all()) await tab.click()
@@ -139,7 +122,7 @@ try {
     (await refused.isVisible()) && before === await page.evaluate((k) => localStorage.getItem(k), SAVE))
 
   const code = '<img src=x onerror="window.ran=true"><script>window.ran=true</script>'
-  await bringIn({ ...backup, spells: backup.spells.map((s) => ({ ...s, name: code, notes: code })), quests: backup.quests.map((q) => ({ ...q, name: code })), runs: backup.runs.map((r) => ({ ...r, name: code })) })
+  await bringIn({ ...backup, spells: backup.spells.map((s) => ({ ...s, name: code, notes: code })) })
   await section('Spellbook').click()
   await page.getByText(code).first().click()
   await page.waitForTimeout(150)

@@ -24,10 +24,10 @@ describe('the XP log', () => {
 
   it('lists what gave XP by day, newest first, without the days that gave none', () => {
     let s = run(initialState(NOW), { type: 'enroll', cantripId: 'bed' })
-    s = run(cast(s, 'A'), { type: 'toggleCantrip', cantripId: 'bed' }, { type: 'takeSideQuest', name: 'Quest' }, { type: 'toggleSideQuest' })
+    s = run(cast(s, 'A'), { type: 'toggleCantrip', cantripId: 'bed' })
     s = cast(run(s, { type: 'tick', now: at(3) }), 'B')
-    expect(names(s)).toEqual([['B', ALL], ['A', 'Make the bed', 'Quest', ALL]])
-    expect(xpLog(s)).toMatchObject({ days: [{ date: '2027-03-04', xp: 15 }, { date: '2027-03-01', xp: 19 }], other: 0 })
+    expect(names(s)).toEqual([['B', ALL], ['A', 'Make the bed', ALL]])
+    expect(xpLog(s)).toMatchObject({ days: [{ date: '2027-03-04', xp: 15 }, { date: '2027-03-01', xp: 17 }], other: 0 })
     expect(total(s)).toBe(s.xp)
   })
 

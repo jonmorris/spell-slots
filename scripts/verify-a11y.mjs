@@ -51,7 +51,6 @@ function saveAt(level) {
   }))
   return {
     version: 2, onboarded: true, today,
-    // Not their first day, which has no side quest.
     enrolledOn: '2026-01-01',
     spells: [spell('a', 'Read five pages'), spell('b', 'Call the dentist about the appointment'), spell('c', 'Walk 10 minutes', 'walk')],
     cantrips: ['bed', 'water'].map((cantripId) => ({ cantripId, option: null, startsOn: today, endsOn: null })),
@@ -167,11 +166,6 @@ async function screens(level) {
   await button(page, 'XP log').click()
   await scan(page, at('the XP log'))
   await page.keyboard.press('Escape')
-  await button(page, 'Write your own').click()
-  await scan(page, at('writing a side quest'))
-  await page.getByLabel('What is it?').fill('Return the package to the shop')
-  await page.keyboard.press('Enter')
-  await scan(page, at('Today with a side quest'))
   await button(page, 'Change Read five pages').click()
   await scan(page, at('a prepared spell'))
   await button(page, 'Repeat', true).click()
@@ -279,23 +273,14 @@ async function screens(level) {
     await scan(page, at('a mastery review'))
     check('and can be answered there', await button(page, 'Yes, keep it a spell').isVisible())
     await page.keyboard.press('Escape')
-    await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
-    await button(page, /^Challenge/).click()
+    await button(page, 'New challenge').click()
     await scan(page, at('choosing a challenge'))
     check('challenges are started there', (await button(page, /^Start /).count()) > 0)
     await button(page, /^Start Fifty/).click()
     await scan(page, at('choosing the spell for a challenge'))
     await page.getByRole('dialog').last().locator('.pick-row').first().click()
     check('one started is under way', await button(page, /^Leave Fifty/).isVisible())
-    await button(page, /^Your own campaign/).click()
-    await scan(page, at('a new campaign'))
-    await page.getByLabel('Name').fill('Learn five songs')
-    await button(page, 'Create campaign').click()
-    await page.getByLabel('Add a milestone').fill('First song')
-    await page.keyboard.press('Enter')
-    await scan(page, at('a campaign'))
-    await button(page, 'Done', true).click()
-    await scan(page, at('Quests with everything under way'))
+    await scan(page, at('the Spellbook with a challenge under way'))
     await section(page, 'Character').click()
   }
   await button(page, 'Settings').click()
@@ -408,125 +393,22 @@ async function wards() {
   await page.context().close()
 }
 
-/** The quest new players get, on Focus and in the Spellbook. */
-async function intro() {
-  const page = await open(null)
-  await button(page, 'Get started').click()
-  for (let i = 0; i < 3; i++) await button(page, 'Skip for now').click()
-  await button(page, 'Next').click()
-  await button(page, 'Go to Focus').click()
-  await scan(page, 'Focus with the first quest on offer')
-  await button(page, 'Accept quest').click()
-  await scan(page, 'Focus with the intro quest')
-  await button(page, /Learn the ropes/).click()
-  await scan(page, 'the list of the intro quest')
-  await button(page, 'Show me: Visit the skill tree').click()
-  await section(page, 'Focus').click()
-  await button(page, /Learn the ropes/).click()
-  await scan(page, 'the intro quest with a step done')
-  await button(page, 'Done', true).click()
-  await section(page, 'Spellbook').click()
-  await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
-  await button(page, 'Open Learn the ropes').click()
-  await scan(page, 'managing the intro quest')
-  await page.keyboard.press('Escape')
+/** The Messages page before anything is on it, and a milestone kept there. */
+async function messages() {
+  const fresh = saveAt(1)
+  const empty = await open({ ...fresh, enrolledOn: fresh.today })
+  await section(empty, 'Character').click()
+  await button(empty, /^Messages/).click()
+  await empty.getByText('Nothing yet').waitFor()
+  await scan(empty, 'the Messages page with nothing on it')
+  await empty.context().close()
+  const page = await open(saveAt(20))
+  for (let i = 0; i < 2; i++) await button(page, 'Close milestone').click()
   await section(page, 'Character').click()
-  await button(page, 'Messages', true).click()
+  await button(page, /^Messages/).click()
   await scan(page, 'the Messages page')
-  await button(page, /^Learn the ropes/).click()
+  await button(page, /^Your 10th spell/).click()
   await scan(page, 'a message')
-  await page.context().close()
-}
-
-/** Starting a quest from a template and from scratch, doing some of it, and changing it. */
-async function quests() {
-  const page = await open(saveAt(5))
-  await section(page, 'Spellbook').click()
-  await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
-  await button(page, /^Quest /).click()
-  await scan(page, 'choosing a kind of quest')
-  await button(page, 'Start from scratch').click()
-  await button(page, 'Create quest').click()
-  await scan(page, 'a quest with something missing')
-  await button(page, 'Back').click()
-  await button(page, 'Plan a trip').click()
-  await scan(page, 'a question for a quest')
-  await button(page, 'Back').click()
-  await button(page, 'Shop for gifts').click()
-  for (const name of ['Grandma', 'Everyone at the climbing club']) {
-    await page.getByLabel('Add a person').fill(name)
-    await page.keyboard.press('Enter')
-  }
-  await scan(page, 'naming people for a quest')
-  await button(page, 'Next').click()
-  await scan(page, 'choosing tasks for a quest')
-  await button(page, 'Next').click()
-  await scan(page, 'a new quest before it is saved')
-  await button(page, 'Create quest').click()
-  await scan(page, 'the Quests page')
-  await section(page, 'Focus').click()
-  await button(page, 'Grandma: Choose a gift', true).click()
-  await scan(page, 'Focus with a quest')
-  await button(page, /Gift shopping · 1 of 6 done/).click()
-  await scan(page, 'the list of a quest')
-  for (const row of await page.locator('dialog .cantrip-main[aria-pressed=false]').all()) await row.scrollIntoViewIfNeeded()
-  while (await page.locator('dialog .cantrip-main[aria-pressed=false]').count()) await page.locator('dialog .cantrip-main[aria-pressed=false]').first().click()
-  await button(page, 'Done', true).click()
-  await page.locator('small', { hasText: 'Quest complete' }).waitFor()
-  await scan(page, 'Focus with a finished quest')
-  await section(page, 'Spellbook').click()
-  await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
-  await page.getByText('Finished (1)').click()
-  await button(page, /^Gift shopping/).click()
-  await scan(page, 'a finished quest')
-  await page.context().close()
-}
-
-/** Choosing campaigns of both kinds, seeing them on Focus, and opening them. */
-async function campaigns() {
-  const page = await open(saveAt(5))
-  const toQuests = async () => {
-    await section(page, 'Spellbook').click()
-    await page.locator('.segments').first().getByRole('button', { name: 'Quests' }).click()
-  }
-  const choose = (name) => page.getByRole('dialog').getByRole('button', { name }).click()
-  const pick = async (name) => {
-    await button(page, /^Campaign/).click()
-    await choose(name)
-  }
-  await toQuests()
-  await button(page, /^Campaign/).click()
-  await scan(page, 'choosing a campaign')
-  await choose(/^A month of one thing/)
-  await button(page, 'Start today').click()
-  await scan(page, 'a month with no spell picked')
-  await button(page, 'Back', true).click()
-  await choose(/^A dry month/)
-  await scan(page, 'a month before it starts')
-  await button(page, 'Start today').click()
-  await pick(/^A calmer house/)
-  await scan(page, 'a plan before it starts')
-  await button(page, 'Start today').click()
-  await scan(page, 'the Quests page with campaigns')
-  await pick(/^House reset/)
-  await scan(page, 'a week that would end another plan')
-  await button(page, 'Back', true).click()
-  await choose(/^Zero to lifting/)
-  await page.getByText('How to squat').click()
-  await scan(page, 'a longer plan with its guide open')
-  await button(page, 'Close', true).click()
-  await button(page, 'Open A calmer house').click()
-  await scan(page, 'a plan under way')
-  await button(page, 'Day 5', true).click()
-  await scan(page, 'another day on the map')
-  await button(page, 'End campaign').click()
-  await scan(page, 'ending a campaign')
-  await button(page, 'Done', true).click()
-  await button(page, 'Open A dry month').click()
-  await scan(page, 'a month under way')
-  await button(page, 'Done', true).click()
-  await section(page, 'Focus').click()
-  await scan(page, 'Focus with campaigns')
   await page.context().close()
 }
 
@@ -539,8 +421,8 @@ async function resting() {
   await page.locator('.segments').first().getByRole('button', { name: 'Today' }).click()
   await button(page, 'Make today a rest day').click()
   await scan(page, 'a rest day today')
-  await page.getByText('Cantrips and quests').click()
-  await scan(page, 'a rest day with small things open')
+  await page.locator('summary', { hasText: 'Cantrips' }).click()
+  await scan(page, 'a rest day with cantrips open')
   await section(page, 'Character').click()
   await button(page, /^Progress/).click()
   await scan(page, 'Progress with a rest day')
@@ -617,29 +499,6 @@ async function popups() {
   await page.context().close()
 }
 
-/** Each tip where it comes up: beside a free second slot, and under a finished first quest. */
-async function tips() {
-  const about = async (name, change) => {
-    const save = saveAt(5)
-    const day = save.days[save.today]
-    change(save, day)
-    const page = await open(save)
-    await scan(page, name)
-    await button(page, 'Close tip').press('Enter')
-    await page.waitForTimeout(100)
-    check(`closing ${name} keeps the keyboard’s place`, !['BODY', 'HTML'].includes(await where(page)))
-    await button(page, /^Cantrips/).click()
-    await scan(page, `${name}, closed, with cantrips folded`)
-    await page.context().close()
-  }
-  await Promise.all([
-    about('the campaigns tip', (save, day) => { day.items = day.items.slice(0, 1) }),
-    about('the tip about quests of their own', (save) => {
-      save.quests = [{ id: 'intro', name: 'Learn the ropes', startedOn: save.enrolledOn, aside: false, doneOn: save.today, groups: [{ id: 'intro-day', name: 'First steps', tasks: [{ id: 'intro-box', name: 'Check this box', doneOn: save.today }] }] }]
-    }),
-  ])
-}
-
 /** A button that goes away once pressed must not take a screen reader's place with it. */
 async function focusKept() {
   const page = await open(saveAt(5))
@@ -650,8 +509,6 @@ async function focusKept() {
   }
   const kept = async (name) => check(`focus stays near after ${name}`, !['BODY', 'HTML'].includes(await where(page)), await where(page))
 
-  await press(button(page, /^Accept quest: /))
-  await kept('taking a side quest')
   await press(button(page, 'Choose cantrips'))
   check('Choose cantrips opens on cantrips', (await button(page, 'Cantrips', true).getAttribute('aria-pressed')) === 'true')
   await kept('going to another section')
@@ -671,7 +528,7 @@ async function focusKept() {
 try {
   await waitForServer()
   browser = await chromium.launch({ executablePath: CHROMIUM })
-  await Promise.all([setup(), otherPages(), trouble(), popups(), focusKept(), tips(), wards(), intro(), quests(), campaigns(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
+  await Promise.all([setup(), otherPages(), trouble(), popups(), focusKept(), wards(), messages(), resting(), sharing(), harderSpell(), screens(5), screens(20)])
 } finally {
   await browser?.close()
   server.kill()

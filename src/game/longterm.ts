@@ -6,12 +6,10 @@ import { interestById } from './interests'
 import { ownedBooks } from './books'
 import { isMastered } from './mastery'
 import { practiceDates } from './practice'
-import { runDates, runOver } from './campaigns'
-import { questDates } from './quests'
-import { isOpen, newId } from './state'
+import { newId } from './state'
 import { settleTiers, tiersAbove } from './tiers'
 import type {
-  Accomplishment, Campaign, ChallengeRun, Collection, GameState, InterestId, Milestone, Signature, Spell,
+  Accomplishment, ChallengeRun, Collection, GameState, InterestId, Signature, Spell,
 } from './types'
 
 /* Things that build up over weeks and months. Progress is worked out from the
@@ -25,8 +23,6 @@ export type LongTermAction =
   | { type: 'startChallenge'; challengeId: string; spellId?: string }
   | { type: 'leaveChallenge'; id: string }
   | { type: 'setSignature'; signature: Signature | null }
-  | { type: 'saveCampaign'; campaign: Campaign }
-  | { type: 'deleteCampaign'; id: string }
 
 /* -------------------------------------------------------------- progress */
 
@@ -61,23 +57,6 @@ export function challengeProgress(state: GameState, run: ChallengeRun): number {
   return Math.min(count, challenge.milestones[challenge.milestones.length - 1])
 }
 
-export const milestoneProgress = (state: GameState, campaign: Campaign, milestone: Milestone) =>
-  Math.min(milestone.needed, completions(state, milestone.spellIds, campaign.startedOn).length)
-
-/** The one spell each campaign suggests next: the first not yet done in its current milestone. */
-export function nextSteps(state: GameState): string[] {
-  if (!abilityOn(state, 'campaigns')) return []
-  return state.campaigns.flatMap((campaign) => {
-    const current = campaign.milestones.find((m) => !m.doneOn)
-    const open = (current?.spellIds ?? [])
-      .flatMap((id) => state.spells.find((s) => s.id === id) ?? [])
-      .filter(isOpen)
-    // When every spell has had a turn and the milestone needs more, it starts over.
-    const next = open.find((s) => completions(state, [s.id], campaign.startedOn).length === 0) ?? open[0]
-    return next ? [next.id] : []
-  })
-}
-
 export interface BookMastery {
   mastered: number
   total: number
@@ -100,9 +79,6 @@ export function starterMastery(state: GameState, bookId: string): BookMastery {
 
 /* ------------------------------------------------------------- finishing */
 
-/** What only gives XP for finishing once enough days went into it. */
-const NEEDS_DAYS: Accomplishment['kind'][] = ['goal', 'campaign', 'quest', 'run']
-
 const accomplish = (
   state: GameState,
   kind: Accomplishment['kind'],
@@ -110,7 +86,7 @@ const accomplish = (
   name: string,
 ): GameState => ({
   ...state,
-  accomplishments: [...state.accomplishments, { id: newId(), kind, sourceId, name, date: state.today, ...(NEEDS_DAYS.includes(kind) ? { xp: 0 } : {}) }],
+  accomplishments: [...state.accomplishments, { id: newId(), kind, sourceId, name, date: state.today, ...(kind === 'goal' ? { xp: 0 } : {}) }],
 })
 
 const withdraw = (state: GameState, kind: Accomplishment['kind'], sourceId: string): GameState => ({
@@ -119,30 +95,13 @@ const withdraw = (state: GameState, kind: Accomplishment['kind'], sourceId: stri
 })
 
 /**
- * What finishing a multi-day spell, a campaign of either kind or a quest gives. It takes a few days of work on it,
- * and each day pays for one finish only, so quick ones can't be finished over and over.
+ * What finishing a multi-day spell gives. It takes a few days of work on it, and each day pays
+ * for one finish only, so quick ones can't be finished over and over.
  */
 function finishXp(state: GameState, a: Accomplishment): number {
-  const campaign = state.campaigns.find((c) => c.id === a.sourceId)
-  const dates = a.kind === 'goal'
-    ? practiceDates(state, a.sourceId)
-    : a.kind !== 'campaign' ? workedOn(state, a)
-    : completions(state, (campaign?.milestones ?? []).flatMap((m) => m.spellIds), campaign?.startedOn ?? state.today)
-  const paid = state.accomplishments
-    .filter((x) => x.id !== a.id && x.kind === a.kind && x.xp !== 0 && (a.kind !== 'goal' || x.sourceId === a.sourceId))
-  // These often overlap, so only the days a paid one was worked on are used up, not every day before it.
-  if (a.kind === 'quest' || a.kind === 'run') {
-    const used = new Set(paid.flatMap((x) => workedOn(state, x)))
-    return dates.filter((d) => !used.has(d)).length >= FINISH_DAYS ? XP.finish : 0
-  }
-  return new Set(dates.filter((d) => paid.every((x) => d > x.date))).size >= FINISH_DAYS ? XP.finish : 0
-}
-
-/** The days a quest or a ready-made campaign was worked on. */
-function workedOn(state: GameState, a: Accomplishment): string[] {
-  if (a.kind === 'quest') return questDates(state, a.sourceId)
-  const run = state.runs.find((r) => r.id === a.sourceId)
-  return run ? runDates(state, run) : []
+  const paid = state.accomplishments.filter((x) => x.id !== a.id && x.kind === 'goal' && x.xp !== 0 && x.sourceId === a.sourceId)
+  const dates = practiceDates(state, a.sourceId).filter((d) => paid.every((x) => d > x.date))
+  return new Set(dates).size >= FINISH_DAYS ? XP.finish : 0
 }
 
 /** Works out again what was finished today, since casting or undoing can still change it. */
@@ -154,11 +113,10 @@ function settleFinishes(state: GameState): GameState {
 
 const settleOnce = (state: GameState): GameState =>
   state.accomplishments.reduce((s, a) => {
-    if (a.date !== s.today || a.xp === undefined) return s
+    // A quest or campaign keeps what it gave.
+    if (a.date !== s.today || a.xp === undefined || a.kind !== 'goal') return s
     const xp = finishXp(s, a)
-    // A campaign or quest deleted since keeps what it gave.
-    const gone = (a.kind === 'campaign' && !s.campaigns.some((c) => c.id === a.sourceId)) || (a.kind === 'quest' && !s.quests.some((q) => q.id === a.sourceId))
-    if (xp === a.xp || gone) return s
+    if (xp === a.xp) return s
     return { ...s, accomplishments: s.accomplishments.map((x) => (x.id === a.id ? { ...x, xp } : x)) }
   }, state)
 
@@ -184,38 +142,6 @@ export function settle(state: GameState): GameState {
     if (doneOn === run.doneOn) continue
     next = { ...next, challenges: next.challenges.map((r) => (r.id === run.id ? { ...r, doneOn } : r)) }
     next = doneOn ? accomplish(next, 'challenge', run.id, challengeName(state, run)) : withdraw(next, 'challenge', run.id)
-  }
-
-  for (const campaign of state.campaigns) {
-    if (campaign.doneOn && campaign.doneOn < state.today) continue
-    const milestones = campaign.milestones.map((m) => {
-      const doneOn = finished(state, m.doneOn, m.byHand || milestoneProgress(state, campaign, m) >= m.needed)
-      return doneOn === m.doneOn ? m : { ...m, doneOn }
-    })
-    const doneOn = finished(state, campaign.doneOn, milestones.length > 0 && milestones.every((m) => m.doneOn))
-    if (doneOn === campaign.doneOn && milestones.every((m, i) => m === campaign.milestones[i])) continue
-    next = {
-      ...next,
-      campaigns: next.campaigns.map((c) => (c.id === campaign.id ? { ...c, milestones, doneOn } : c)),
-    }
-    if (doneOn && !campaign.doneOn) next = accomplish(next, 'campaign', campaign.id, campaign.name)
-    if (!doneOn && campaign.doneOn) next = withdraw(next, 'campaign', campaign.id)
-  }
-
-  for (const quest of state.quests) {
-    const noted = state.accomplishments.some((a) => a.kind === 'quest' && a.sourceId === quest.id)
-    if (noted === (quest.doneOn !== null)) continue
-    next = quest.doneOn ? accomplish(next, 'quest', quest.id, quest.name) : withdraw(next, 'quest', quest.id)
-  }
-
-  for (const run of state.runs) {
-    if (run.leftOn || (run.doneOn && run.doneOn < state.today)) continue
-    const doneOn = finished(state, run.doneOn, runOver(state, run))
-    if (doneOn !== run.doneOn) next = { ...next, runs: next.runs.map((r) => (r.id === run.id ? { ...r, doneOn } : r)) }
-    // A month nothing was done in just ends.
-    const counts = doneOn !== null && runDates(state, run).length > 0
-    const noted = state.accomplishments.some((a) => a.kind === 'run' && a.sourceId === run.id)
-    if (counts !== noted) next = counts ? accomplish(next, 'run', run.id, run.name) : withdraw(next, 'run', run.id)
   }
 
   return settleFinishes(next)
@@ -289,15 +215,6 @@ export function applyLongTerm(state: GameState, action: LongTermAction): GameSta
       if (action.signature && !isMastered(state, action.signature.spellId)) return state
       return { ...state, signature: action.signature }
     }
-
-    case 'saveCampaign': {
-      const name = action.campaign.name.trim()
-      if (!abilityOn(state, 'campaigns') || !name) return state
-      return { ...state, campaigns: upsert(state.campaigns, { ...action.campaign, name }) }
-    }
-
-    case 'deleteCampaign':
-      return { ...state, campaigns: state.campaigns.filter((c) => c.id !== action.id) }
 
     default:
       return state

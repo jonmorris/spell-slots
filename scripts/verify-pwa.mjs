@@ -76,8 +76,6 @@ async function setUp(page) {
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Go to Focus' }).click()
-  await page.getByRole('button', { name: 'Accept quest' }).click()
-  await page.getByRole('button', { name: 'Check this box', exact: true }).click()
 }
 
 let browser
@@ -111,12 +109,12 @@ try {
       await page.waitForTimeout(300)
 
       const before = await read(page)
-      // 17 for the spell, the finished day and planning ahead, and 6 for three steps of the intro quest.
-      check('planning tomorrow and the first cast earn 23 XP and stay at level 1', before.xp === 23 && before.level === 1)
+      // For the spell, the finished day and planning ahead.
+      check('planning tomorrow and the first cast earn 17 XP and stay at level 1', before.xp === 17 && before.level === 1)
       await page.getByRole('button', { name: /^Read five pages/ }).click()
-      check('undoing the cast takes its XP back', (await page.locator('.xp-text').textContent()) === '8 / 30 XP to level 2')
+      check('undoing the cast takes its XP back', (await page.locator('.xp-text').textContent()) === '2 / 30 XP to level 2')
       await page.getByRole('button', { name: /^Read five pages/ }).click(HOLD)
-      check('casting again gives it again', (await page.locator('.xp-text').textContent()) === '23 / 30 XP to level 2')
+      check('casting again gives it again', (await page.locator('.xp-text').textContent()) === '17 / 30 XP to level 2')
       await page.waitForTimeout(300)
 
       // A day later.
@@ -126,7 +124,7 @@ try {
       const after = await read(page)
       check('the new day is today', after.today === (await dayKeyIn(page)))
       check('the plan made yesterday is today\'s', (await page.locator('.slot-name').first().textContent()) === 'Call the dentist')
-      check('XP carries over', after.xp === 23)
+      check('XP carries over', after.xp === 17)
       check('the cantrip is back, unfinished', after.days[after.today].cantrips.length === 1 && !after.days[after.today].cantrips[0].done)
       check('no page errors', errors.length === 0)
       await context.close()

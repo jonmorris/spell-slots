@@ -44,9 +44,7 @@ export function XpGain() {
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const button = e.target instanceof Element ? e.target.closest('button') : null
-      // A quest's box is at the left edge, where the amount would be cut off, so it goes by the end of the line.
-      tapped.current = button?.closest('.quest-line') ?? button
+      tapped.current = e.target instanceof Element ? e.target.closest('button') : null
     }
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)

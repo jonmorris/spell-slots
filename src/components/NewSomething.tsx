@@ -1,7 +1,7 @@
 import { abilityOn } from '../game/abilities'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
-import { KindRow } from './LongerWork'
+import { ChevronRightIcon } from '../ui/icons'
 
 export type Something = 'spell' | 'ward' | 'cantrip' | 'combination' | 'collection'
 
@@ -18,7 +18,15 @@ export function NewSomething({ onPick, onClose }: { onPick: (kind: Something) =>
   return (
     <Sheet title="Write something new" onClose={onClose}>
       {kinds.map(([kind, name, about]) => (
-        <KindRow name={name} about={about} onPick={() => onPick(kind)} key={kind} />
+        <div className="book-row" key={kind}>
+          <button className="book-open with-chevron" aria-haspopup="dialog" onClick={() => onPick(kind)}>
+            <span>
+              <span className="pick-name">{name}</span>
+              <span className="section-note">{about}</span>
+            </span>
+            <ChevronRightIcon />
+          </button>
+        </div>
       ))}
     </Sheet>
   )

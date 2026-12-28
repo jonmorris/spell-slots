@@ -70,8 +70,38 @@ export function ChallengeProgress() {
   )
 }
 
+/** Where challenges are started and left, once an ability brings them. Turning it off hides them, and keeps them. */
+export function Challenges() {
+  const { state, dispatch } = useGame()
+  const [starting, setStarting] = useState(false)
+  if (!abilityOn(state, 'interest') && !abilityOn(state, 'challenges')) return null
+  const running = state.challenges.filter((r) => !r.doneOn)
+  const offered = challengesOffered(state).length > 0
+  if (running.length === 0 && !offered) return null
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2 className="section-title">Challenges</h2>
+      </div>
+      {running.map((run) => (
+        <div className="book-row" key={run.id}>
+          <div className="book-open">
+            <span className="pick-name">{challengeById(run.challengeId)?.name ?? 'Challenge'}</span>
+            <span className="section-note">{state.spells.find((s) => s.id === run.spellId)?.name ?? 'At your own pace'}</span>
+          </div>
+          <button className="btn small" aria-label={`Leave ${challengeName(state, run)}`} onClick={() => dispatch({ type: 'leaveChallenge', id: run.id })}>
+            Leave
+          </button>
+        </div>
+      ))}
+      {offered ? <button className="btn ghost small gap-top" aria-haspopup="dialog" onClick={() => setStarting(true)}>New challenge</button> : null}
+      {starting ? <NewChallenge onClose={() => setStarting(false)} /> : null}
+    </section>
+  )
+}
+
 /** The challenges the player could take on now. */
-export function challengesOffered(state: GameState): Challenge[] {
+function challengesOffered(state: GameState): Challenge[] {
   const running = state.challenges.filter((r) => !r.doneOn)
   return CHALLENGES.filter((c) =>
     c.interest
@@ -81,7 +111,7 @@ export function challengesOffered(state: GameState): Challenge[] {
 }
 
 /** Chooses a challenge to start. */
-export function NewChallenge({ onClose }: { onClose: () => void }) {
+function NewChallenge({ onClose }: { onClose: () => void }) {
   const { state } = useGame()
   return (
     <Sheet title="New challenge" subtitle="There is no deadline, and you can leave at any time." onClose={onClose}>

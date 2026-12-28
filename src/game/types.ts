@@ -77,9 +77,9 @@ export interface Item extends Done {
   late?: boolean
   /** The player closed the question about whether this ward held. */
   closed?: boolean
-  /** Put here by a repeat or a ready-made campaign, not by the player. */
+  /** Put here by a repeat, not by the player. */
   repeat?: boolean
-  /** The ready-made campaign it was prepared for. */
+  /** The ready-made campaign it was prepared for, from when there were some. */
   runId?: string
   /** Which step of that campaign's plan it is. It has no spell in the Spellbook. */
   step?: string
@@ -94,7 +94,7 @@ export interface CantripRecord extends Done {
   times?: number
 }
 
-/** Something done without a slot: a side quest, a quest's task, or a thing logged before "Also done" was removed. */
+/** Something done without a slot. Nothing makes these now: they are side quests, quest tasks and things logged with "Also done", from before those were taken out. */
 export interface Extra {
   id: string
   name: string
@@ -177,25 +177,6 @@ export interface ChallengeRun {
   doneOn: string | null
 }
 
-export interface Milestone {
-  id: string
-  name: string
-  /** Completions of its spells that finish it. */
-  needed: number
-  spellIds: string[]
-  doneOn: string | null
-  /** Marked done by the player, whatever the count says. Only in older saves: things are finished on Focus now. */
-  byHand: boolean
-}
-
-export interface Campaign {
-  id: string
-  name: string
-  startedOn: string
-  milestones: Milestone[]
-  doneOn: string | null
-}
-
 /** Something finished for good. Kept even when what earned it is deleted. */
 export interface Accomplishment {
   id: string
@@ -233,7 +214,32 @@ export interface Bought {
   on: string
 }
 
-/** The one side quest taken on. On trial: see game/sidequests.ts. */
+/*
+ * Kept from quests and campaigns, which were taken out on 2026-12-28 for now. Nothing in the app
+ * changes these. A save holds on to them so its history keeps its names and XP, and so they are
+ * still there if quests or campaigns come back. See docs/DECISIONS.md, "Quests and campaigns are out for now".
+ */
+
+export interface Milestone {
+  id: string
+  name: string
+  /** Completions of its spells that finish it. */
+  needed: number
+  spellIds: string[]
+  doneOn: string | null
+  /** Marked done by the player, whatever the count says. */
+  byHand: boolean
+}
+
+export interface Campaign {
+  id: string
+  name: string
+  startedOn: string
+  milestones: Milestone[]
+  doneOn: string | null
+}
+
+/** The one side quest taken on. */
 export interface SideQuest {
   id: string
   name: string
@@ -253,7 +259,7 @@ export interface QuestGroup {
   tasks: QuestTask[]
 }
 
-/** Something done once that takes more than one task. On trial: see game/quests.ts. */
+/** Something done once that takes more than one task. */
 export interface Quest {
   id: string
   name: string
@@ -264,7 +270,7 @@ export interface Quest {
   doneOn: string | null
 }
 
-/** A ready-made campaign the player started. On trial: see game/campaigns.ts. */
+/** A ready-made campaign the player started. */
 export interface CampaignRun {
   id: string
   campaignId: string
@@ -332,12 +338,14 @@ export interface GameState {
   signature: Signature | null
   earned: Earned[]
   bought: Bought[]
+  /** Kept, and never changed: see CampaignRun, Quest and SideQuest. `campaigns` above is too. */
   sideQuest: SideQuest | null
   quests: Quest[]
   runs: CampaignRun[]
   /** The highest milestone of each kind the player has seen and closed. On trial: see game/milestones.ts. */
   milestones: { spells: number; days: number }
   messages: Message[]
+  /** `southern` is kept from the quest board. Nothing uses it. */
   settings: { reduceMotion: boolean; vibrate: boolean; sound: boolean; holdToCast: boolean; frame: FrameId; southern: boolean; foldCantrips: boolean }
   /** For testing: how many days ahead of the real date the app is. Never on a real save. */
   debugDays?: number

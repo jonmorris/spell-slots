@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { ABILITIES } from './abilities'
 import { levelInfo } from './config'
 import { addDays } from './date'
-import { challengeProgress, collectionMastery, goalProgress, milestoneProgress, nextSteps } from './longterm'
+import { challengeProgress, collectionMastery, goalProgress } from './longterm'
 import { emptyDay, freeSlots, getDay, initialState, makeSpell, planLimit, reducer, type Action, xpLog } from './state'
 import { hydrate } from './storage'
-import type { AbilityId, Campaign, GameState, Spell } from './types'
+import type { AbilityId, GameState, Spell } from './types'
 
 const NOW = new Date(2026, 5, 1, 12).getTime()
 const TODAY = '2026-06-01'
@@ -157,57 +157,6 @@ describe('challenges', () => {
     expect(s.challenges).toEqual([])
     const on = run(s, { type: 'setInterest', interest: 'fitness' }, start, { type: 'setInterest', interest: 'creativity' })
     expect(on.challenges).toHaveLength(1)
-  })
-})
-
-describe('campaigns', () => {
-  const campaign = (): Campaign => ({
-    id: 'c',
-    name: 'Review site',
-    startedOn: TODAY,
-    doneOn: null,
-    milestones: [
-      { id: 'm1', name: 'Method', needed: 1, spellIds: ['method'], doneOn: null, byHand: false },
-      { id: 'm2', name: 'First reviews', needed: 2, spellIds: ['draft', 'second'], doneOn: null, byHand: false },
-    ],
-  })
-  const site = () =>
-    run(game(['campaigns'], { id: 'method' }, { id: 'draft' }, { id: 'second' }), {
-      type: 'saveCampaign',
-      campaign: campaign(),
-    })
-
-  it('suggests only the next step, and puts nothing on Today itself', () => {
-    const s = site()
-    expect(nextSteps(s)).toEqual(['method'])
-    expect(getDay(s, TODAY).items).toEqual([])
-    const after = cast(s, 'method')
-    expect(after.campaigns[0].milestones[0].doneOn).toBe(TODAY)
-    expect(nextSteps(after)).toEqual(['draft'])
-    expect(milestoneProgress(cast(after, 'draft'), after.campaigns[0], after.campaigns[0].milestones[1])).toBe(1)
-  })
-
-  it('is one accomplishment when every milestone is done', () => {
-    const s = cast(cast(cast(site(), 'method'), 'draft'), 'second')
-    expect(s.campaigns[0].doneOn).toBe(TODAY)
-    expect(s.accomplishments.map((a) => a.name)).toEqual(['Review site'])
-    const undone = toggle(s, 'second')
-    expect(undone.accomplishments).toEqual([])
-    expect(run(s, tomorrow).accomplishments).toHaveLength(1)
-  })
-
-  it('gives XP for finishing after five days of its spells, not for milestones marked by hand', () => {
-    const byHand = (s: GameState, id = 'c') => run(s, {
-      type: 'saveCampaign',
-      campaign: { ...campaign(), id, startedOn: addDays(TODAY, -10), milestones: campaign().milestones.map((m) => ({ ...m, byHand: true })) },
-    })
-    const s = game(['campaigns'], { id: 'method' })
-    expect(byHand(s).accomplishments).toHaveLength(1)
-    expect(byHand(s).xp).toBe(s.xp)
-    const worked = castBefore(s, 'method', range(5))
-    expect(byHand(worked).xp).toBe(worked.xp + 20)
-    // The same days don't pay for a second one.
-    expect(byHand(byHand(worked), 'd').xp).toBe(worked.xp + 20)
   })
 })
 

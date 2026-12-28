@@ -10,12 +10,11 @@ import type { Place } from '../place'
 import { useGame } from '../store'
 import { CheckIcon, ShieldIcon } from '../ui/icons'
 import { CantripList, MoreCantrips, NewCantrip } from './CantripShelf'
-import { ThemedSpells } from './Challenges'
+import { Challenges, ThemedSpells } from './Challenges'
 import { CollectionEditor, MasteredCount } from './Collections'
 import { CombinationRow } from './CombinationOffer'
 import { MasteryReviews } from './Mastery'
 import { NewSomething, type Something } from './NewSomething'
-import { QuestShelf, type Kind } from './QuestShelf'
 import { SkillTree } from './SkillTree'
 import { SpellEditor } from './SpellEditor'
 import { SpellSheet } from './SpellSheet'
@@ -26,20 +25,16 @@ type List = 'combinations' | 'books'
 
 const SHELVES: [Shelf, string][] = [
   ['spells', 'Spells'],
-  ['quests', 'Quests'],
   ['tree', 'Skill tree'],
 ]
 
 interface SpellbookViewProps {
   shelf: Shelf
   onShelf: (shelf: Shelf) => void
-  /** Something to start straight away on Quests, when a tip or message led here. */
-  start?: Kind | null
 }
 
-export function SpellbookView({ shelf, onShelf, start = null }: SpellbookViewProps) {
+export function SpellbookView({ shelf, onShelf }: SpellbookViewProps) {
   const { state, dispatch } = useGame()
-  const [starting, setStarting] = useState(start)
   const [editing, setEditing] = useState<string | null>(null)
   const [adding, setAdding] = useState<Something | 'choose' | null>(null)
   const [grouping, setGrouping] = useState<{ list: List; collection: Collection } | null>(null)
@@ -121,7 +116,6 @@ export function SpellbookView({ shelf, onShelf, start = null }: SpellbookViewPro
 
   const show = (to: Shelf, filter: string | null = null) => {
     setOnly(filter)
-    setStarting(null)
     if (to !== shelf) onShelf(to)
   }
   const filter = (label: string, on: boolean, press: () => void, key = label) => (
@@ -214,6 +208,7 @@ export function SpellbookView({ shelf, onShelf, start = null }: SpellbookViewPro
               ) : null}
             </CantripList>
           ) : null}
+          {all && !text.trim() ? <Challenges /> : null}
           {away.length > 0 ? (
             <details className="section">
               <summary className="section-title">Archived ({away.length})</summary>
@@ -234,8 +229,6 @@ export function SpellbookView({ shelf, onShelf, start = null }: SpellbookViewPro
           <MoreCantrips text={text} added={justAdded} />
         </>
       ) : null}
-
-      {shelf === 'quests' ? <QuestShelf start={starting} /> : null}
 
       {shelf === 'tree' ? (
         <>

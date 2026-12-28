@@ -21,12 +21,12 @@ Flat lines usually report what the system did. "No spells prepared" is a status.
 
 | Text | How much | How it works |
 | --- | --- | --- |
-| Names of things | Most | Spell, ward, side quest, Hearth. A good name does the work, so the sentence around it can be simple. |
+| Names of things | Most | Spell, ward, cantrip, Hearth. A good name does the work, so the sentence around it can be simple. |
 | Level ups and finishing things | Plenty | One line with some feeling, then exactly what you got. |
 | Welcome screens and ability offers | Some | The first line sets the scene. The next explains it with no flavor at all. |
 | Empty screens and the day's heading | A touch | A small image, next to a button that says what to do. |
 | Hints | Only our own words | "Press and hold to cast" |
-| Buttons and labels | Only our own words | A plain verb and the thing: "Accept quest", "Prepare a spell". |
+| Buttons and labels | Only our own words | A plain verb and the thing: "Close milestone", "Prepare a spell". |
 | Settings, errors, backups and erasing | None | Someone may be worried about losing something. |
 | Spells people do | None | "Clear out one drawer" should be obvious at a glance. |
 
@@ -43,7 +43,6 @@ approved copy, and the app may not use them yet.
 | Level up | 4 slots | Your magic runs deeper: 4 slots a day | The arcane stirs within you: 4 slots a day |
 | A level waiting | Level 6 is ready | You reached level 6 | A new power stirs within you |
 | Harder version | Ready for the next one? | Ready for a stronger spell? | Your power grows. Dare you attempt more? |
-| Side quest | Optional, no slot needed | A small detour, no slot needed | A stranger beckons from the roadside. No slot needed. |
 | Progress, empty | What you do shows up here. | Every spell you cast gets written here. | Your legend is yet unwritten. |
 | Multi-day spells | Give a spell something to add up to, such as 320 pages. | Some spells take weeks. Set a total, such as 320 pages, and use one slot each time you work on it. | Great works are not wrought in a day. |
 | Button | Unprepare | Put back in Spellbook | Return to the tome |

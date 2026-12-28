@@ -39,9 +39,8 @@ Bug reports go in GitHub issues.
   shown.
 - **A place for each job.** Things are done, and marked done, only on Focus, the first tab. The Spellbook
   is for managing what you do, and Character is for you, your progress and your settings.
-- **Three pages in the Spellbook.** Spells has what fits in a day, cantrips included, with
-  filters to show less of it. Quests has what takes longer: quests, campaigns and
-  challenges. The skill tree has what you could add.
+- **Two pages in the Spellbook.** Spells has what you do, cantrips included, with
+  filters to show less of it. The skill tree has what you could add.
 - **Unplanned things.** Prepare them for today and cast them like any other
   spell. Nothing is logged without being prepared.
 - **Rituals.** A spell can carry a list of things to get ready. It can be cast
@@ -61,28 +60,11 @@ Bug reports go in GitHub issues.
   several times a day, each up to a limit that suits it: 8 for water, 2 for flossing. Focus
   shows how many. Tap a cantrip in the Spellbook to change its limit. Save as many as interest you and swap them in
   when you like.
-- **Side quests.** On trial. From your second day, Focus offers one small optional thing, or you can write
-  your own. It uses no slot, and there is one at a time and at most one done a day.
-  Yours waits until you do it or drop it. Ignoring the suggestion costs nothing.
-- **Quests.** On trial. For something you do once that takes a few tasks, such as gifts for
-  the family. Start one in the Spellbook: answer a question or two and get a list to change,
-  or write your own. Focus shows the next task of each, and a tap opens the rest, which you
-  can do in any order. They use no slot. Set one aside and it waits.
-- **Intro quest.** On trial. After setup, Focus offers “Learn the ropes”, with nine things to try.
-  You check off the first, and the rest complete when you do them. You can say no, set it aside or delete it.
-- **Tips and Messages.** On trial. Now and then Focus has a tip about something you haven't used,
-  each only once. **Character → Messages** keeps tips, milestones, level ups and news about the app.
-- **Ready-made campaigns.** On trial. A plan with a small job or two for each day, or a month of
-  one ward or spell. Thirteen take a week, such as a kitchen reset or a budget week, and others go from
-  walking to 5K or from ordering in to cooking. They say how to do each day. One plan and one month can be under way at a time.
-  Start one on the Spellbook's Quests page and it is prepared for you each day.
-  A **quest board** there suggests a few for the time of year. A plan under way is shown as a
-  map: a path of stops with a hat on the day that is next.
-- **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3, 2 for a side quest or a quest's task,
-  for the first three of those in a day,
+- **Messages.** On trial. **Character → Messages** keeps milestones, level ups and news about the app.
+- **XP.** Everything you complete gives some: 10 for a spell or ward, 12 at tier 2 and 15 from tier 3,
   2 each for the first three casts of a cantrip in a day,
   2 once a day for preparing at least one spell for tomorrow or making it a rest day,
-  20 for finishing a multi-day spell, challenge or campaign, or a quest worked on for 5 days or more. Doing everything you prepared
+  20 for finishing a multi-day spell or a challenge. Doing everything you prepared
   for a day gives 5 more, however much or little that was, and every third day you do that
   gives 10 more, whether or not they are in a row. Undoing something takes its XP
   back. No streaks, and nothing is lost for a missed day. Tap the bar at the top for
@@ -140,7 +122,7 @@ mastery reviews wait there, with a dot on its tab.
 | 13 | Legendary challenges: long, with milestones and no deadline |
 | 16 | Collections: group spells and cantrips any way you like |
 | 18 | Signature spell: feature a mastered spell with its own emblem |
-| 19 | Campaigns: milestones with linked spells, and mastery across a book. Finishing gives XP after 5 days of its spells |
+| 19 | Advanced mastery: how much of each book and collection you've mastered |
 | 20 | Archmage record: when you began, days with a spell cast, different activities and longest run of weeks |
 
 ## The website and the app
@@ -254,18 +236,14 @@ src/game/      the rules: pure functions and a reducer, no React
   abilities.ts what each level offers
   interests.ts what each specialization offers
   grid.ts      the Progress grid, worked out from the history
-  longterm.ts  goals, challenges, campaigns and collections
+  longterm.ts  goals, challenges and collections
   books.ts     skill points, and the books they open
   mastery.ts   when a spell can become a cantrip
   practice.ts  records, worked out from the history
   state.ts     the reducer, selectors and date changes
   tiers.ts     harder versions of the starter spells, and what earns them
   share.ts     what goes on a picture of a win
-  intro.ts     the quest new players get, and what completes each step
-  messages.ts  the first quest's offer, the tips, and what the Messages page keeps
-  campaigns.ts ready-made campaigns and what they prepare each day (the text is in campaign-*.ts)
-  quests.ts    quests, their templates and doing their tasks
-  sidequests.ts the day's suggestion and the one taken on
+  messages.ts  what the Messages page keeps, and news about the app
   storage.ts   localStorage, and carrying older saves over
   tree.ts      the skill tree, worked out from the catalog, tiers and books
 src/components/ the views

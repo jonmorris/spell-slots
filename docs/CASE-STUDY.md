@@ -439,6 +439,12 @@ pings. On trial, the first quest is an offer that explains itself and can be tur
 comes up once, where it's useful, and only for something not used yet. Whatever gets closed is
 kept on a Messages page, so closing something is never a mistake.
 
+Then, with friends about to try it, the owner took quests and campaigns out again. They were
+extra tasks in a nicer package, and what needed testing was the core: a few spells a day, and
+whether people come back to it. Almost a quarter of the code went in one change. Nobody's
+history went with it: an old save opens with its XP and its past in place, and keeps its
+quests in case they return.
+
 [[Owner: what prompted writing it down, and what you expect it to change.]]
 
 ---
@@ -518,3 +524,4 @@ kept on a Messages page, so closing something is never a mistake.
 | 2026-12-26 | 9 | Gave the app a website, and moved the app behind it without moving anyone's save |
 | 2026-12-26 | 9 | Rewrote the website after the owner called a heading "ai slop": the review only took bad lines out, so writers now draft several options first |
 | 2026-12-27 | 13 | Tried introducing quests with an offer instead of starting one, and a page that keeps what people close, with a limit on how often the app speaks up |
+| 2026-12-28 | 13 | Took quests and campaigns out before the friends test, so it tests the core |

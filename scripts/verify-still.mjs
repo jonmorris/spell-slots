@@ -14,7 +14,7 @@ const ORIGIN = `${SITE}app/`
 const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
 const KEY = 'spell-slots/v2'
 
-/** Longer than anything that goes by itself: a quest's ticked task, or "Hold to cast". */
+/** Longer than anything that goes by itself: such as "Hold to cast". */
 const WATCH = 3000
 
 const results = []
@@ -148,11 +148,7 @@ async function open(name, state, run, width) {
   await context.close()
 }
 
-const quest = { id: 'q', name: 'Pack for the trip', startedOn: TODAY, aside: false, doneOn: null, groups: [{ id: 'g', name: '', tasks: [
-  { id: 't1', name: 'Find the passports', doneOn: null },
-  { id: 't2', name: 'Ask the neighbors to water the plants and pick up the post while everyone is away', doneOn: null },
-  { id: 't3', name: 'Charge the camera', doneOn: null },
-] }] }
+const cantrips = (...ids) => ({ cantrips: ids.map((id) => ({ cantripId: id, option: null, startsOn: date(1), endsOn: null })), savedCantrips: ids })
 
 const RUNS = [
   ['a first cast', save(), async ({ still, touch, tap }) => {
@@ -165,12 +161,18 @@ const RUNS = [
     await still('the last cast of the day', /^Write to grandma/, { hold: true })
     await tap('Tomorrow')
   }],
-  ['a milestone', save({ past: 9 }), async ({ page, still }) => {
+  ['a milestone', save({ past: 9, level: 20, ...cantrips('floss', 'water', 'plant', 'stretch-1', 'no-phone', 'bed') }), async ({ page, button, still }) => {
     await still('a cast that reaches one', /^Call the dentist/, { hold: true })
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-    await still('closing it from the end of the page', 'Close milestone')
-    await still('tapping what it lay over', /^Accept quest: /)
-    results.push([`${page.viewportSize().width}px, a milestone: its empty place lets a tap through`, await page.getByRole('button', { name: /^Drop side quest/ }).count() === 1, 'the tap was lost'])
+    const under = page.locator('.cantrip-main').last()
+    const lies = async () => [await button('Close milestone').boundingBox(), await under.boundingBox()]
+    const [at, from] = await lies()
+    await page.evaluate((by) => window.scrollBy(0, by), from.y - at.y)
+    const [note, row] = await lies()
+    const width = page.viewportSize().width
+    results.push([`${width}px, a milestone: it lies over the last cantrip`, row.y < note.y + note.height && note.y < row.y + row.height, JSON.stringify([note, row])])
+    await still('closing it', 'Close milestone')
+    await still('tapping what it lay over', await under.locator('.cantrip-name').textContent().then((name) => new RegExp(name)))
+    results.push([`${width}px, a milestone: its empty place lets a tap through`, (await under.getAttribute('aria-pressed')) === 'true', 'the tap was lost'])
   }],
   ['a harder spell', { ...save(), spells: [...save().spells, spell('walk', 'Walk 10 minutes', { catalogId: 'walk' })], days: {
     ...Object.fromEntries([1, 2, 3, 4].map((ago) => [date(ago), { date: date(ago), items: [item('walk', 'Walk 10 minutes', { done: true })], cantrips: [], extras: [] }])),
@@ -191,22 +193,9 @@ const RUNS = [
     await page.reload({ waitUntil: 'load' })
     await still('marking it held', /^No alcohol/, { hold: true })
   }],
-  ['quests and cantrips', save({ quests: [quest], cantrips: ['floss', 'make-bed'].map((id) => ({ cantripId: id, option: null, startsOn: date(1), endsOn: null })), savedCantrips: ['floss', 'make-bed'] }), async ({ page, still }) => {
-    await still('ticking a task', 'Find the passports', { wait: WATCH })
-    await still('ticking a longer one', /^Ask the neighbors/, { wait: WATCH })
-    await still('accepting the side quest', /^Accept quest: /)
-    await still('finishing the side quest', /Side quest$/)
-    const rows = page.locator('.cantrip-main').last()
-    if (await rows.count()) await still('casting a cantrip', new RegExp(await rows.locator('.cantrip-name').textContent()))
-  }],
-  ['the intro quest', save(), async ({ page, still, section, tap }) => {
-    await section('Character')
-    await tap('Settings')
-    await tap('Offer the first quest')
-    await section('Focus')
-    await still('accepting it', 'Accept quest', { wait: WATCH })
-    await still('checking its first box', 'Check this box', { wait: WATCH })
-    await still('a cast that moves it on', /^Call the dentist/, { hold: true, wait: WATCH })
+  ['cantrips', save(cantrips('floss', 'bed')), async ({ still }) => {
+    await still('casting a cantrip', /^Make the bed/)
+    await still('casting one with a count', /^Floss/)
   }],
   ['the Spellbook', save({ today: { items: [item('s0', NAMES[0])] }, level: 5 }), async ({ page, still, section, tap }) => {
     await section('Spellbook')
@@ -236,7 +225,7 @@ const RUNS = [
     await still('preparing one for tomorrow', 'Prepare Fix the bike for tomorrow')
     await still('filling tomorrow', 'Prepare Plan the week for tomorrow')
   }],
-  ['cantrips done today', save({ cantrips: ['floss', 'make-bed'].map((id) => ({ cantripId: id, option: null, startsOn: date(1), endsOn: null })), savedCantrips: ['floss', 'make-bed'], today: { cantrips: [{ cantripId: 'floss', name: 'Floss', done: true, doneAt: 1 }] } }), async ({ flips, section, tap }) => {
+  ['cantrips done today', save({ ...cantrips('floss', 'bed'), today: { cantrips: [{ cantripId: 'floss', name: 'Floss', done: true, doneAt: 1 }] } }), async ({ flips, section, tap }) => {
     await section('Spellbook')
     await tap('Cantrips')
     await flips('switching one off', 'Floss on Focus')

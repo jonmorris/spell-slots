@@ -78,9 +78,9 @@ export const ABILITIES: Ability[] = [
   {
     id: 'campaigns',
     level: 19,
-    name: 'Campaigns and advanced mastery',
-    intro: 'Big quests go one milestone at a time.',
-    about: 'Break a project into milestones with their own spells, and see how much of each book and collection you’ve mastered. Finishing a campaign earns XP once you’ve cast its spells on 5 days.',
+    name: 'Advanced mastery',
+    intro: 'Some mages know whole books by heart.',
+    about: 'See how much of each book and collection you’ve mastered.',
   },
   {
     id: 'archmage',

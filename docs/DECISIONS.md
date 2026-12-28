@@ -739,6 +739,8 @@ also said slots stop at five, and they stop at six.
 
 ## Side quests
 
+*Out of the app since 2026-12-28: see Quests and campaigns are out for now.*
+
 `status: proposed` on 2026-12-25. They are on the preview site for the owner to
 judge, and have no log entry until they settle it.
 
@@ -766,6 +768,8 @@ A finished one is stored as an extra, the record "Also done" used. If side quest
 taken out, the history and XP stay right and no save has to be converted.
 
 ## Quests
+
+*Out of the app since 2026-12-28: see Quests and campaigns are out for now.*
 
 `status: proposed` on 2026-12-26. The owner said "Let's try it" to the design, so it is on the
 preview site to judge. It has no log entry until they settle it.
@@ -812,6 +816,8 @@ quests are taken out.
 
 ## The intro quest
 
+*Out of the app since 2026-12-28: see Quests and campaigns are out for now.*
+
 `status: proposed` on 2026-12-26. The owner had the idea: "an intro quest that works as
 further on boarding with things to try and checkout in the app". It is on the preview site as
 a trial for them to judge, and has no log entry until they settle it.
@@ -846,6 +852,9 @@ To take it out, remove `src/game/intro.ts` and what imports it. Finished steps a
 extras, so XP stays right.
 
 ## Tips and messages
+
+*The tips went on 2026-12-28 with the quests and campaigns they were about. Messages stayed: see
+Quests and campaigns are out for now.*
 
 `status: proposed` on 2026-12-27. The owner asked for "a notification thread somewhere so if
 someone closes something in haste they can still find what it was", with news "like if we add new
@@ -885,6 +894,8 @@ To take tips and messages out, delete `src/game/messages.ts`, its test, `Tip.tsx
 intro quest lives there too, so setup would start that quest itself again.
 
 ## Ready-made campaigns
+
+*Out of the app since 2026-12-28: see Quests and campaigns are out for now.*
 
 `status: proposed` on 2026-12-26. They are on the preview site for the owner to judge, and have
 no log entry until they settle it.
@@ -976,6 +987,38 @@ The two kept as concepts: a trail that winds down the page with every day's task
 is easier to read but takes scrolling, and a small landscape above a list grouped by part.
 
 An ended campaign stays in the save, so the Progress grid can still name its row.
+
+## Quests and campaigns are out for now (2026-12-28)
+
+The owner, before sending the app to friends: "I'd say we remove campaigns and quests for now as a
+concept". They are more to maintain, and "they're just extra tasks packaged". "I want to test the
+core experience and flow and stickiness." So the first friends see spells, wards, cantrips, levels
+and the skill tree, and what they do with those isn't mixed up with anything else.
+
+What went: quests, side quests, the intro quest, the ready-made campaigns with their map and
+board, the level 19 campaigns, and the tips, which were all about these.
+
+"For now" shaped how it was done. The rest of this section is Claude's:
+
+- **The code is deleted, not hidden behind a switch.** Hidden code still has to build, pass its
+  tests and fit every later change, which is the work this was meant to save.
+- **Nobody loses anything.** A save keeps its quests and campaigns, unseen, and a backup includes
+  them. XP, history, accomplishments and names on the Progress grid stay. What a campaign had
+  already prepared for today or tomorrow can still be cast. After that it prepares nothing.
+  `src/game/kept.test.ts` opens such a save.
+- **To bring them back,** start from commit `fe134c1`, the last one with all of it in. Reverting the
+  change that took them out works while little has been built on top. Saved quests and campaigns
+  come back with the code, because the fields in `src/game/types.ts` are still there. Don't use
+  their names for something else.
+- **Challenges moved to the bottom of Spells**, and the Quests page went. One section was too
+  little for a page.
+- **Level 19 is now Advanced mastery.** Mastery across books and collections was already part of
+  that level. It is the thinnest reward on the list, so it is the first place for a new idea.
+- **Leveling is a little slower,** because quests gave XP. Doing everything reaches level 20 in 182
+  days instead of 164, and two days out of three takes 272 instead of 244. Both are inside the
+  targets, so the totals stay the same.
+- **Setup is unchanged.** It already covers spells, wards, cantrips, the skill tree and XP. What new players lose is the
+  nudge to try things afterwards, mostly preparing a spell for tomorrow.
 
 ## Choosing, preparing and editing spells (2026-12-25)
 
@@ -1838,6 +1881,8 @@ earlier (see *Progress is in one place*). Asked whether to move them again, the 
   Character.
 
 ## The Spellbook has three pages (2026-12-26)
+
+*Two pages since 2026-12-28, Spells and Skill tree: see Quests and campaigns are out for now.*
 
 The owner asked to rethink the Spellbook, "especially with the addition of quests and
 campaigns". By level 20 the Spells page was more than three screens long, with challenges,

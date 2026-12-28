@@ -40,8 +40,8 @@ const earlier = Object.fromEntries(Array.from({ length: 25 }, (_, i) => i + 1).m
   return [day(ago), { date: day(ago), extras: [], items, cantrips: items.length ? cantrips(true, 3) : [] }]
 }))
 
-/** Tips closed and news read, so no picture shows a tip or a dot. Add new ones from src/game/messages.ts. */
-const MESSAGES = ['own-quest', 'campaigns', 'news-messages'].map((id) => ({ id, on: day(20), closed: true }))
+/** News read, so no picture shows a dot. Add new ones from src/game/messages.ts. */
+const MESSAGES = ['news-messages'].map((id) => ({ id, on: day(20), closed: true }))
 
 const save = (items, more = {}) => ({
   version: 2, balance: 2, onboarded: true, today: TODAY, enrolledOn: day(25), xpFrom: day(25), planWhen: 'evening',
@@ -56,12 +56,6 @@ const fresh = (items, xp = 760) => save(items, { xp, days: { [TODAY]: { date: TO
 /** The earlier days and today, with only the spells. */
 const noCantrips = (items) => Object.fromEntries(Object.entries({ ...earlier, [TODAY]: { date: TODAY, extras: [], items } }).map(([date, d]) => [date, { ...d, cantrips: [] }]))
 const three = (...done) => ['walk', 'laundry', 'friend'].map((id, i) => prepare(TODAY, id, done[i]))
-const RUN = { id: 'k', campaignId: 'kitchen-reset', name: 'Kitchen reset', spellId: null, earlier: [], startsOn: day(5), endsOn: null, filledFor: TODAY, skipped: [], doneOn: null, leftOn: null }
-/** The first three days of it, done. */
-const STEPS = Object.fromEntries([['empty-sink', 5], ['counters', 4], ['clean-stove', 2]].map(([step, ago]) => [day(ago), {
-  date: day(ago), extras: [], cantrips: [],
-  items: [{ id: step, spellId: null, name: step, cue: '', target: null, tier: null, done: true, doneAt: null, step, runId: 'k' }],
-}]))
 
 const tab = (page, name) => page.getByRole('navigation').getByRole('button', { name }).click()
 const button = (page, name, exact = true) => page.getByRole('button', { name, exact }).first().click()
@@ -86,11 +80,6 @@ const PICTURES = [
   }],
   ['focus', fresh([prepare(TODAY, 'walk', true), prepare(TODAY, 'read', false), prepare(TODAY, 'alcohol', false)])],
   ['character', save(three(true, false, false), { xp: 640, level: 5, seenLevel: 5, levelLog: [{ level: 5, date: day(2) }] }), async (page) => tab(page, 'Character')],
-  ['campaign', save([], { runs: [RUN], days: { ...earlier, ...STEPS } }), async (page) => {
-    await tab(page, 'Spellbook')
-    await button(page, 'Quests')
-    await button(page, 'Open Kitchen reset')
-  }],
 ]
 
 const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: ['pipe', 'ignore', 'ignore'] })

@@ -3,7 +3,7 @@ const PAGES = {
   tab: ['today', 'spellbook', 'character'],
   day: ['today', 'tomorrow'],
   // 'cantrips' is the Spells page showing only those, so Focus can open it and a refresh keeps it.
-  shelf: ['spells', 'cantrips', 'quests', 'tree'],
+  shelf: ['spells', 'cantrips', 'tree'],
   page: ['profile', 'progress', 'messages', 'settings'],
 } as const
 
