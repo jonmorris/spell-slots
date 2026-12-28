@@ -18,7 +18,7 @@ export function RestButton({ date }: { date: string }) {
   const { state } = useGame()
   const setResting = useRest(date)
   return (
-    <button className="btn ghost wide gap-top" onClick={() => setResting(true)}>
+    <button className="btn ghost wide rest-button" onClick={() => setResting(true)}>
       {date === state.today ? 'Make today a rest day' : 'Make tomorrow a rest day'}
     </button>
   )

@@ -63,14 +63,6 @@ describe('moments', () => {
     expect(act(s, { type: 'uncastCantrip', cantripId }).moment).toBeNull()
   })
 
-  it('marks a finished side quest, but not taking one on or undoing it', () => {
-    const taken = act(initialState(NOW), { type: 'takeSideQuest', name: 'Return the package' })
-    expect(taken.moment).toBeNull()
-    const finished = act(taken.after, { type: 'toggleSideQuest' })
-    expect(finished.moment).toBe('cast')
-    expect(act(finished.after, { type: 'toggleSideQuest' }).moment).toBeNull()
-  })
-
   it('marks a level when it is claimed, not when it is reached', () => {
     const reached = act(initialState(NOW), { type: 'debugLevelUp' })
     expect(reached.moment).toBeNull()

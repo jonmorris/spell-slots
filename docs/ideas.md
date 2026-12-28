@@ -12,7 +12,7 @@ here is decided or being built. See `docs/agents/how-we-work.md`.
 | 2026-12-25 | "The details of the skills and progression is like a whole exercise we can defer." Picked up on 2026-12-26: "We need to fill in the skill trees more". |
 | 2026-12-25 | "I'm also thinking users can build their own skill progressions." The closest thing today is Custom tiers at level 8, but those are picked by hand and don't unlock on the tree. |
 | 2026-12-25 | "There's another idea that's kinda like a stand alone project with a set of tasks. Like Christmas shopping and you have tasks for each person. It's kinda a challenge or dungeon." On 2026-12-26 the owner turned down the dungeon and said "Let's try it" to quests: `DECISIONS.md → Quests`. |
-| 2026-12-25 | "There should definitely be side quests." What a side quest would be is still open. |
+| 2026-12-25 | "There should definitely be side quests." Tried, then taken out with quests and campaigns on 2026-12-28: `DECISIONS.md → Quests and campaigns are out for now`. |
 | 2026-12-25 | "I think maybe along these lines there could be a encounter type thing if you have an emergency thing you need to prioritize" |
 | 2026-12-25 | "We can pull from cleaning mama for some hearth ideas we should reword them" (probably the Clean Mama cleaning routines). Done on 2026-12-26. |
 | 2026-12-25 | "Meditation could be somewhere." Done on 2026-12-26, in the Calm branch. |

@@ -38,29 +38,6 @@ A small repeatable action that takes a minute or two, from the starter list, wri
 a mastered spell. Starter cantrips are sorted into categories, which aren't branches of the skill tree. No slot, and less XP than a spell. Each has a **daily limit**: how many times it can be cast in a day.
 The first one learned from a spell has a **place** of its own beside the ones the level gives.
 
-**Side quest**:
-One small optional thing, suggested on Focus or written by the player. No slot, and one
-at a time. The player **accepts** it, then does it or **drops** it.
-
-**Quest** (on trial):
-Something done once that takes more than one task, such as gifts for several people. No slot,
-and nothing in it is locked. It can be **set aside** and brought back.
-_Avoid_: Project, dungeon, campaign
-
-**Task** (on trial):
-One thing to do in a quest. Ticking one off is not casting.
-
-**Group** (on trial):
-Some of a quest's tasks that belong together, such as those for one person.
-
-**Intro quest** (on trial):
-"Learn the ropes", the quest a new player is offered after setup. Its tasks are **steps**. The first is a
-box to check, and the rest complete by themselves when the player does them.
-_Avoid_: Tutorial, tour
-
-**Quest template** (on trial):
-A kind of quest the app can start for you. It asks a question or two and makes a list to change.
-
 **Activity**:
 A spell or a cantrip, when something counts both.
 
@@ -146,15 +123,6 @@ _Avoid_: Ritual
 **Challenge**:
 A voluntary count with milestones and no deadline.
 
-**Campaign**:
-A project split into **milestones**, each with spells linked to it. The kind level 19 opens.
-
-**Ready-made campaign** (on trial):
-Spells the app prepares for you, a day at a time. It takes slots. Called a campaign on screen. It is either a
-**plan**, with one or two **steps** for each day, or a **month** of one ward or spell. A step can be **left out**, and can have a **smaller version** for a hard day, which counts the same. Longer plans
-have named **parts** and a **guide** to look things up in.
-_Avoid_: Program, streak
-
 **Signature spell**:
 The one mastered spell featured on Profile, with an **emblem**.
 
@@ -162,13 +130,13 @@ The one mastered spell featured on Profile, with an **emblem**.
 The permanent record of something finished.
 
 **Message** (on trial):
-Something the app told the player, kept on the **Messages** page of Character: a tip, a milestone, a level
+Something the app told the player, kept on the **Messages** page of Character: a milestone, a level
 up, or **news** about a new feature.
 _Avoid_: Notification, inbox
 
 **Milestone** (on trial):
 A round number of spells or days the player has passed in all, announced once on Focus. A
-campaign and a challenge have milestones of their own, so say which when it isn't clear.
+challenge has milestones of its own, so say which when it isn't clear.
 _Avoid_: Achievement, badge, streak
 
 **Win**:
@@ -214,18 +182,14 @@ cast. Its sub-tabs are Today and Tomorrow.
 _Avoid_: Nav bar, menu
 
 **Sub-tabs**:
-The pages of a tab, in a row under the level bar, such as Spells, Quests and Skill tree.
+The pages of a tab, in a row under the level bar, such as Spells and Skill tree.
 
 **Hint**:
 A line of small text that says what to do on a screen.
 
 **Offer**:
 A card that asks something the player can turn down, such as a stronger spell on Focus
-or a new ability on Character. One with a dashed edge is a quest the player can **accept**.
-
-**Tip** (on trial):
-A card on Focus that tells the player about a feature when it could be useful. Each comes up once.
-_Avoid_: Notification, pop-up
+or a new ability on Character.
 
 **Sheet**:
 A panel that slides up from the bottom, with a close button at its top right.
@@ -251,10 +215,6 @@ What a ward has in place of an orb.
 **Dots button**:
 The three dots at the end of a slot, which open its sheet.
 
-**Quest list** (on trial):
-The quests under the cantrips. Each **quest line** has the quest's next task and
-opens its whole list. The side quest is the last line.
-
 **Cantrip list**:
 The cantrips under the slots, which fold away from their heading. Each has a checkbox or, if its daily limit is more than one, a plus and a count, then a check at the limit.
 
@@ -266,9 +226,6 @@ The two groups on Spells: what is in a slot for today or tomorrow, and the rest.
 **Filters**:
 The row of round buttons on Spells that show only wards, only cantrips, or one collection.
 _Avoid_: Tags, chips
-
-**Under way list**:
-The quests, campaigns and challenges on the Quests page that aren't finished.
 
 **Spell row**:
 One spell in either list.

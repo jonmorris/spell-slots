@@ -1,4 +1,3 @@
-import { currentSideQuest } from './sidequests'
 import { getDay, timesCast, wardsToMark, type Action } from './state'
 import type { GameState } from './types'
 
@@ -26,12 +25,6 @@ export function momentOf(before: GameState, action: Action, after: GameState): M
       }
       return times(after) > times(before) ? 'cantrip' : null
     }
-    case 'toggleSideQuest':
-      return currentSideQuest(after)?.doneOn ? 'cast' : null
-    case 'finishQuest':
-      return after !== before ? 'cast' : null
-    case 'toggleTask':
-      return after.quests.some((q) => q.groups.some((g) => g.tasks.some((t) => t.id === action.taskId && t.doneOn === after.today))) && after !== before ? 'cast' : null
     default:
       return null
   }

@@ -3,7 +3,6 @@ import { abilityOn } from '../game/abilities'
 import { addDays, formatDay } from '../game/date'
 import { openSpells } from '../game/books'
 import { BOOKS } from '../game/catalog'
-import { nextSteps } from '../game/longterm'
 import { freeSlots, getDay, lastSpells, newId, planLimit, spellNote, suggestedTarget, suggestions, targetLabel } from '../game/state'
 import { isAdded, tiersToAdd } from '../game/tiers'
 import type { Item, Spell } from '../game/types'
@@ -49,7 +48,6 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   // Worked out as if nothing were prepared yet, so what is ticked keeps its place.
   const offered = suggestions({ ...state, days: { ...state.days, [date]: { ...getDay(state, date), items: [] } } }, date)
   const ideaOf = (spell: Spell) => ideas.some((e) => e.id === spell.catalogId)
-  const steps = nextSteps(state)
   const from = lastSpells(state, date)?.from
 
   const place = (spellId: string) => {
@@ -66,7 +64,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
     return {
       id: spell.id,
       name: spell.name,
-      note: [item?.done ? (spell.ward ? 'Held' : 'Cast') : null, spell.ward ? 'Ward' : null, steps.includes(spell.id) ? 'Next in a campaign' : null, item?.target ?? targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · '),
+      note: [item?.done ? (spell.ward ? 'Held' : 'Cast') : null, spell.ward ? 'Ward' : null, item?.target ?? targetLabel(state, spell), spellNote(spell, state.today)].filter(Boolean).join(' · '),
       on: Boolean(item),
       disabled: item ? item.done : full,
       onPick: () => (item ? dispatch({ type: 'unprepare', date, itemId: item.id }) : place(spell.id)),
@@ -90,7 +88,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
   const listable = (s: Spell) => !ideaOf(s) && !(replacing && items.some((i) => i.spellId === s.id))
   const rows = (spells: Spell[]) => spells.filter(listable).map(row)
   const last = rows(offered.last)
-  const suggested = rows([...offered.campaigns, ...offered.due])
+  const suggested = rows(offered.due)
   const rest = rows(offered.rest)
   // An archived or deleted spell is no longer offered, but it still holds its slot.
   const listed = new Set([...last, ...suggested, ...rest].map((r) => r.id))

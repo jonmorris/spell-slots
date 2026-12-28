@@ -41,7 +41,7 @@ function done(state: GameState): { group: string; name: string; date: string }[]
     if (spell?.ward ?? ward) return { group: 'ward', name: spell?.name ?? name }
     return { group: branchOf(spell?.catalogId ?? null)?.id ?? 'own', name: spell?.name ?? name }
   }
-  // Each step of a campaign's plan is done once, so they share a row.
+  // Each step of a past ready-made campaign was done once, so they share a row.
   const forItem = (i: Item) =>
     i.step ? { group: 'own', name: state.runs.find((r) => r.id === i.runId)?.name ?? 'Campaign' } : forSpell(i.spellId, i.name, i.ward)
   // One learned from a spell stays in that spell's row.
@@ -51,7 +51,7 @@ function done(state: GameState): { group: string; name: string; date: string }[]
   return Object.values(state.days).flatMap(({ date, items, cantrips, extras, rest }) => [
     ...items.filter((i) => i.done).map((i) => ({ ...forItem(i), date })),
     ...cantrips.filter((c) => c.done).map((c) => ({ ...forCantrip(c.cantripId, c.name), date })),
-    // Each side quest is done once, so they share a row. A quest's tasks share the quest's.
+    // Past side quests share a row, and a past quest's tasks share the quest's.
     ...extras.map((x) => ({ ...(x.spellId ? forSpell(x.spellId, x.name) : { group: 'quests', name: questRow(x.questId) }), date })),
     // One chosen for tomorrow hasn't been taken yet.
     ...(rest && date <= state.today ? [{ group: 'rest', name: 'Rest days', date }] : []),

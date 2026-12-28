@@ -1,11 +1,9 @@
 import { ABILITIES } from '../abilities'
-import { READY_CAMPAIGNS } from '../campaign-list'
 import { CHALLENGES } from '../challenges'
 import { BOOKS, CANTRIPS, HIGHER, POINT_BOOKS, SPELLS, TREE, type CatalogEntry } from '../catalog'
 import { LEVELS, MAX_LEVEL, XP, tierXp } from '../config'
 import { INTERESTS, VARIATIONS } from '../interests'
 import { isEligible } from '../mastery'
-import { SIDE_QUESTS } from '../sidequests'
 import { makeSpell } from '../state'
 import { tierOf, tiersAbove } from '../tiers'
 import { branchOf, isWard } from '../tree'
@@ -19,7 +17,7 @@ export function broken(): string[] {
   const out: string[] = []
   const ids = [...TREE, ...CANTRIPS].map((e) => e.id)
   for (const id of twice(ids)) out.push(`“${id}” is in the catalog twice`)
-  for (const name of twice([...[...TREE, ...CANTRIPS].map((e) => e.name), ...SIDE_QUESTS])) out.push(`Two things are called “${name}”`)
+  for (const name of twice([...TREE, ...CANTRIPS].map((e) => e.name))) out.push(`Two things are called “${name}”`)
   for (const e of HIGHER) {
     if (!TREE.some((s) => s.id === e.needs.spell)) out.push(`“${e.name}” is earned from a spell that isn’t there, so nobody can get it`)
     if (!branchOf(e.id)) out.push(`“${e.name}” isn’t on any branch`)
@@ -36,10 +34,6 @@ export function broken(): string[] {
     if (l.xp <= before.xp) out.push(`Level ${l.level} needs no more XP than level ${before.level}`)
     if (l.slots < before.slots || l.cantrips < before.cantrips) out.push(`Level ${l.level} takes something away`)
   })
-  for (const c of READY_CAMPAIGNS) {
-    if (c.kind === 'month' && c.catalogId && !SPELLS.some((e) => e.id === c.catalogId)) out.push(`${c.name} is for “${c.catalogId}”, which not everyone has`)
-    if (c.kind === 'plan') for (const id of twice(c.days.flat().map((s) => s.id))) out.push(`${c.name} has the step “${id}” twice`)
-  }
   for (const a of ABILITIES) if (a.level > MAX_LEVEL) out.push(`${a.name} needs a level nobody can reach`)
   if (CANTRIPS.length < LEVELS[MAX_LEVEL - 1].cantrips) out.push('There are fewer cantrips than someone can know')
   return out

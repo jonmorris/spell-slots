@@ -11,7 +11,7 @@ free or paid.
 No step after the first has started. Each one waits for the one before it.
 
 1. **Test with friends.** About ten people use the web app for two weeks, to test the core
-   daily flow and whether they come back to it. Quests and campaigns come out first. New
+   daily flow and whether they come back to it. Quests and campaigns are out for it. New
    features pause meanwhile; fixes carry on. Friends message the owner directly, so a
    public contact address can wait.
    *Move on when* about four still use it in week two without a reminder. If fewer do,

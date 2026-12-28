@@ -1,13 +1,9 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { abilityOn } from '../game/abilities'
 import { goalProgress, goalReached } from '../game/longterm'
 import { addDays, formatDay, formatLong } from '../game/date'
 import { canSwap, cantripLimit, concentratingOn, freeSlots, getDay, hasCast, knownCantrips, lastSpells, planLimit, tiersOf } from '../game/state'
 import { XP } from '../game/config'
-import { questsToday } from '../game/quests'
-import { planFor, runLabel, stepOf } from '../game/campaigns'
-import { currentSideQuest } from '../game/sidequests'
-import { tipToday } from '../game/messages'
 import { milestoneReached } from '../game/milestones'
 import { offeredTier } from '../game/tiers'
 import type { Item } from '../game/types'
@@ -21,12 +17,9 @@ import { CantripRow } from './CantripRow'
 import { CastButton, HoldOffer, offersTap } from './CastButton'
 import { Checklist } from './Checklist'
 import { ConcentrationView } from './ConcentrationView'
-import type { Open } from './Messages'
 import { MilestoneNote } from './MilestoneNote'
 import { Orb } from './Orb'
 import { dayName, PrepareSheet } from './PrepareSheet'
-import { Quests } from './Quests'
-import { Guide } from './ReadyCampaigns'
 import { RepeatPicker } from './RepeatPicker'
 import { RestButton, RestDay } from './RestDay'
 import { SessionSheet } from './SessionSheet'
@@ -34,7 +27,6 @@ import { SpellEditor } from './SpellEditor'
 import { MarkFinished, SpellSheet } from './SpellSheet'
 import { SubTabs } from './SubTabs'
 import { SwapChoice } from './SwapChoice'
-import { Tip } from './Tip'
 import { TierOffer } from './TierOffer'
 import { TierPicker } from './TierPicker'
 import { WardsToMark } from './WardsToMark'
@@ -43,10 +35,13 @@ import { WardsToMark } from './WardsToMark'
 const ready = (item: Item) =>
   item.checklist ? `${item.checklist.filter((t) => t.done).length} of ${item.checklist.length} ready` : null
 
+/** Whether its own repeat put it there. A past campaign marked what it prepared the same way. */
+const repeats = (item: Item) => item.repeat && !item.runId
+
 /** What a prepared spell is up to, in a word. */
 const status = (item: Item, focused: boolean, signature: boolean, hinted: boolean) => {
   if (item.done) return `${signature ? 'Signature ' : ''}${item.ward ? 'held' : 'cast'}`.replace(/^./, (c) => c.toUpperCase())
-  return focused && !hinted ? 'Concentrating' : item.runId ? null : item.repeat ? 'Repeats' : item.ward || hinted ? null : 'Prepared'
+  return focused && !hinted ? 'Concentrating' : repeats(item) ? 'Repeats' : item.ward || hinted ? null : 'Prepared'
 }
 
 /** The heading: an open book, then what is planned, then a count, then permission to stop. */
@@ -65,12 +60,9 @@ interface TodayViewProps {
   day: Place['day']
   onDay: (day: Place['day']) => void
   openCantrips: () => void
-  /** Goes to a page of any section. */
-  open: Open
-  openLog: () => void
 }
 
-export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: TodayViewProps) {
+export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
   const { state, dispatch } = useGame()
   const day = getDay(state, state.today)
   const tomorrow = addDays(state.today, 1)
@@ -129,7 +121,6 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
     [
       item.ward ? null : how,
       status({ ...item, done }, focused, signature?.spellId === item.spellId, how !== undefined),
-      runLabel(state, item),
       item.ward ? 'Ward' : null,
       item.ward && !done ? how ?? 'Mark it tonight or tomorrow' : null,
       item.target,
@@ -146,41 +137,35 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
     item.cheer ? `Cast · ${item.cheer}` : null,
   ]
 
-  /** On a rest day they are already folded away with the quests. */
+  /** On a rest day they are already folded away. */
   const foldable = day.cantrips.length > 0 && !resting
   const folded = foldable && state.settings.foldCantrips
 
-  // As Today opens, before it is drawn, so a tip is there from the start and never arrives while the page is in use.
-  useLayoutEffect(() => { if (!ahead) dispatch({ type: 'noteTip' }) }, [ahead])
-
   /** What needs no slot. */
   const small = (
-    <>
-      <section className="section" data-tier="0">
-        {foldable ? (
-          <h2>
-            <button className="section-head section-fold" aria-expanded={!folded} onClick={() => dispatch({ type: 'setFoldCantrips', value: !folded })}>
-              <span className="section-title">Cantrips</span>
-              <span className="section-note">{cantripsDone} of {day.cantrips.length} done</span>
-              <ChevronDownIcon />
-            </button>
-          </h2>
-        ) : (
-          <div className="section-head">
-            <h2 className="section-title">Cantrips</h2>
-          </div>
-        )}
-        {folded ? null : day.cantrips.map((c) => (
-          <CantripRow cantrip={c} key={c.cantripId} />
-        ))}
-        {!folded && knownCantrips(state).length < cantripLimit(state) ? (
-          <button className="btn ghost small" onClick={openCantrips}>
-            Choose cantrips
+    <section className="section" data-tier="0">
+      {resting ? null : foldable ? (
+        <h2>
+          <button className="section-head section-fold" aria-expanded={!folded} onClick={() => dispatch({ type: 'setFoldCantrips', value: !folded })}>
+            <span className="section-title">Cantrips</span>
+            <span className="section-note">{cantripsDone} of {day.cantrips.length} done</span>
+            <ChevronDownIcon />
           </button>
-        ) : null}
-      </section>
-      <Quests open={open} openLog={openLog} />
-    </>
+        </h2>
+      ) : (
+        <div className="section-head">
+          <h2 className="section-title">Cantrips</h2>
+        </div>
+      )}
+      {folded ? null : day.cantrips.map((c) => (
+        <CantripRow cantrip={c} key={c.cantripId} />
+      ))}
+      {!folded && knownCantrips(state).length < cantripLimit(state) ? (
+        <button className={`btn ghost small${day.cantrips.length > 0 ? ' gap-top' : ''}`} onClick={openCantrips}>
+          Choose cantrips
+        </button>
+      ) : null}
+    </section>
   )
 
   if (focusing && focus) return <ConcentrationView item={focus} onBack={() => setFocusing(false)} onCast={() => cast(focus)} />
@@ -256,12 +241,11 @@ export function TodayView({ day: shown, onDay, openCantrips, open, openLog }: To
             ) : null}
 
             {resting ? null : <EmptySlot free={free} started={total > 0} onClick={() => setPreparing(true)} />}
-            {tipToday(state) === 'campaigns' && !resting ? <Tip id="campaigns" onGo={() => open('spellbook', { shelf: 'quests' }, 'ready')} /> : null}
             {total === 0 && !resting ? <CarryOver date={state.today} onOpen={() => setPreparing(true)} /> : null}
           </section>
 
           {resting ? (
-            <SmallThings started={cantripsDone > 0 || currentSideQuest(state) !== null || questsToday(state).length > 0}>{small}</SmallThings>
+            <FoldedCantrips started={cantripsDone > 0}>{small}</FoldedCantrips>
           ) : (
             <>
               {small}
@@ -350,12 +334,12 @@ const MoreDots = () => (
   </span>
 )
 
-/** On a rest day, what needs no slot is folded away. It opens by itself if some of it was done or taken on. */
-function SmallThings({ started, children }: { started: boolean; children: ReactNode }) {
+/** On a rest day, cantrips are folded away. They open by themselves if some were cast. */
+function FoldedCantrips({ started, children }: { started: boolean; children: ReactNode }) {
   const [open] = useState(started)
   return (
     <details className="section" open={open}>
-      <summary className="section-title">Cantrips and quests</summary>
+      <summary className="section-title">Cantrips</summary>
       {children}
     </details>
   )
@@ -429,7 +413,7 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
             <Orb state="ready" ward={item.ward} />
             <span className="slot-body">
               <span className="slot-name">{item.name}</span>
-              <span className="slot-meta">{[runLabel(state, item) ?? (item.repeat ? 'Repeats' : 'Prepared'), item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+              <span className="slot-meta">{[repeats(item) ? 'Repeats' : 'Prepared', item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
             </span>
             <MoreDots />
           </button>
@@ -459,9 +443,6 @@ interface ItemSheetProps {
 function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemSheetProps) {
   const { state, dispatch } = useGame()
   const spell = state.spells.find((s) => s.id === item.spellId)
-  const step = stepOf(state, item)
-  const run = step && state.runs.find((r) => r.id === item.runId)
-  const smaller = spell?.fallback || step?.smaller
   const tiers = spell ? tiersOf(state, spell) : []
   const isToday = date === state.today
   const tomorrow = addDays(state.today, 1)
@@ -477,7 +458,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
   const fullName = fullDay ? formatDay(fullDay, state.today).replace('Tomorrow', 'tomorrow') : ''
 
   return (
-    <Sheet title={item.name} subtitle={spell?.notes || step?.how} onClose={onClose}>
+    <Sheet title={item.name} subtitle={spell?.notes} onClose={onClose}>
       {isToday && !item.ward ? (
         <button className="btn primary wide" onClick={onConcentrate}>
           Concentrate on this
@@ -499,8 +480,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
         />
       ) : null}
       <Checklist item={item} date={date} />
-      {smaller ? <p className="section-note block">Smaller version: {smaller}</p> : null}
-      {run ? <Guide plan={planFor(run)} /> : null}
+      {spell?.fallback ? <p className="section-note block">Smaller version: {spell.fallback}</p> : null}
       {tiers.length > 0 ? (
         <TierPicker
           label={isToday ? 'How much today' : 'How much tomorrow'}
@@ -552,7 +532,7 @@ function ItemSheet({ item, date, onClose, onSwap, onEdit, onConcentrate }: ItemS
             onClose()
           }}
         >
-          {item.runId || (spell && spell.repeat.length > 0) ? `Skip ${isToday ? 'today' : 'tomorrow'}` : spell ? 'Put back in Spellbook' : 'Remove'}
+          {spell && spell.repeat.length > 0 ? `Skip ${isToday ? 'today' : 'tomorrow'}` : spell ? 'Put back in Spellbook' : 'Remove'}
         </button>
       </div>
     </Sheet>

@@ -21,7 +21,7 @@ import { Debug, TestEnd } from './Debug'
 import { ChallengeProgress, Specialization } from './Challenges'
 import { FramePicker, LevelFrame, knownFrame } from './LevelFrame'
 import { Mastery } from './Mastery'
-import { Messages, type Open } from './Messages'
+import { Messages } from './Messages'
 import { ProgressGrid } from './ProgressGrid'
 import { Records } from './Records'
 import { ReportSheet } from './ReportSheet'
@@ -40,10 +40,10 @@ const done = ({ spells, cantrips, extras }: ReturnType<typeof totals>) =>
   [
     spells > 0 ? `${spells} spell${spells === 1 ? '' : 's'}` : '',
     cantrips > 0 ? `${cantrips} cantrip${cantrips === 1 ? '' : 's'}` : '',
-    extras > 0 ? `${extras} from quests` : '',
+    extras > 0 ? `${extras} extra${extras === 1 ? '' : 's'}` : '',
   ].filter(Boolean).join(' · ')
 
-export function CharacterView({ page, onPage, open }: { page: Page; onPage: (page: Page) => void; open: Open }) {
+export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Page) => void }) {
   const { state, dispatch } = useGame()
   const fileInput = useRef<HTMLInputElement>(null)
   const [resetting, setResetting] = useState(false)
@@ -115,7 +115,7 @@ export function CharacterView({ page, onPage, open }: { page: Page; onPage: (pag
         </>
       ) : null}
 
-      {page === 'messages' ? <Messages open={open} /> : null}
+      {page === 'messages' ? <Messages /> : null}
 
       {page === 'settings' ? (
         <>
