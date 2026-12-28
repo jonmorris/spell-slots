@@ -1,111 +1,80 @@
-# Roadmap: from hobby PWA to commercial product
+# Roadmap: from web app to the app stores
 
-Set on 2026-12-24: Spell Slots becomes a freemium product with user accounts on
-Cloudflare and paid subscriptions, developed to a finished state. Everything
-below that is marked *proposed* or *open* is not decided yet.
+Adopted by the owner on 2026-12-28, "for now". It replaces the plan of 2026-12-24 for a
+subscription with accounts on Cloudflare. The numbers are Claude's starting guesses.
 
-## Target shape (proposed)
+This file is public, so it leaves out the business side: prices, targets, and what is
+free or paid.
 
-- One Cloudflare Worker serving both the built app (static assets) and an API.
-- D1 for users, subscriptions and synced game data.
-- Better Auth for sign-in, running inside the Worker.
-- A hosted checkout and billing portal, with webhooks as the source of truth
-  for who is paid. Card details never touch this app.
-- The app stays local-first: it works offline and without an account. Signing
-  in adds sync.
+## The path
 
-## Free and paid
+No step after the first has started. Each one waits for the one before it.
 
-Decided on 2026-12-24:
-
-- **Free:** three base classes (Wizard, Cleric and Druid, for now).
-- **Paid:** other classes, each with its own colour scheme. Not built: the
-  first version was removed on 2026-12-25.
-- **Free account:** backs up your save, so a new phone restores it.
-- **Paid:** live sync across devices.
-- **How it is paid:** one subscription, monthly or yearly, covering sync, the
-  premium classes and the custom class.
-- **Price:** $3.99 a month or $29.99 a year.
-- **Never sold:** spell slots or XP. A purchasable slot contradicts the premise
-  (the opening of `README.md`).
-
-Still open:
-
-- Where free play stops: the free classes are "free up to a point". Leaning to
-  no cap on the game (paid adds convenience and looks), possibly a level cap.
-  To be felt out, not decided.
-- Whether long-term stats are paid too (proposed).
+1. **Test with friends.** About ten people use the web app for two weeks, to test the core
+   daily flow and whether they come back to it. Quests and campaigns are out for it. New
+   features pause meanwhile; fixes carry on. Friends message the owner directly, so a
+   public contact address can wait.
+   *Move on when* about four still use it in week two without a reminder. If fewer do,
+   fix why they stopped first.
+2. **Wrap it for iPhone and Android.** The same app inside a small native one, with saves
+   in the phone's own storage. Nothing to buy yet. Google asks new personal developer
+   accounts for a closed test with 12 testers over 14 days, so the friends can help again.
+   *Move on when* saves survive updates and restarts, and nobody hits a serious bug.
+3. **Launch in both stores.** No accounts, and no payment system of our own.
+   *Move on when* strangers, not only friends, find it worth having.
+4. **Add widgets, then a watch app,** as small native pieces inside the wrapped app.
+5. **Rebuild natively only if it is needed:** when the app has earned it, and people keep
+   complaining about speed or feel in ways the wrapped app can't fix.
 
 ## Where it launches
 
-Decided on 2026-12-25: the web first, app stores later, once people are paying.
+In the App Store and Google Play. The web app is the test version until then.
+
+Once the stores are live, the website stays, with a demo to try and links to both stores,
+and the web app stops being a full app. Before that, people using it get a way to bring
+their save along: a browser's saves don't follow someone into a store app.
+
+## Free and paid
+
+The subscription is dropped, and so is the split that went with it. What replaces them
+isn't described here.
+
+**Never sold:** spell slots or XP. A slot you can buy contradicts the premise (the opening
+of `README.md`).
+
+## Later
+
+Behind the stores, not dropped:
+
+- Accounts, backup, and sync between devices. Tickets #5 to #19 were written for the
+  subscription, so read them again before building from them.
+- Reminders. The plan in `docs/DECISIONS.md → Reminders come before accounts` assumes a
+  server. A wrapped app can schedule them on the phone, so revisit it after step 2.
+- Quests and campaigns, if the friends test shows people want them.
+- Taking payments on the web.
+- The opt-in counter of what people use.
 
 ## Exploring: progression
 
-Ideas from the owner on 2026-12-24. Two are settled since: levels give slots,
-cantrips, abilities and skill points, and there are no streaks
+The ideas from 2026-12-24 are settled: levels give slots, cantrips, abilities and skill
+points, and there are no streaks
 (`docs/DECISIONS.md → Nothing repeats, and missed days don't count`).
-
-- How fast to level, and when new slots arrive.
-
-## Phases
-
-### 0. Decide
-
-- [ ] Finish the free and paid split (above)
-- [ ] Price, billing periods, trial
-- [ ] Payment provider: merchant of record (handles sales tax and VAT for you)
-      or plain Stripe (cheaper per sale, tax is yours)
-- [ ] Name and domain, including a trademark search
-- [x] Web only at launch, or app stores too: web first
-- [ ] Target launch date
-
-### 1. Foundations
-
-- [ ] Worker project serving the current app, with a preview environment
-- [ ] D1 schema and migrations
-- [ ] Sign-up, sign-in, sign-out, account deletion
-- [ ] Transactional email for verification and reset
-
-### 2. Sync
-
-- [ ] Merge rules for two devices editing offline. The save is one JSON blob
-      today, so "last write wins" would silently lose a day.
-- [ ] Decide whether long history is a paid feature. It is all kept now
-      (`docs/DECISIONS.md → History is kept in full`)
-- [ ] First sign-in adopts the data already on the device
-- [ ] Move off the GitHub Pages address without losing saves: browser storage
-      does not follow to a new domain, so existing users need export/import or
-      an in-app handoff
-
-### 3. Payments
-
-- [ ] Checkout, billing portal, cancellation
-- [ ] Verified, idempotent webhooks
-- [ ] Entitlement checks on the server, with a grace period offline
-
-### 4. Finished product
-
-- [ ] Onboarding
-- [ ] Accessibility pass
-- [ ] Landing and pricing pages
-- [ ] Privacy policy, terms, refund policy, support address
-- [ ] Error reporting and privacy-respecting analytics
-- [ ] Backups and a tested restore
 
 ## What only the owner can do
 
-- Create or connect the Cloudflare account and the payment provider account
-  (identity and bank details).
-- Buy the domain.
+- Choose and invite the friends.
+- Approve each release to the real site.
+- Open the Apple and Google developer accounts (identity, bank details and fees).
 - Approve legal text, and get advice on it if wanted.
 
-## Before launch
+## Before the stores
 
-- **Repository visibility.** This repository is public and has no license file,
-  so the code and this plan are readable by anyone.
-- **Game vocabulary.** "Spell slot" and "cantrip" come from tabletop RPGs. The
-  5e System Reference Document is released under CC BY 4.0; check what that
-  covers and avoid Dungeons & Dragons branding.
-- **Competition.** Energy-budget planners built on spoon theory already exist.
-  The hard cap and the leveling are what to lead with.
+- **Repository visibility.** This repository is public and has no license file, so anyone
+  can read the code and this plan.
+- **Name.** It needs a trademark search.
+- **Contact.** Strangers need a way to report a problem. `src/contact.ts` is still empty.
+- **Game vocabulary.** "Spell slot" and "cantrip" come from tabletop RPGs. The 5e System
+  Reference Document is released under CC BY 4.0; check what that covers and avoid
+  Dungeons & Dragons branding.
+- **Competition.** Energy-budget planners built on spoon theory already exist. The hard cap
+  and the leveling are what to lead with.
