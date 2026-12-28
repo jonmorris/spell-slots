@@ -307,6 +307,8 @@ owner's own description.
 
 ## Going commercial
 
+*Changed 2026-12-28: no subscription, and accounts come later. See The path to the app stores.*
+
 On 2026-12-24 the owner set a new direction: a freemium product with accounts on
 Cloudflare and paid subscriptions. This reverses *No accounts, sync, or
 backend* above, which was right for a personal tool and cannot support a paid
@@ -335,7 +337,8 @@ Judgement calls made while building it:
 
 ## Answers while planning the rest of the specification (2026-12-25)
 
-- Accounts, backup and paid sync are still wanted, after the daily planner.
+- Accounts, backup and paid sync are still wanted, after the daily planner. *Changed
+  2026-12-28: see The path to the app stores.*
 - The owner will use it, and a few other people will try it without help.
 - There is no separate end-of-day review screen. Today and preparation cover it.
 - Difficulty steps are called tiers, as the specification calls them.
@@ -1708,6 +1711,9 @@ rest is `status: proposed`.
 
 ## Reminders come before accounts (2026-12-26)
 
+*Changed 2026-12-28: both wait until the app is in the stores. See The path to the app
+stores.*
+
 The owner asked for reminders people can set themselves, then chose to build them before
 user accounts. Nothing is built yet: they wait for the app's own address and the usage
 counter, whose Cloudflare setup they can share.
@@ -2044,3 +2050,25 @@ opened the same screen again.
 - **Where the character lives is said twice:** once on the first screen and in full
   under **Your data**. There is no reminder to back up, because that would nag. Settings says when
   the browser has agreed to keep the save.
+
+## The path to the app stores (2026-12-28)
+
+The owner asked for clear points at which to wrap the app for phones and at which to rebuild
+it natively, then adopted the proposed path as the roadmap "for now". The steps are in
+`docs/ROADMAP.md`. This drops the subscription in *Going commercial*, and reverses launching
+on the web first with stores later.
+
+- **Friends first.** Wrapping and store accounts cost time and money, and nobody knows yet
+  whether anyone but the owner comes back to the app. The owner wants it to test "the core
+  experience and flow and stickiness", so quests and campaigns come out first.
+- **Wrapped, not rebuilt.** A wrapped app reuses everything already built and tested, and
+  widgets and a watch app can still be added to it. A rebuild has to be earned by complaints
+  the wrapper can't fix.
+- **Stores without accounts.** Saves move from the browser, which can clear them, to the
+  phone's own storage. The stores handle payment, tax and refunds. That leaves no server to
+  run, and the owner wants as little upkeep as possible.
+- **The web app ends as a full app once the stores are live,** so there is one version to
+  look after. People using it get a way to bring their save along first.
+
+Accounts, sync, reminders and web payments move to later. The thresholds for moving on are
+Claude's guesses, for the owner to change.
