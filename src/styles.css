@@ -83,6 +83,16 @@ h1, h2, h3, b { font-weight: 500; }
   animation: rise 260ms var(--ease);
 }
 
+/* Setup fills the screen, so the buttons that move it along are in one place at the bottom. */
+.app:has(.setup) main { display: flex; flex: 1; }
+.setup { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.setup > .view { flex: 1 0 auto; padding-bottom: 16px; }
+.setup h1:focus { outline: none; }
+.setup-bar { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
+/* With large text or a short screen it would cover too much, so it only sits at the end. */
+@media (max-height: 30rem) { .setup-bar { position: static; } }
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -1269,8 +1279,8 @@ details > summary { cursor: pointer; min-height: var(--tap); padding: 12px 0; }
 .notes { position: sticky; bottom: calc(5.75rem + env(safe-area-inset-bottom)); z-index: 2; pointer-events: none; }
 /* So what is under a place kept empty can still be tapped. */
 .notes .keep:not(.unseen) > * { pointer-events: auto; }
-/* Setup has no tab bar to stay clear of. */
-.app:not(:has(.tabs)) .notes { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+/* Setup has its own buttons there instead of the tab bar. */
+.app:not(:has(.tabs)) .notes { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 /* With large text or a short screen it would cover too much, so it only sits at the end. */
 @media (max-height: 30rem) { .notes { position: static; } }
 /* As tall with a short line as a long one, because one can follow another. */
@@ -1364,7 +1374,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 :is(.slot-drop, button.slot):hover .slot-more { background: rgba(230, 222, 255, 0.16); }
 
 .day-head + .pick-list { margin-top: 16px; }
-.sheet-actions.pinned { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+.btn + .pick-list { margin-top: 12px; }
 .pick-search { width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--control); border: 1px solid var(--edge); background: var(--surface-2); }
 .pick-search::placeholder { color: var(--muted); }
 .pick-search:focus { outline: none; border-color: var(--gold); }
