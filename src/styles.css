@@ -1393,7 +1393,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .pick-name { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .pick-row .section-note, .book-open .section-note { display: block; }
 .pick-row[aria-pressed='true'] .section-note { color: #b9aee0; }
-.pick-mark { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--edge); color: var(--muted); }
+.pick-mark { display: grid; place-items: center; flex: none; width: max(24px, 1.5rem); height: max(24px, 1.5rem); border-radius: 50%; border: 2px solid var(--edge); color: var(--muted); }
 .pick-row[aria-pressed='true'] .pick-mark { border-color: var(--tier-2); background: var(--tier-2); color: var(--bg-deep); }
 .pick-mark svg { width: 14px; height: 14px; stroke-width: 3; }
 .pick-new { background: var(--surface-2); margin-top: 8px; }
