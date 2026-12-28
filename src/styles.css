@@ -83,6 +83,21 @@ h1, h2, h3, b { font-weight: 500; }
   animation: rise 260ms var(--ease);
 }
 
+/* Setup fills the screen, so the buttons that move it along are in one place at the bottom. */
+.app:has(.setup) main { display: flex; flex: 1; }
+.setup { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.setup > .view { flex: 1 0 auto; padding-bottom: 24px; }
+/* The Skill tree takes whatever room is left. */
+.setup > .view:has(> .peek) { display: flex; flex-direction: column; }
+.setup .peek { flex: 1 1 0; min-height: 14rem; max-height: none; }
+.setup h1:focus { outline: none; }
+.setup-bar { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+/* A list goes on under the bar, so it fades there instead of being cut. */
+.setup-bar::before { content: ''; position: absolute; inset: -24px 0 auto; height: 24px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
+/* With large text or a short screen it would cover too much, so it only sits at the end. */
+@media (max-height: 30rem) { .setup-bar { position: static; } .setup-bar::before { display: none; } }
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -1269,8 +1284,8 @@ details > summary { cursor: pointer; min-height: var(--tap); padding: 12px 0; }
 .notes { position: sticky; bottom: calc(5.75rem + env(safe-area-inset-bottom)); z-index: 2; pointer-events: none; }
 /* So what is under a place kept empty can still be tapped. */
 .notes .keep:not(.unseen) > * { pointer-events: auto; }
-/* Setup has no tab bar to stay clear of. */
-.app:not(:has(.tabs)) .notes { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+/* Setup has its own buttons there instead of the tab bar. */
+.app:not(:has(.tabs)) .notes { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 /* With large text or a short screen it would cover too much, so it only sits at the end. */
 @media (max-height: 30rem) { .notes { position: static; } }
 /* As tall with a short line as a long one, because one can follow another. */
@@ -1364,7 +1379,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 :is(.slot-drop, button.slot):hover .slot-more { background: rgba(230, 222, 255, 0.16); }
 
 .day-head + .pick-list { margin-top: 16px; }
-.sheet-actions.pinned { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+.btn + .pick-list { margin-top: 12px; }
 .pick-search { width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--control); border: 1px solid var(--edge); background: var(--surface-2); }
 .pick-search::placeholder { color: var(--muted); }
 .pick-search:focus { outline: none; border-color: var(--gold); }
@@ -1378,7 +1393,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .pick-name { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .pick-row .section-note, .book-open .section-note { display: block; }
 .pick-row[aria-pressed='true'] .section-note { color: #b9aee0; }
-.pick-mark { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--edge); color: var(--muted); }
+.pick-mark { display: grid; place-items: center; flex: none; width: max(24px, 1.5rem); height: max(24px, 1.5rem); border-radius: 50%; border: 2px solid var(--edge); color: var(--muted); }
 .pick-row[aria-pressed='true'] .pick-mark { border-color: var(--tier-2); background: var(--tier-2); color: var(--bg-deep); }
 .pick-mark svg { width: 14px; height: 14px; stroke-width: 3; }
 .pick-new { background: var(--surface-2); margin-top: 8px; }
