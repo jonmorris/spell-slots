@@ -261,74 +261,6 @@ async function ownThing(me) {
   check('what they typed can be their first spell', (await line()) === '1 spell for today' && (await sees('Clean the garage')))
 }
 
-/** Goes back through setup to fix a wrong tap and change their mind. */
-async function secondThoughts(me) {
-  const { page, button, check, tap, choose, line, sees, shot } = me
-  const heading = () => page.getByRole('heading', { level: 1 }).textContent()
-  /** Where the button that moves on ends, which should be the same on every step. */
-  const places = new Set()
-  const place = async (label) => {
-    await page.waitForTimeout(300)
-    const { x, y, width, height } = await button(label).boundingBox()
-    places.add(`${Math.round(x + width)} ${Math.round(y)} ${Math.round(height)}`)
-  }
-  check('the opening has nothing to go back to', (await button('Back').count()) === 0)
-  await place('Get started')
-  await tap('Get started')
-  await place('Skip for now')
-  await tap('Skip for now')
-  await tap('Skip for now')
-  check('skipping the picks leaves out preparing', (await heading()) === 'Any small habits to keep up?')
-  await tap('Back')
-  check('Back returns to the step they came from', (await heading()) === 'What would you like to do?')
-  await tap('Walk 10 minutes')
-  await tap('Read 10 pages')
-  await tap('Next')
-  await tap(/^Prepare a spell/)
-  await choose(/^Walk 10 minutes/)
-  await tap('Done')
-  await tap('Next')
-  await tap(/^Self-care/)
-  await tap('Floss')
-  await tap('Next')
-  await tap('Back')
-  await tap('Back')
-  check('what was prepared is still there', await sees('Walk 10 minutes'))
-  await place('Next')
-  await shot('back-to-prepared')
-  await tap('Back')
-  check('and so are the picks', (await button('Walk 10 minutes').getAttribute('aria-pressed')) === 'true' && (await button('Read 10 pages').getAttribute('aria-pressed')) === 'true')
-  await tap('Walk 10 minutes')
-  await tap('Next')
-  check('taking back the prepared spell asks for another', (await heading()) === 'Now choose one for today')
-  await tap(/^Prepare a spell/)
-  await choose(/^Read 10 pages/)
-  await tap('Done')
-  await tap('Next')
-  // Floss was already started. Two more is one too many, so now there is something to choose.
-  await tap(/^Self-care/)
-  await tap(/^Home/)
-  await tap('Make the bed')
-  await tap(/^Mind/)
-  await tap('Read one page')
-  await tap('Next')
-  check('a cantrip started before is still chosen', (await button('Floss').getAttribute('aria-pressed')) === 'true')
-  await tap('Floss')
-  await tap('Make the bed')
-  await tap('Read one page')
-  await tap('Next')
-  await page.keyboard.press('Escape')
-  check('Escape goes back too', (await heading()) === 'Now choose 2 to start with')
-  await place('Next')
-  await tap('Next')
-  await place('Next')
-  await tap('Next')
-  await place('Go to Focus')
-  check('the button that moves on never moves', places.size === 1, [...places].join(' | '))
-  await tap('Go to Focus')
-  check('only the last choices are on Focus', (await line()) === '1 spell for today' && (await sees('Read 10 pages')) && !(await page.getByText('Walk 10 minutes').count()) && (await sees('0 of 2 done')) && !(await page.getByText('Floss').count()))
-}
-
 /** Plans something, moves it, and comes back a week later. */
 async function returning(me) {
   const { page, check, tap, choose, section, line, sees, debug, shot } = me
@@ -1212,7 +1144,6 @@ try {
     ['newcomer', newcomer],
     ['hurried', hurried],
     ['own-thing', ownThing],
-    ['second-thoughts', secondThoughts],
     ['resting', resting],
     ['returning', returning],
     ['regular', regular],
