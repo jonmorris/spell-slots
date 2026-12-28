@@ -76,11 +76,12 @@ export const ABILITIES: Ability[] = [
     about: 'Show off a spell you’ve mastered on this screen, with an emblem of its own. It uses a slot like any other.',
   },
   {
+    // Campaigns came with this level too, until they were taken out. Saves know it by this id.
     id: 'campaigns',
     level: 19,
-    name: 'Advanced mastery',
+    name: 'Book mastery',
     intro: 'Some mages know whole books by heart.',
-    about: 'See how much of each book and collection you’ve mastered.',
+    about: 'See how many spells you’ve mastered in each book on the Skill tree, and in each of your collections.',
   },
   {
     id: 'archmage',

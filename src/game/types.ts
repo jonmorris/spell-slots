@@ -295,6 +295,7 @@ export interface CampaignRun {
 export interface Message {
   id: string
   on: string
+  /** Kept from when a tip could still be open. Nothing reads it. */
   closed: boolean
 }
 

@@ -42,7 +42,7 @@ export interface Level {
 }
 
 /* Filling every slot, half of them with spells that move up a tier when they can, casting
-   every cantrip as often as it pays, preparing for tomorrow and finishing every day reaches level 20 in about 180 days. cantrips.test.ts holds these totals to that. */
+   every cantrip as often as it pays, preparing for tomorrow and finishing every day reaches level 20 in about 175 days. cantrips.test.ts holds these totals to that. */
 // [level, slots, known cantrips, total XP]
 const ROWS: [number, number, number, number][] = [
   [1, 1, 2, 0], [2, 2, 2, 30], [3, 3, 2, 80], [4, 3, 3, 200], [5, 4, 3, 420],

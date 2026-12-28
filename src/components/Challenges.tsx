@@ -83,6 +83,7 @@ export function Challenges() {
       <div className="section-head">
         <h2 className="section-title">Challenges</h2>
       </div>
+      {running.length === 0 ? <p className="section-note">Aim for a number of casts, at your own pace.</p> : null}
       {running.map((run) => (
         <div className="book-row" key={run.id}>
           <div className="book-open">

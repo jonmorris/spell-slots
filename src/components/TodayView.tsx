@@ -35,10 +35,13 @@ import { WardsToMark } from './WardsToMark'
 const ready = (item: Item) =>
   item.checklist ? `${item.checklist.filter((t) => t.done).length} of ${item.checklist.length} ready` : null
 
+/** Whether its own repeat put it there. A past campaign marked what it prepared the same way. */
+const repeats = (item: Item) => item.repeat && !item.runId
+
 /** What a prepared spell is up to, in a word. */
 const status = (item: Item, focused: boolean, signature: boolean, hinted: boolean) => {
   if (item.done) return `${signature ? 'Signature ' : ''}${item.ward ? 'held' : 'cast'}`.replace(/^./, (c) => c.toUpperCase())
-  return focused && !hinted ? 'Concentrating' : item.repeat && !item.runId ? 'Repeats' : item.ward || hinted ? null : 'Prepared'
+  return focused && !hinted ? 'Concentrating' : repeats(item) ? 'Repeats' : item.ward || hinted ? null : 'Prepared'
 }
 
 /** The heading: an open book, then what is planned, then a count, then permission to stop. */
@@ -140,29 +143,29 @@ export function TodayView({ day: shown, onDay, openCantrips }: TodayViewProps) {
 
   /** What needs no slot. */
   const small = (
-      <section className="section" data-tier="0">
-        {resting ? null : foldable ? (
-          <h2>
-            <button className="section-head section-fold" aria-expanded={!folded} onClick={() => dispatch({ type: 'setFoldCantrips', value: !folded })}>
-              <span className="section-title">Cantrips</span>
-              <span className="section-note">{cantripsDone} of {day.cantrips.length} done</span>
-              <ChevronDownIcon />
-            </button>
-          </h2>
-        ) : (
-          <div className="section-head">
-            <h2 className="section-title">Cantrips</h2>
-          </div>
-        )}
-        {folded ? null : day.cantrips.map((c) => (
-          <CantripRow cantrip={c} key={c.cantripId} />
-        ))}
-        {!folded && knownCantrips(state).length < cantripLimit(state) ? (
-          <button className="btn ghost small" onClick={openCantrips}>
-            Choose cantrips
+    <section className="section" data-tier="0">
+      {resting ? null : foldable ? (
+        <h2>
+          <button className="section-head section-fold" aria-expanded={!folded} onClick={() => dispatch({ type: 'setFoldCantrips', value: !folded })}>
+            <span className="section-title">Cantrips</span>
+            <span className="section-note">{cantripsDone} of {day.cantrips.length} done</span>
+            <ChevronDownIcon />
           </button>
-        ) : null}
-      </section>
+        </h2>
+      ) : (
+        <div className="section-head">
+          <h2 className="section-title">Cantrips</h2>
+        </div>
+      )}
+      {folded ? null : day.cantrips.map((c) => (
+        <CantripRow cantrip={c} key={c.cantripId} />
+      ))}
+      {!folded && knownCantrips(state).length < cantripLimit(state) ? (
+        <button className={`btn ghost small${day.cantrips.length > 0 ? ' gap-top' : ''}`} onClick={openCantrips}>
+          Choose cantrips
+        </button>
+      ) : null}
+    </section>
   )
 
   if (focusing && focus) return <ConcentrationView item={focus} onBack={() => setFocusing(false)} onCast={() => cast(focus)} />
@@ -410,7 +413,7 @@ function Tomorrow({ date, onPrepare, onManage }: { date: string; onPrepare: () =
             <Orb state="ready" ward={item.ward} />
             <span className="slot-body">
               <span className="slot-name">{item.name}</span>
-              <span className="slot-meta">{[item.repeat && !item.runId ? 'Repeats' : 'Prepared', item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
+              <span className="slot-meta">{[repeats(item) ? 'Repeats' : 'Prepared', item.ward ? 'Ward' : null, item.target, ready(item), item.cue].filter(Boolean).join(' · ')}</span>
             </span>
             <MoreDots />
           </button>

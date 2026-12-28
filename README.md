@@ -122,7 +122,7 @@ mastery reviews wait there, with a dot on its tab.
 | 13 | Legendary challenges: long, with milestones and no deadline |
 | 16 | Collections: group spells and cantrips any way you like |
 | 18 | Signature spell: feature a mastered spell with its own emblem |
-| 19 | Advanced mastery: how much of each book and collection you've mastered |
+| 19 | Book mastery: how many spells you've mastered in each book and collection |
 | 20 | Archmage record: when you began, days with a spell cast, different activities and longest run of weeks |
 
 ## The website and the app

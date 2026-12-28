@@ -14,7 +14,7 @@ const ORIGIN = `${SITE}app/`
 const CHROMIUM = [process.env.CHROMIUM_PATH].find((p) => p && existsSync(p))
 const KEY = 'spell-slots/v2'
 
-/** Longer than anything that goes by itself: such as "Hold to cast". */
+/** Longer than anything that goes by itself, such as "Hold to cast". */
 const WATCH = 3000
 
 const results = []
@@ -224,6 +224,13 @@ const RUNS = [
     await section('Spellbook')
     await still('preparing one for tomorrow', 'Prepare Fix the bike for tomorrow')
     await still('filling tomorrow', 'Prepare Plan the week for tomorrow')
+  }],
+  ['a challenge', save({ level: 13, abilities: { challenges: 'on' } }), async ({ page, still, section, tap }) => {
+    await section('Spellbook')
+    await tap('New challenge')
+    await tap(/^Start Fifty/)
+    await still('starting one', /^Call the dentist/)
+    await page.getByRole('button', { name: /^Leave Fifty/ }).waitFor()
   }],
   ['cantrips done today', save({ ...cantrips('floss', 'bed'), today: { cantrips: [{ cantripId: 'floss', name: 'Floss', done: true, doneAt: 1 }] } }), async ({ flips, section, tap }) => {
     await section('Spellbook')

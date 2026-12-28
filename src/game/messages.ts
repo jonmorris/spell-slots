@@ -15,8 +15,8 @@ export type MessageAction =
 export const NEWS: { id: string; on: string; title: string; text: string }[] = [
   {
     id: 'news-messages', on: '2026-12-27',
-    title: 'Closed something too soon? It’s here',
-    text: 'From now on, milestones stay on this page after you close them. Your level ups and anything new in the app are here too.',
+    title: 'Milestones you close are kept here now',
+    text: 'Go back to one whenever you like. Your level ups and anything new in the app are here too.',
   },
 ]
 

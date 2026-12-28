@@ -19,7 +19,7 @@ export function Messages() {
 
   return (
     <section className="section" aria-label="Messages">
-      {list.length === 0 ? <p className="empty-note">Nothing yet. Milestones and level ups are kept here once you’ve seen them.</p> : null}
+      {list.length === 0 ? <p className="empty-note">Nothing yet. Your level ups are kept here, and milestones such as your 10th spell.</p> : null}
       {list.map((m) => (
         <button className="message" aria-haspopup="dialog" onClick={() => setOpenId(m.id)} key={m.id}>
           <span>

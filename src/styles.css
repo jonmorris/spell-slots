@@ -744,11 +744,9 @@ h1, h2, h3, b { font-weight: 500; }
 .message small { display: block; font-size: 0.8125rem; color: var(--muted); }
 .message svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .message-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
-.cantrip:has(> div.cantrip-main):hover { background: none; }
 .sheet > .section-note:not(:empty) { margin-top: 12px; }
 /* A line for what is missing, with its room kept, so the button under a finger stays there. */
 .sheet > .section-note[role='status'] { min-height: 1.25rem; margin-top: 12px; }
-.cantrip-box.picked { background: var(--cantrip); border-color: var(--cantrip); }
 .book-open.with-chevron { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .with-chevron > svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
 
@@ -1218,6 +1216,8 @@ a.btn { text-decoration: none; }
  * ------------------------------------------------------------------ */
 .block { display: block; margin: 8px 0; }
 .gap-top { margin-top: 16px; }
+/* As far from what is above as a section is, because it is about the whole day. */
+.rest-button { margin-top: 32px; }
 .grow { flex: 1; }
 .scrim.centered { align-items: center; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }

@@ -795,7 +795,7 @@ function moveUp(state: GameState, catalogId: string): { state: GameState; place:
     const easier = getDay(s, date).items.find((i) => s.spells.some((x) => x.id === i.spellId && x.catalogId === below))
     const swapped = easier ? apply(s, { type: 'swap', date, itemId: easier.id, spellId: spell.id }) : s
     if (!easier || swapped === s) return s
-    const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue, repeat: easier.repeat } : i))
+    const items = getDay(swapped, date).items.map((i) => (i.spellId === spell.id ? { ...i, cue: i.cue || easier.cue, repeat: easier.runId ? undefined : easier.repeat } : i))
     return putDay(swapped, { ...getDay(swapped, date), items })
   }
   // Nothing is put on a rest day, but the swap is there if the rest is undone.

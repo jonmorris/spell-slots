@@ -66,3 +66,14 @@ it('keeps the names of past quests and campaigns on the Progress grid', () => {
   const rows = progressGrid(open(1), 12).groups.map((g) => [g.id, g.rows.map((r) => r.name)])
   expect(rows).toEqual([['own', ['Kitchen reset']], ['quests', ['Trip', 'Side quests']]])
 })
+
+it('does not call a spell a repeat because a month had prepared the easier one', () => {
+  let s = reducer(before(), { type: 'debugEarnTier' })
+  const { catalogId } = s.earned[0]
+  const easy = s.spells[s.spells.length - 1]
+  const tomorrow = addDays(TODAY, 1)
+  s = { ...s, days: { ...s.days, [tomorrow]: { date: tomorrow, cantrips: [], extras: [], items: [item('month', { spellId: easy.id, name: easy.name, repeat: true, runId: 'month' })] } } }
+  s = reducer(s, { type: 'moveUp', catalogId })
+  const hard = s.spells.find((x) => x.catalogId === catalogId)!
+  expect(getDay(s, tomorrow).items.map((i) => [i.spellId, Boolean(i.repeat)])).toEqual([[hard.id, false]])
+})

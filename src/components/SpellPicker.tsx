@@ -1,9 +1,8 @@
-import { useState } from 'react'
 import { targetLabel } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
 import { Sheet } from '../ui/Sheet'
-import { PickList, unsaved } from './PickList'
+import { PickList } from './PickList'
 
 interface SpellPickerProps {
   title: string
@@ -12,14 +11,11 @@ interface SpellPickerProps {
   picked: string[]
   onPick: (id: string) => void
   onClose: () => void
-  onCreate?: (name: string) => void
 }
 
 /** Chooses from saved spells, for anything that isn't preparing a day. */
-export function SpellPicker({ title, subtitle, spells, picked, onPick, onClose, onCreate }: SpellPickerProps) {
+export function SpellPicker({ title, subtitle, spells, picked, onPick, onClose }: SpellPickerProps) {
   const { state } = useGame()
-  const [adding, setAdding] = useState(false)
-  const [text, setText] = useState('')
   const groups = [
     {
       rows: spells.map((s) => ({
@@ -32,17 +28,6 @@ export function SpellPicker({ title, subtitle, spells, picked, onPick, onClose, 
     },
   ]
 
-  const create = (name: string) => {
-    onCreate?.(name)
-    setAdding(false)
-  }
-
-  const done = () => {
-    const name = adding ? unsaved(text, groups) : null
-    if (name) create(name)
-    onClose()
-  }
-
   return (
     <Sheet
       title={title}
@@ -50,16 +35,11 @@ export function SpellPicker({ title, subtitle, spells, picked, onPick, onClose, 
       onClose={onClose}
       footer={
         <div className="sheet-actions">
-          {onCreate ? <button className="btn" onClick={() => setAdding(!adding)}>{adding ? 'Back to list' : 'New spell'}</button> : null}
-          <button className="btn primary grow" onClick={done}>Done</button>
+          <button className="btn primary grow" onClick={onClose}>Done</button>
         </div>
       }
     >
-      <PickList
-        label={onCreate ? 'Name your new spell' : 'Find a spell'}
-        groups={groups}
-        create={onCreate ? { open: adding, text, onText: setText, label: (name) => `Add “${name}”`, onCreate: create } : undefined}
-      />
+      <PickList label="Find a spell" groups={groups} />
     </Sheet>
   )
 }

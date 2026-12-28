@@ -1004,7 +1004,8 @@ board, the level 19 campaigns, and the tips, which were all about these.
   tests and fit every later change, which is the work this was meant to save.
 - **Nobody loses anything.** A save keeps its quests and campaigns, unseen, and a backup includes
   them. XP, history, accomplishments and names on the Progress grid stay. What a campaign had
-  already prepared for today or tomorrow can still be cast. After that it prepares nothing.
+  already prepared for today or tomorrow can still be cast. After that it prepares nothing, and one
+  that was under way ends there, without the XP for finishing.
   `src/game/kept.test.ts` opens such a save.
 - **To bring them back,** start from commit `fe134c1`, the last one with all of it in. Reverting the
   change that took them out works while little has been built on top. Saved quests and campaigns
@@ -1012,7 +1013,7 @@ board, the level 19 campaigns, and the tips, which were all about these.
   their names for something else.
 - **Challenges moved to the bottom of Spells**, and the Quests page went. One section was too
   little for a page.
-- **Level 19 is now Advanced mastery.** Mastery across books and collections was already part of
+- **Level 19 is now Book mastery.** Mastery across books and collections was already part of
   that level. It is the thinnest reward on the list, so it is the first place for a new idea.
 - **Leveling is a little slower,** because quests gave XP. Doing everything reaches level 20 in 182
   days instead of 164, and two days out of three takes 272 instead of 244. Both are inside the
