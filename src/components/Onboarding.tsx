@@ -274,24 +274,26 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               <p className="day-sub">The rest stay in your spellbook, and you can swap them in whenever you like.</p>
             </div>
             <CantripsOnFocus names={started.map((c) => c.name)} from={habits.map((c) => c.name)} limit={limit} />
-            <PickList
-              label="Find a cantrip"
-              groups={[
-                {
-                  title: 'Your cantrips',
-                  rows: habits.map((c) => {
-                    const on = isKnown(c.id)
-                    return {
-                      id: c.id,
-                      name: c.name,
-                      on,
-                      disabled: !on && known.length >= limit,
-                      onPick: () => dispatch({ type: on ? 'unenroll' : 'enroll', cantripId: c.id }),
-                    }
-                  }),
-                },
-              ]}
-            />
+            <section className="sample">
+              <h2 className="section-title">Your cantrips</h2>
+              <PickList
+                label="Find a cantrip"
+                groups={[
+                  {
+                    rows: habits.map((c) => {
+                      const on = isKnown(c.id)
+                      return {
+                        id: c.id,
+                        name: c.name,
+                        on,
+                        disabled: !on && known.length >= limit,
+                        onPick: () => dispatch({ type: on ? 'unenroll' : 'enroll', cantripId: c.id }),
+                      }
+                    }),
+                  },
+                ]}
+              />
+            </section>
             <CantripAnswers />
           </>
         ) : null}
