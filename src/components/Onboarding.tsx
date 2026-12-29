@@ -1,19 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CANTRIP_GROUPS, CANTRIPS, FIRST_SPELLS } from '../game/catalog'
 import { cantripLimit, getDay, knownCantrips, newId } from '../game/state'
-import type { Item } from '../game/types'
 import { useGame } from '../store'
 import { useBack } from '../ui/useBack'
 import { CantripTally } from './CantripRow'
 import { CastButton, HoldOffer } from './CastButton'
-import { Orb } from './Orb'
 import { PickList, unsaved } from './PickList'
-import { PrepareSheet } from './PrepareSheet'
+import { CantripAnswers, CantripsOnFocus, FirstPrepare, SampleDay, SampleList, practice } from './SetupLessons'
 import { SpellbookView } from './SpellbookView'
-import { XpRules } from './XpLog'
 
-/** For trying each kind during setup. None of it is saved, uses a slot or gives XP. */
-const practice = (name: string, ward?: true): Item => ({ id: name, spellId: name, name, ward, cue: '', target: null, tier: null, done: false, doneAt: null })
 const PRACTICE_SPELL = practice('Take one slow breath')
 const PRACTICE_WARD = practice('No social media', true)
 const PRACTICE_CANTRIP = { id: 'water', name: 'Drink a glass of water', limit: 8 }
@@ -35,7 +30,6 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const setStep = (next: Step) => setPath([...path, next])
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
-  const [preparing, setPreparing] = useState(false)
   const [tried, setTried] = useState({ spell: false, ward: false, cantrip: 0 })
   /** Practice taps that should have been held. */
   const [shorts, setShorts] = useState(0)
@@ -47,7 +41,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
   const isKnown = (id: string) => known.some((e) => e.cantripId === id)
   const habits = CANTRIPS.filter((c) => state.savedCantrips.includes(c.id))
   const own = state.spells.filter((s) => !s.catalogId)
-  const waiting = state.spells.filter((s) => s.id !== first?.spellId).length
+  const started = habits.filter((c) => isKnown(c.id))
 
   const choices = [
     {
@@ -128,29 +122,20 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               <div className="day-date">Spell Slots</div>
               <h1 className="day-line" tabIndex={-1}>Even wizards run out of spells</h1>
               <p className="day-sub">
-                This is a daily planner with a limit. You get a few slots a day. Put one thing that matters in each, and
-                leave the rest for another day.
+                This is a daily planner with a limit: a few slots a day, and one thing in each. Here’s a sample
+                list. Tap the one that matters most today.
               </p>
             </div>
-            <div className="first-slots" data-tier="2" role="img" aria-label="1 slot open, 5 more to earn">
-              <Orb state="ready" />
-              <span className="orb is-locked" />
-              <span className="orb is-locked" />
-              <span className="orb is-locked" />
-              <span className="orb is-locked" />
-              <span className="orb is-locked" />
+            <SampleList />
+            <p className="day-sub">
+              You start with 1 slot a day. Doing what you planned earns you more, up to 6.
+            </p>
+            <div className="foot">
+              <p className="section-note">
+                No account needed. What you add is saved in this browser, on this device, and you can back it up in Settings.
+              </p>
+              <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
             </div>
-            <p className="day-sub">
-              You start with one slot. Doing what you planned earns XP, and leveling up gets you more slots, up to six.
-            </p>
-            <p className="day-sub">
-              You never have to fill them all. Finish everything you planned for the day, even if it’s one thing, and you
-              get bonus XP.
-            </p>
-            <p className="section-note gap-top">
-              No account needed. What you add is saved in this browser, on this device, and you can back it up in Settings.
-            </p>
-            <a className="page-link" href={`${import.meta.env.BASE_URL}privacy`}>Privacy</a>
           </>
         ) : null}
 
@@ -239,42 +224,12 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
         {step === 'prepare' ? (
           <>
             <div className="day-head">
-              <h1 className="day-line" tabIndex={-1}>{first ? 'You’ve prepared your first spell' : 'Now choose one for today'}</h1>
+              <h1 className="day-line" tabIndex={-1}>Now choose one for today</h1>
               <p className="day-sub">
-                {first
-                  ? 'It’s in today’s slot. You’ll find it on the Focus tab.'
-                  : 'Everything you picked is now a spell in your spellbook. You have one slot, so prepare one for today. Tomorrow you can choose another.'}
+                Everything you picked is now a spell in your spellbook. Tap the one you want in today’s slot.
               </p>
             </div>
-            {first ? (
-              <div className="slot filled gap-top" data-tier="2">
-                <Orb state="ready" />
-                <span className="slot-body">
-                  <span className="slot-name">{first.name}</span>
-                  <span className="slot-meta">{['Prepared', first.target].filter(Boolean).join(' · ')}</span>
-                </span>
-              </div>
-            ) : (
-              <button className="slot empty gap-top" onClick={() => setPreparing(true)}>
-                <span className="orb is-empty" aria-hidden="true">+</span>
-                <span className="slot-body">
-                  <span className="slot-name">Prepare a spell</span>
-                  <span className="slot-meta">1 slot free</span>
-                </span>
-              </button>
-            )}
-            {first && waiting > 0 ? (
-              <p className="day-sub">
-                {waiting === 1 ? 'The other one is' : `The other ${waiting} are`} in your spellbook. You can switch any day, and you
-                won’t lose anything.
-              </p>
-            ) : null}
-            {first ? (
-              <button className="btn wide gap-top" onClick={() => setPreparing(true)}>
-                Change
-              </button>
-            ) : null}
-            {preparing ? <PrepareSheet date={state.today} ownOnly onClose={() => setPreparing(false)} /> : null}
+            <FirstPrepare />
           </>
         ) : null}
 
@@ -316,27 +271,30 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <>
             <div className="day-head">
               <h1 className="day-line" tabIndex={-1}>Now choose {limit} to start with</h1>
-              <p className="day-sub">
-                The rest stay in your spellbook. You can swap them whenever you like, and you won’t lose anything.
-              </p>
+              <p className="day-sub">The rest stay in your spellbook, and you can swap them in whenever you like.</p>
             </div>
-            <PickList
-              label="Find a cantrip"
-              groups={[
-                {
-                  rows: habits.map((c) => {
-                    const on = isKnown(c.id)
-                    return {
-                      id: c.id,
-                      name: c.name,
-                      on,
-                      disabled: !on && known.length >= limit,
-                      onPick: () => dispatch({ type: on ? 'unenroll' : 'enroll', cantripId: c.id }),
-                    }
-                  }),
-                },
-              ]}
-            />
+            <CantripsOnFocus names={started.map((c) => c.name)} from={habits.map((c) => c.name)} limit={limit} />
+            <section className="sample">
+              <h2 className="section-title">Your cantrips</h2>
+              <PickList
+                label="Find a cantrip"
+                groups={[
+                  {
+                    rows: habits.map((c) => {
+                      const on = isKnown(c.id)
+                      return {
+                        id: c.id,
+                        name: c.name,
+                        on,
+                        disabled: !on && known.length >= limit,
+                        onPick: () => dispatch({ type: on ? 'unenroll' : 'enroll', cantripId: c.id }),
+                      }
+                    }),
+                  },
+                ]}
+              />
+            </section>
+            <CantripAnswers />
           </>
         ) : null}
 
@@ -361,10 +319,14 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
         {step === 'xp' ? (
           <>
             <div className="day-head">
-              <h1 className="day-line" tabIndex={-1}>What earns XP</h1>
-              <p className="day-sub">Tap the bar at the top of any screen to see this again.</p>
+              <h1 className="day-line" tabIndex={-1}>What a day is worth</h1>
+              <p className="day-sub">
+                What you do earns XP, and XP gets you to the next level. Try it: {press} the spell, then tap a cantrip. This
+                is only practice.
+              </p>
             </div>
-            <XpRules />
+            <SampleDay spell={first?.name ?? 'Walk 10 minutes'} cantrips={started.length > 0 ? started : [PRACTICE_CANTRIP]} />
+            <p className="section-note gap-top">After setup, tap the bar at the top of any screen to see everything that earns XP.</p>
           </>
         ) : null}
       </div>

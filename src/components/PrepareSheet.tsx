@@ -18,8 +18,6 @@ interface PrepareSheetProps {
   date: string
   /** Choosing something takes this one's place, and closes the sheet. */
   replacing?: Item
-  /** Leaves out the starter books, for when the player has just been through them. */
-  ownOnly?: boolean
   onClose: () => void
 }
 
@@ -31,7 +29,7 @@ export const dayName = (from: string, today: string) =>
 const FEW = 6
 
 /** Fills a day's slots. Everything stays where it is when it is ticked. */
-export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheetProps) {
+export function PrepareSheet({ date, replacing, onClose }: PrepareSheetProps) {
   const { state, dispatch } = useGame()
   const items = getDay(state, date).items
   const free = freeSlots(state, date)
@@ -135,7 +133,7 @@ export function PrepareSheet({ date, replacing, ownOnly, onClose }: PrepareSheet
         ]),
     // One branch at a time, since the whole tree is too long to scan.
     ...BOOKS.map((branch): PickGroup => {
-      const rows = ownOnly ? [] : books.filter((b) => branchOf(b.id) === branch)
+      const rows = books.filter((b) => branchOf(b.id) === branch)
       return { heading: 'Add from the skill tree', title: branch.name, rows, folded: true, ...(branch.ward ? { note: count(rows.length, 'ward') } : {}) }
     }),
   ]

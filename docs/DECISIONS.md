@@ -734,7 +734,8 @@ is still a proposal:
   comes before picking so that people who skip picking see it too.
 - **The skill tree is the real screen**, faded and not tappable, so there is no picture to
   redo when it changes.
-- **The XP list is the one in the XP log**, so the two can't disagree.
+- **The XP list is the one in the XP log**, so the two can't disagree. Since 2026-12-29 a practice
+  day takes its place: see *Setup teaches by doing*.
 
 Setup is now seven screens, or eight for someone who picks more cantrips than they have
 places for, so its length is the thing to watch. The opening
@@ -756,6 +757,23 @@ your mind or you misclick", and for Next to stay in one place. How it is done is
 - **"Add your own" moved to the top of the list**, beside the box it opens, so the bar holds only
   Back and Next. While the box is open it says Cancel, since "Back to list" next to Back would be
   two kinds of back.
+
+### Setup teaches by doing
+
+The owner wanted the empty part of each setup screen used "for onboarding content", and turned
+down drawn scenes that only filled it. They saw pictures of four screens and said "ok release that
+version" on 2026-12-29. They chose the screens. The details below are Claude's:
+
+- **The opening has a sample list and one slot.** Choosing one thing shows the idea that two
+  paragraphs used to explain. The first line still says what the app is, and the button that moves
+  on is always ready, so nobody has to try it.
+- **The first spell is chosen on the page**, with what happens next under it. It used to open the
+  Prepare pop-up, which hid the slot being filled. People meet the pop-up on Focus instead.
+- **Cantrips show as they will on Focus** while they are being chosen.
+- **XP is a practice run of their own first day**, with the real buttons, so a spell is held and
+  not only tapped. The amounts come from `config.ts`. It leaves out the bonus for every third day,
+  planning tomorrow, and that a cantrip can earn more than once. The XP log has all of it.
+- **No screens were added**, and nothing tried here is saved, apart from the real choices.
 
 ## Side quests
 

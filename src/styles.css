@@ -427,18 +427,43 @@ html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
 
 .orb.is-locked { border: 2px dashed var(--edge); }
 
-.first-slots {
-  display: flex;
-  gap: 12px;
-  margin: 32px 0 24px;
-}
-
 /* Setup: the three kinds of thing to do, each with one to try, and a look at the skill tree. */
 .kind { margin-top: 20px; }
 .kind h2 { font-size: 1rem; }
 .kind p { margin: 2px 0 8px; font-size: 0.875rem; color: var(--muted); }
 .peek { max-height: min(380px, 49vh); overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
 .peek .view { animation: none; }
+
+/* Setup: things to try. See SetupLessons.tsx. */
+.setup > .view:has(> .foot) { display: flex; flex-direction: column; }
+.setup .foot { margin-top: auto; padding-top: 24px; }
+.slot.still:active { transform: none; }
+.sample { margin-top: 24px; }
+.sample .pick-list, .sample .pick-group { margin-top: 0; }
+.sample.chosen .pick-row:not([aria-pressed='true']) .pick-name { color: var(--muted); }
+.answers { margin-top: 24px; }
+.answers dl { margin: 8px 0 0; }
+.answers dl > div { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 0.875rem; }
+.answers dt { flex: 0 0 5.8em; }
+.answers dd { flex: 1 1 11em; margin: 0; color: var(--muted); }
+.on-focus { margin-bottom: 16px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.focus-row { display: flex; align-items: center; gap: 10px; padding-top: 8px; font-size: 0.8125rem; color: var(--muted); }
+.focus-row .cantrip-box { width: 16px; height: 16px; border-radius: 5px; }
+.focus-row.open { color: var(--faint); }
+.focus-row.open .cantrip-box { border-style: dashed; border-color: var(--edge); }
+.day-xp { margin: 24px 0 16px; font-size: 0.875rem; }
+.day-xp p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.day-xp b { font-weight: 500; color: var(--gold); }
+.day-xp span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.day-xp .xp-meter { height: 8px; }
+.earns { flex: none; padding-right: 16px; font-size: 0.9375rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.earns.got { color: var(--gold); }
+.with-xp { display: flex; align-items: center; }
+.with-xp .cantrip { flex: 1; min-width: 0; background: none; }
+.day-bonus { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 0 8px; padding-left: 63px; font-size: 0.875rem; color: var(--muted); }
+.day-bonus.got { color: var(--text); }
+.level-2 { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.level-2 p { font-size: 0.875rem; color: var(--muted); }
 
 .orb.is-spent {
   border: 2px solid var(--accent);
@@ -596,7 +621,7 @@ html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
   transition: background 160ms;
 }
 
-.cantrip:hover { background: rgba(255, 255, 255, 0.04); }
+@media (hover: hover) { .cantrip:hover { background: rgba(255, 255, 255, 0.04); } }
 
 .cantrip-box {
   width: 21px;

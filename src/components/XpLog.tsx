@@ -30,8 +30,8 @@ function rules(state: GameState): [string, number][] {
   ]
 }
 
-/** The list of what gives XP. Setup shows it too. */
-export function XpRules() {
+/** The list of what gives XP. */
+function XpRules() {
   const { state } = useGame()
   return (
     <dl className="facts">
