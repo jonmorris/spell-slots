@@ -122,13 +122,13 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               <div className="day-date">Spell Slots</div>
               <h1 className="day-line" tabIndex={-1}>Even wizards run out of spells</h1>
               <p className="day-sub">
-                This is a daily planner with a limit: a few slots a day, and one thing in each. Say this is your list. Tap
-                the one that matters most today.
+                This is a daily planner with a limit: a few slots a day, and one thing in each. Here’s a sample
+                list. Tap the one that matters most today.
               </p>
             </div>
             <SampleList />
             <p className="day-sub">
-              You start with one slot a day. Doing what you planned earns you more, up to six.
+              You start with 1 slot a day. Doing what you planned earns you more, up to 6.
             </p>
             <div className="foot">
               <p className="section-note">
@@ -225,7 +225,9 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <>
             <div className="day-head">
               <h1 className="day-line" tabIndex={-1}>Now choose one for today</h1>
-              <p className="day-sub">You have one slot, so tap the spell you want in it.</p>
+              <p className="day-sub">
+                Everything you picked is now a spell in your spellbook. Tap the one you want in today’s slot.
+              </p>
             </div>
             <FirstPrepare />
           </>
@@ -269,13 +271,14 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           <>
             <div className="day-head">
               <h1 className="day-line" tabIndex={-1}>Now choose {limit} to start with</h1>
-              <p className="day-sub">The rest stay in your spellbook. You can swap them whenever you like.</p>
+              <p className="day-sub">The rest stay in your spellbook, and you can swap them in whenever you like.</p>
             </div>
-            <CantripsOnFocus names={started.map((c) => c.name)} limit={limit} />
+            <CantripsOnFocus names={started.map((c) => c.name)} from={habits.map((c) => c.name)} limit={limit} />
             <PickList
               label="Find a cantrip"
               groups={[
                 {
+                  title: 'Your cantrips',
                   rows: habits.map((c) => {
                     const on = isKnown(c.id)
                     return {
@@ -316,12 +319,12 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
             <div className="day-head">
               <h1 className="day-line" tabIndex={-1}>What a day is worth</h1>
               <p className="day-sub">
-                {first ? 'Try out your first day.' : 'Try out a sample day.'} {pressFirst} the spell and tap the cantrips, as if you’d
-                done them. This is only practice.
+                What you do earns XP, and XP gets you to the next level. Try it: {press} the spell, then tap a cantrip. This
+                is only practice.
               </p>
             </div>
             <SampleDay spell={first?.name ?? 'Walk 10 minutes'} cantrips={started.length > 0 ? started : [PRACTICE_CANTRIP]} />
-            <p className="section-note gap-top">Tap the bar at the top of any screen to see everything that earns XP.</p>
+            <p className="section-note gap-top">After setup, tap the bar at the top of any screen to see everything that earns XP.</p>
           </>
         ) : null}
       </div>

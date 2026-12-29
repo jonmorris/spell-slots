@@ -51,9 +51,9 @@ export function SampleList() {
   const [chosen, setChosen] = useState<string>()
   return (
     <>
-      <OneSlot name={chosen} names={SAMPLE} empty="Today’s slot" room="Room for one thing" filled="Today" />
+      <OneSlot name={chosen} names={SAMPLE} empty="Today’s slot" room="Room for one thing" filled="Today. The rest can wait." />
       <section className={chosen ? 'sample chosen' : 'sample'}>
-        <h2 className="section-title"><Room of={['Your list', 'The rest can wait']}>{chosen ? 'The rest can wait' : 'Your list'}</Room></h2>
+        <h2 className="section-title">A sample list</h2>
         <PickList
           label="A sample list"
           groups={[{ rows: SAMPLE.map((name) => ({ id: name, name, on: name === chosen, onPick: () => setChosen(name === chosen ? undefined : name) })) }]}
@@ -95,27 +95,26 @@ export function FirstPrepare() {
         {[
           ['Finished it?', `${state.settings.holdToCast ? 'Press and hold' : 'Tap'} it on the Focus tab.`],
           ['Tomorrow', 'The slot is free again. Choose the same spell or another.'],
-          ['Busy day?', 'It stays in your spellbook, and you lose nothing.'],
+          ['Busy day?', 'Leave it for another day. It stays in your spellbook.'],
         ]}
       </Answers>
     </>
   )
 }
 
-/** The chosen cantrips as Focus will show them. Only a look, so it can't be tapped. */
-export function CantripsOnFocus({ names, limit }: { names: string[]; limit: number }) {
+/** The chosen cantrips as Focus will show them. Only a look, so it can't be tapped. `from` is every cantrip that could be here, so a long name moves nothing. */
+export function CantripsOnFocus({ names, from, limit }: { names: string[]; from: string[]; limit: number }) {
+  const open = 'Room for a cantrip'
   return (
-    <section className="on-focus" role="img" aria-label={`On the Focus tab every day: ${names.join(', ') || 'none yet'}`}>
-      <h2 className="section-title">On the Focus tab every day</h2>
+    <div className="on-focus" role="img" aria-label={`On the Focus tab every day: ${names.join(', ') || 'none yet'}`}>
+      <p className="section-title">On the Focus tab every day</p>
       {Array.from({ length: limit }, (_, i) => (
-        <div className="cantrip" key={i}>
-          <span className="cantrip-main">
-            <span className={names[i] ? 'cantrip-box' : 'cantrip-box open'} />
-            <span className="cantrip-name">{names[i] ?? 'Room for a cantrip'}</span>
-          </span>
+        <div className={names[i] ? 'focus-row' : 'focus-row open'} key={i}>
+          <span className="cantrip-box" />
+          <Room of={[open, ...from]}>{names[i] ?? open}</Room>
         </div>
       ))}
-    </section>
+    </div>
   )
 }
 
@@ -123,8 +122,8 @@ export function CantripAnswers() {
   return (
     <Answers title="What happens next">
       {[
-        ['Did one?', 'Tap it. It needs no slot.'],
-        ['Tomorrow', 'They start over by themselves.'],
+        ['Did one?', 'Tap it on the Focus tab.'],
+        ['Tomorrow', 'They come back, ready to do again.'],
       ]}
     </Answers>
   )
@@ -157,6 +156,10 @@ export function SampleDay({ spell, cantrips }: { spell: string; cantrips: { id: 
         />
         {amount(XP.spell, cast)}
       </div>
+      <p className={cast ? 'day-bonus got' : 'day-bonus'}>
+        <span>Doing everything you prepared</span>
+        {amount(BONUS.day, cast)}
+      </p>
       <div data-tier="0">
         {cantrips.map(({ id, name }) => (
           <div className="with-xp" key={id}>
@@ -174,16 +177,12 @@ export function SampleDay({ spell, cantrips }: { spell: string; cantrips: { id: 
           </div>
         ))}
       </div>
-      <p className={cast ? 'day-bonus got' : 'day-bonus'}>
-        <span>Finishing your whole plan</span>
-        {amount(BONUS.day, cast)}
-      </p>
       <section className="sample">
         <h2 className="section-title">At level 2</h2>
         <div className="level-2" data-tier="2">
           <Orb state="ready" />
           <span className="orb is-locked" aria-hidden="true" />
-          <p>You get a second slot, and later levels bring you up to {Math.max(...LEVELS.map((l) => l.slots))}. You never have to fill them all.</p>
+          <p>You get a second slot. Later levels add more, up to {Math.max(...LEVELS.map((l) => l.slots))} a day. You never have to fill them all.</p>
         </div>
       </section>
       <div className="notes"><HoldOffer shorts={shorts} /></div>

@@ -446,10 +446,11 @@ html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
 .answers dl > div { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 0.875rem; }
 .answers dt { flex: 0 0 5.8em; }
 .answers dd { flex: 1 1 11em; margin: 0; color: var(--muted); }
-.on-focus { margin-bottom: 20px; padding: 12px 16px 6px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
-.on-focus .cantrip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.on-focus .cantrip-box.open { border-style: dashed; border-color: var(--edge); }
-.on-focus .cantrip-box.open + .cantrip-name { color: var(--faint); }
+.on-focus { margin-bottom: 16px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.focus-row { display: flex; align-items: center; gap: 10px; padding-top: 8px; font-size: 0.8125rem; color: var(--muted); }
+.focus-row .cantrip-box { width: 16px; height: 16px; border-radius: 5px; }
+.focus-row.open { color: var(--faint); }
+.focus-row.open .cantrip-box { border-style: dashed; border-color: var(--edge); }
 .day-xp { margin: 24px 0 16px; font-size: 0.875rem; }
 .day-xp p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .day-xp b { font-weight: 500; color: var(--gold); }
@@ -458,8 +459,8 @@ html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
 .earns { flex: none; padding-right: 16px; font-size: 0.9375rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .earns.got { color: var(--gold); }
 .with-xp { display: flex; align-items: center; }
-.with-xp .cantrip { flex: 1; min-width: 0; }
-.day-bonus { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 0 0 16px; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--muted); }
+.with-xp .cantrip { flex: 1; min-width: 0; background: none; }
+.day-bonus { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 8px; padding-left: 63px; font-size: 0.875rem; color: var(--muted); }
 .day-bonus.got { color: var(--text); }
 .level-2 { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .level-2 p { font-size: 0.875rem; color: var(--muted); }
@@ -620,7 +621,7 @@ html:has(.setup-bar) { scroll-padding-bottom: 6rem; }
   transition: background 160ms;
 }
 
-.cantrip:hover { background: rgba(255, 255, 255, 0.04); }
+@media (hover: hover) { .cantrip:hover { background: rgba(255, 255, 255, 0.04); } }
 
 .cantrip-box {
   width: 21px;
