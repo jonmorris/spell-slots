@@ -419,7 +419,7 @@ async function refresher(me) {
   for (const [name, pages] of [
     ['Focus', ['Today', 'Tomorrow']],
     ['Spellbook', ['Spells', 'Skill tree']],
-    ['Character', ['Profile', 'Progress', 'Settings']],
+    ['Character', ['Profile', 'Settings']],
   ]) {
     await section(name)
     for (const label of pages) {
@@ -476,7 +476,6 @@ async function holdingOff(me) {
   await hold(/^No alcohol Ward/)
   check('a ward can be brought back and held the same day', (await line()) === 'Done. Take a long rest.')
   await section('Character')
-  await top('Progress')
   check('it has its own group on the Progress grid', await page.getByRole('rowheader', { name: 'Wards' }).isVisible())
   await shot('progress')
   await section('Spellbook')
@@ -1167,8 +1166,7 @@ async function resting(me) {
   await section('Spellbook')
   check('the Spellbook leaves the day alone', await sees(/^Preparing for tomorrow · /))
   await section('Character')
-  await top('Progress')
-  check('Progress marks the rest', await sees('Rest days'))
+  check('the Progress grid marks the rest', await sees('Rest days'))
   await shot('progress')
 }
 

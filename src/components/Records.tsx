@@ -1,6 +1,7 @@
 import { abilityOn } from '../game/abilities'
 import { activityRecords } from '../game/practice'
 import { useGame } from '../store'
+import { Fold } from './Fold'
 import { masteryNote } from './Mastery'
 import { count } from '../ui/count'
 
@@ -12,10 +13,7 @@ export function Records() {
     return spell ? masteryNote(state, spell) : ''
   }
   return (
-    <section className="section">
-      <div className="section-head">
-        <h2 className="section-title">Personal records</h2>
-      </div>
+    <Fold title="Personal records" note={records.length > 0 ? String(records.length) : ''}>
       {records.length === 0 ? <p className="empty-note">Your first record starts with the next spell you cast.</p> : null}
       {records.map((r) => {
         const mastery = towards(r.id)
@@ -47,6 +45,6 @@ export function Records() {
           </details>
         )
       })}
-    </section>
+    </Fold>
   )
 }
