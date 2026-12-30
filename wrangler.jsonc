@@ -19,6 +19,17 @@
   },
   "migrations": [{ "tag": "reminders", "new_sqlite_classes": ["Device", "Keys"] }],
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  // A copy of the site for each branch, with its own reminders storage, apart from the real one's.
+  // It has no address anyone can open while preview_urls is off.
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        { "name": "DEVICES", "class_name": "Device" },
+        { "name": "KEYS", "class_name": "Keys" }
+      ]
+    },
+    "ratelimits": [{ "name": "LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }]
+  },
   "routes": [{ "pattern": "dailyspellslots.com", "custom_domain": true }],
   // Saves belong to one address, so the app is served at one address only.
   "workers_dev": false,
