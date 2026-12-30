@@ -92,7 +92,13 @@ async function reminders() {
     const found = new Promise((resolve) => cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => e.registrations[0] && resolve(e.registrations[0].registrationId)))
     await cdp.send('ServiceWorker.enable')
     await cdp.send('ServiceWorker.deliverPushMessage', { origin: ORIGIN.slice(0, -1), registrationId: await found, data: JSON.stringify({ id: sent.times?.[0]?.id }) })
-    const shown = await page.waitForFunction(async () => (await (await navigator.serviceWorker.ready).getNotifications())[0]?.title).then((h) => h.jsonValue(), () => null)
+    // Not waitForFunction, which takes the promise of an async function as a yes.
+    const arrived = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications())[0]?.title)
+    let shown = await arrived()
+    for (let i = 0; i < 40 && !shown; i++) {
+      await page.waitForTimeout(100)
+      shown = await arrived()
+    }
     check('one that arrives says it', shown === 'Call the clinic')
 
     await button('Start over').click()
