@@ -19,6 +19,7 @@ import { AbilityOffer, AbilitySettings } from './Abilities'
 import { Accomplishments, Retrospective } from './Accomplishments'
 import { Debug, TestEnd } from './Debug'
 import { ChallengeProgress, Specialization } from './Challenges'
+import { Fold } from './Fold'
 import { FramePicker, LevelFrame, knownFrame } from './LevelFrame'
 import { Mastery } from './Mastery'
 import { Messages } from './Messages'
@@ -78,42 +79,10 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
     <div className="view">
       <SubTabs
         section="Character"
-        pages={[['profile', 'Profile'], ['progress', 'Progress'], ['messages', 'Messages', unreadNews(state).length > 0 ? 'New message' : undefined], ['settings', 'Settings']]}
+        pages={[['profile', 'Profile'], ['messages', 'Messages', unreadNews(state).length > 0 ? 'New message' : undefined], ['settings', 'Settings']]}
         value={page}
         onChange={onPage}
       />
-
-      {page === 'progress' ? (
-        <>
-          {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <ChallengeProgress /> : null}
-          <Accomplishments />
-
-          <section className="section">
-            <div className="section-head">
-              <h2 className="section-title">What you’ve done</h2>
-              <span className="section-note">{done(totals(state))}</span>
-            </div>
-            <ProgressGrid />
-          </section>
-
-          {records ? <Records /> : mastery ? <Mastery /> : null}
-          {abilityOn(state, 'archmage') ? <Retrospective /> : null}
-
-          <section className="section">
-            <div className="section-head">
-              <h2 className="section-title">Levels reached</h2>
-            </div>
-            <dl className="facts">
-              {[...state.levelLog].reverse().map((l) => (
-                <div key={l.level}>
-                  <dt>Level {l.level}</dt>
-                  <dd>{formatDay(l.date, state.today)}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </>
-      ) : null}
 
       {page === 'messages' ? <Messages /> : null}
 
@@ -182,6 +151,9 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
               onChange={(value) => dispatch({ type: 'setHoldToCast', value })}
             />
           </section>
+
+          {abilityOn(state, 'interest') ? <Specialization /> : null}
+          <AbilitySettings />
 
           <section className="section">
             <div className="section-head">
@@ -255,10 +227,33 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
           <FramePicker frame={frame} onPick={(id) => dispatch({ type: 'setFrame', frame: id })} />
 
           <AbilityOffer />
-          {abilityOn(state, 'signature') ? <SignatureSpell /> : null}
 
-          {abilityOn(state, 'interest') ? <Specialization /> : null}
-          <AbilitySettings />
+          <section className="section">
+            <div className="section-head">
+              <h2 className="section-title">What you’ve done</h2>
+              <span className="section-note">{done(totals(state))}</span>
+            </div>
+            <ProgressGrid />
+          </section>
+
+          {abilityOn(state, 'interest') || abilityOn(state, 'challenges') ? <ChallengeProgress /> : null}
+          {abilityOn(state, 'signature') ? <SignatureSpell /> : null}
+          <Accomplishments />
+          {abilityOn(state, 'archmage') ? <Retrospective /> : null}
+          {records ? <Records /> : mastery ? <Mastery /> : null}
+
+          {state.levelLog.length > 1 ? (
+            <Fold title="Levels reached" note={String(state.levelLog.length)}>
+              <dl className="facts">
+                {[...state.levelLog].reverse().map((l) => (
+                  <div key={l.level}>
+                    <dt>Level {l.level}</dt>
+                    <dd>{formatDay(l.date, state.today)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Fold>
+          ) : null}
         </>
       ) : null}
     </div>

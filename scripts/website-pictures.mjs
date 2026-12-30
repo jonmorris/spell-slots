@@ -76,7 +76,7 @@ const PICTURES = [
   // Without cantrips, whose heading would be cut off at the bottom.
   ['progress', save(three(true, false, false), { savedCantrips: [], cantrips: [], days: noCantrips(three(true, false, false)) }), async (page) => {
     await tab(page, 'Character')
-    await button(page, 'Progress')
+    await page.locator('.grid-scroll').scrollIntoViewIfNeeded()
   }],
   ['focus', fresh([prepare(TODAY, 'walk', true), prepare(TODAY, 'read', false), prepare(TODAY, 'alcohol', false)])],
   ['character', save(three(true, false, false), { xp: 640, level: 5, seenLevel: 5, levelLog: [{ level: 5, date: day(2) }] }), async (page) => tab(page, 'Character')],

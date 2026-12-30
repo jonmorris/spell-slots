@@ -242,8 +242,10 @@ async function screens(level) {
     await scan(page, at(`Character, ${frame},`))
   }
   if (frames.length) check(at('changing the frame moves nothing'), places.size === 1, [...places].join(' | '))
-  await button(page, /^Progress/).click()
-  await scan(page, at('Progress'))
+  // The long lists start closed.
+  const lists = page.locator('main .section-fold')
+  for (let i = 0; i < await lists.count(); i++) await lists.nth(i).click()
+  if (await lists.count()) await scan(page, at('Character with its lists open'))
   // At level 1 nothing has been done yet.
   if (level > 1) {
     const grid = await page.evaluate(() => {
@@ -458,8 +460,7 @@ async function resting() {
   await page.locator('summary', { hasText: 'Cantrips' }).click()
   await scan(page, 'a rest day with cantrips open')
   await section(page, 'Character').click()
-  await button(page, /^Progress/).click()
-  await scan(page, 'Progress with a rest day')
+  await scan(page, 'Character with a rest day')
   await page.context().close()
 }
 

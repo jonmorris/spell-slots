@@ -17,7 +17,7 @@ export const ABILITIES: Ability[] = [
     level: 6,
     name: 'Personal records',
     intro: 'Every spell leaves a mark.',
-    about: 'For each spell and cantrip, see your most weeks in a row, your most in a day and your total. It’s on the Progress page.',
+    about: 'For each spell and cantrip, see your most weeks in a row, your most in a day and your total. They’re on your Profile.',
   },
   {
     id: 'mastery',
@@ -73,7 +73,7 @@ export const ABILITIES: Ability[] = [
     level: 18,
     name: 'Signature spell',
     intro: 'Every great mage is known for one spell.',
-    about: 'Show off a spell you’ve mastered on this screen, with an emblem of its own. It uses a slot like any other.',
+    about: 'Show off a spell you’ve mastered on your Profile, with an emblem of its own. It uses a slot like any other.',
   },
   {
     // Campaigns came with this level too, until they were taken out. Saves know it by this id.

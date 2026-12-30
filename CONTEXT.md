@@ -254,5 +254,5 @@ The decorated border of the level card. Everyone has the metal one for now.
 _Avoid_: Border
 
 **Progress grid**:
-The calendar of squares on Progress that shows what was done each day.
+The calendar of squares on Profile that shows what was done each day.
 _Avoid_: Heatmap, history
