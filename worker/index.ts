@@ -41,15 +41,9 @@ export class Keys extends DurableObject<Env> {
   }
 }
 
-/** Asked for once, because it never changes. */
-let pair: Promise<JsonWebKey> | undefined
-const keyPair = (env: Env) => {
-  pair ??= env.KEYS.get(env.KEYS.idFromName('keys')).pair().catch((e) => {
-    pair = undefined
-    throw e
-  })
-  return pair
-}
+/** Kept once known, because it never changes. Only the answer: a pending one belongs to the request that asked. */
+let known: JsonWebKey | undefined
+const keyPair = async (env: Env) => (known ??= await env.KEYS.get(env.KEYS.idFromName('keys')).pair())
 
 /** The public half, as a browser wants it. */
 function publicKey({ x, y }: JsonWebKey): string {
@@ -94,7 +88,19 @@ export class Device extends DurableObject<Env> {
   async keep(plan: Plan): Promise<boolean> {
     if (await this.ctx.storage.get('gone')) return false
     const now = Date.now()
-    await this.plan({ ...plan, version: crypto.randomUUID(), seen: now, due: null, failures: 0 }, now)
+    const before = await this.record()
+    const record: Record = { ...plan, version: crypto.randomUUID(), seen: now, due: null, failures: 0 }
+    // Ones that came due and haven't gone yet still go, if they weren't changed.
+    const timeOf = (p: Plan | undefined, id: string) => p?.times.find((t) => t.id === id)?.time
+    const waiting = before?.due && before.due.at <= now && now - before.due.at < LATEST
+      ? before.due.ids.filter((id) => timeOf(plan, id) && timeOf(plan, id) === timeOf(before, id))
+      : []
+    if (before?.due && waiting.length > 0) {
+      await this.ctx.storage.put<Record>('record', { ...record, due: { at: before.due.at, ids: waiting } })
+      await this.ctx.storage.setAlarm(now)
+    } else {
+      await this.plan(record, now)
+    }
     return true
   }
 
@@ -103,14 +109,16 @@ export class Device extends DurableObject<Env> {
     await this.ctx.storage.deleteAll()
   }
 
-  async test(): Promise<Sent | 'soon'> {
+  /** A second one asked for right after the first isn't sent, because the first is on its way. */
+  async test(): Promise<Sent> {
     const record = await this.record()
     if (!record) return 'gone'
     const last = (await this.ctx.storage.get<number>('tested')) ?? 0
-    if (Date.now() - last < TEST_EVERY) return 'soon'
+    if (Date.now() - last < TEST_EVERY) return 'sent'
     await this.ctx.storage.put('tested', Date.now())
     const sent = await push(this.env, record.subscription, 'test')
     if (sent === 'gone') await this.lose()
+    if (sent === 'failed') await this.ctx.storage.delete('tested')
     return sent
   }
 
@@ -122,7 +130,9 @@ export class Device extends DurableObject<Env> {
     const failed: string[] = []
     let failures = record.failures
     if (due && now - due.at < LATEST) {
-      for (const id of due.ids) {
+      for (const [i, id] of due.ids.entries()) {
+        // Taken off the list first, so a change made meanwhile doesn't send it twice.
+        await this.ctx.storage.put<Record>('record', { ...record, due: { at: due.at, ids: [...failed, ...due.ids.slice(i + 1)] } })
         const sent = await push(this.env, record.subscription, id)
         // The app can change or delete this while a push is on its way. Then what it said stands.
         if ((await this.record())?.version !== record.version) return
@@ -210,6 +220,6 @@ export default {
       await device.forget()
       return answer(204)
     }
-    return answer({ sent: 204, gone: 404, soon: 429, failed: 502 }[await device.test()])
+    return answer({ sent: 204, gone: 404, failed: 502 }[await device.test()])
   },
 } satisfies ExportedHandler<Env>

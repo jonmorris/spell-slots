@@ -46,6 +46,7 @@ function storage() {
     get alarm() { return alarm },
     get: async (k: string) => structuredClone(kept.get(k)),
     put: async (k: string, v: unknown) => void kept.set(k, structuredClone(v)),
+    delete: async (k: string) => kept.delete(k),
     deleteAll: async () => kept.clear(),
     setAlarm: async (at: number) => { alarm = at },
     deleteAlarm: async () => { alarm = null },
@@ -139,6 +140,21 @@ describe('a device the server sends to', () => {
     meanwhile(() => device.forget())
     await ring()
     expect([store.kept.size, store.alarm]).toEqual([0, null])
+  })
+
+  it('still sends one that was waiting when the app changed something', async () => {
+    const two = { ...plan(), times: ['a', 'b'].map((id) => ({ id, time: '08:00', days: [0, 1, 2, 3, 4, 5, 6], skip: [] })) }
+    await device.keep(two)
+    let pushes = 0
+    vi.stubGlobal('fetch', async () => {
+      if (++pushes === 1) await device.keep(two)
+      return new Response(null, { status: 201 })
+    })
+    await ring()
+    expect((store.kept.get('record') as { due: { ids: string[] } }).due.ids).toEqual(['b'])
+    await ring()
+    expect(pushes).toBe(2)
+    expect((store.kept.get('record') as { due: { ids: string[] } }).due.ids).toEqual(['a', 'b'])
   })
 
   it('is given up on after failing for days', async () => {

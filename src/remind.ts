@@ -176,8 +176,7 @@ export async function sendTest(state: GameState): Promise<boolean> {
       else throw e
     })
     return true
-  } catch (e) {
-    // It holds back a second one asked for at once, and the first is on its way.
-    return e instanceof Refused && e.status === 429
+  } catch {
+    return false
   }
 }

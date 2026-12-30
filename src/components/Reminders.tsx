@@ -22,7 +22,7 @@ const NOTES = {
 }
 
 const SEEN = 'Others may see them on your lock screen'
-const NO_NAMES = 'Only in a line about your day, before 5 PM'
+const NO_NAMES = `Works before ${formatTime('17:00')}, when “What it says” is empty`
 
 /** What stands in for the list where a reminder could never arrive. */
 const CANT = {
