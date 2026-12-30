@@ -10,10 +10,11 @@ import { openBook, openSpells } from './books'
 import { closeMilestone, type ReachedMilestone } from './milestones'
 import { practiceDates } from './practice'
 import { keepMilestone, readNews, type MessageAction } from './messages'
+import { firstReminders, MOST_REMINDERS } from './reminders'
 import { fillRepeats, setRepeat } from './repeats'
 import { answerTier, daysTowards, isAdded, isEarned, paidTier, putAway, sayReady, tierOf } from './tiers'
 import { isWard, matchWards } from './tree'
-import type { AbilityId, CantripRecord, Collection, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Spell, Tick } from './types'
+import type { AbilityId, CantripRecord, Collection, Day, Done, Enrollment, FrameId, Goal, GameState, Item, MasteryAnswer, Reminder, Spell, Tick } from './types'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -83,6 +84,7 @@ export function initialState(now = Date.now()): GameState {
     runs: [],
     milestones: { spells: 0, days: 0 },
     messages: [],
+    reminders: firstReminders(),
     settings: { reduceMotion: false, vibrate: true, sound: false, holdToCast: true, frame: 'metal', southern: false, foldCantrips: false },
   }
 }
@@ -402,6 +404,8 @@ export type Action =
   | { type: 'setAbility'; id: AbilityId; on: boolean }
   | { type: 'setLimit'; limit: number | null }
   | { type: 'setReduceMotion'; value: boolean }
+  | { type: 'saveReminder'; reminder: Reminder }
+  | { type: 'removeReminder'; id: string }
   | { type: 'setVibrate'; value: boolean }
   | { type: 'setSound'; value: boolean }
   | { type: 'setHoldToCast'; value: boolean }
@@ -1135,6 +1139,14 @@ function apply(state: GameState, action: Action): GameState {
 
     case 'setReduceMotion':
       return { ...state, settings: { ...state.settings, reduceMotion: action.value } }
+    case 'saveReminder': {
+      const { reminder } = action
+      if (state.reminders.some((r) => r.id === reminder.id))
+        return { ...state, reminders: state.reminders.map((r) => (r.id === reminder.id ? reminder : r)) }
+      return state.reminders.length < MOST_REMINDERS ? { ...state, reminders: [...state.reminders, reminder] } : state
+    }
+    case 'removeReminder':
+      return { ...state, reminders: state.reminders.filter((r) => r.id !== action.id) }
     case 'setVibrate':
       return { ...state, settings: { ...state.settings, vibrate: action.value } }
     case 'setSound':

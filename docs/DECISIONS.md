@@ -1791,7 +1791,7 @@ rest is `status: proposed`.
 ## Reminders come before accounts (2026-12-26)
 
 *Changed 2026-12-28: both wait until the app is in the stores. See The path to the app
-stores.*
+stores. Changed again 2026-12-30: reminders come now. See Reminders.*
 
 The owner asked for reminders people can set themselves, then chose to build them before
 user accounts. Nothing is built yet: they wait for the app's own address and the usage
@@ -2162,5 +2162,46 @@ on the web first with stores later.
 - **The web app ends as a full app once the stores are live,** so there is one version to
   look after. People using it get a way to bring their save along first.
 
-Accounts, sync, reminders and web payments move to later. The thresholds for moving on are
+Accounts, sync, reminders (*moved up 2026-12-30: see Reminders*) and web payments move to later. The thresholds for moving on are
 Claude's guesses, for the owner to change.
+
+## Reminders (2026-12-30)
+
+The owner moved these up, ahead of the usage counter and the stores: "we should build out
+notifications as well so people can set reminders for the morning and evening and whenever".
+So they are times in the day, not a time on each spell as the plan of 2026-12-26 had it.
+
+The owner also chose Cloudflare to send them for the web version, after seeing OneSignal,
+Firebase and waiting for the store apps beside it. The reasons are under *The server* below.
+
+The rest is `status: proposed`, and Claude's:
+
+- **Morning and evening are there to start with, both off.** Nothing asks for permission until
+  someone turns one on, because a browser that is told no can't ask again.
+- **What one says is worked out on the device.** The app writes the lines for today and
+  tomorrow ahead of time, and the service worker looks one up when a push arrives. A push
+  holds only the reminder's id, so the server can't leak what it never had.
+- **Spell names are left out unless asked for,** reminder by reminder. A lock screen is public.
+- **A rest day is quiet,** except for a reminder in someone's own words. That could be medicine.
+- **Nothing mentions what wasn't done or how long it has been.** They stop when the app hasn't
+  been opened for two weeks. Three days, as first planned, would stop a reminder for the
+  person who needs it to come back.
+- **Late ones are dropped.** One that can't be delivered within an hour never comes.
+
+**The server.** No web app can send a reminder while it is closed, so something else has to.
+
+- **On Cloudflare, in the same Worker as the site.** OneSignal's script would run where it can
+  read everyone's saves. Firebase only sends at once, so it would need the same timers. Neither
+  handles a time each person picks without code of ours.
+- **One Durable Object for each device,** with its own timer. Nothing goes through a list of
+  everyone, and forgetting a device deletes all there is about it.
+- **The sending is a library,** `@block65/webcrypto-web-push`. `@pushforge/builder` is better known
+  for Workers, but it still used a draft form of the encryption, which isn't what Apple asks for.
+  `worker/worker.test.ts` opens a message the way a browser would, to catch that again.
+- **The server makes its own keys** and keeps them, so there is no secret to copy anywhere.
+  Losing them would turn everyone's reminders off until they next open the app.
+- **It only sends to the browsers' own push services,** or anyone could have it call any address.
+
+Once the app is wrapped for the stores, a phone can schedule these itself and the server can go.
+Everything that would change is behind `src/remind.ts`: the screens and the wording stay.
+The preview can't send any, because GitHub Pages only serves files.

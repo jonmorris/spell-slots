@@ -161,8 +161,10 @@ promised to deliver.
 - **No accounts, sync, or backend.** It would be more convenient, and it would
   need a server, a privacy policy, and somebody's uptime. For a habit tracker,
   local-only is a feature: nothing to sign up for, nothing to leak.
-- **No reminders or notifications.** A notification is an interruption claiming
-  to be a priority — the exact thing the app exists to push back on.
+- **No reminders, until people could set their own.** A notification is an
+  interruption claiming to be a priority, so the app sent none. That changed on
+  2026-12-30: reminders are off until someone sets one, at times they pick, and
+  never mention what was missed. See `docs/DECISIONS.md → Reminders`.
 - **Rituals repeat daily or not at all.** Recurrence rules are a complexity
   sink, and a habit you only do on Tuesdays is one you're still negotiating.
 - **Levels stop at 20.** Past 9/6/4/3 the honest answer is that the app has
@@ -539,3 +541,4 @@ quests in case they return.
 | 2026-12-28 | 13 | Took quests and campaigns out before the friends test, so it tests the core |
 | 2026-12-28 | 7 | The subscription is dropped for a step-by-step path to the app stores |
 | 2026-12-28 | 9 | Changed the website demo so choosing 1 task and finishing it completes the day |
+| 2026-12-30 | 9 | Added reminders whose server knows when to send but never what they say |

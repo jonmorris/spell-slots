@@ -38,6 +38,77 @@ async function waitForServer(attempts = 120) {
 
 let browser
 let other
+
+/** Runs in the page. The test browser has no push service, so this makes up what one gives out. */
+function pushService() {
+  const text = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
+  let made = null
+  PushManager.prototype.getSubscription = async () => made
+  PushManager.prototype.subscribe = async ({ applicationServerKey }) => {
+    const key = Uint8Array.from(atob(applicationServerKey.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0)).buffer
+    const { publicKey } = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])
+    const keys = { p256dh: text(await crypto.subtle.exportKey('raw', publicKey)), auth: text(crypto.getRandomValues(new Uint8Array(16))) }
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/made-up'
+    made = { endpoint, options: { applicationServerKey: key }, toJSON: () => ({ endpoint, keys }), unsubscribe: async () => { made = null; return true } }
+    return made
+  }
+}
+
+/** A reminder from turning it on to erasing everything, against the real server code. */
+async function reminders() {
+  // The smaller test browser never allows notifications.
+  const full = await chromium.launch({ executablePath: CHROMIUM, channel: CHROMIUM ? undefined : 'chromium' })
+  try {
+    const context = await full.newContext({ permissions: ['notifications'] })
+    await context.addInitScript(pushService)
+    const page = await context.newPage()
+    page.setDefaultTimeout(8000)
+    const asked = []
+    context.on('response', (r) => { if (r.url().includes('/api/')) asked.push({ method: r.request().method(), status: r.status(), body: r.request().postData() ?? '' }) })
+    const told = async (method) => {
+      for (let i = 0; i < 40 && !asked.some((a) => a.method === method); i++) await page.waitForTimeout(100)
+      return asked.findLast((a) => a.method === method)
+    }
+    const button = (name) => page.getByRole('button', { name })
+    await page.goto(APP)
+    await page.waitForFunction(() => navigator.serviceWorker.controller)
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('spell-slots/v2'))
+      localStorage.setItem('spell-slots/v2', JSON.stringify({ ...save, onboarded: true }))
+    })
+    await page.reload()
+    await page.getByRole('navigation').getByRole('button', { name: 'Character' }).click()
+    await button('Settings').click()
+    check('the server hears nothing before a reminder is on', asked.length === 0)
+    await button('Add a reminder').click()
+    await page.getByLabel('What it says').fill('Call the clinic')
+    await button('Set reminder').click()
+    const plan = await told('PUT')
+    const sent = JSON.parse(plan?.body ?? '{}')
+    check('a reminder tells it the times', plan?.status === 204 && sent.times?.[0]?.time === '12:00' && Object.keys(sent).join() === 'subscription,key,zone,times')
+    check('and never what it says', !asked.some((a) => a.body.includes('clinic')))
+
+    const cdp = await context.newCDPSession(page)
+    const found = new Promise((resolve) => cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => e.registrations[0] && resolve(e.registrations[0].registrationId)))
+    await cdp.send('ServiceWorker.enable')
+    await cdp.send('ServiceWorker.deliverPushMessage', { origin: ORIGIN.slice(0, -1), registrationId: await found, data: JSON.stringify({ id: sent.times?.[0]?.id }) })
+    // Not waitForFunction, which takes the promise of an async function as a yes.
+    const arrived = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications())[0]?.title)
+    let shown = await arrived()
+    for (let i = 0; i < 40 && !shown; i++) {
+      await page.waitForTimeout(100)
+      shown = await arrived()
+    }
+    check('one that arrives says it', shown === 'Call the clinic')
+
+    await button('Start over').click()
+    await button('Erase everything').click()
+    check('erasing has the server forget the device', (await told('DELETE'))?.status === 204)
+    check('and leaves none of it here', !(await page.evaluate(() => caches.has('spell-slots-reminders'))))
+  } finally {
+    await full.close()
+  }
+}
 try {
   await waitForServer()
   const page = await fetch(ORIGIN)
@@ -141,6 +212,8 @@ try {
   await app.waitForTimeout(300)
   const back = await app.evaluate(() => JSON.parse(localStorage.getItem('spell-slots/v2')))
   check('a save set aside by them can still be put back', back.xp === 7 && !back.debugDays)
+
+  await reminders()
 
   // Another site, trying to show the app inside its own page.
   other = createServer((_, res) => res.setHeader('content-type', 'text/html').end(`<iframe src="${APP}"></iframe>`))

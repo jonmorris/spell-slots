@@ -299,6 +299,20 @@ export interface Message {
   closed: boolean
 }
 
+/** A notification the player asked for. See game/reminders.ts. */
+export interface Reminder {
+  id: string
+  /** On the player's own clock, such as "08:00". */
+  time: string
+  /** Weekdays it goes, 0 for Sunday. */
+  days: number[]
+  on: boolean
+  /** The player's own words. Empty for a line about the day. */
+  text: string
+  /** Whether that line may name spells, which show on a lock screen. */
+  names: boolean
+}
+
 /** What the character card is framed with. It only changes how the card looks. */
 export type FrameId = 'metal' | 'book' | 'astrolabe'
 
@@ -346,6 +360,7 @@ export interface GameState {
   /** The highest milestone of each kind the player has seen and closed. On trial: see game/milestones.ts. */
   milestones: { spells: number; days: number }
   messages: Message[]
+  reminders: Reminder[]
   /** `southern` is kept from the quest board. Nothing uses it. */
   settings: { reduceMotion: boolean; vibrate: boolean; sound: boolean; holdToCast: boolean; frame: FrameId; southern: boolean; foldCantrips: boolean }
   /** For testing: how many days ahead of the real date the app is. Never on a real save. */

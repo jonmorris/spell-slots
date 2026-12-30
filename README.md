@@ -4,7 +4,8 @@ A daily planner that helps you choose what deserves attention today, follow
 through and see what you've done over time.
 
 It is an offline-first PWA. Everything lives on your device; there is no
-account, no server, and nothing to sign up for.
+account and nothing to sign up for. A small server sends reminders to people who turn them on,
+and never learns what the reminders say.
 
 Bug reports go in GitHub issues.
 
@@ -197,6 +198,7 @@ There are two sites, built from the same code.
 | Has | a Preview label, debug buttons, and a request to search engines to skip it | none of these |
 | Served by | GitHub Pages | Cloudflare |
 | Set up in | `.github/workflows/deploy.yml` | `wrangler.jsonc`, `public/_headers` |
+| Sends reminders | no | yes, from `worker/` |
 
 Each address keeps its own saves. To move a character from one to the other, use
 **Export backup** and **Import backup**.
@@ -209,7 +211,9 @@ branch and publishes it a minute or two later. Nothing else should push to `rele
 
 **To undo a release**, open the Worker on Cloudflare, then **Deployments**, and roll
 back to the one before. An older version may not understand everything in a newer save,
-so check that first. The next release replaces the rollback.
+so check that first. The next release replaces the rollback. Cloudflare can't roll back past
+the first release with reminders, because that one added their storage: to undo it, revert
+only the app, keep `worker/` and `wrangler.jsonc` as they are, and release again.
 
 `npm run verify:hosting` builds the app and checks it the way Cloudflare serves it,
 headers included.

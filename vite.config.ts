@@ -118,9 +118,11 @@ export default defineConfig(({ command }) => ({
         // A new version takes over at once. The plugin only sets these when it does the registering.
         skipWaiting: true,
         clientsClaim: true,
+        // Shows reminders when they arrive.
+        importScripts: ['reminders-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // The app and the privacy page. The rest of the website always comes from the network.
-        globIgnores: ['link-picture.png', 'open-app.js', 'assets/site-*', ...PAGES.filter((page) => page !== 'privacy').map((page) => `${page}.html`)],
+        globIgnores: ['link-picture.png', 'open-app.js', 'reminders-sw.js', 'assets/site-*', ...PAGES.filter((page) => page !== 'privacy').map((page) => `${page}.html`)],
         // Everything lives on-device, so the shell is all we need to cache.
         navigateFallback: `${base}app/index.html`,
         navigateFallbackAllowlist: [new RegExp(`^${base}app(/|$)`)],
