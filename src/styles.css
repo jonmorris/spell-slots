@@ -1010,8 +1010,6 @@ a.btn { text-decoration: none; }
 .switch:disabled { opacity: 0.4; cursor: not-allowed; }
 .switch-row[data-off] b { color: var(--muted); }
 .field .weekdays { margin: 0; }
-/* Browsers set a time in from its box by less than they do text. */
-.field input[type='time'] { padding-left: 14px; }
 
 /* The time leads, as on a phone's own alarms. */
 .reminders { list-style: none; margin: 0; padding: 0; }
@@ -1284,6 +1282,8 @@ a.btn { text-decoration: none; }
   border: 1px solid var(--edge);
   background: rgba(255, 255, 255, 0.04);
 }
+/* Lines a time up with the text box under it: browsers add a little space of their own. */
+.field input[type='time'] { padding-left: 15px; }
 .planned, .known { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .planned-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .entry { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
