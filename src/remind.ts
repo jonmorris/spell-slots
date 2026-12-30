@@ -51,9 +51,19 @@ async function worker(): Promise<ServiceWorkerRegistration> {
   return Promise.race([navigator.serviceWorker.ready, waited])
 }
 
+/** The server said no, rather than being out of reach. */
+class Refused extends Error {
+  constructor(readonly status: number) {
+    super(`The server answered ${status}`)
+  }
+}
+
+/** The address no longer works, or was made for a key the server has since lost. A new one fixes both. */
+const needsNewAddress = (e: unknown) => e instanceof Refused && [404, 409, 410].includes(e.status)
+
 async function ask(method: string, path = '', body?: string): Promise<Response> {
   const response = await fetch(API + path, { method, body, headers: body ? { 'content-type': 'application/json' } : undefined, signal: AbortSignal.timeout(10_000) })
-  if (!response.ok) throw new Error(`The server answered ${response.status}`)
+  if (!response.ok) throw new Refused(response.status)
   return response
 }
 
@@ -66,15 +76,25 @@ async function subscribe(): Promise<PushSubscription> {
   return pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
 }
 
-/** Forgets everything. Taking the address back means nothing can arrive, even if the server can't be told. */
+const unsubscribe = async () => (await (await worker()).pushManager.getSubscription())?.unsubscribe()
+
+/**
+ * Forgets everything. Taking the address back means nothing can arrive, even if the server
+ * can't be told. What is kept here goes last: while it is there, a stop that failed is tried again.
+ */
 async function stop(): Promise<void> {
-  await caches.delete(STORE)
   const subscription = await (await worker()).pushManager.getSubscription()
-  if (!subscription) return
-  const { endpoint } = subscription
-  await subscription.unsubscribe()
-  await ask('DELETE', '', JSON.stringify({ endpoint })).catch(() => {})
+  if (subscription) {
+    const { endpoint } = subscription
+    await subscription.unsubscribe()
+    await ask('DELETE', '', JSON.stringify({ endpoint })).catch(() => {})
+  }
+  await caches.delete(STORE)
 }
+
+/** The key an address was made for, as the server writes it. */
+const keyOf = ({ options }: PushSubscription) =>
+  btoa(String.fromCharCode(...new Uint8Array(options.applicationServerKey ?? new ArrayBuffer(0)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
 
 async function update(state: GameState): Promise<void> {
   const kept = await readKept()
@@ -85,11 +105,21 @@ async function update(state: GameState): Promise<void> {
   }
   const lines = linesOf(state)
   await writeKept({ ...kept, lines })
-  const subscription = await subscribe()
-  const plan = JSON.stringify({ subscription, zone: Intl.DateTimeFormat().resolvedOptions().timeZone, times })
-  if (kept?.told?.plan === plan && Date.now() - kept.told.at < RENEW_AFTER) return
-  await ask('PUT', '', plan)
-  await writeKept({ lines, told: { plan, at: Date.now() } })
+  const tell = async () => {
+    const subscription = await subscribe()
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    const plan = JSON.stringify({ subscription, key: keyOf(subscription), zone, times })
+    if (kept?.told?.plan === plan && Date.now() - kept.told.at < RENEW_AFTER) return
+    await ask('PUT', '', plan)
+    await writeKept({ lines, told: { plan, at: Date.now() } })
+  }
+  try {
+    await tell()
+  } catch (e) {
+    if (!needsNewAddress(e)) throw e
+    await unsubscribe()
+    await tell()
+  }
 }
 
 /* ---------------------------------------------------------------- what the app calls */
@@ -135,24 +165,19 @@ export async function turnOn(): Promise<Turned> {
   }
 }
 
-/**
- * Has the server send one now. An address can stop working without the browser saying so. The
- * server then forgets it, so this starts over with a new one and tries once more.
- */
+/** Has the server send one now. */
 export async function sendTest(state: GameState): Promise<boolean> {
-  const send = async () => {
-    const { endpoint } = await subscribe()
-    await ask('POST', '/test', JSON.stringify({ endpoint }))
-    return true
-  }
+  const send = async () => ask('POST', '/test', JSON.stringify({ endpoint: (await subscribe()).endpoint }))
   try {
-    return await send()
-  } catch {
-    try {
-      await stop()
-      return (await keepInStep(state)) && (await send())
-    } catch {
-      return false
-    }
+    await send().catch(async (e) => {
+      if (!needsNewAddress(e)) throw e
+      await unsubscribe()
+      if (await keepInStep(state)) await send()
+      else throw e
+    })
+    return true
+  } catch (e) {
+    // It holds back a second one asked for at once, and the first is on its way.
+    return e instanceof Refused && e.status === 429
   }
 }

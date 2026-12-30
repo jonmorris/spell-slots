@@ -1,28 +1,32 @@
 import { useState, useSyncExternalStore } from 'react'
 import { weekdaysInWords } from '../game/date'
-import { byTime, EVERY_DAY, formatTime, MOST_REMINDERS, REMINDER_LENGTH, reminderName } from '../game/reminders'
+import { byTime, EVERY_DAY, formatTime, isEvening, MOST_REMINDERS, REMINDER_LENGTH, reminderName } from '../game/reminders'
 import { newId } from '../game/state'
 import type { Reminder } from '../game/types'
 import { canRemind, isAllowed, isInStep, onStep, sendTest, turnOn, type Turned } from '../remind'
 import { useGame } from '../store'
+import { ChevronRightIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { Room } from '../ui/Still'
 import { Switch } from '../ui/Switch'
 import { Weekdays } from '../ui/Weekdays'
 
-const ASKS = 'Your browser will ask if Spell Slots can send notifications.'
+const ASKS = 'Each one sends a line about your day, or your own words. When you turn one on, your browser will ask to allow notifications.'
 const STOPS = 'If you don’t open the app for two weeks, reminders stop until you do.'
 const NOTES = {
   blocked: 'Notifications are blocked for Spell Slots. Allow them in your phone or browser settings, then try again.',
-  unanswered: 'Reminders need permission to send notifications. Turn one on again to answer.',
+  unanswered: 'Reminders need your permission to send notifications. Turn one on again and choose Allow.',
   failed: 'That didn’t work. Check your connection and try again.',
-  waiting: 'Your last change to reminders isn’t saved online yet. It will be once you’re connected.',
+  waiting: 'Your last change to reminders might not take effect until you’re back online.',
   sent: 'Test sent. It should arrive in a few seconds.',
 }
 
+const SEEN = 'Others may see them on your lock screen'
+const NO_NAMES = 'Only in a line about your day, before 5 PM'
+
 /** What stands in for the list where a reminder could never arrive. */
 const CANT = {
-  install: 'On iPhone and iPad, reminders only work from your Home Screen. Export a backup below, tap Share in your browser, then Add to Home Screen. Open Spell Slots from there and import the backup.',
+  install: 'On iPhone and iPad, reminders only work if you add Spell Slots to your Home Screen. It may start empty there, so export a backup below first. Then tap Share in your browser and Add to Home Screen, open it from there and import the backup.',
   preview: 'The preview can’t send reminders.',
   no: 'This browser can’t send reminders.',
 }
@@ -80,8 +84,11 @@ export function Reminders() {
                 <li className="reminder" data-on={on} key={r.id}>
                   <button className="reminder-open" onClick={() => setEditing(r)}>
                     <span className="sr-only">Change </span>
-                    <span className="reminder-time">{time}</span>
-                    <span className="reminder-name">{[name, r.days.length === 7 ? null : daysOf(r)].filter(Boolean).join(' · ')}</span>
+                    <span className="reminder-text">
+                      <span className="reminder-time">{time}</span>
+                      <span className="reminder-name">{[name, r.days.length === 7 ? null : daysOf(r)].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <ChevronRightIcon />
                   </button>
                   <button className="switch" role="switch" aria-checked={on} aria-label={`${name}, ${time}`} onClick={() => void flip(r, !on)} />
                 </li>
@@ -133,6 +140,8 @@ function ReminderSheet({ reminder, isNew, onSave, onRemove, onClose }: ReminderS
   const [draft, setDraft] = useState(reminder)
   const change = (part: Partial<Reminder>) => setDraft({ ...draft, ...part })
   const text = draft.text.trim()
+  /** Only a morning or afternoon line lists what is ahead. */
+  const canName = !text && !isEvening(draft.time)
   return (
     <Sheet
       title={isNew ? 'New reminder' : 'Change reminder'}
@@ -167,10 +176,10 @@ function ReminderSheet({ reminder, isNew, onSave, onRemove, onClose }: ReminderS
       </div>
       <div className="gap-top">
         <Switch
-          label="Name your spells"
-          note="Anyone who sees your lock screen can read them"
-          on={draft.names && !text}
-          disabled={Boolean(text)}
+          label="Show spell names"
+          note={<Room of={[SEEN, NO_NAMES]}>{canName ? SEEN : NO_NAMES}</Room>}
+          on={draft.names && canName}
+          disabled={!canName}
           onChange={(names) => change({ names })}
         />
       </div>

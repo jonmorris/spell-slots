@@ -8,6 +8,8 @@ export interface Subscription {
 }
 
 export interface Plan {
+  /** The server's key the address was made for. */
+  key: string
   subscription: Subscription
   zone: string
   times: SendTime[]
@@ -52,12 +54,13 @@ function readTime(value: unknown): SendTime | null {
 
 /** Null unless all of it makes sense. */
 export function readPlan(value: unknown): Plan | null {
-  const { subscription, zone, times } = (value ?? {}) as Partial<Plan>
+  const { subscription, key, zone, times } = (value ?? {}) as Partial<Plan>
   if (!subscription || !isEndpoint(subscription.endpoint) || !isZone(zone)) return null
   const { p256dh, auth } = subscription.keys ?? {}
   if (!/^[\w-]{86,88}=?$/.test(String(p256dh)) || !/^[\w-]{22}={0,2}$/.test(String(auth))) return null
+  if (!isText(key, 100)) return null
   if (!Array.isArray(times) || times.length === 0 || times.length > MOST_TIMES) return null
   const read = times.map(readTime)
   if (read.some((t) => t === null)) return null
-  return { subscription: { endpoint: subscription.endpoint, keys: { p256dh: String(p256dh), auth: String(auth) } }, zone, times: read as SendTime[] }
+  return { subscription: { endpoint: subscription.endpoint, keys: { p256dh: String(p256dh), auth: String(auth) } }, key, zone, times: read as SendTime[] }
 }

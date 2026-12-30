@@ -5,6 +5,9 @@
 const REMINDERS = 'spell-slots-reminders'
 const TEST = { title: 'Reminders work', body: 'Yours will show up like this.' }
 
+/** One that was turned off or removed while the server couldn't be told. */
+const OFF = { title: 'You turned this reminder off', body: 'Open the app while you’re online and it won’t come again.' }
+
 const localDate = () => {
   const now = new Date()
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
@@ -14,10 +17,10 @@ async function show(id) {
   const kept = await (await caches.open(REMINDERS)).match(new URL('kept-reminders', self.registration.scope)).then((r) => r?.json()).catch(() => null)
   const days = kept?.lines?.[id]
   const line = id === 'test' ? TEST : days?.[localDate()] ?? days?.later
-  // One that was turned off while the server couldn't be told.
-  if (!line) return
-  await self.registration.showNotification(line.title, {
-    body: line.body,
+  // Browsers take permission away from a site that gets something and shows nothing.
+  const { title, body } = line ?? OFF
+  await self.registration.showNotification(title, {
+    body,
     // A second copy takes the place of the first, and yesterday's makes way for today's.
     tag: id,
     icon: 'icons/icon-192.png',

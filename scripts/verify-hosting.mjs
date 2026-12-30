@@ -44,11 +44,12 @@ function pushService() {
   const text = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
   let made = null
   PushManager.prototype.getSubscription = async () => made
-  PushManager.prototype.subscribe = async () => {
+  PushManager.prototype.subscribe = async ({ applicationServerKey }) => {
+    const key = Uint8Array.from(atob(applicationServerKey.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0)).buffer
     const { publicKey } = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])
     const keys = { p256dh: text(await crypto.subtle.exportKey('raw', publicKey)), auth: text(crypto.getRandomValues(new Uint8Array(16))) }
     const endpoint = 'https://fcm.googleapis.com/fcm/send/made-up'
-    made = { endpoint, toJSON: () => ({ endpoint, keys }), unsubscribe: async () => { made = null; return true } }
+    made = { endpoint, options: { applicationServerKey: key }, toJSON: () => ({ endpoint, keys }), unsubscribe: async () => { made = null; return true } }
     return made
   }
 }
@@ -84,7 +85,7 @@ async function reminders() {
     await button('Set reminder').click()
     const plan = await told('PUT')
     const sent = JSON.parse(plan?.body ?? '{}')
-    check('a reminder tells it the times', plan?.status === 204 && sent.times?.[0]?.time === '12:00' && Object.keys(sent).join() === 'subscription,zone,times')
+    check('a reminder tells it the times', plan?.status === 204 && sent.times?.[0]?.time === '12:00' && Object.keys(sent).join() === 'subscription,key,zone,times')
     check('and never what it says', !asked.some((a) => a.body.includes('clinic')))
 
     const cdp = await context.newCDPSession(page)

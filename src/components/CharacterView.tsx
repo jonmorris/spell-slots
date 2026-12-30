@@ -192,7 +192,8 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
             </div>
             <p className="section-note block">
               Your character is saved in this browser, on this device, and nowhere else. Clearing the browser’s data erases it.
-              To keep a copy, or move to another device, export a backup. Reminders send out only their times.
+              To keep a copy, or move to another device, export a backup. A server sends any
+              reminders you turn on. It knows when, but never what they say or what your spells are.
             </p>
             <div className="danger-zone">
               <button className="btn small" onClick={() => exportFile(state)}>Export backup</button>

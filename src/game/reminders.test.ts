@@ -54,7 +54,7 @@ describe('what a reminder says', () => {
     expect(says(s, 'morning')).toBe('Your spellbook is open')
     const planned = prepare(prepare(s, 'Walk'), 'Read')
     expect(says(planned, 'morning')).toBe('2 spells for today')
-    expect(says(cast(planned), 'morning')).toBe('Done. Take a long rest.')
+    expect(says(cast(planned), 'morning')).toBe('Done for today')
     expect(says(prepare(s, 'Walk', tomorrow), 'morning', tomorrow)).toBe('1 spell for today')
   })
 
@@ -67,7 +67,7 @@ describe('what a reminder says', () => {
   it('looks ahead in the evening', () => {
     const s = set(start(), 'evening')
     expect(says(s, 'evening')).toBe('Tomorrow is wide open')
-    expect(says(prepare(s, 'Walk'), 'evening')).toBe('How did today go?')
+    expect(says(prepare(s, 'Walk'), 'evening')).toBe('Anything to cast tonight?')
     expect(says(prepare(prepare(s, 'Walk'), 'Read', tomorrow), 'evening')).toBe('Tomorrow is ready')
     expect(says(cast(prepare(s, 'Walk')), 'evening')).toBe('Done. Take a long rest.')
   })

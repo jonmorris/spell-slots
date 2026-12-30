@@ -1008,11 +1008,17 @@ a.btn { text-decoration: none; }
 /* Taps just above and below it count, so it can stay small. */
 .switch::before { content: ''; position: absolute; inset: -11px 0; }
 .switch:disabled { opacity: 0.4; cursor: not-allowed; }
+.switch-row[data-off] b { color: var(--muted); }
+.field .weekdays { margin: 0; }
+/* Browsers set a time in from its box by less than they do text. */
+.field input[type='time'] { padding-left: 14px; }
 
 /* The time leads, as on a phone's own alarms. */
 .reminders { list-style: none; margin: 0; padding: 0; }
 .reminder { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
-.reminder-open { flex: 1; min-width: 0; padding: 12px 0; text-align: left; }
+.reminder-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 12px 0; text-align: left; }
+.reminder-open svg { flex: none; width: 18px; height: 18px; color: var(--faint); }
+.reminder-text { flex: 1; min-width: 0; }
 .reminder-time { display: block; font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
 .reminder[data-on='true'] .reminder-time { color: var(--text); }
 .reminder-name { display: block; font-size: 0.8125rem; color: var(--faint); overflow-wrap: anywhere; }

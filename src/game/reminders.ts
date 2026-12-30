@@ -20,7 +20,7 @@ export const firstReminders = (): Reminder[] => [
   { id: 'evening', time: '20:00', days: EVERY_DAY, on: false, text: '', names: false },
 ]
 
-const isEvening = (time: string) => time >= '17:00'
+export const isEvening = (time: string) => time >= '17:00'
 
 /** What it is called in the list. */
 export const reminderName = ({ time, text }: Pick<Reminder, 'time' | 'text'>) =>
@@ -57,16 +57,16 @@ function lineFor(state: GameState, { time, text, names }: Reminder, date: string
     const next = getDay(state, addDays(date, 1))
     const ready = next.items.length > 0 || Boolean(next.rest)
     if (finished) return { title: 'Done. Take a long rest.', body: ready ? 'Tomorrow is ready too.' : 'You can pick a spell for tomorrow first, if you like.' }
-    if (ready) return { title: 'Tomorrow is ready', body: items.length > 0 ? 'Finished something today? Cast it before midnight.' : 'Nothing else to plan tonight.' }
+    if (ready) return { title: 'Tomorrow is ready', body: items.length > 0 ? 'If you finished something today, you can cast it now.' : 'Nothing else to plan tonight.' }
     if (items.length === 0) return { title: 'Tomorrow is wide open', body: 'Pick a spell for it, or leave it for the morning.' }
-    return { title: 'How did today go?', body: 'Cast what you finished, and pick a spell for tomorrow if you like.' }
+    return { title: 'Anything to cast tonight?', body: 'Pick a spell for tomorrow too, if you like.' }
   }
   if (items.length === 0) return OPEN
-  if (finished) return { title: 'Done. Take a long rest.', body: 'Everything you prepared for today is done.' }
+  if (finished) return { title: 'Done for today', body: 'Nothing else is planned.' }
   const kind = left.every((i) => i.ward) ? 'ward' : 'spell'
   return {
     title: `${left.length} ${kind}${left.length === 1 ? '' : 's'} for today`,
-    body: names ? left.map((i) => i.name).join(' · ') : 'Open your spellbook to see what you chose.',
+    body: names ? left.map((i) => i.name).join(' · ') : 'Tap to see what you chose.',
   }
 }
 

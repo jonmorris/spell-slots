@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react'
+
 interface SwitchProps {
   label: string
-  note?: string
+  note?: ReactNode
   on: boolean
   disabled?: boolean
   onChange: (on: boolean) => void
@@ -8,7 +10,7 @@ interface SwitchProps {
 
 export function Switch({ label, note, on, disabled, onChange }: SwitchProps) {
   return (
-    <div className="switch-row">
+    <div className="switch-row" data-off={disabled || undefined}>
       <span className="switch-text">
         <b>{label}</b>
         {note ? <span>{note}</span> : null}

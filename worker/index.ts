@@ -23,6 +23,8 @@ const LATEST = 60 * MINUTE
 const KEPT = (DAYS_KEPT + RENEW_DAYS) * DAY
 const RETRY = 5 * MINUTE
 const TEST_EVERY = 10_000
+/** Failures in a row before giving up on a device. A push service is never down for this many. */
+const MOST_FAILURES = 100
 
 /** The one pair of keys that proves a notification is from this server. It makes its own, so nobody has to handle them. */
 export class Keys extends DurableObject<Env> {
@@ -39,7 +41,15 @@ export class Keys extends DurableObject<Env> {
   }
 }
 
-const keyPair = (env: Env) => env.KEYS.get(env.KEYS.idFromName('keys')).pair()
+/** Asked for once, because it never changes. */
+let pair: Promise<JsonWebKey> | undefined
+const keyPair = (env: Env) => {
+  pair ??= env.KEYS.get(env.KEYS.idFromName('keys')).pair().catch((e) => {
+    pair = undefined
+    throw e
+  })
+  return pair
+}
 
 /** The public half, as a browser wants it. */
 function publicKey({ x, y }: JsonWebKey): string {
@@ -51,13 +61,13 @@ type Sent = 'sent' | 'gone' | 'failed'
 
 async function push(env: Env, subscription: Subscription, id: string): Promise<Sent> {
   try {
-    const pair = await keyPair(env)
+    const keys = await keyPair(env)
     const request = await buildPushPayload(
       { data: { id }, options: { ttl: LATEST / 1000, urgency: 'high' } },
       { ...subscription, expirationTime: null },
-      { subject: 'https://dailyspellslots.com', publicKey: publicKey(pair), privateKey: pair.d! },
+      { subject: 'https://dailyspellslots.com', publicKey: publicKey(keys), privateKey: keys.d! },
     )
-    const response = await fetch(subscription.endpoint, { ...request, redirect: 'manual' })
+    const response = await fetch(subscription.endpoint, { ...request, redirect: 'manual', signal: AbortSignal.timeout(10_000) })
     if (response.ok) return 'sent'
     // The status only. The address belongs to someone's device, so it stays out of the logs.
     console.error(`A push service answered ${response.status}`)
@@ -69,15 +79,23 @@ async function push(env: Env, subscription: Subscription, id: string): Promise<S
 }
 
 interface Record extends Plan {
+  /** New each time the app changes something, to notice a change made while a push was on its way. */
+  version: string
   /** When the app was last heard from. */
   seen: number
   due: { at: number; ids: string[] } | null
+  /** Failures in a row. */
+  failures: number
 }
 
 /** One device, and the timer for its next reminder. */
 export class Device extends DurableObject<Env> {
-  async keep(plan: Plan): Promise<void> {
-    await this.plan({ ...plan, seen: Date.now(), due: null }, Date.now())
+  /** False if its address has stopped working, so the app gets a new one. */
+  async keep(plan: Plan): Promise<boolean> {
+    if (await this.ctx.storage.get('gone')) return false
+    const now = Date.now()
+    await this.plan({ ...plan, version: crypto.randomUUID(), seen: now, due: null, failures: 0 }, now)
+    return true
   }
 
   async forget(): Promise<void> {
@@ -85,37 +103,51 @@ export class Device extends DurableObject<Env> {
     await this.ctx.storage.deleteAll()
   }
 
-  async test(): Promise<Sent> {
-    const record = await this.ctx.storage.get<Record>('record')
+  async test(): Promise<Sent | 'soon'> {
+    const record = await this.record()
     if (!record) return 'gone'
     const last = (await this.ctx.storage.get<number>('tested')) ?? 0
-    if (Date.now() - last < TEST_EVERY) return 'failed'
+    if (Date.now() - last < TEST_EVERY) return 'soon'
     await this.ctx.storage.put('tested', Date.now())
     const sent = await push(this.env, record.subscription, 'test')
-    if (sent === 'gone') await this.forget()
+    if (sent === 'gone') await this.lose()
     return sent
   }
 
   async alarm(): Promise<void> {
-    const record = await this.ctx.storage.get<Record>('record')
-    if (!record) return
+    const record = await this.record()
     const now = Date.now()
-    if (now - record.seen >= KEPT) return this.forget()
+    if (!record || now - record.seen >= KEPT) return this.forget()
     const { due } = record
+    const failed: string[] = []
+    let failures = record.failures
     if (due && now - due.at < LATEST) {
-      const failed: string[] = []
       for (const id of due.ids) {
         const sent = await push(this.env, record.subscription, id)
-        if (sent === 'gone') return this.forget()
+        // The app can change or delete this while a push is on its way. Then what it said stands.
+        if ((await this.record())?.version !== record.version) return
+        if (sent === 'gone') return this.lose()
         if (sent === 'failed') failed.push(id)
       }
-      if (failed.length > 0 && now + RETRY - due.at < LATEST) {
-        await this.ctx.storage.put<Record>('record', { ...record, due: { at: due.at, ids: failed } })
-        return this.ctx.storage.setAlarm(now + RETRY)
-      }
+      failures = failed.length > 0 ? failures + 1 : 0
+      if (failures >= MOST_FAILURES) return this.forget()
+    }
+    const next = { ...record, failures }
+    if (due && failed.length > 0 && now + RETRY - due.at < LATEST) {
+      await this.ctx.storage.put<Record>('record', { ...next, due: { at: due.at, ids: failed } })
+      return this.ctx.storage.setAlarm(now + RETRY)
     }
     // From the one just sent, not from now, so one that came due during a retry still goes.
-    await this.plan(record, Math.max(now - LATEST, due?.at ?? now))
+    await this.plan(next, Math.max(now - LATEST, due?.at ?? now))
+  }
+
+  private record = () => this.ctx.storage.get<Record>('record')
+
+  /** Its address stopped working. Only that is kept, for as long as the app might still try to use it. */
+  private async lose(): Promise<void> {
+    await this.ctx.storage.deleteAll()
+    await this.ctx.storage.put('gone', true)
+    await this.ctx.storage.setAlarm(Date.now() + KEPT)
   }
 
   /** Sets the timer for whichever comes first: the next reminder, or the day this device is forgotten. */
@@ -133,13 +165,20 @@ const answer = (status: number, body: unknown = null) =>
   })
 
 async function read(request: Request): Promise<unknown> {
+  // Only what says it is short is read at all.
+  if (!(Number(request.headers.get('content-length')) <= 8000)) return null
   try {
-    const text = await request.text()
-    return text.length > 8000 ? null : JSON.parse(text)
+    return JSON.parse(await request.text())
   } catch {
     return null
   }
 }
+
+/** Whether a browser's key is a real one. A made-up one would only fail at every reminder. */
+const isRealKey = (p256dh: string) =>
+  crypto.subtle
+    .importKey('raw', Uint8Array.from(atob(p256dh.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0)), { name: 'ECDH', namedCurve: 'P-256' }, false, [])
+    .then(() => true, () => false)
 
 export default {
   async fetch(request, env) {
@@ -150,18 +189,18 @@ export default {
     const origin = request.headers.get('origin')
     if (origin && origin !== url.origin) return answer(403)
 
-    if (ask === 'GET /api/reminders/key') return answer(200, { key: publicKey(await keyPair(env)) })
-    if (!['PUT /api/reminders', 'DELETE /api/reminders', 'POST /api/reminders/test'].includes(ask)) return answer(404)
+    if (!['GET /api/reminders/key', 'PUT /api/reminders', 'DELETE /api/reminders', 'POST /api/reminders/test'].includes(ask)) return answer(404)
 
     const { success } = await env.LIMIT.limit({ key: request.headers.get('cf-connecting-ip') ?? 'none' })
     if (!success) return answer(429)
 
+    if (method === 'GET') return answer(200, { key: publicKey(await keyPair(env)) })
     const body = await read(request)
     if (method === 'PUT') {
       const plan = readPlan(body)
-      if (!plan) return answer(400)
-      await env.DEVICES.get(env.DEVICES.idFromName(plan.subscription.endpoint)).keep(plan)
-      return answer(204)
+      if (!plan || !(await isRealKey(plan.subscription.keys.p256dh))) return answer(400)
+      if (plan.key !== publicKey(await keyPair(env))) return answer(409)
+      return answer((await env.DEVICES.get(env.DEVICES.idFromName(plan.subscription.endpoint)).keep(plan)) ? 204 : 410)
     }
     const endpoint = (body as { endpoint?: unknown } | null)?.endpoint
     if (!isEndpoint(endpoint)) return answer(400)
@@ -171,7 +210,6 @@ export default {
       await device.forget()
       return answer(204)
     }
-    const sent = await device.test()
-    return answer(sent === 'sent' ? 204 : sent === 'gone' ? 404 : 502)
+    return answer({ sent: 204, gone: 404, soon: 429, failed: 502 }[await device.test()])
   },
 } satisfies ExportedHandler<Env>

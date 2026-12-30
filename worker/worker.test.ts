@@ -61,7 +61,7 @@ describe('a device the server sends to', () => {
   let person: Awaited<ReturnType<typeof browser>>
   let sent: { url: string; init: RequestInit }[]
   let status: number
-  const plan = (): Plan => ({ subscription: person.subscription, zone: 'UTC', times: [
+  const plan = (): Plan => ({ subscription: person.subscription, key: 'k', zone: 'UTC', times: [
     { id: 'morning', time: '08:00', days: [0, 1, 2, 3, 4, 5, 6], skip: [] },
     { id: 'evening', time: '20:00', days: [0, 1, 2, 3, 4, 5, 6], skip: [] },
   ] })
@@ -121,7 +121,30 @@ describe('a device the server sends to', () => {
   it('is forgotten once its address stops working', async () => {
     status = 410
     await ring()
+    expect([...store.kept.keys()]).toEqual(['gone'])
+    // So the app is told to get a new one.
+    expect(await device.keep(plan())).toBe(false)
+    await ring()
     expect([store.kept.size, store.alarm]).toEqual([0, null])
+  })
+
+  it('keeps a change or a deletion made while a push is on its way', async () => {
+    const meanwhile = (act: () => Promise<unknown>) => vi.stubGlobal('fetch', async () => {
+      await act()
+      return new Response(null, { status: 201 })
+    })
+    meanwhile(() => device.keep({ ...plan(), times: [{ id: 'noon', time: '12:00', days: [0], skip: [] }] }))
+    await ring()
+    expect(store.alarm).toBe(utc('2027-01-10T12:00'))
+    meanwhile(() => device.forget())
+    await ring()
+    expect([store.kept.size, store.alarm]).toEqual([0, null])
+  })
+
+  it('is given up on after failing for days', async () => {
+    status = 403
+    for (let i = 0; i < 200 && store.kept.size > 0; i++) await ring()
+    expect([store.kept.size, sent.length]).toEqual([0, 100])
   })
 
   it('is forgotten when the app hasn’t been opened for a while', async () => {
@@ -139,7 +162,7 @@ describe('a device the server sends to', () => {
 
 describe('what the server accepts', () => {
   const keys = { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) }
-  const good = { subscription: { endpoint: 'https://web.push.apple.com/abc', keys }, zone: 'Europe/London', times: [{ id: 'a', time: '08:00', days: [1], skip: [] }] }
+  const good = { subscription: { endpoint: 'https://web.push.apple.com/abc', keys }, key: 'k', zone: 'Europe/London', times: [{ id: 'a', time: '08:00', days: [1], skip: [] }] }
   const withEndpoint = (endpoint: string) => ({ ...good, subscription: { endpoint, keys } })
 
   it('is a whole plan, with anything extra left out', () => {
