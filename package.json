@@ -6,12 +6,12 @@
   "description": "A priority tracker that gives your day a finite pool of spell slots.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build",
     "build:preview": "PREVIEW=1 npm run build",
     "link-picture": "node scripts/link-picture.mjs",
     "website-pictures": "node scripts/website-pictures.mjs",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p worker",
     "test": "vitest run",
     "balance": "node scripts/balance.mjs",
     "decision-log": "node scripts/decision-log.mjs",
@@ -25,10 +25,12 @@
     "verify:hosting": "node scripts/verify-hosting.mjs"
   },
   "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261227.1",
     "@types/node": "^26.6.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

@@ -5,6 +5,7 @@ import { momentOf, type Moment } from './game/moments'
 import { getDay, levelReady, reducer, xpChange, type Action } from './game/state'
 import { changedElsewhere, load, save } from './game/storage'
 import type { GameState } from './game/types'
+import { keepInStep } from './remind'
 import { playFor, readySound } from './ui/sound'
 import { vibrateFor } from './ui/vibrate'
 
@@ -54,6 +55,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     save(state)
+  }, [state])
+
+  // Again once it is back online, in case the server couldn't be told.
+  useEffect(() => {
+    const update = () => void keepInStep(state)
+    update()
+    window.addEventListener('online', update)
+    return () => window.removeEventListener('online', update)
   }, [state])
 
   const { vibrate, sound } = state.settings

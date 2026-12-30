@@ -539,3 +539,4 @@ quests in case they return.
 | 2026-12-28 | 13 | Took quests and campaigns out before the friends test, so it tests the core |
 | 2026-12-28 | 7 | The subscription is dropped for a step-by-step path to the app stores |
 | 2026-12-28 | 9 | Changed the website demo so choosing 1 task and finishing it completes the day |
+| 2026-12-30 | 9 | Added reminders whose server knows when to send but never what they say |

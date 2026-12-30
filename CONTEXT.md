@@ -134,6 +134,11 @@ Something the app told the player, kept on the **Messages** page of Character: a
 up, or **news** about a new feature.
 _Avoid_: Notification, inbox
 
+**Reminder**:
+A notification the player asks for, at a time and on days they pick. It says their own
+words, or a line about the day. Nothing else in the app sends one.
+_Avoid_: Alert, alarm, nudge
+
 **Milestone** (on trial):
 A round number of spells or days the player has passed in all, announced once on Focus. A
 challenge has milestones of its own, so say which when it isn't clear.

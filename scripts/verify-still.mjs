@@ -266,6 +266,8 @@ const RUNS = [
     for (const s of ['Reduce motion', 'Vibration', 'Sounds', 'Hold to cast']) if (await page.getByRole('switch', { name: s }).count()) await flips(s, s)
     await flips('Vibration again', 'Vibration')
     if (await page.getByRole('button', { name: 'Test vibration' }).count()) await still('testing vibration', 'Test vibration')
+    // This browser can't be asked for permission, so it says so.
+    await flips('a reminder that isn’t allowed', /^Morning/)
     await tap('Report a problem')
     await still('copying a report', 'Copy')
   }],

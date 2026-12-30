@@ -285,6 +285,9 @@ async function screens(level) {
   }
   await button(page, 'Settings').click()
   await scan(page, at('Settings'))
+  await button(page, 'Add a reminder').click()
+  await scan(page, at('a new reminder'))
+  await page.keyboard.press('Escape')
   if (level < 20) {
     await button(page, 'Fill the XP bar', true).click()
     await scan(page, at('a level waiting'))

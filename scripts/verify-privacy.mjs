@@ -82,6 +82,7 @@ try {
   const kept = await page.evaluate(() => ({ keys: Object.keys(localStorage), cookies: document.cookie }))
   const unknown = kept.keys.filter((k) => !KNOWN.includes(k))
   check('only the known saves are kept', unknown.length === 0 && kept.keys.includes(SAVE), unknown.join(', '))
+  check('nothing is kept for reminders until one is on', !(await page.evaluate(() => caches.has('spell-slots-reminders'))))
   check('there are no cookies', kept.cookies === '' && (await context.cookies()).length === 0)
 
   /* ---------- the policy holds ---------- */

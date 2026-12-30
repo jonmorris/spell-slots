@@ -6,7 +6,19 @@
   "name": "daily-spell-slots",
   "compatibility_date": "2026-12-01",
   "build": { "command": "npm run build" },
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "main": "worker/index.ts",
+  // Everything but /api/ is a plain file, which never runs the Worker.
+  "assets": { "directory": "./dist", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  // Reminders. See docs/DECISIONS.md, "Reminders". Never rename or remove these classes
+  // without a migration: Keys holds the one key every device's permission is tied to.
+  "durable_objects": {
+    "bindings": [
+      { "name": "DEVICES", "class_name": "Device" },
+      { "name": "KEYS", "class_name": "Keys" }
+    ]
+  },
+  "migrations": [{ "tag": "reminders", "new_sqlite_classes": ["Device", "Keys"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   "routes": [{ "pattern": "dailyspellslots.com", "custom_domain": true }],
   // Saves belong to one address, so the app is served at one address only.
   "workers_dev": false,

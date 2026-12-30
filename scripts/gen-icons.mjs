@@ -146,11 +146,31 @@ function draw(size, { maskable = false } = {}) {
   return encodePng(size, size, rgba)
 }
 
+/** The same three slots in plain white, for the bar at the top of an Android phone, which keeps only the shape. */
+function drawBadge(size) {
+  const rgba = Buffer.alloc(size * size * 4)
+  const r = size * 0.15
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const alpha = [-1, 0, 1].reduce((most, at) => {
+        const d = Math.hypot(x + 0.5 - size / 2 - at * size * 0.33, y + 0.5 - size / 2) / r
+        const orb = (1 - smooth(0.92, 1.06, d)) * (at === 1 ? smooth(0.52, 0.66, d) : 1)
+        return Math.max(most, orb)
+      }, 0)
+      const i = (y * size + x) * 4
+      rgba.fill(255, i, i + 3)
+      rgba[i + 3] = Math.round(alpha * 255)
+    }
+  }
+  return encodePng(size, size, rgba)
+}
+
 mkdirSync(OUT, { recursive: true })
 const files = [
   ['icon-192.png', draw(192)],
   ['icon-512.png', draw(512)],
   ['maskable-512.png', draw(512, { maskable: true })],
+  ['badge.png', drawBadge(96)],
   ['apple-touch-icon.png', draw(180, { maskable: true })],
 ]
 for (const [name, buffer] of files) {

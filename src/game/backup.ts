@@ -3,14 +3,15 @@
  * the wrong kind of thing somewhere, which would only show later as a screen that won't open.
  */
 
-import type { Day, GameState, Item, Spell } from './types'
+import type { Day, GameState, Item, Reminder, Spell } from './types'
 
 /** `maybe` is either nothing at all or the whole thing. */
 type Shape = Kind | { maybe: Shape } | { list: Shape } | { byKey: Shape } | { [field: string]: Shape }
 /** One ending in `?` can also be missing or null, as fields added later are in an older backup. */
-type Kind = 'text' | 'text?' | 'date' | 'date?' | 'number' | 'number?' | 'flag' | 'flag?'
+type Kind = 'time' | 'text' | 'text?' | 'date' | 'date?' | 'number' | 'number?' | 'flag' | 'flag?'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
 const done = { done: 'flag', doneAt: 'number?', timeZone: 'text?' } as const
 const collections: Shape = { list: { id: 'text', name: 'text', members: { list: { kind: 'text', id: 'text' } } } }
@@ -49,6 +50,8 @@ const DAY: Record<keyof Day, Shape> = {
   finishedWith: { maybe: { list: 'text' } },
   rest: { maybe: { aside: { list: ITEM } } },
 }
+
+const REMINDER: Record<keyof Reminder, Shape> = { id: 'text', time: 'time', days: { list: 'number' }, on: 'flag', text: 'text', names: 'flag' }
 
 const SETTINGS: Record<keyof GameState['settings'], Shape> = { reduceMotion: 'flag', vibrate: 'flag', sound: 'flag', holdToCast: 'flag', frame: 'text?', southern: 'flag', foldCantrips: 'flag' }
 
@@ -100,6 +103,7 @@ const SAVE: Record<Exclude<keyof GameState, 'version'>, Shape> = {
     },
   },
   milestones: { spells: 'number', days: 'number' },
+  reminders: { list: REMINDER },
   messages: { list: { id: 'text', on: 'date', closed: 'flag' } },
   concentration: { maybe: { itemId: 'text', timer: { maybe: { elapsed: 'number', runningSince: 'number?' } } } },
 }
@@ -111,6 +115,7 @@ function isKind(value: unknown, kind: Kind): boolean {
   if (kind.endsWith('?')) return value === undefined || value === null || isKind(value, kind.slice(0, -1) as Kind)
   if (kind === 'text') return typeof value === 'string'
   if (kind === 'date') return typeof value === 'string' && DATE.test(value)
+  if (kind === 'time') return typeof value === 'string' && TIME.test(value)
   if (kind === 'number') return typeof value === 'number' && Number.isFinite(value)
   return typeof value === 'boolean'
 }

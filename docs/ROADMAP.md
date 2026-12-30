@@ -12,12 +12,13 @@ No step after the first has started. Each one waits for the one before it.
 
 1. **Test with friends.** About ten people use the web app for two weeks, to test the core
    daily flow and whether they come back to it. Quests and campaigns are out for it. New
-   features pause meanwhile; fixes carry on. Friends message the owner directly, so a
+   features pause meanwhile, except reminders, which the owner moved up on 2026-12-30; fixes carry on. Friends message the owner directly, so a
    public contact address can wait.
    *Move on when* about four still use it in week two without a reminder. If fewer do,
    fix why they stopped first.
 2. **Wrap it for iPhone and Android.** The same app inside a small native one, with saves
-   in the phone's own storage. Nothing to buy yet. Google asks new personal developer
+   in the phone's own storage. Reminders move to the phone's own scheduling, so their server
+   can go. Nothing to buy yet. Google asks new personal developer
    accounts for a closed test with 12 testers over 14 days, so the friends can help again.
    *Move on when* saves survive updates and restarts, and nobody hits a serious bug.
 3. **Launch in both stores.** No accounts, and no payment system of our own.
@@ -48,8 +49,6 @@ Behind the stores, not dropped:
 
 - Accounts, backup, and sync between devices. Tickets #5 to #19 were written for the
   subscription, so read them again before building from them.
-- Reminders. The plan in `docs/DECISIONS.md → Reminders come before accounts` assumes a
-  server. A wrapped app can schedule them on the phone, so revisit it after step 2.
 - Quests and campaigns, if the friends test shows people want them.
 - Taking payments on the web.
 - The opt-in counter of what people use.

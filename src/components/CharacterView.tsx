@@ -24,6 +24,7 @@ import { Mastery } from './Mastery'
 import { Messages } from './Messages'
 import { ProgressGrid } from './ProgressGrid'
 import { Records } from './Records'
+import { Reminders } from './Reminders'
 import { ReportSheet } from './ReportSheet'
 import { SignatureSpell } from './SignatureSpell'
 import { SubTabs } from './SubTabs'
@@ -183,13 +184,15 @@ export function CharacterView({ page, onPage }: { page: Page; onPage: (page: Pag
             />
           </section>
 
+          <Reminders />
+
           <section className="section">
             <div className="section-head">
               <h2 className="section-title">Your data</h2>
             </div>
             <p className="section-note block">
               Your character is saved in this browser, on this device, and nowhere else. Clearing the browser’s data erases it.
-              To keep a copy, or move to another device, export a backup.
+              To keep a copy, or move to another device, export a backup. Reminders send out only their times.
             </p>
             <div className="danger-zone">
               <button className="btn small" onClick={() => exportFile(state)}>Export backup</button>

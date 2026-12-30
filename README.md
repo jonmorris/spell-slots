@@ -4,7 +4,8 @@ A daily planner that helps you choose what deserves attention today, follow
 through and see what you've done over time.
 
 It is an offline-first PWA. Everything lives on your device; there is no
-account, no server, and nothing to sign up for.
+account and nothing to sign up for. A small server sends reminders to people who turn them on,
+and never learns what they say.
 
 Bug reports go in GitHub issues.
 
@@ -197,6 +198,7 @@ There are two sites, built from the same code.
 | Has | a Preview label, debug buttons, and a request to search engines to skip it | none of these |
 | Served by | GitHub Pages | Cloudflare |
 | Set up in | `.github/workflows/deploy.yml` | `wrangler.jsonc`, `public/_headers` |
+| Sends reminders | no | yes, from `worker/` |
 
 Each address keeps its own saves. To move a character from one to the other, use
 **Export backup** and **Import backup**.

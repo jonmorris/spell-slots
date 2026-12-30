@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { addDays, weekdayName, weekdaysInWords } from '../game/date'
+import { addDays, weekdaysInWords } from '../game/date'
 import { noRoomTomorrow } from '../game/repeats'
 import { getDay } from '../game/state'
 import type { Spell } from '../game/types'
 import { useGame } from '../store'
+import { Weekdays } from '../ui/Weekdays'
 
 const WEEK = [0, 1, 2, 3, 4, 5, 6]
 
@@ -21,18 +22,7 @@ export function RepeatPicker({ spell }: { spell: Spell }) {
       </button>
       {open ? (
         <div role="group" aria-label={`Repeat ${spell.name}`}>
-          <div className="weekdays">
-            {WEEK.map((d) => (
-              <button
-                key={d}
-                aria-label={weekdayName(d, 'long')}
-                aria-pressed={repeat.includes(d)}
-                onClick={() => set(repeat.includes(d) ? repeat.filter((x) => x !== d) : [...repeat, d])}
-              >
-                {weekdayName(d, 'narrow')}
-              </button>
-            ))}
-          </div>
+          <Weekdays value={repeat} onChange={set} />
           <button className="btn small" onClick={() => set(daily ? [] : WEEK)}>
             {daily ? 'Stop repeating' : 'Every day'}
           </button>
